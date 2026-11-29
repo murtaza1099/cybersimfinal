@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Level1Route from './Level1Route'
 
@@ -43,9 +44,11 @@ describe('Level1Route loader', () => {
     vi.useFakeTimers()
 
     render(
-      <MemoryRouter>
-        <Level1Route />
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <Level1Route />
+        </MemoryRouter>
+      </QueryClientProvider>
     )
 
     expect(screen.getByText('LOADING ENVIRONMENT')).toBeInTheDocument()

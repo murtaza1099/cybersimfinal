@@ -14,6 +14,7 @@ import { ATTACK_MODULES, BADGES } from '@/data/mockData';
 import { useAuthStore } from '@/store/authStore';
 import { useEmployee } from '@/hooks/useOrgData';
 import { hasCompletedLevel2Shift } from './Level2/level2Storage';
+import { hasLevel2Access } from './Level2/level2Access';
 
 function Corners({ color = 'border-cyan/40' }: { color?: string }) {
   return <>
@@ -45,8 +46,8 @@ export default function EmployeeDashboard() {
     return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   })();
   const progressPct = Math.round((clearedCount / totalModules) * 100);
-  // Level 1 completion (profiles.level >= 2, level1Result status "completed", or all Level 1 modules cleared) unlocks Level 2.
-  const level2Unlocked = (emp?.level ?? 1) >= 2 || emp?.level1Result?.status === 'completed' || clearedCount >= totalModules;
+  // Level 2 follows completed Level 1 runs, including runs with missed threats.
+  const level2Unlocked = hasLevel2Access(emp);
   const { data: level2Completed = false } = useQuery({
     queryKey: ['level2-completed', userId],
     queryFn: () => hasCompletedLevel2Shift(userId || ''),

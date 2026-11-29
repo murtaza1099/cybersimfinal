@@ -5,8 +5,8 @@ import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useEmployee } from '@/hooks/useOrgData';
 import { supabase } from '@/lib/supabase';
-import { ATTACK_MODULES } from '@/data/mockData';
 import { Level2Host, type Level2Phase } from './level2Host';
+import { hasLevel2Access } from './level2Access';
 import { persistLevel2Result, persistLevel2SessionEnd } from './level2Storage';
 import { LEVEL2_BASE_PATH, LEVEL2_FRAME_URL, resolveTrainingRole, type SessionPackLike, type TrainingRole } from './level2Contract';
 
@@ -53,12 +53,8 @@ export default function Level2Route() {
     return () => { cancelled = true; };
   }, [employee?.orgId]);
 
-  const clearedCount = useMemo(
-    () => ATTACK_MODULES.filter((m) => (employee?.moduleProgress?.[m.id] || 0) > 0).length,
-    [employee?.moduleProgress],
-  );
   const ready = Boolean(userId && employee && orgName);
-  const unlocked = (employee?.level ?? 1) >= 2 || employee?.level1Result?.status === 'completed' || clearedCount >= ATTACK_MODULES.length;
+  const unlocked = hasLevel2Access(employee);
 
   // The host listener is registered in this effect, which runs before the iframe below is rendered.
   const [hostReady, setHostReady] = useState(false);
