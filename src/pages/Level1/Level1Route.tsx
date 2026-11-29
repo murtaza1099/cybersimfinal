@@ -1,5 +1,6 @@
 import { useCallback, useState, useEffect, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { Shield, Cpu, Wifi, Lock } from 'lucide-react'
@@ -80,6 +81,7 @@ function Level1Loader({ ready }: { ready: boolean }) {
 
 export default function Level1Route() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [showLoader, setShowLoader] = useState(true)
   const [simulationReady, setSimulationReady] = useState(false)
   const userId = useAuthStore(s => s.userId)
@@ -96,7 +98,7 @@ export default function Level1Route() {
     useGameStore.getState().ensureOwner(userId)
   }, [userId])
 
-  const handleExit = useCallback((result?: Level1ExitResult) => {
+  const handleExit = useCallback(async (result?: Level1ExitResult) => {
     if (result && result.status !== 'in-progress') {
       const completedResult = { ...result, completedAt: new Date().toISOString() }
       completeSessionLevel1(completedResult)
@@ -107,14 +109,18 @@ export default function Level1Route() {
         failedAttacks: result.failedAttacks,
       })
       if (userId) {
-        completeEmployeeLevel1(userId, completedResult).catch((err) => {
+        try {
+          await completeEmployeeLevel1(userId, completedResult)
+          await queryClient.invalidateQueries({ queryKey: ['employee', userId] })
+        } catch (err) {
           console.error('Failed to save Level 1 result', err)
           toast.error('Your Level 1 result could not be saved.')
-        })
+          return
+        }
       }
     }
     navigate('/dashboard')
-  }, [completeEmployeeLevel1, completeSessionLevel1, navigate, userId])
+  }, [completeEmployeeLevel1, completeSessionLevel1, navigate, queryClient, userId])
 
   useEffect(() => {
     if (simulationReady) setShowLoader(false)
