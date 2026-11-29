@@ -1,21 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useEmployee } from '@/hooks/useOrgData';
 import { supabase } from '@/lib/supabase';
+import { ATTACK_MODULES } from '@/data/mockData';
 import { Level2Host, type Level2Phase } from './level2Host';
 import { persistLevel2Result, persistLevel2SessionEnd } from './level2Storage';
 import { LEVEL2_BASE_PATH, LEVEL2_FRAME_URL, resolveTrainingRole, type SessionPackLike, type TrainingRole } from './level2Contract';
 
-async function loadRoleTemplate(role: TrainingRole): Promise<SessionPackLike> {
+export async function loadRoleTemplate(role: TrainingRole): Promise<SessionPackLike> {
   const res = await fetch(`${LEVEL2_BASE_PATH}StreamingAssets/Packs/${role}.json`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`The ${role} training pack could not be loaded (HTTP ${res.status}).`);
-  return (await res.json()) as SessionPackLike;
+  const contentType = res.headers.get('content-type') ?? '';
+  if (contentType.includes('text/html')) {
+    throw new Error(`The ${role} training pack could not be loaded (HTTP 404).`);
+  }
+  try {
+    return (await res.json()) as SessionPackLike;
+  } catch {
+    throw new Error(`The ${role} training pack is malformed JSON.`);
+  }
 }
 
 export default function Level2Route() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const userId = useAuthStore((s) => s.userId);
   const userName = useAuthStore((s) => s.userName);
   const { employee, isError } = useEmployee(userId || '');
@@ -42,8 +53,12 @@ export default function Level2Route() {
     return () => { cancelled = true; };
   }, [employee?.orgId]);
 
+  const clearedCount = useMemo(
+    () => ATTACK_MODULES.filter((m) => (employee?.moduleProgress?.[m.id] || 0) > 0).length,
+    [employee?.moduleProgress],
+  );
   const ready = Boolean(userId && employee && orgName);
-  const unlocked = (employee?.level ?? 1) >= 2;
+  const unlocked = (employee?.level ?? 1) >= 2 || employee?.level1Result?.status === 'completed' || clearedCount >= ATTACK_MODULES.length;
 
   // The host listener is registered in this effect, which runs before the iframe below is rendered.
   const [hostReady, setHostReady] = useState(false);
@@ -63,12 +78,23 @@ export default function Level2Route() {
       },
       loadTemplate: loadRoleTemplate,
       persistResult: (payload, pack) => persistLevel2Result(userId, payload, pack),
-      persistSessionEnd: (payload, pack) => persistLevel2SessionEnd(userId, payload, pack),
-      onPhase: (p, m) => { setPhase(p); setMessage(m ?? ''); },
+      persistSessionEnd: async (payload, pack) => {
+        await persistLevel2SessionEnd(userId, payload, pack);
+        void queryClient.invalidateQueries({ queryKey: ['level2-completed', userId] });
+        void queryClient.invalidateQueries({ queryKey: ['employee', userId] });
+      },
+      onPhase: (p, m) => {
+        setPhase(p);
+        setMessage(m ?? '');
+        if (p === 'playing') frameRef.current?.focus();
+      },
     });
     setHostReady(true);
-    return () => { host.dispose(); setHostReady(false); };
-  }, [ready, unlocked, userId, empName, empEmail, orgName, role, userName, attempt]);
+    if (attempt > 0 && frameRef.current?.contentWindow) {
+      frameRef.current.contentWindow.postMessage({ type: 'cybersim:retry', payload: null }, window.location.origin);
+    }
+    return () => { host.dispose(); };
+  }, [ready, unlocked, userId, empName, empEmail, orgName, role, userName, attempt, queryClient]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const focusFrame = useCallback(() => frameRef.current?.focus(), []);
@@ -77,10 +103,9 @@ export default function Level2Route() {
   if (employee && !unlocked) return <Navigate to="/dashboard" replace />;
 
   return (
-    <div className="fixed inset-0 bg-[#050810]">
+    <div className="fixed inset-0 bg-[#050810]" onMouseDown={focusFrame}>
       {hostReady && (
         <iframe
-          key={attempt}
           ref={frameRef}
           src={LEVEL2_FRAME_URL}
           title="CyberSim Level 2"

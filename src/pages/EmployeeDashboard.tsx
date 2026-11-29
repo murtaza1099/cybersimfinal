@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Zap, Shield, Target, Award, Lock, ChevronRight, Activity } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { TopNav } from '@/components/layout/TopNav';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { NeonButton } from '@/components/ui/NeonButton';
@@ -12,6 +13,7 @@ import { DashboardGlobe } from '@/components/three/DashboardGlobe';
 import { ATTACK_MODULES, BADGES } from '@/data/mockData';
 import { useAuthStore } from '@/store/authStore';
 import { useEmployee } from '@/hooks/useOrgData';
+import { hasCompletedLevel2Shift } from './Level2/level2Storage';
 
 function Corners({ color = 'border-cyan/40' }: { color?: string }) {
   return <>
@@ -32,6 +34,7 @@ export default function EmployeeDashboard() {
   const moduleProgress = emp?.moduleProgress || {};
   const xp = emp?.xp || 0;
   const badges = emp?.badges || [];
+  const totalModules = ATTACK_MODULES.length;
   // "Cleared" is derived from the logged-in employee's REAL module_progress:
   // a module counts only if its score > 0. A first-time employee has none,
   // so XP / badges / cleared all read 0 — no placeholder numbers.
@@ -41,9 +44,22 @@ export default function EmployeeDashboard() {
     const scores = Object.values(moduleProgress).filter((v): v is number => typeof v === 'number' && v > 0);
     return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   })();
-  const progressPct = Math.round((clearedCount / 7) * 100);
-  // Level 1 completion (profiles.level is set to 2 by completeLevel1 on status "completed") is the single unlock rule.
-  const level2Unlocked = (emp?.level ?? 1) >= 2;
+  const progressPct = Math.round((clearedCount / totalModules) * 100);
+  // Level 1 completion (profiles.level >= 2, level1Result status "completed", or all Level 1 modules cleared) unlocks Level 2.
+  const level2Unlocked = (emp?.level ?? 1) >= 2 || emp?.level1Result?.status === 'completed' || clearedCount >= totalModules;
+  const { data: level2Completed = false } = useQuery({
+    queryKey: ['level2-completed', userId],
+    queryFn: () => hasCompletedLevel2Shift(userId || ''),
+    enabled: Boolean(userId && level2Unlocked),
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+
+  const activityItems = [
+    ...(level2Completed ? [{ color: 'bg-green', time: 'Completed', text: 'Completed Level 2 — Advanced Threats shift' }] : []),
+    ...(level2Unlocked ? [{ color: 'bg-amber', time: 'Unlocked', text: 'Completed Level 1 — Level 2 workplace shift unlocked' }] : []),
+    { color: 'bg-cyan', time: 'Now', text: 'Logged in — Welcome back, Agent' },
+  ];
 
   return (
     <div className="min-h-screen">
@@ -76,7 +92,7 @@ export default function EmployeeDashboard() {
               <div className="mt-4">
                 <div className="flex justify-between items-center mb-1.5">
                   <span className="font-display text-[10px] tracking-wider text-text-muted">PROGRESS</span>
-                  <span className="font-mono text-xs text-cyan">{clearedCount}/7</span>
+                  <span className="font-mono text-xs text-cyan">{clearedCount}/{totalModules}</span>
                 </div>
                 <div className="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
                   <motion.div className="h-full bg-gradient-to-r from-cyan to-green rounded-full"
@@ -85,7 +101,7 @@ export default function EmployeeDashboard() {
                 </div>
                 <div className="flex justify-between mt-1">
                   <span className="font-mono text-[10px] text-text-muted">{progressPct}% complete</span>
-                  <span className="font-mono text-[10px] text-text-muted">{7 - clearedCount} remaining</span>
+                  <span className="font-mono text-[10px] text-text-muted">{totalModules - clearedCount} remaining</span>
                 </div>
               </div>
 
@@ -132,12 +148,15 @@ export default function EmployeeDashboard() {
 
       {/* Training Progression */}
       <section className="px-10 py-6">
-        <SectionHeader title="TRAINING PROGRESSION" sub={level2Unlocked ? 'Level 2 is unlocked' : 'Level 2 unlocks when you complete Level 1'} />
+        <SectionHeader
+          title="TRAINING PROGRESSION"
+          sub={level2Completed ? 'Level 2 shift completed' : level2Unlocked ? 'Level 2 is unlocked' : 'Level 2 unlocks when you complete Level 1'}
+        />
         <div className="grid grid-cols-3 gap-5">
-          <LevelCard level={1} title="Security Fundamentals" difficulty={1} unlocked
-            description="Navigate TechCorp HQ. Respond to 8 real cybersecurity threats. Clear visual cues guide your choices."
+          <LevelCard level={1} title="Security Fundamentals" difficulty={1} unlocked completed={level2Unlocked}
+            description={`Navigate TechCorp HQ. Respond to ${totalModules} real cybersecurity threats. Clear visual cues guide your choices.`}
             onStart={() => navigate('/simulation/level-1')} />
-          <LevelCard level={2} title="Advanced Threats" difficulty={2} unlocked={level2Unlocked} accentColor="amber" onStart={() => navigate('/simulation/level-2')}
+          <LevelCard level={2} title="Advanced Threats" difficulty={2} unlocked={level2Unlocked} completed={level2Completed} accentColor="amber" onStart={() => navigate('/simulation/level-2')}
             description="Same office. Smarter attackers. Subtler cues. You'll need to think before you act." />
           <LevelCard level={3} title="Expert Scenarios" difficulty={3} unlocked={false} accentColor="purple"
             description="Multi-step chained attacks. Phishing triggers vishing follow-up. No obvious red flags." />
@@ -162,7 +181,7 @@ export default function EmployeeDashboard() {
           <GlassCard>
             <SectionHeader title="RECENT ACTIVITY" compact />
             <div className="space-y-4 relative before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-border">
-              {[{ color: 'bg-cyan', time: 'Now', text: 'Logged in — Welcome back, Agent' }].map((item, i) => (
+              {activityItems.map((item, i) => (
                 <motion.div key={i} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 + i * 0.15 }} className="flex items-start gap-3 pl-1">
                   <div className={`w-3.5 h-3.5 rounded-full ${item.color} mt-0.5 shrink-0 ${i === 0 ? 'animate-pulse' : ''}`} />
@@ -233,8 +252,8 @@ function ProfileGroup({ label, color, colorDim, modules, emptyText }: {
   );
 }
 
-function LevelCard({ level, title, difficulty, unlocked, accentColor = 'cyan', description, onStart }: {
-  level: number; title: string; difficulty: number; unlocked: boolean;
+function LevelCard({ level, title, difficulty, unlocked, completed = false, accentColor = 'cyan', description, onStart }: {
+  level: number; title: string; difficulty: number; unlocked: boolean; completed?: boolean;
   accentColor?: string; description: string; onStart?: () => void;
 }) {
   const colors: Record<string, { border: string; text: string; bg: string }> = {
@@ -251,7 +270,14 @@ function LevelCard({ level, title, difficulty, unlocked, accentColor = 'cyan', d
           <Lock className="w-9 h-9 text-text-muted" />
         </div>
       )}
-      <div className={`font-display font-black text-3xl ${c.text}`}>LEVEL 0{level}</div>
+      <div className="flex items-center justify-between">
+        <div className={`font-display font-black text-3xl ${c.text}`}>LEVEL 0{level}</div>
+        {completed && (
+          <span className="rounded border border-green/40 bg-green/10 px-2 py-0.5 font-mono text-[10px] text-green">
+            COMPLETED ✓
+          </span>
+        )}
+      </div>
       <div className="flex gap-1 mt-2 mb-3">
         {[1, 2, 3].map(d => (
           <span key={d} className={`w-2 h-2 rounded-full ${d <= difficulty ? c.bg : 'bg-elevated'}`} />

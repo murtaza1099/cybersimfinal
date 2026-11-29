@@ -188,4 +188,20 @@ describe('Level2Host conversation', () => {
     await t.send('cybersim:ready', {});
     expect(t.posted).toHaveLength(0);
   });
+
+  it('recovers on retry by generating a fresh sessionId when ready repeats', async () => {
+    let n = 0;
+    const t = setup({ newSessionId: () => `sess-${++n}` });
+    await t.send('cybersim:ready', {});
+    t.timers[0].fn(); // timeout
+    expect(t.phases.at(-1)![0]).toBe('error');
+
+    const pack1 = t.posted[0].payload as SessionPackLike;
+    await t.send('cybersim:ready', { retryAttempt: 1 });
+    const pack2 = t.posted.at(-1)!.payload as SessionPackLike;
+    expect(pack2.sessionId).not.toBe(pack1.sessionId);
+    await t.send('cybersim:pack-ack', { sessionId: pack2.sessionId, saveKey: pack2.saveKey, accepted: true, scenarioCount: 2, rejectedIds: [] });
+    expect(t.phases.at(-1)![0]).toBe('playing');
+  });
 });
+

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <link rel="icon" href="data:,">
     <title>CyberSim Level 2</title>
     <style>
       * {
@@ -130,6 +131,7 @@
       const loader = document.querySelector("#cybersim-loader");
       const progressBar = document.querySelector("#progress-bar");
       const progressText = document.querySelector("#progress-text");
+      canvas.addEventListener("pointerdown", () => canvas.focus());
 
       // ---- CyberSim host bridge (contract v1) ----
       const embedded = window.parent !== window;
@@ -182,6 +184,12 @@
 
       window.CyberSimHost = {
         speak, cancelSpeech, speechAvailable,
+        send(method, arg) {
+          if (unityInstance) {
+            if (arg === undefined) unityInstance.SendMessage("CyberSim Runtime", method);
+            else unityInstance.SendMessage("CyberSim Runtime", method, arg);
+          }
+        },
         fromUnity(type, json) {
           let payload = null;
           try { payload = JSON.parse(json); } catch (e) { payload = { raw: json }; }
@@ -200,6 +208,13 @@
       window.addEventListener("message", (e) => {
         if (!embedded || e.origin !== window.location.origin || e.source !== window.parent) return;
         if (!e.data || typeof e.data.type !== "string" || e.data.type.indexOf("cybersim:") !== 0) return;
+        if (e.data.type === "cybersim:retry") {
+          if (unityInstance) {
+            unityInstance.SendMessage("CyberSim Runtime", "OnPackWaitElapsed");
+            unityInstance.SendMessage("CyberSim Runtime", "Retry");
+          }
+          return;
+        }
         deliver(e.data.type, e.data.payload);
       });
       // ---- end bridge ----
@@ -215,6 +230,7 @@
         productName: "CyberSim",
         productVersion: "1.2.0",
         matchWebGLToCanvasSize: true,
+        autoSyncPersistentDataPath: true,
       };
 
       const script = document.createElement("script");
