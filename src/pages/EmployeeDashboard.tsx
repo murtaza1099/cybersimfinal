@@ -42,6 +42,8 @@ export default function EmployeeDashboard() {
     return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   })();
   const progressPct = Math.round((clearedCount / 7) * 100);
+  // Level 1 completion (profiles.level is set to 2 by completeLevel1 on status "completed") is the single unlock rule.
+  const level2Unlocked = (emp?.level ?? 1) >= 2;
 
   return (
     <div className="min-h-screen">
@@ -130,12 +132,12 @@ export default function EmployeeDashboard() {
 
       {/* Training Progression */}
       <section className="px-10 py-6">
-        <SectionHeader title="TRAINING PROGRESSION" sub="Level 2 unlocks after clearing all 7 attacks" />
+        <SectionHeader title="TRAINING PROGRESSION" sub={level2Unlocked ? 'Level 2 is unlocked' : 'Level 2 unlocks when you complete Level 1'} />
         <div className="grid grid-cols-3 gap-5">
           <LevelCard level={1} title="Security Fundamentals" difficulty={1} unlocked
             description="Navigate TechCorp HQ. Respond to 8 real cybersecurity threats. Clear visual cues guide your choices."
             onStart={() => navigate('/simulation/level-1')} />
-          <LevelCard level={2} title="Advanced Threats" difficulty={2} unlocked={false} accentColor="amber"
+          <LevelCard level={2} title="Advanced Threats" difficulty={2} unlocked={level2Unlocked} accentColor="amber" onStart={() => navigate('/simulation/level-2')}
             description="Same office. Smarter attackers. Subtler cues. You'll need to think before you act." />
           <LevelCard level={3} title="Expert Scenarios" difficulty={3} unlocked={false} accentColor="purple"
             description="Multi-step chained attacks. Phishing triggers vishing follow-up. No obvious red flags." />

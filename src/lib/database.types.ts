@@ -177,6 +177,115 @@ export type Database = {
           },
         ]
       }
+      level2_results: {
+        Row: {
+          client_attempt_id: string
+          completed_at: string
+          correct: boolean | null
+          family_id: string | null
+          grade: string | null
+          id: string
+          is_attack: boolean
+          payload: Json
+          role_key: string
+          save_key: string
+          scenario_id: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          client_attempt_id: string
+          completed_at?: string
+          correct?: boolean | null
+          family_id?: string | null
+          grade?: string | null
+          id?: string
+          is_attack?: boolean
+          payload?: Json
+          role_key: string
+          save_key: string
+          scenario_id: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          client_attempt_id?: string
+          completed_at?: string
+          correct?: boolean | null
+          family_id?: string | null
+          grade?: string | null
+          id?: string
+          is_attack?: boolean
+          payload?: Json
+          role_key?: string
+          save_key?: string
+          scenario_id?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "level2_results_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      level2_sessions: {
+        Row: {
+          duration_seconds: number
+          ended_at: string
+          id: string
+          payload: Json
+          played: number
+          reason: string | null
+          role_key: string
+          safe: number
+          save_key: string
+          session_end_id: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          duration_seconds?: number
+          ended_at?: string
+          id?: string
+          payload?: Json
+          played?: number
+          reason?: string | null
+          role_key: string
+          safe?: number
+          save_key: string
+          session_end_id: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          duration_seconds?: number
+          ended_at?: string
+          id?: string
+          payload?: Json
+          played?: number
+          reason?: string | null
+          role_key?: string
+          safe?: number
+          save_key?: string
+          session_end_id?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "level2_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       module_progress: {
         Row: {
           completed_at: string | null
