@@ -98,16 +98,13 @@ export default function Level1Route() {
     useGameStore.getState().ensureOwner(userId)
   }, [userId])
 
-  const handleExit = useCallback(async (result?: Level1ExitResult) => {
+  const handleExit = useCallback(async (result?: Level1ExitResult, destination: 'dashboard' | 'level-2' = 'dashboard'): Promise<boolean> => {
+    if (destination === 'level-2' && (!userId || result?.status !== 'completed')) {
+      toast.error('Finish Level 1 and sign in before continuing to Level 2.')
+      return false
+    }
     if (result && result.status !== 'in-progress') {
       const completedResult = { ...result, completedAt: new Date().toISOString() }
-      completeSessionLevel1(completedResult)
-      recordLevelComplete({
-        status: result.status,
-        score: result.score,
-        completedAttacks: result.completedAttacks,
-        failedAttacks: result.failedAttacks,
-      })
       if (userId) {
         try {
           await completeEmployeeLevel1(userId, completedResult)
@@ -115,11 +112,19 @@ export default function Level1Route() {
         } catch (err) {
           console.error('Failed to save Level 1 result', err)
           toast.error('Your Level 1 result could not be saved.')
-          return
+          return false
         }
       }
+      completeSessionLevel1(completedResult)
+      recordLevelComplete({
+        status: result.status,
+        score: result.score,
+        completedAttacks: result.completedAttacks,
+        failedAttacks: result.failedAttacks,
+      })
     }
-    navigate('/dashboard')
+    navigate(destination === 'level-2' ? '/simulation/level-2' : '/dashboard')
+    return true
   }, [completeEmployeeLevel1, completeSessionLevel1, navigate, queryClient, userId])
 
   useEffect(() => {

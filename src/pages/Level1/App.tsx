@@ -42,7 +42,7 @@ export type Level1ExitResult = {
 }
 
 type Level1SimulationProps = {
-  onExit?: (result?: Level1ExitResult) => void
+  onExit?: (result?: Level1ExitResult, destination?: 'dashboard' | 'level-2') => Promise<boolean> | void
   onSceneReady?: () => void
 }
 

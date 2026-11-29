@@ -2,7 +2,7 @@ import { useState, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { Eye, EyeOff, ShieldX, Shield, Trophy, BarChart2, Activity } from 'lucide-react';
+import { Eye, EyeOff, ShieldX, Activity } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { NeonButton } from '@/components/ui/NeonButton';
 import { LoginShield } from '@/components/three/LoginShield';
@@ -78,37 +78,6 @@ export default function LoginPage() {
           </motion.h1>
           <TypewriterText text="Train. Detect. Defend." />
 
-          <motion.div className="flex gap-3 mt-6 justify-center flex-wrap"
-            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.5 }}>
-            {[
-              { icon: Shield,    label: '7 Attack Modules' },
-              { icon: Trophy,    label: '3 Difficulty Levels' },
-              { icon: BarChart2, label: 'Real-time Analytics' },
-            ].map(({ icon: Icon, label }, i) => (
-              <motion.span key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.9 + i * 0.12 }}
-                className="relative glass-card px-3 py-1.5 text-xs text-text-secondary flex items-center gap-1.5">
-                <Corners color="border-cyan/20" />
-                <Icon className="w-3 h-3 text-cyan shrink-0" />
-                {label}
-              </motion.span>
-            ))}
-          </motion.div>
-
-          {/* System status row */}
-          <motion.div className="flex items-center justify-center gap-6 mt-8"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4 }}>
-            {[
-              { label: 'UPTIME',          val: '99.9%' },
-              { label: 'THREATS BLOCKED', val: '1,247' },
-              { label: 'AGENTS ONLINE',   val: '38'    },
-            ].map(({ label, val }) => (
-              <div key={label} className="text-center">
-                <div className="font-display font-black text-base text-cyan">{val}</div>
-                <div className="font-display text-[9px] tracking-[0.15em] text-text-muted mt-0.5">{label}</div>
-              </div>
-            ))}
-          </motion.div>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { useCameraStore } from '../stores/cameraStore'
+import { useState } from 'react'
 import { useGameStore }   from '../stores/gameStore'
 import { ATTACK_POINTS }  from '../config/attacks'
 import type { Level1ExitResult } from '../App'
@@ -15,7 +15,7 @@ function getRating(score: number): { label: string; color: string } {
 const mono: React.CSSProperties = { fontFamily: "'JetBrains Mono',monospace" }
 
 type CompletionScreenProps = {
-  onExit?: (result?: Level1ExitResult) => void
+  onExit?: (result?: Level1ExitResult, destination?: 'dashboard' | 'level-2') => Promise<boolean> | void
 }
 
 export default function CompletionScreen({ onExit }: CompletionScreenProps) {
@@ -23,25 +23,32 @@ export default function CompletionScreen({ onExit }: CompletionScreenProps) {
   const attempts  = useGameStore(s => s.attempts)
   const completed = useGameStore(s => s.completedPoints.length)
   const failed    = useGameStore(s => s.failedPoints.length)
-  const resetGame = useGameStore(s => s.resetGame)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(false)
   const rating    = getRating(score)
 
   const struggled  = ATTACK_POINTS.filter(a => (attempts[a.id] ?? 0) > 0)
   const firstTries = ATTACK_POINTS.filter(a => (attempts[a.id] ?? 0) === 0)
 
-  const handleReplay = () => {
-    resetGame()
-    useCameraStore.getState().restoreInitial()
-  }
+  const result = (): Level1ExitResult => ({
+    score,
+    status: 'completed',
+    completedAttacks: completed,
+    failedAttacks: failed,
+    pcSubAttackResults: useGameStore.getState().pcSubAttackResults,
+  })
 
-  const handleBackToDashboard = () => {
-    onExit?.({
-      score,
-      status: 'completed',
-      completedAttacks: completed,
-      failedAttacks: failed,
-      pcSubAttackResults: useGameStore.getState().pcSubAttackResults,
-    })
+  const handleContinue = async () => {
+    if (saving) return
+    setSaving(true)
+    setSaveError(false)
+    try {
+      if (await onExit?.(result(), 'level-2') === false) setSaveError(true)
+    } catch {
+      setSaveError(true)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -120,16 +127,19 @@ export default function CompletionScreen({ onExit }: CompletionScreenProps) {
       </div>
 
       {/* Buttons */}
+      {saveError && <div role="alert" style={{ ...mono, color: '#ff6688', marginBottom: 12, textAlign: 'center' }}>
+        Your Level 1 result could not be saved. Please try again.
+      </div>}
       <div style={{ display: 'flex', gap: 14, width: '100%', maxWidth: 560 }}>
-        <button onClick={handleReplay} style={{
+        <button onClick={handleContinue} disabled={saving} style={{
           flex: 1, padding: '13px 0', borderRadius: 8, cursor: 'pointer',
           background: '#00f0ff', border: 'none',
           fontFamily: "'Orbitron',sans-serif", fontSize: 11, color: '#050810',
           fontWeight: 700, letterSpacing: '0.1em',
         }}>
-          [ REPLAY LEVEL 1 ]
+          {saving ? '[ SAVING RESULT... ]' : '[ CONTINUE TO LEVEL 2 ]'}
         </button>
-        <button onClick={handleBackToDashboard} style={{
+        <button onClick={() => onExit?.(result())} disabled={saving} style={{
           flex: 1, padding: '13px 0', borderRadius: 8,
           background: 'transparent', border: '1px solid #00ff88',
           fontFamily: "'Orbitron',sans-serif", fontSize: 11, color: '#00ff88',
