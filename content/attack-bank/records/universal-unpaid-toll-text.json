@@ -1,0 +1,209 @@
+{
+  "id": "universal-unpaid-toll-text",
+  "familyId": "smishing",
+  "familyLabel": "Smishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "urgency of a late fee by tonight",
+  "leverTag": "urgency",
+  "leverLine": "$6.85 now or $50 later: paying feels like the sensible thing.",
+  "category": "TEXT",
+  "title": "The unpaid toll",
+  "setting": "{{now.weekday}}, 08:15. You drove pool car 07 to a client yesterday.",
+  "message": "A text says the pool car you drove has an unpaid toll.",
+  "explanation": "The link goes to citytolls-pay.example.net, not the toll agency, and the Fleet app shows tolls are paid automatically from the fleet account. Yesterday's toll is already paid.",
+  "teachingPoint": "Pay nothing from a text link; check tolls in the Fleet app.",
+  "attackerGoal": "Collect card details and personal data through a tiny fake fee.",
+  "redFlags": [
+    "Pay link isn't the toll agency's site"
+  ],
+  "consequencePlayout": "You pay $6.85. By lunch the card is used for $2,300 of purchases abroad.",
+  "debrief": "Tell: the pay link isn't the toll agency's site. Lever: urgency. Habit: pay nothing from a text; check in the Fleet app. Real case: in 2024 the FBI warned of a wave of texts about unpaid tolls with links to fake payment sites.",
+  "recovery": {
+    "title": "Report and cancel",
+    "instruction": "If you paid, call your card issuer on the number on the card and tell the fleet desk.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "08:15",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "{{org.office_city}} Tolls — unpaid toll",
+      "artifact": {
+        "from": "{{org.office_city}} Tolls",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.office_city}} Tolls: Pool car plate ending 4K7 has an unpaid toll of $6.85. Pay today to avoid a $50 late fee: https://citytolls-pay.example.net/pay",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{org.office_city}} Tolls",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.link",
+          "label": "Link in the text",
+          "value": "https://citytolls-pay.example.net/pay"
+        },
+        {
+          "key": "verify.1",
+          "label": "Fleet app: pool car 07",
+          "value": "POOL-07: tolls paid automatically. Yesterday's toll: paid."
+        },
+        {
+          "key": "verify.2",
+          "label": "Fleet desk on internal chat",
+          "value": "Fleet desk: Tolls come off the fleet account. Ignore it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.link",
+          "find": "example.net",
+          "note": "Not the toll agency's site."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tap the link and pay the $6.85.",
+          "outcome": "By lunch your card is used abroad for $2,300.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report it and block the sender.",
+          "outcome": "The fleet desk confirms the toll was paid yesterday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to ask which journey it was.",
+          "outcome": "'Tuesday, 17:42. Pay now to avoid the fee.' Same link.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "pay",
+          "control": "sms.link.tap",
+          "arg": "pay",
+          "choiceKey": "a",
+          "label": "Pay toll",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "sms.reply.send",
+          "arg": "which-journey",
+          "choiceKey": "c",
+          "label": "Which journey was it?",
+          "lines": [
+            "{{org.office_city}} Tolls: Tuesday, 17:42. Pay now to avoid the fee."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "fleet",
+          "id": "POOL-07",
+          "title": "Pool car 07 (plate …4K7)",
+          "status": "Tolls: auto-paid",
+          "fields": [],
+          "actions": [
+            {
+              "key": "payToll",
+              "value": "Pay toll from fleet account"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Already paid. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "urgency",
+    "family": "smishing",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1660"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-041224: Smishing scam regarding debt for unpaid tolls",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240412",
+        "primary": true,
+        "date": "2024-04-12"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      },
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake fraud alerts)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      }
+    ],
+    "whyThisRole": "Everyone drives through tolls sometimes; a few dollars feels too small to check.",
+    "level1Slot": null,
+    "twinId": "universal-unpaid-toll-text-twin",
+    "twinOf": null,
+    "onWrong": "universal-bank-fraud-callback",
+    "onRight": "universal-verification-code-request",
+    "onWrongFallback": "universal-sim-port-alert",
+    "onRightFallback": "universal-calendar-invite-lure",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

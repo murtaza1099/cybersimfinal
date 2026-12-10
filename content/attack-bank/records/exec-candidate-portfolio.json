@@ -1,0 +1,235 @@
+{
+  "id": "exec-candidate-portfolio",
+  "familyId": "malicious_file",
+  "familyLabel": "Malicious attachments",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "helpfulness toward a search partner and a candidate",
+  "leverTag": "helpfulness",
+  "leverLine": "Helping a recruiter you know move a strong candidate along feels like good leadership.",
+  "category": "CANDIDATE PORTFOLIO",
+  "title": "The portfolio before the panel",
+  "setting": "{{now.weekday}}, 09:55. The CFO panel is this afternoon.",
+  "message": "The search firm sends an encrypted portfolio for a CFO candidate.",
+  "explanation": "Inside the zip, 'Alvarez_portfolio.pdf' is a shortcut that starts PowerShell. The password is there to stop mail scanning. The hiring system has no portfolio, and HR says Priya's mailbox has been sending files all morning.",
+  "teachingPoint": "Check what a file really is before opening it, and take candidate papers from the hiring system.",
+  "attackerGoal": "Run an infostealer on an executive's PC.",
+  "redFlags": [
+    "A 'PDF' that is really a shortcut",
+    "An encrypted zip with the password in the email"
+  ],
+  "consequencePlayout": "Nothing seems to open. Behind it, your saved browser sessions are copied out.",
+  "debrief": "Tell: the 'PDF' is a shortcut that runs PowerShell, sent as a passworded zip. Lever: helpfulness. Habit: check file properties; take candidate papers from the hiring system. Real case: in 2025 DomainTools traced FIN6 fake applicants sending zipped shortcuts that installed More_eggs.",
+  "recovery": {
+    "title": "Isolate and report",
+    "instruction": "If you opened it, leave the PC on, unplug the network and call the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Priya Lund — Jamie Alvarez: portfolio before the panel",
+      "artifact": {
+        "from": "Priya Lund",
+        "replyTo": "",
+        "subject": "Jamie Alvarez: portfolio before the panel",
+        "body": "Hi {{player.first_name}},\n\nAhead of this afternoon's panel, here is Jamie Alvarez's portfolio: the turnaround plan and two board papers she wrote. The file is encrypted as it holds her current employer's figures; the password is 2291.\n\nGrateful if you could look before the panel and tell me if she should go through.\n\nBest,\nPriya Lund\nHarborstone Advisory",
+        "finePrint": "",
+        "attachment": "Alvarez_portfolio.zip",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "priya.lund@harborstone.example.com"
+        },
+        {
+          "key": "file.type",
+          "label": "Inside the zip (properties)",
+          "value": "Shortcut (.lnk), 3 KB · Target: powershell.exe -w hidden -enc …"
+        },
+        {
+          "key": "verify.1",
+          "label": "Hiring system, CAND-4471",
+          "value": "CAND-4471: no portfolio on file."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.hr_partner.first_name}} (HR)",
+          "value": "{{people.hr_partner.first_name}}: Nothing from Priya in the system. Her mailbox sent three of us files today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Shortcut",
+          "note": "Not a PDF: a shortcut that runs PowerShell."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the file and the email to IT.",
+          "outcome": "IT finds a shortcut that runs PowerShell. Priya's mailbox was taken over.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Unzip it with the password and open the PDF.",
+          "outcome": "Nothing opens. Behind it, your saved browser sessions are copied out.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Forward it to HR and ask them to check it.",
+          "outcome": "{{people.hr_partner.first_name}} opens it to check. Now two PCs are calling out.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Alvarez_portfolio.pdf.lnk",
+          "choiceKey": "b",
+          "label": "Open PDF",
+          "lines": []
+        },
+        {
+          "id": "forward",
+          "control": "mail.forward.send",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Forward to HR",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "Alvarez_portfolio.zip",
+          "choiceKey": "a",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Alvarez_portfolio.pdf.lnk",
+          "size": "3 KB",
+          "folder": "Alvarez_portfolio.zip/",
+          "kind": "shortcut"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "candidates",
+          "id": "CAND-4471",
+          "title": "Jamie Alvarez · CFO shortlist",
+          "status": "Panel today",
+          "fields": [
+            {
+              "key": "portfolio on file",
+              "value": "None"
+            }
+          ],
+          "actions": [
+            {
+              "key": "shortlist",
+              "value": "Shortlist"
+            },
+            {
+              "key": "addNote",
+              "value": "Add panel note"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's a shortcut that runs code. Don't open it; we've got it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "helpfulness",
+    "family": "malicious_file",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1566.001",
+      "T1204.002"
+    ],
+    "references": [
+      {
+        "label": "DomainTools: Skeleton Spider's trusted cloud malware delivery (FIN6, fake job seekers, More_eggs)",
+        "url": "https://dti.domaintools.com/research/skeleton-spider-trusted-cloud-malware-delivery",
+        "primary": true,
+        "date": "2025-06-10"
+      },
+      {
+        "label": "Proofpoint: Security brief, TA4557 targets recruiters directly via email (More_Eggs)",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-ta4557-targets-recruiters-directly-email",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives sit on hiring panels and get files from search firms, and their PCs hold the most valuable sessions.",
+    "level1Slot": "A4",
+    "twinId": "exec-candidate-portfolio-twin",
+    "twinOf": null,
+    "onWrong": "exec-admin-pc-alert",
+    "onRight": "exec-acquisition-escrow-call",
+    "onWrongFallback": "exec-device-code-resync",
+    "onRightFallback": "exec-crm-connector-consent",
+    "importedFrom": "exec-09-encrypted-candidate-portfolio",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

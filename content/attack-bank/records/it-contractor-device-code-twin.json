@@ -1,0 +1,220 @@
+{
+  "id": "it-contractor-device-code-twin",
+  "familyId": "device_code",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The one-time approval",
+  "setting": "{{now.weekday}}, 13:05. You're working the integration queue.",
+  "message": "A contractor asks you to approve his sync agent with a sign-in code.",
+  "explanation": "The profile is noah.price@{{org.domain}}, an onboarded contractor, REQ-6620 is assigned to you, and the code is on the sync console you started at 13:02. Enter it and complete the request.",
+  "teachingPoint": "Enter a code only when it's on a screen you set up.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The sync agent connects and the HR migration runs tonight.",
+  "debrief": "Real: an internal profile, your own request, and the code on your console. Habit: only enter codes from a screen you set up, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported Noah, tell security it was the migration.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:05",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Noah Price: quick approval for the sync agent?",
+      "artifact": {
+        "from": "Noah Price",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, Noah from the HR system migration. The sync agent needs an admin to approve it once. Could you go to login.{{org.domain}}/device and enter the code your sync console shows? Takes a second.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "noah.price@{{org.domain}} · {{org.name}} (contractor)"
+        },
+        {
+          "key": "code.origin",
+          "label": "Where the code came from",
+          "value": "On the sync console you started at 13:02: K7PD-2QMX."
+        },
+        {
+          "key": "verify.1",
+          "label": "Request REQ-6620",
+          "value": "REQ-6620: assigned to you, approve sync agent today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the HR migration lead",
+          "value": "Migration lead: Yes, Noah's ours. Go ahead."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "An internal contractor account."
+        },
+        {
+          "field": "code.origin",
+          "find": "console",
+          "note": "The code is on a screen you set up."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Enter the code and complete REQ-6620.",
+          "outcome": "The sync agent connects; the migration runs tonight.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the chat and block the account.",
+          "outcome": "Noah is cut off; the migration slips a week.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "enter",
+          "control": "browser.submit",
+          "arg": "device-code",
+          "choiceKey": "a",
+          "label": "Enter code",
+          "lines": []
+        },
+        {
+          "id": "complete",
+          "control": "work.action",
+          "arg": "REQ-6620.complete",
+          "choiceKey": "a",
+          "label": "Mark complete",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report this chat",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block this chat",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "device-code",
+        "title": "Enter code",
+        "url": "https://login.{{org.domain}}/device",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Next",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-6620",
+          "title": "HR migration: sync agent approval",
+          "status": "Assigned to you",
+          "fields": [],
+          "actions": [
+            {
+              "key": "complete",
+              "value": "Mark complete"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the migration. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "device_code",
+    "channels": [
+      "pc.chat",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/",
+        "primary": true,
+        "date": "2025-02-13"
+      },
+      {
+        "label": "H-ISAC TLP White threat bulletin: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.aha.org/h-isac-white-reports/2025-02-14-h-isac-tlp-white-threat-bulletin-storm-2372-conducts-device-code-phishing-campaign",
+        "primary": false,
+        "date": "2025-02-14"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Contractors really need admin approvals; the code must come from your own console.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "it-contractor-device-code",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "it-04-teams-device-code",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.submit device-code (the code is on the console the player started)",
+      "Twin body differs in the code line only: the code in the message is the attack's evidence.",
+      "Report + block is overcautious by decision (report and block)."
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

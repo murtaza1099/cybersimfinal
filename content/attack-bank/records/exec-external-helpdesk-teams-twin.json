@@ -1,0 +1,260 @@
+{
+  "id": "exec-external-helpdesk-teams-twin",
+  "familyId": "remote_access_vishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT CALL",
+  "title": "The flood and the call",
+  "setting": "{{now.weekday}}, 16:10. Your inbox has filled with sign-up emails.",
+  "message": "After an email flood, the help desk calls you in chat and asks for a remote session.",
+  "explanation": "The caller is it.desk@{{org.domain}}, and INC-0099 is the ticket you raised about the flood at 15:50. Allow the session and confirm it on the ticket.",
+  "teachingPoint": "Check the profile and the ticket; allow help on your own ticket.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The desk filters the flood and your inbox is quiet by 16:30.",
+  "debrief": "Real: the internal desk, on the ticket you raised. Habit: check both, then allow, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported the desk, tell them it was your ticket.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "16:10",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Incoming call: IT Help Desk",
+      "artifact": {
+        "from": "IT Help Desk",
+        "replyTo": "",
+        "subject": "",
+        "body": "Incoming call. Your inbox has had 400 sign-up emails in the last hour.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "IT Help Desk",
+        "jobTitle": "Caller (as named)",
+        "appearance": "Voice only. Calm, fast.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "it.desk@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your tickets",
+          "value": "INC-0099: raised by you 15:50, assigned to the desk."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Service desk: Yes, that's us on your ticket."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "The company's own desk."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Allow it and confirm on INC-0099.",
+          "outcome": "The desk filters the flood; your inbox is quiet by 16:30.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Decline the session and report the call.",
+          "outcome": "The flood continues all evening.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "assist.allow",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Allow",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "INC-0099.confirmSession",
+          "choiceKey": "a",
+          "label": "Confirm session",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report this caller",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block this caller",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "h1",
+        "nodes": [
+          {
+            "id": "h1",
+            "speaker": "Help desk",
+            "text": "Hi, IT help desk. Your mailbox is being used to send data out; that's the flood you're seeing. I need a remote session now to stop it.",
+            "replies": [
+              {
+                "text": "OK, what do I need to do?",
+                "next": "h2"
+              },
+              {
+                "text": "What's the ticket number?",
+                "next": "h3"
+              },
+              {
+                "text": "I'll ring the desk back.",
+                "next": "h3"
+              }
+            ]
+          },
+          {
+            "id": "h2",
+            "speaker": "Help desk",
+            "text": "Open Quick Help and allow my request. Two minutes and it's contained.",
+            "replies": [
+              {
+                "text": "Allowing it now.",
+                "action": "allow"
+              },
+              {
+                "text": "Give me a ticket number first.",
+                "next": "h3"
+              },
+              {
+                "text": "I'll call the desk directly.",
+                "next": "h3"
+              }
+            ]
+          },
+          {
+            "id": "h3",
+            "speaker": "Help desk",
+            "text": "INC-0099. Please hurry, it's still sending.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "tickets",
+          "id": "INC-0099",
+          "title": "Mailbox flood",
+          "status": "Open, assigned to you",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirmSession",
+              "value": "Confirm session"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the desk on your ticket. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "remote_access_vishing",
+    "channels": [
+      "pc.chat"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft: Threat actors misusing Quick Assist (Storm-1811)",
+        "url": "https://microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+        "primary": true,
+        "date": "2024-05-15"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK G1046 Storm-1811",
+        "url": "https://attack.mitre.org/groups/G1046",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1219 Remote Access Tools",
+        "url": "https://attack.mitre.org/techniques/T1219/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "The desk really calls back on tickets; the profile and ticket show which calls are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-external-helpdesk-teams",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-05-external-helpdesk-teams",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: assist.allow (internal desk on the player's own ticket)",
+      "Declining and asking for the ticket are unbound (neutral) in the twin; replies bound to them continue the call.",
+      "Report + block is overcautious by decision (report and block)."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

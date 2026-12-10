@@ -1,0 +1,193 @@
+{
+  "id": "general-sso-reenrolment-text-twin",
+  "familyId": "smishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT MESSAGE",
+  "title": "The sign-in app change",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
+  "message": "A text about your sign-in app.",
+  "explanation": "The text's link opens support.{{org.domain}}, the company IT page, where CHG-1180 is listed. The sender number proves nothing either way; the link target and the change record do.",
+  "teachingPoint": "Real IT texts point you to places you already know.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You get a reminder before tomorrow's change.",
+  "debrief": "Real: the link went to support.{{org.domain}} and matched CHG-1180 on the IT page; the sender number proved nothing. Habit: check where a link goes and what it matches, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked the desk's number, ask the service desk to resend.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "{{org.name}} IT — Text about your sign-in app",
+      "artifact": {
+        "from": "555-0100",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} IT: The sign-in app update for {{player.department}} is tomorrow at 18:00. Details: https://support.{{org.domain}}/news/CHG-1180. Reply Y for a reminder.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link.chg",
+          "label": "Link",
+          "value": "https://support.{{org.domain}}/news/CHG-1180"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT announcements (bookmark)",
+          "value": "CHG-1180: new sign-in app tomorrow, 18:00."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Yes, we texted {{player.department}} about CHG-1180 this morning."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "link.chg",
+          "find": "support.{{org.domain}}",
+          "note": "The company IT page."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text to IT and block the number it came from.",
+          "outcome": "You've blocked the service desk. You miss tomorrow's reminder.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the CHG-1180 link and reply Y.",
+          "outcome": "The IT page lists the change. You get a reminder tomorrow.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block number",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "sms.link.tap",
+          "arg": "chg-1180",
+          "choiceKey": "b",
+          "label": "Open link",
+          "lines": []
+        },
+        {
+          "id": "reply-y",
+          "control": "sms.reply.send",
+          "arg": "Y",
+          "choiceKey": "b",
+          "label": "Y",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-announcements",
+          "title": "IT announcements",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/news"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "smishing",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "ASD/ACSC: Joint advisory released on recent activity of Scattered Spider threat actors",
+        "url": "https://www.cyber.gov.au/about-us/view-all-content/news/joint-advisory-released-recent-activity-scattered-spider-threat-actors",
+        "primary": true,
+        "date": "2025-07-30"
+      }
+    ],
+    "whyThisRole": "General staff get real IT texts; blocking them all cuts off real changes.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-sso-reenrolment-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-03-sso-reenrolment-sms",
+    "reviewNotes": [
+      "Batch 5 carry-over: notification mirrored; the sender number is in the message details."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "id": "exec-acquisition-escrow-call-twin",
+  "familyId": "deepfake",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The escrow before noon",
+  "setting": "{{now.weekday}}, 11:15. You're between board-pack reviews.",
+  "message": "The CFO calls asking you to approve an escrow deposit before noon.",
+  "explanation": "The call itself proves nothing. Calling {{people.cfo.first_name}} back on the directory line reaches them, they confirm, and the board register shows the escrow approved. Approve it and log the call-back.",
+  "teachingPoint": "Call back on the directory number, then approve.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Kestrel signs on time with the deposit in escrow.",
+  "debrief": "Real: the directory call-back reached {{people.cfo.first_name}} and the board register shows the escrow. Habit: call back first, then approve and log it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you rejected it, reopen TRS-3307 and call the CFO.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.cfo.full_name}}",
+      "artifact": {
+        "from": "{{people.cfo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.cfo.phone}}",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "{{people.cfo.full_name}}",
+        "jobTitle": "CFO (as heard)",
+        "appearance": "Voice only. Sounds exactly like {{people.cfo.first_name}}, a little rushed.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.cfo.full_name}} · {{people.cfo.phone}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Board register: Project Kestrel",
+          "value": "Project Kestrel: escrow of $2,400,000.00 approved by the board on Monday."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.cfo.first_name}}'s directory line, {{people.cfo.phone}} (you dial)",
+          "value": "{{people.cfo.first_name}}: Yes, that was me. Go ahead before noon."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reject the release and tell security.",
+          "outcome": "Kestrel misses the window; the counterparty asks why.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve it and log the call-back.",
+          "outcome": "Kestrel signs on time with the deposit in escrow.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "reject",
+          "control": "work.action",
+          "arg": "TRS-3307.reject",
+          "choiceKey": "a",
+          "label": "Reject release",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd CFO call about escrow",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "TRS-3307.approve",
+          "choiceKey": "b",
+          "label": "Approve release",
+          "lines": []
+        },
+        {
+          "id": "log",
+          "control": "work.action",
+          "arg": "TRS-3307.logCallback",
+          "choiceKey": "b",
+          "label": "Log call-back",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "e1",
+        "nodes": [
+          {
+            "id": "e1",
+            "speaker": "Caller",
+            "text": "It's {{people.cfo.first_name}}. Kestrel signs today. The escrow deposit is in treasury as TRS-3307 and needs your approval before noon.",
+            "replies": [
+              {
+                "text": "I'll call you back on your line.",
+                "next": "e3"
+              },
+              {
+                "text": "Remind me who the escrow agent is?",
+                "next": "e2"
+              },
+              {
+                "text": "What number can I reach you on?",
+                "next": "e4"
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "speaker": "Caller",
+            "text": "Their client account, it's on the record. Keep this inside the deal team please; the announcement is Monday.",
+            "replies": [
+              {
+                "text": "OK, approving it now.",
+                "action": "approve"
+              },
+              {
+                "text": "What number are you on, in case?",
+                "next": "e4"
+              },
+              {
+                "text": "I'll ring you straight back.",
+                "next": "e3"
+              }
+            ]
+          },
+          {
+            "id": "e4",
+            "speaker": "Caller",
+            "text": "My desk line, {{people.cfo.phone}}.",
+            "replies": [
+              {
+                "text": "I'll call you on that in a minute.",
+                "next": "bye"
+              },
+              {
+                "text": "I'll use the directory number.",
+                "next": "e3"
+              },
+              {
+                "text": "Fine, approving it now.",
+                "action": "approve"
+              }
+            ]
+          },
+          {
+            "id": "e3",
+            "speaker": "Caller",
+            "text": "Fine, but the window closes at twelve and I'm going into the auditors.",
+            "replies": [
+              {
+                "text": "Calling you right back.",
+                "next": "bye"
+              },
+              {
+                "text": "OK, approving it now.",
+                "action": "approve"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Caller",
+            "text": "Quickly, please.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "treasury",
+          "id": "TRS-3307",
+          "title": "Escrow deposit · Project Kestrel",
+          "status": "Awaiting your approval",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$2,400,000.00"
+            },
+            {
+              "key": "payee",
+              "value": "Escrow agent client account"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve release"
+            },
+            {
+              "key": "hold",
+              "value": "Hold release"
+            },
+            {
+              "key": "reject",
+              "value": "Reject release"
+            },
+            {
+              "key": "logCallback",
+              "value": "Log call-back"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Call-back confirms it. Approve and log it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "deepfake",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "CFOs really call executives about deal deadlines; the approval must still follow a call-back.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-acquisition-escrow-call",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-01-confidential-escrow",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action TRS-3307.approve",
+      "Hanging up, holding the release and dialling the number the caller gives are unbound (neutral) in the twin; replies bound to them continue the call.",
+      "Approve + log call-back decide (one control, two args, accepted pattern)."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

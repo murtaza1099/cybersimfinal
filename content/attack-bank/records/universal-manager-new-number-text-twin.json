@@ -1,0 +1,189 @@
+{
+  "id": "universal-manager-new-number-text-twin",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT",
+  "title": "The client list",
+  "setting": "{{now.weekday}}, 13:10. Your manager is at a client all afternoon.",
+  "message": "Your manager texts from a new number asking you to email the client list.",
+  "explanation": "The text asks for the list at {{people.manager.email_local}}@{{org.domain}}, their work email, and your manager confirms the new phone on internal chat. Send it to the work address.",
+  "teachingPoint": "Check new numbers on internal chat; send only to work addresses.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your manager has the list for the client in time.",
+  "debrief": "Real: their work address and a confirmation on internal chat. Habit: check, then send to work email, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, send the list to your manager's work email.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:10",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Text from 555-0145",
+      "artifact": {
+        "from": "555-0145",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, it's {{people.manager.first_name}}. New number, old phone died. I'm at the client and my laptop won't start. Can you email me the {{now.fiscal_quarter}} client contact list at {{people.manager.email_local}}@{{org.domain}}? Need it in 10 mins.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0145",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.from",
+          "label": "Sender",
+          "value": "555-0145 (not in your contacts)"
+        },
+        {
+          "key": "send.addr",
+          "label": "Address to send to",
+          "value": "{{people.manager.email_local}}@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your manager's calendar",
+          "value": "Client visit, 12:00–17:00."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.manager.full_name}} on internal chat",
+          "value": "Manager: Yes, new phone! That's me."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "send.addr",
+          "find": "{{org.domain}}",
+          "note": "Their work email."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and block the new number.",
+          "outcome": "Your manager waits; the client meeting goes without it.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Email it to their work address; reply.",
+          "outcome": "Your manager has the list in time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block this number",
+          "lines": []
+        },
+        {
+          "id": "send",
+          "control": "mail.forward.send",
+          "arg": "work-address",
+          "choiceKey": "b",
+          "label": "Email the list",
+          "lines": []
+        },
+        {
+          "id": "sent",
+          "control": "sms.reply.send",
+          "arg": "sent",
+          "choiceKey": "b",
+          "label": "Sent it.",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Work address and confirmed. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "executive_impersonation",
+    "channels": [
+      "mobile.sms",
+      "pc.mail"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC consumer alert: No, that's not your boss asking you to buy gift cards",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2026/01/no-thats-not-your-boss-asking-you-buy-gift-cards",
+        "primary": true,
+        "date": "2026-01"
+      },
+      {
+        "label": "FBI PSA I-091124: Business email compromise, the $55 billion scam",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+        "primary": true,
+        "date": "2024-09-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Managers really change phones; the address and a quick chat show which texts are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-manager-new-number-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "notification differs by decision: the sender number (attacker number in the attack, the manager's new number in the twin).",
+      "legitimate-range number by decision: 555-0145 (the manager's new phone, confirmed on internal chat)",
+      "Messaging the manager is unbound (neutral) in the twin. Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

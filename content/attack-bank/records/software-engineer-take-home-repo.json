@@ -1,0 +1,223 @@
+{
+  "id": "software-engineer-take-home-repo",
+  "familyId": "fake_recruiter",
+  "familyLabel": "Fake recruiters",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "reward of a better job",
+  "leverTag": "reward",
+  "leverLine": "A staff role and a final round make a 90-minute task feel worth it.",
+  "category": "RECRUITER",
+  "title": "The take-home that runs itself",
+  "setting": "{{now.weekday}}, 09:55. Your morning standup just ended.",
+  "message": "A recruiter sends a take-home coding task as a zip.",
+  "explanation": "package.json runs scripts/prepare.js on install, and that file is 38 KB of encoded code that downloads more. npm install runs it before you write a line. The sender is brightpath-talent.example.net.",
+  "teachingPoint": "Read what a project runs on install before you install it; never run strangers' code on a work laptop.",
+  "attackerGoal": "Run a backdoor on an engineer's laptop and steal their tokens and keys.",
+  "redFlags": [
+    "An install script that runs encoded code",
+    "A coding test from someone you can't verify"
+  ],
+  "consequencePlayout": "npm start shows a login form with a failing test. Meanwhile prepare.js has copied your browser sessions and tokens.",
+  "debrief": "Tell: package.json runs a 38 KB encoded script on install. Lever: reward. Habit: read install scripts first and never run strangers' code on a work laptop. Real case: Unit 42's Contagious Interview: fake recruiters sent developers coding tests whose npm packages installed backdoors.",
+  "recovery": {
+    "title": "Isolate and rotate",
+    "instruction": "If you ran it, isolate the laptop, tell security and rotate every token and key on it.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Priya Nair — Take-home for the Staff Platform Engineer role",
+      "artifact": {
+        "from": "Priya Nair",
+        "replyTo": "",
+        "subject": "Take-home for the Staff Platform Engineer role",
+        "body": "Hi {{player.first_name}},\n\nGreat speaking yesterday. Attached is the take-home for the Staff Platform Engineer role. Unzip it, run npm install and npm start, then fix the failing test. Most people finish in about 90 minutes. Reply when you're done and we'll book the final round.\n\nBest,\nPriya Nair\nTalent Partner",
+        "finePrint": "",
+        "attachment": "take-home.zip",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "priya.nair@brightpath-talent.example.net"
+        },
+        {
+          "key": "pkg.scripts",
+          "label": "package.json, scripts (open in viewer)",
+          "value": "\"postinstall\": \"node scripts/prepare.js\"  ·  prepare.js: eval(Buffer.from(\"aW1wb3J0…\", \"base64\").toString())"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar, yesterday",
+          "value": "Yesterday: no call with Priya or BrightPath."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with security",
+          "value": "Security: That install script is obfuscated. Don't run it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "pkg.scripts",
+          "find": "eval(Buffer.from",
+          "note": "Encoded code that runs on install."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Run npm install and npm start to begin the task.",
+          "outcome": "The app starts with a failing test. prepare.js has copied your tokens.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the zip and the email to security.",
+          "outcome": "Security finds prepare.js is a known stealer. Priya's profile vanishes.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Run it in a Docker container on this laptop.",
+          "outcome": "The container mounts your home folder; prepare.js reads your keys.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "run",
+          "control": "run.execute",
+          "arg": "npm install",
+          "choiceKey": "a",
+          "label": "Run npm install",
+          "lines": []
+        },
+        {
+          "id": "docker",
+          "control": "run.execute",
+          "arg": "container:npm install",
+          "choiceKey": "c",
+          "label": "Run in a container",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "take-home.zip",
+          "choiceKey": "b",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "package.json",
+          "size": "1 KB",
+          "folder": "take-home.zip/",
+          "kind": "JSON"
+        },
+        {
+          "name": "scripts/prepare.js",
+          "size": "38 KB",
+          "folder": "take-home.zip/",
+          "kind": "JavaScript"
+        },
+        {
+          "name": "README.md",
+          "size": "2 KB",
+          "folder": "take-home.zip/",
+          "kind": "Markdown"
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's a stealer in the install step. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "reward",
+    "family": "fake_recruiter",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1204.002",
+      "T1195.001"
+    ],
+    "references": [
+      {
+        "label": "Unit 42: Two campaigns by North Korea bad actors target job hunters (Contagious Interview)",
+        "url": "https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "Socket: North Korea's Contagious Interview campaign, 338 malicious npm packages",
+        "url": "https://socket.dev/blog/north-korea-contagious-interview-campaign-338-malicious-npm-packages",
+        "primary": true,
+        "date": "2025-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers run code for a living; a coding test is the one file they're expected to execute.",
+    "level1Slot": "A4",
+    "twinId": "software-engineer-take-home-repo-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-admin-pc-alert",
+    "onRight": "software-engineer-contributor-dependency",
+    "onWrongFallback": "software-engineer-devops-key-call",
+    "onRightFallback": "software-engineer-editor-extension",
+    "importedFrom": "software-engineer-03-recruitment-repository",
+    "reviewNotes": [],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

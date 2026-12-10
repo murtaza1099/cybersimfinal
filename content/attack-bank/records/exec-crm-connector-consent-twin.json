@@ -1,0 +1,245 @@
+{
+  "id": "exec-crm-connector-consent-twin",
+  "familyId": "oauth_consent",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "SHARED DASHBOARD",
+  "title": "The connector you allow once",
+  "setting": "{{now.weekday}}, 09:20. You're building Thursday's board pack.",
+  "message": "The CRM says the CFO shared a dashboard and asks you to allow a connector.",
+  "explanation": "The notice comes from crm.{{org.domain}}, the consent screen shows {{org.name}} IT as the verified publisher asking only to read dashboards, and APP-0931 is on IT's approved list. Allow it and open the dashboard.",
+  "teachingPoint": "Read the consent screen; allow a verified, approved app that asks only for what it needs.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The pipeline dashboard drops straight into the board pack.",
+  "debrief": "Real: verified {{org.name}} IT publisher, read-only access, and APP-0931 on the approved list. Habit: read the consent screen, then allow what checks out, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT it was the approved connector so it's unblocked.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Larkspur CRM — {{people.cfo.full_name}} shared 'Board pipeline, {{now.fiscal_quarter}}'",
+      "artifact": {
+        "from": "Larkspur CRM",
+        "replyTo": "",
+        "subject": "{{people.cfo.full_name}} shared 'Board pipeline, {{now.fiscal_quarter}}'",
+        "body": "Hi {{player.first_name}},\n\n{{people.cfo.full_name}} shared the dashboard 'Board pipeline, {{now.fiscal_quarter}}' with you for Thursday's board pack.\n\nThe first time you open it, allow the Board Insights connector so the dashboard can load.\n\n[Open dashboard]\n\nLarkspur CRM",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "notifications@crm.{{org.domain}}"
+        },
+        {
+          "key": "link.dashboard",
+          "label": "Link target",
+          "value": "https://crm.{{org.domain}}/share/board-pipeline"
+        },
+        {
+          "key": "page.publisher",
+          "label": "Consent page: publisher",
+          "value": "{{org.name}} IT (verified)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved apps list (IT)",
+          "value": "APP-0931 Board Insights: approved, read-only, owner {{org.name}} IT."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.cfo.first_name}}",
+          "value": "{{people.cfo.first_name}}: Yes, shared it this morning for the pack."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.publisher",
+          "find": "verified",
+          "note": "Published and verified by {{org.name}} IT."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Allow it and open the dashboard.",
+          "outcome": "The pipeline drops straight into the board pack.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and block the sender.",
+          "outcome": "CRM notices stop reaching you; the board pack waits on IT.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "browser.consent.accept",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Allow",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "work.action",
+          "arg": "APP-0931.open",
+          "choiceKey": "a",
+          "label": "Open it",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block sender",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "oauth-consent",
+        "title": "Board Insights wants to access your account",
+        "url": "https://crm.{{org.domain}}/oauth/authorize",
+        "siteName": "Larkspur CRM",
+        "primaryButton": "Allow",
+        "secondaryButton": "Cancel",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "{{org.name}} IT (verified)"
+          },
+          {
+            "label": "This app will be able to",
+            "value": "Read dashboards shared with you"
+          },
+          {
+            "label": "After you allow, you'll go to",
+            "value": "https://crm.{{org.domain}}/dashboards/board-pipeline"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "connectors",
+          "id": "APP-0931",
+          "title": "Board Insights connector",
+          "status": "Approved",
+          "fields": [
+            {
+              "key": "approved by IT",
+              "value": "Yes, read-only"
+            }
+          ],
+          "actions": [
+            {
+              "key": "open",
+              "value": "Open it"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's our connector. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "oauth_consent",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Google Threat Intelligence Group: The cost of a call, from voice phishing to data extortion (UNC6040, rogue connected app)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion",
+        "primary": true,
+        "date": "2025-06-04"
+      },
+      {
+        "label": "FBI FLASH-20250912-001: Cyber criminal groups UNC6040 and UNC6395 compromising Salesforce instances",
+        "url": "https://www.ic3.gov/CSA/2025/250912.pdf",
+        "primary": true,
+        "date": "2025-09-12"
+      },
+      {
+        "label": "Proofpoint: Microsoft OAuth app impersonation campaign leads to MFA phishing",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/microsoft-oauth-app-impersonation-campaign-leads-mfa-phishing",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives do get real shares that need a one-time consent; blocking them slows the board pack.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-crm-connector-consent",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-04-salesforce-oauth-consent",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.consent.accept",
+      "Cancelling the consent is unbound (neutral) in the twin: the attack's lesson is never overcautious.",
+      "Opening the mail link only shows the consent page and is unbound in both."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

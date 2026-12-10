@@ -1,0 +1,221 @@
+{
+  "id": "universal-hardware-refresh-form-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "EMAIL",
+  "title": "Pick your new laptop",
+  "setting": "{{now.weekday}}, 10:05. You're at your desk.",
+  "message": "The service desk emails that your laptop is due for a refresh and asks you to pick a model.",
+  "explanation": "The sender is servicedesk@{{org.domain}}, the link goes to assets.{{org.domain}}, and your laptop in the Assets app is four years old and due this quarter. Choose your model there.",
+  "teachingPoint": "Check the sender and link; choose in the Assets app.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your 16-inch arrives with the first batch.",
+  "debrief": "Real: the desk's own address and a laptop due for refresh. Habit: choose equipment in the Assets app, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, choose your model in the Assets app.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "IT Service Desk — Your laptop refresh: pick your model",
+      "artifact": {
+        "from": "IT Service Desk",
+        "replyTo": "",
+        "subject": "Your laptop refresh: pick your model",
+        "body": "Hi {{player.first_name}},\n\nGood news: your laptop is due for a refresh this quarter. Pick your new model (the 16-inch is back in stock) by Thursday to be in the first batch:\n\n[Choose your laptop]\n\nIT Service Desk",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "servicedesk@{{org.domain}}"
+        },
+        {
+          "key": "link.choose",
+          "label": "Link target",
+          "value": "https://assets.{{org.domain}}/refresh"
+        },
+        {
+          "key": "verify.1",
+          "label": "Assets app: your laptop",
+          "value": "LT-2231: issued four years ago. Refresh due: this quarter."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Service desk: Yes, that's ours. Choose by Thursday."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        },
+        {
+          "field": "link.choose",
+          "find": "assets.{{org.domain}}",
+          "note": "The Assets app."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Choose it in the Assets app.",
+          "outcome": "Your 16-inch arrives with the first batch.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and block the desk.",
+          "outcome": "Desk mail goes to junk; you miss the first batch.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "choose",
+          "control": "work.action",
+          "arg": "LT-2231.choose",
+          "choiceKey": "a",
+          "label": "Choose new model",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "chosen",
+          "choiceKey": "a",
+          "label": "Chosen, thanks.",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block this sender",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Sign in to choose",
+        "url": "https://assets.{{org.domain}}/refresh",
+        "siteName": "Laptop refresh",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "assets",
+          "id": "LT-2231",
+          "title": "Your laptop",
+          "status": "Refresh due: this quarter",
+          "fields": [],
+          "actions": [
+            {
+              "key": "choose",
+              "value": "Choose new model"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's our refresh. Choose in Assets."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "Mimecast Threat Intelligence: HR bonus-themed QR code phishing campaign exploiting year-end corporate processes (DocuSign and HR impersonation, compromised accounts)",
+        "url": "https://www.mimecast.com/threat-intelligence-hub/hr-themed-campaign/",
+        "primary": true,
+        "date": "2025-11-21"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT really refreshes laptops; the sender, link and Assets app show which offers are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-hardware-refresh-form",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "mail.link.click choose is unbound (neutral) in the twin.",
+      "Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

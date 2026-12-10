@@ -1,0 +1,221 @@
+{
+  "id": "general-printer-scan-attachment",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "habit of opening scan emails",
+  "leverTag": "habit",
+  "leverLine": "Scans land in your inbox every week; you open them without thinking.",
+  "category": "EMAIL",
+  "title": "The scanned document",
+  "setting": "{{now.weekday}}, 09:20. You're sorting your inbox.",
+  "message": "The office scanner emails you a scanned document.",
+  "explanation": "You didn't scan anything today, and the file is Scan_0920.pdf.htm, a web page, not a PDF. It opens a sign-in page.",
+  "teachingPoint": "Open scans you made; a scan that's a web page isn't a scan.",
+  "attackerGoal": "Steal sign-ins with a fake scanner email.",
+  "redFlags": [
+    "The 'PDF' is a web page"
+  ],
+  "consequencePlayout": "You open it and sign in to view the scan. Your mailbox sends 'Scanned document' to the whole floor.",
+  "debrief": "Tell: the 'scan' is a web page, not a PDF. Lever: habit. Habit: open scans you made; check the file type. Real case: Barracuda tracked attackers spoofing office scanners by the millions; attachment lures keep rising (2025).",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report it; if you signed in, ask the desk to revoke your sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "MFP-3F — Scanned document",
+      "artifact": {
+        "from": "MFP-3F",
+        "replyTo": "",
+        "subject": "Scanned document",
+        "body": "Scan to email\n\nDevice: MFP-3F (3rd floor)\nPages: 3\nFile: Scan_0920.pdf.htm",
+        "finePrint": "",
+        "attachment": "Scan_0920.pdf.htm",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.name",
+          "label": "Attachment",
+          "value": "Scan_0920.pdf.htm"
+        },
+        {
+          "key": "verify.1",
+          "label": "Print log: your jobs today",
+          "value": "No scans by you today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk on internal chat",
+          "value": "Service desk: That's not from our scanners. Report it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.name",
+          "find": ".htm",
+          "note": "A web page, not a PDF."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reply to the scanner to ask who sent it.",
+          "outcome": "An auto-reply: 'Sent from MFP-3F.' No help.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Open the scan to see what it is.",
+          "outcome": "It asks you to sign in to view it. You do.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Report the email and delete it.",
+          "outcome": "Print log: you scanned nothing. Security pulls it from 60 inboxes.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "who-sent",
+          "choiceKey": "a",
+          "label": "Who sent this scan?",
+          "lines": [
+            "MFP-3F: Auto-reply. Sent from MFP-3F."
+          ]
+        },
+        {
+          "id": "open",
+          "control": "mail.attachment.open",
+          "arg": "Scan_0920.pdf.htm",
+          "choiceKey": "b",
+          "label": "Open scan",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "mail.delete",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Delete",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Scan_0920.pdf.htm",
+          "size": "22 KB",
+          "folder": "Downloads",
+          "kind": "attachment"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "expenses",
+          "id": "EXP-me",
+          "title": "Your expense claim",
+          "status": "Draft",
+          "fields": [],
+          "actions": [
+            {
+              "key": "attach",
+              "value": "Attach receipts"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not a real scan. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "habit",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.001"
+    ],
+    "references": [
+      {
+        "label": "Barracuda Threat Spotlight: Clever cybercriminals spoof scanners by the millions",
+        "url": "https://blog.barracuda.com/2017/12/21/threat-spotlight-clever-cybercriminals-spoof-scanners-by-the-millions",
+        "primary": true,
+        "date": "2017-12-21"
+      },
+      {
+        "label": "Barracuda: The rising threat of email attachments, insights from the 2025 Email Threats Report",
+        "url": "https://blog.barracuda.com/2025/04/28/rising-threat-email-attachments-barracuda-2025-email-threats-report",
+        "primary": true,
+        "date": "2025-04-28"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.001 Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "General staff scan and receive scans daily; the habit of opening them is the hook.",
+    "level1Slot": null,
+    "twinId": "general-printer-scan-attachment-twin",
+    "twinOf": null,
+    "onWrong": "general-admin-pc-alert",
+    "onRight": "universal-esign-document-share",
+    "onWrongFallback": "general-payroll-portal-aitm",
+    "onRightFallback": "general-benefits-pdf-qr",
+    "importedFrom": "new",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

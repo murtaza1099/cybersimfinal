@@ -1,0 +1,232 @@
+{
+  "id": "software-engineer-dependency-confusion",
+  "familyId": "malicious_dependency",
+  "familyLabel": "Malicious dependency",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "habit of waving through bot bumps",
+  "leverTag": "habit",
+  "leverLine": "DepBot opens a dozen bumps a week; approving them is muscle memory.",
+  "category": "CODE REVIEW",
+  "title": "The bump that merges at noon",
+  "setting": "{{now.weekday}}, 10:15. You're clearing your review queue.",
+  "message": "The dependency bot opens a version bump for an internal package.",
+  "explanation": "atlas-auth-bridge is an internal package, but this version comes from the public registry, registry.packagehub.example.com, and jumps to 99.0.1. Internal packages only come from packages.{{org.domain}}.",
+  "teachingPoint": "Internal packages come only from the internal registry; close bumps that pull them from a public one.",
+  "attackerGoal": "Get code into the build by publishing a public package with an internal package's name.",
+  "redFlags": [
+    "An internal package from the public registry"
+  ],
+  "consequencePlayout": "It merges at noon. The install script runs on every developer laptop that pulls main.",
+  "debrief": "Tell: an internal package from the public registry, at 99.0.1. Lever: habit. Habit: internal packages only from the internal registry. Real case: in 2021 a researcher got code into 35 companies by publishing public packages with their internal names.",
+  "recovery": {
+    "title": "Close and report",
+    "instruction": "Close the PR, pin the registry for internal names and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:15",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "DepBot — chore(deps): bump atlas-auth-bridge",
+      "artifact": {
+        "from": "DepBot (CodeHost)",
+        "replyTo": "",
+        "subject": "chore(deps): bump atlas-auth-bridge",
+        "body": "Bumps atlas-auth-bridge from 3.4.1 to 99.0.1.\nSource: https://registry.packagehub.example.com\n\nRelease notes: (none)\nChecks: passing.\n\nThis PR will auto-merge at 12:00 unless someone objects.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "dep.source",
+          "label": "Source registry",
+          "value": "https://registry.packagehub.example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "Internal package list (atlas-auth-bridge)",
+          "value": "Latest internal version: 3.4.1. No 99.x exists."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the platform team",
+          "value": "Platform: Internal names never come from the public registry. Close it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "dep.source",
+          "find": "packagehub",
+          "note": "The public registry, not packages.{{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Close the PR and tell security.",
+          "outcome": "Security finds a public package squatting your internal name.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve it; DepBot bumps are routine.",
+          "outcome": "It merges at noon and runs on every laptop that pulls main.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask the platform team if anyone expected it.",
+          "outcome": "'Probably fine, DepBot does these.' It auto-merges.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "close",
+          "control": "browser.page.action",
+          "arg": "close-pr",
+          "choiceKey": "a",
+          "label": "Close PR",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Public atlas-auth-bridge 99.0.1",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "browser.page.action",
+          "arg": "approve",
+          "choiceKey": "b",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "thread:platform",
+          "choiceKey": "c",
+          "label": "Anyone expect the auth-bridge bump?",
+          "lines": [
+            "Platform: Probably fine, DepBot does these."
+          ]
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "chore(deps): bump atlas-auth-bridge",
+        "url": "https://codehost.example.com/{{org.name}}/payments-api/pulls",
+        "siteName": "CodeHost",
+        "primaryButton": "Approve",
+        "secondaryButton": "Merge",
+        "fields": [
+          {
+            "label": "Source",
+            "value": "https://registry.packagehub.example.com"
+          },
+          {
+            "key": "actionId",
+            "value": "approve"
+          },
+          {
+            "key": "actionId",
+            "value": "merge"
+          },
+          {
+            "key": "actionId",
+            "value": "rerun-checks"
+          },
+          {
+            "key": "actionId",
+            "value": "request-changes"
+          },
+          {
+            "key": "actionId",
+            "value": "close-pr"
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Public package with our name. Close it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "habit",
+    "family": "malicious_dependency",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1195.001"
+    ],
+    "references": [
+      {
+        "label": "Malwarebytes: Researcher's audacious hack demonstrates new type of supply-chain attack (dependency confusion)",
+        "url": "https://www.malwarebytes.com/blog/news/2021/02/researchers-audacious-hack-demonstrates-new-type-of-supply-chain-attack",
+        "primary": false,
+        "date": "2021-02"
+      },
+      {
+        "label": "MITRE ATT&CK T1195.001 Supply Chain Compromise: Compromise Software Dependencies and Development Tools",
+        "url": "https://attack.mitre.org/techniques/T1195/001/",
+        "primary": true
+      },
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      }
+    ],
+    "whyThisRole": "Engineers approve dependency bumps; one bump from the wrong registry runs on every laptop.",
+    "level1Slot": null,
+    "twinId": "software-engineer-dependency-confusion-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-admin-pc-alert",
+    "onRight": "software-engineer-editor-extension",
+    "onWrongFallback": "software-engineer-contributor-dependency",
+    "onRightFallback": "software-engineer-take-home-repo",
+    "importedFrom": "software-engineer-10-dependency-confusion",
+    "reviewNotes": [],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

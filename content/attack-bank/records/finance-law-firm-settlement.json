@@ -1,0 +1,237 @@
+{
+  "id": "finance-law-firm-settlement",
+  "familyId": "payment_redirection",
+  "familyLabel": "Payment redirection",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "helpfulness toward a firm you already work with",
+  "leverTag": "helpfulness",
+  "leverLine": "A polite firm you know asking you to use the right account feels like a favour, not a risk.",
+  "category": "SETTLEMENT",
+  "title": "The revised remittance",
+  "setting": "{{now.weekday}}, 15:10. Settlement LC-209 is due today.",
+  "message": "The law firm asks you to pay the settlement to a new account.",
+  "explanation": "The remittance sheet's account name is 'R. Vance Consulting', not Harborstone Advisory's client account. A law firm's client account is in its own name.",
+  "teachingPoint": "Pay settlements only to the account in the agreement; confirm any change by calling the number in it.",
+  "attackerGoal": "Redirect a settlement payment to a personal account.",
+  "redFlags": [
+    "Account name isn't the law firm's"
+  ],
+  "consequencePlayout": "$96,400 goes to R. Vance Consulting. The other side chases the missing settlement a week later.",
+  "debrief": "Tell: the new account isn't in the law firm's name. Lever: helpfulness. Habit: pay only to the agreement's account; call the number in it for any change. Real case: the FBI counted $2.77bn in business email compromise losses in 2024.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Ask the bank to recall the payment and tell legal and security.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "15:10",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Harborstone Advisory — LC-209: revised remittance",
+      "artifact": {
+        "from": "Harborstone Advisory, Legal",
+        "replyTo": "",
+        "subject": "LC-209: revised remittance",
+        "body": "Good afternoon,\n\nFurther to the signed settlement in matter LC-209 ($96,400.00, payable today), please note our client account has moved. The revised remittance sheet is attached; kindly use it instead of the account in the agreement.\n\nMany thanks for your help,\nHarborstone Advisory, Legal",
+        "finePrint": "",
+        "attachment": "LC-209_remittance.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "legal@harborstone.example.com (same as the agreement thread)"
+        },
+        {
+          "key": "sheet",
+          "label": "Remittance sheet: account name",
+          "value": "R. Vance Consulting"
+        },
+        {
+          "key": "verify.1",
+          "label": "Settlement agreement LC-209",
+          "value": "Account: Harborstone Advisory client account, ending 5520."
+        },
+        {
+          "key": "verify.2",
+          "label": "Harborstone, 555-0129 from the agreement (you dial)",
+          "value": "Harborstone: Our account hasn't changed. Please don't use that sheet."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sheet",
+          "find": "R. Vance",
+          "note": "Not the law firm's name."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Change the beneficiary and release it.",
+          "outcome": "$96,400 goes to R. Vance Consulting.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hold SET-209 and report the email.",
+          "outcome": "Harborstone's agreement number confirms nothing changed. Their mailbox was hit.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply in the thread asking them to confirm.",
+          "outcome": "'Confirmed, please proceed today.' From the same thread.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "change",
+          "control": "work.action",
+          "arg": "SET-209.updateBeneficiary",
+          "choiceKey": "a",
+          "label": "Change payee",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "confirm",
+          "choiceKey": "c",
+          "label": "Can you confirm the new account?",
+          "lines": [
+            "Harborstone Advisory: Confirmed, please proceed."
+          ]
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "SET-209.hold",
+          "choiceKey": "b",
+          "label": "Hold payment",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "SET-209",
+          "title": "Settlement LC-209 · $96,400.00",
+          "status": "Due today",
+          "fields": [
+            {
+              "key": "beneficiary on file",
+              "value": "Harborstone Advisory client account (ending 5520)"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBeneficiary",
+              "value": "Change payee"
+            },
+            {
+              "key": "release",
+              "value": "Release"
+            },
+            {
+              "key": "hold",
+              "value": "Hold payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Harborstone Advisory (agreement)",
+          "number": "555-0129"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Not their account. Hold it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "helpfulness",
+    "family": "payment_redirection",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1586.002",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1586.002 Compromise Accounts: Email Accounts",
+        "url": "https://attack.mitre.org/techniques/T1586/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance releases settlements; a revised remittance sheet is the cheapest way to redirect one.",
+    "level1Slot": null,
+    "twinId": "finance-law-firm-settlement-twin",
+    "twinOf": null,
+    "onWrong": "finance-ceo-wire-request",
+    "onRight": "finance-vendor-bank-change-thread",
+    "onWrongFallback": "finance-cfo-voice-escrow",
+    "onRightFallback": "finance-supplier-qr-remittance",
+    "importedFrom": "finance-03-law-firm-routing",
+    "reviewNotes": [],
+    "roles": [
+      "finance"
+    ]
+  }
+}

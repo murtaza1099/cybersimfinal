@@ -301,6 +301,10 @@
           ],
           "description": "Used when the player has already seen onRight. Must differ from onRight, onWrong and onWrongFallback."
         },
+        "spoofedCallerId": {
+          "type": "boolean",
+          "description": "Attack calls/texts whose caller ID shows a real official number (spoofed). Exempts senderPhoneOrHandle from the 555-0150–0199 attacker rule; numbers the attacker gives in dialogue still must be 0150–0199."
+        },
         "importedFrom": {
           "type": "string"
         },
@@ -309,10 +313,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "spoofedCallerId": {
-          "type": "boolean",
-          "description": "Attacker call shows a spoofed official caller ID; validator allows an official number on an attacker beat only when true."
         }
       },
       "allOf": [

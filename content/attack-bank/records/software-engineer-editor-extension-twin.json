@@ -1,0 +1,233 @@
+{
+  "id": "software-engineer-editor-extension-twin",
+  "familyId": "malicious_extension",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEAM CHAT",
+  "title": "The extension everyone loves",
+  "setting": "{{now.weekday}}, 11:20. You're deep in the monorepo.",
+  "message": "Your team recommends a new editor extension in chat.",
+  "explanation": "The publisher, codepath, is verified, the extension has been out for two years, and EXT-0412 is on the approved list. Install it and confirm.",
+  "teachingPoint": "Check the publisher and the approved list, then install.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Symbol search works across the monorepo and you find the bug by lunch.",
+  "debrief": "Real: a verified publisher and an approved extension. Habit: check the list, then install, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you asked security, tell them it's on the approved list.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:20",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Team thread: CodePath Navigator",
+      "artifact": {
+        "from": "Priya (your team)",
+        "replyTo": "",
+        "subject": "",
+        "body": "Everyone's on CodePath Navigator now, symbol search across the monorepo is unreal. [CodePath Navigator]\n(7 thumbs-up from the team.)",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "ext.publisher",
+          "label": "Publisher",
+          "value": "codepath (verified)"
+        },
+        {
+          "key": "ext.date",
+          "label": "Published",
+          "value": "2 years ago"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved extensions list",
+          "value": "CodePath Navigator: approved."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the platform team",
+          "value": "Platform: Yes, it's on the list."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "ext.publisher",
+          "find": "verified",
+          "note": "A verified publisher."
+        },
+        {
+          "field": "ext.date",
+          "find": "2 years",
+          "note": "Long-standing."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security the team is installing an extension.",
+          "outcome": "Security confirms it's approved, a day later.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Install it and confirm EXT-0412.",
+          "outcome": "Symbol search works and you find the bug by lunch.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Team installing an extension",
+          "lines": []
+        },
+        {
+          "id": "install",
+          "control": "browser.page.action",
+          "arg": "install",
+          "choiceKey": "b",
+          "label": "Install",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "EXT-0412.confirm",
+          "choiceKey": "b",
+          "label": "Confirm installed",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "CodePath Navigator",
+        "url": "https://extensions.example.com/codepath-navigator",
+        "siteName": "Extension Gallery",
+        "primaryButton": "Install",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "codepath (verified)"
+          },
+          {
+            "label": "Published",
+            "value": "2 years ago"
+          },
+          {
+            "label": "Installs",
+            "value": "41,200"
+          },
+          {
+            "key": "actionId",
+            "value": "install"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "software",
+          "id": "EXT-0412",
+          "title": "CodePath Navigator (editor extension)",
+          "status": "Approved",
+          "fields": [],
+          "actions": [
+            {
+              "key": "request",
+              "value": "Request review"
+            },
+            {
+              "key": "confirm",
+              "value": "Confirm installed"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Approved. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "malicious_extension",
+    "channels": [
+      "pc.chat",
+      "pc.browser",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Truesec: GlassWorm, a self-propagating VS Code extension worm",
+        "url": "https://www.truesec.com/hub/blog/glassworm-self-propagating-vscode-extension",
+        "primary": true,
+        "date": "2025-10"
+      },
+      {
+        "label": "Veracode: GlassWorm, the first self-propagating VS Code extension worm",
+        "url": "https://www.veracode.com/blog/glassworm-vs-code-extension",
+        "primary": true,
+        "date": "2025-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1176.002 Software Extensions: IDE Extensions",
+        "url": "https://attack.mitre.org/techniques/T1176/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Teams really share good extensions; the list and the publisher show which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-editor-extension",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-04-vscode-extension",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.page.action install (verified publisher, on the approved list)",
+      "Closing the tab and requesting a review are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security)."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

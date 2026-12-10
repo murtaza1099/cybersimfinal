@@ -1,0 +1,399 @@
+{
+  "id": "software-engineer-contributor-dependency",
+  "familyId": "malicious_dependency",
+  "familyLabel": "Malicious dependency",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "familiarity of a contributor you've merged 14 times",
+  "leverTag": "familiarity",
+  "leverLine": "Jonas has never sent a bad PR; reviewing him line by line feels like an insult.",
+  "category": "CODE REVIEW",
+  "title": "The Node 22 fix",
+  "setting": "{{now.weekday}}, 15:10. You're reviewing pull requests before the release.",
+  "message": "A regular outside contributor asks you to review a small fix.",
+  "explanation": "Nothing in the PR looks wrong: the account is Jonas's, and the code change is one line. The lockfile pulls tz-normalize 2.8.1; its registry page shows it was published 40 minutes ago with no notes. Only Jonas, on his usual chat, can say the push wasn't him.",
+  "teachingPoint": "Check new dependency versions in the lockfile; confirm odd changes with the contributor on another channel.",
+  "attackerGoal": "Ship a poisoned dependency through a trusted contributor's hijacked account and steal CI secrets.",
+  "redFlags": [
+    "A lockfile bump to a version published minutes ago",
+    "No release notes for the new version"
+  ],
+  "consequencePlayout": "The merge ships tz-normalize 2.8.1. Its install script sends the pipeline's secrets out on the next build.",
+  "debrief": "Tell: none in the PR; Jonas, on his usual chat, says it wasn't him. Lever: familiarity. Habit: read lockfile changes and confirm odd ones off-platform. Real case: in 2025 CISA warned a worm used hijacked npm maintainer accounts to publish poisoned versions.",
+  "recovery": {
+    "title": "Revert and rotate",
+    "instruction": "Revert the merge, rotate every CI secret and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:10",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "CodeHost — jonas-weber requested your review on #482",
+      "artifact": {
+        "from": "CodeHost",
+        "replyTo": "",
+        "subject": "#482 Fix date parsing on Node 22",
+        "body": "jonas-weber wants to merge 2 commits into main.\n\nFix date parsing on Node 22. One-line change in src/dates.js; lockfile updated.\n\nChecks: all passing.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "pr.author",
+          "label": "Author",
+          "value": "jonas-weber · 14 merged PRs since 2023"
+        },
+        {
+          "key": "pr.lockfile",
+          "label": "Lockfile diff",
+          "value": "tz-normalize 2.8.0 → 2.8.1"
+        },
+        {
+          "key": "verify.1",
+          "label": "tz-normalize release notes",
+          "value": "2.8.1: no release notes. Last release (2.8.0) was 5 months ago."
+        },
+        {
+          "key": "verify.2",
+          "label": "Jonas on the project's community chat (his usual handle)",
+          "value": "Jonas: That's not me! My CodeHost account was hijacked this afternoon."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve and merge; Jonas's PRs are always clean.",
+          "outcome": "It merges. Twenty minutes later the release pipeline flags a connection.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Re-run the checks to be sure they pass.",
+          "outcome": "They pass, and the install script runs again with CI's secrets.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Hold the PR and ask Jonas on his usual chat.",
+          "outcome": "Jonas: 'Not me. My account was taken over an hour ago.'",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "browser.page.action",
+          "arg": "approve",
+          "choiceKey": "a",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "merge",
+          "control": "browser.page.action",
+          "arg": "merge",
+          "choiceKey": "a",
+          "label": "Merge",
+          "lines": []
+        },
+        {
+          "id": "rerun",
+          "control": "browser.page.action",
+          "arg": "rerun-checks",
+          "choiceKey": "b",
+          "label": "Re-run all checks",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "browser.page.action",
+          "arg": "request-changes",
+          "choiceKey": "c",
+          "label": "Request changes",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "thread:jonas-community",
+          "choiceKey": "c",
+          "label": "Was #482 you?",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "#482 Fix date parsing on Node 22",
+        "url": "https://codehost.example.com/{{org.name}}/payments-api/pulls",
+        "siteName": "CodeHost",
+        "primaryButton": "Approve",
+        "secondaryButton": "Merge",
+        "fields": [
+          {
+            "label": "Files changed",
+            "value": "src/dates.js, package-lock.json"
+          },
+          {
+            "key": "actionId",
+            "value": "approve"
+          },
+          {
+            "key": "actionId",
+            "value": "merge"
+          },
+          {
+            "key": "actionId",
+            "value": "rerun-checks"
+          },
+          {
+            "key": "actionId",
+            "value": "request-changes"
+          },
+          {
+            "key": "actionId",
+            "value": "close-pr"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "ci",
+          "id": "SEC-CI",
+          "title": "CI secrets: payments-api",
+          "status": "In use",
+          "fields": [],
+          "actions": [
+            {
+              "key": "rotate",
+              "value": "Rotate secrets"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Hold it. Jonas's account is compromised."
+        }
+      ]
+    },
+    {
+      "when": "+20m",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — CI bot: release pipeline flagged an outbound connection",
+      "artifact": {
+        "from": "CI bot",
+        "replyTo": "",
+        "subject": "",
+        "body": "payments-api release #1190: during npm install, a postinstall script in tz-normalize 2.8.1 connected to 203.0.113.40 and was blocked after 1.2 MB was sent. Build passed.\n\n[Re-run pipeline]   [Revert #482]   [Pin to 2.8.0]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "ci.dest",
+          "label": "Destination",
+          "value": "203.0.113.40 (not on the allow list)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Treat every CI secret as stolen. Revert and rotate."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "ci.dest",
+          "find": "203.0.113.40",
+          "note": "An unknown host, during install."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Re-run the pipeline; it's probably a flaky runner.",
+          "outcome": "The re-run sends the rest. The CI secrets are now on a paste site.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Revert the merge and rotate the CI secrets.",
+          "outcome": "The revert lands; the old secrets stop working before they're used.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Pin tz-normalize back to 2.8.0 in a new PR.",
+          "outcome": "The next build is clean, but the secrets that left are still live.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "rerun",
+          "control": "browser.page.action",
+          "arg": "rerun-pipeline",
+          "choiceKey": "a",
+          "label": "Re-run pipeline",
+          "lines": []
+        },
+        {
+          "id": "revert",
+          "control": "browser.page.action",
+          "arg": "revert-merge",
+          "choiceKey": "b",
+          "label": "Revert #482",
+          "lines": []
+        },
+        {
+          "id": "rotate",
+          "control": "work.action",
+          "arg": "SEC-CI.rotate",
+          "choiceKey": "b",
+          "label": "Rotate secrets",
+          "lines": []
+        },
+        {
+          "id": "pin",
+          "control": "browser.page.action",
+          "arg": "pin-2.8.0",
+          "choiceKey": "c",
+          "label": "Pin to 2.8.0",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "ci",
+          "id": "SEC-CI",
+          "title": "CI secrets: payments-api",
+          "status": "In use",
+          "fields": [],
+          "actions": [
+            {
+              "key": "rotate",
+              "value": "Rotate secrets"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Revert and rotate everything that pipeline could read."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "familiarity",
+    "family": "malicious_dependency",
+    "channels": [
+      "pc.browser",
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1195.002",
+      "T1078"
+    ],
+    "references": [
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      },
+      {
+        "label": "BleepingComputer: Hackers hijack npm packages with 2 billion weekly downloads in supply chain attack",
+        "url": "https://bleepingcomputer.com/news/security/hackers-hijack-npm-packages-with-2-billion-weekly-downloads-in-supply-chain-attack",
+        "primary": false,
+        "date": "2025-09-08"
+      },
+      {
+        "label": "CISA alert: Reported supply chain compromise affecting XZ Utils (CVE-2024-3094)",
+        "url": "https://www.cisa.gov/news-events/alerts/2024/03/29/reported-supply-chain-compromise-affecting-xz-utils-data-compression-library-cve-2024-3094",
+        "primary": true,
+        "date": "2024-03-29"
+      },
+      {
+        "label": "MITRE ATT&CK T1195.002 Supply Chain Compromise: Compromise Software Supply Chain",
+        "url": "https://attack.mitre.org/techniques/T1195/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers merge contributors' PRs; a trusted account with a poisoned lockfile goes straight into the build.",
+    "level1Slot": null,
+    "twinId": "software-engineer-contributor-dependency-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-devops-key-call",
+    "onRight": "universal-colleague-account-file-share",
+    "onWrongFallback": "software-engineer-admin-pc-alert",
+    "onRightFallback": "universal-deepfake-meeting-audio-fix",
+    "importedFrom": "software-engineer-06-contributor-dependency",
+    "reviewNotes": [
+      "Beat 2 plays only after beat 1's merge choice (endsChain false).",
+      "High: the account is the real contributor's; only the out-of-band chat reveals it."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

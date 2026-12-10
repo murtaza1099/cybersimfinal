@@ -1,0 +1,196 @@
+{
+  "id": "universal-mailbox-rule-after-takeover-twin",
+  "familyId": "account_takeover",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The email you didn't send",
+  "setting": "{{now.weekday}}, 16:30. You signed in to a shared plan link earlier today.",
+  "message": "A colleague asks if you just sent them a remittance email.",
+  "explanation": "You did: your sent items show 'Updated remittance' to Sam at 16:20, and the link goes to the finance portal. Your only rule is your own 'Newsletters' rule from last year. Tell Sam yes.",
+  "teachingPoint": "Check your sent items and rules, then answer.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Sam reviews the remittance before the 17:00 run.",
+  "debrief": "Real: the email is in your sent items and your rules are your own. Habit: check, then answer, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell security it was your own email.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "16:30",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Sam Lee: did you just send me this?",
+      "artifact": {
+        "from": "Sam Lee",
+        "replyTo": "",
+        "subject": "",
+        "body": "Did you just send me 'Updated remittance, please review'? The link wants me to sign in again before I can see it.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "sam.lee@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your mailbox: sent items and rules",
+          "value": "Sent items: 'Updated remittance' to Sam, 16:20. One rule, yours, from last year."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: No odd sign-ins. All yours."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security your mailbox may be compromised.",
+          "outcome": "Security locks your account for an hour; the run slips.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tell Sam yes, and keep your rule.",
+          "outcome": "Sam reviews the remittance before the 17:00 run.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "My mailbox may be compromised",
+          "lines": []
+        },
+        {
+          "id": "yes",
+          "control": "chat.reply.send",
+          "arg": "thread:sam-yes",
+          "choiceKey": "b",
+          "label": "Yes, that's mine",
+          "lines": []
+        },
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "RULE-0412.keep",
+          "choiceKey": "b",
+          "label": "Keep rule",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mailbox",
+          "id": "RULE-0412",
+          "title": "Rule: newsletters to Reading folder (created by you, last year)",
+          "status": "On",
+          "fields": [],
+          "actions": [
+            {
+              "key": "report",
+              "value": "Report to security"
+            },
+            {
+              "key": "delete",
+              "value": "Delete rule"
+            },
+            {
+              "key": "keep",
+              "value": "Keep rule"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "All normal. Answer Sam."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "account_takeover",
+    "channels": [
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1564.008 Hide Artifacts: Email Hiding Rules",
+        "url": "https://attack.mitre.org/techniques/T1564/008",
+        "primary": true
+      },
+      {
+        "label": "The Register: Microsoft warns of 'payroll pirate' attacks against US universities (Storm-2657)",
+        "url": "https://www.theregister.com/2025/10/10/microsoft_payroll_pirate/",
+        "primary": false,
+        "date": "2025-10-10"
+      },
+      {
+        "label": "Huntress: Thwarting financial fraud, shutting down hackers in Microsoft 365",
+        "url": "https://huntress.com/blog/thwarting-financial-fraud-shutting-down-hackers-in-microsoft-365",
+        "primary": false
+      }
+    ],
+    "whyThisRole": "People really check whether you sent something; your sent items show which you did.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-mailbox-rule-after-takeover",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new (gold onWrong)",
+    "reviewNotes": [
+      "Warning Sam and reporting the rule are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Twin has one beat."
+    ]
+  }
+}

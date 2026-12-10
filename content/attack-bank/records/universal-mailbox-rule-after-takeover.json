@@ -1,0 +1,341 @@
+{
+  "id": "universal-mailbox-rule-after-takeover",
+  "familyId": "account_takeover",
+  "familyLabel": "Account takeover",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "fear of admitting you clicked",
+  "leverTag": "fear",
+  "leverLine": "If you signed in on a bad page today, saying so feels like confessing.",
+  "category": "CHAT",
+  "title": "The email you didn't send",
+  "setting": "{{now.weekday}}, 16:30. You signed in to a shared plan link earlier today.",
+  "message": "A colleague asks if you just sent them a remittance email.",
+  "explanation": "Sam's message is real. You didn't send it: someone is in your mailbox. A new rule at 14:02 hides replies containing 'remittance', and the sent email was deleted. Only your own rules list and security's sign-in log show it.",
+  "teachingPoint": "If colleagues get mail you didn't send, tell them not to open it and report your account straight away.",
+  "attackerGoal": "Use a taken-over mailbox to phish colleagues and redirect payments, hidden by a rule.",
+  "redFlags": [
+    "A message you didn't send",
+    "A new rule hiding replies"
+  ],
+  "consequencePlayout": "Sam signs in on the link. By evening two mailboxes are sending invoices.",
+  "debrief": "Tell: mail you didn't send, and a new rule hiding replies. Lever: fear. Habit: tell people not to open it and report your account at once. Real case: Microsoft (2025) saw Storm-2657 add inbox rules to hide mail after taking over staff accounts.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Call security, revoke sessions, delete the rule and warn everyone who got mail.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "16:30",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Sam Lee: did you just send me this?",
+      "artifact": {
+        "from": "Sam Lee",
+        "replyTo": "",
+        "subject": "",
+        "body": "Did you just send me 'Updated remittance, please review'? The link wants me to sign in again before I can see it.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "sam.lee@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your mailbox: sent items and rules",
+          "value": "Sent items: nothing to Sam today. Rule created 14:02 (not by you)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: Sign-ins from abroad since 14:00. Don't touch anything; we're revoking."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell Sam it's probably your earlier remittance.",
+          "outcome": "Sam signs in on the link. Forty minutes later a vendor writes back.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Delete the rule and change your password yourself.",
+          "outcome": "The attacker's session survives; the rule is back at 17:00.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Tell Sam not to open it and report the rule.",
+          "outcome": "Security finds sign-ins from abroad and revokes them. Sam didn't click.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "probably",
+          "control": "chat.reply.send",
+          "arg": "thread:sam-probably-mine",
+          "choiceKey": "a",
+          "label": "Probably my remittance, go ahead",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "work.action",
+          "arg": "RULE-0412.delete",
+          "choiceKey": "b",
+          "label": "Delete rule",
+          "lines": []
+        },
+        {
+          "id": "warn",
+          "control": "chat.reply.send",
+          "arg": "thread:sam-dont-open",
+          "choiceKey": "c",
+          "label": "Don't open it, not from me",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "work.action",
+          "arg": "RULE-0412.report",
+          "choiceKey": "c",
+          "label": "Report to security",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mailbox",
+          "id": "RULE-0412",
+          "title": "New rule 14:02: move 'remittance' mail to RSS Subscriptions",
+          "status": "On",
+          "fields": [],
+          "actions": [
+            {
+              "key": "report",
+              "value": "Report to security"
+            },
+            {
+              "key": "delete",
+              "value": "Delete rule"
+            },
+            {
+              "key": "keep",
+              "value": "Keep rule"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Your account is compromised. Warn Sam; we're on it."
+        }
+      ]
+    },
+    {
+      "when": "+40m",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Mira, Clearbrook — RE: New bank details",
+      "artifact": {
+        "from": "Mira, Clearbrook",
+        "replyTo": "",
+        "subject": "RE: New bank details",
+        "body": "Thanks for confirming. Friday's payment will go to the new account ending 8812 as you asked.\n\nMira",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "mail.thread",
+          "label": "Thread",
+          "value": "You never wrote to Clearbrook about bank details."
+        },
+        {
+          "key": "verify.1",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Sign-ins from abroad since 14:00. We're revoking them."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "mail.thread",
+          "find": "never wrote",
+          "note": "Someone else is writing as you."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report it and tell security.",
+          "outcome": "Security revokes your sessions; finance stops Friday's payment.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply thanks and file it.",
+          "outcome": "Friday's payment goes to account 8812.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to Mira that the change is wrong.",
+          "outcome": "The rule hides her answer. 'You' reply: ignore that, it's fine.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Mailbox compromised",
+          "lines": []
+        },
+        {
+          "id": "thanks",
+          "control": "mail.reply.send",
+          "arg": "thanks",
+          "choiceKey": "b",
+          "label": "Thanks, Mira.",
+          "lines": []
+        },
+        {
+          "id": "wrong",
+          "control": "mail.reply.send",
+          "arg": "change-is-wrong",
+          "choiceKey": "c",
+          "label": "That change is wrong.",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Your mailbox is compromised. We're revoking sessions now."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "fear",
+    "family": "account_takeover",
+    "channels": [
+      "pc.chat",
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1564.008",
+      "T1534"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1564.008 Hide Artifacts: Email Hiding Rules",
+        "url": "https://attack.mitre.org/techniques/T1564/008",
+        "primary": true
+      },
+      {
+        "label": "The Register: Microsoft warns of 'payroll pirate' attacks against US universities (Storm-2657)",
+        "url": "https://www.theregister.com/2025/10/10/microsoft_payroll_pirate/",
+        "primary": false,
+        "date": "2025-10-10"
+      },
+      {
+        "label": "Huntress: Thwarting financial fraud, shutting down hackers in Microsoft 365",
+        "url": "https://huntress.com/blog/thwarting-financial-fraud-shutting-down-hackers-in-microsoft-365",
+        "primary": false
+      }
+    ],
+    "whyThisRole": "Anyone's mailbox can be taken over; what they do in the next ten minutes decides how far it spreads.",
+    "level1Slot": null,
+    "twinId": "universal-mailbox-rule-after-takeover-twin",
+    "twinOf": null,
+    "onWrong": "universal-reply-chain-hijack",
+    "onRight": "universal-passkey-enrolment-vishing",
+    "onWrongFallback": "universal-colleague-account-file-share",
+    "onRightFallback": "universal-deepfake-meeting-audio-fix",
+    "importedFrom": "new (gold onWrong)",
+    "reviewNotes": [
+      "onWrong of the gold example (universal-shared-plan-session-theft).",
+      "Beat 2 plays only after beat 1's 'probably mine' choice (endsChain false).",
+      "High: Sam's message is real; the evidence is in your rules list and security's sign-in log."
+    ]
+  }
+}

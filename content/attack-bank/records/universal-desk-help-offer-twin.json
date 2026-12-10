@@ -1,0 +1,258 @@
+{
+  "id": "universal-desk-help-offer-twin",
+  "familyId": "quid_pro_quo",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DESK VISIT",
+  "title": "The spare screen",
+  "setting": "{{now.weekday}}, 13:20. You're back from lunch.",
+  "message": "A hardware tech offers a free screen if you let him install a driver.",
+  "explanation": "You asked for a second screen in REQ-7204 last month, the stick carries an IT asset label listed on the request, and the desk confirms Theo. Let him install it and confirm the request.",
+  "teachingPoint": "Check the request and the asset label, then let IT finish the job.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your second screen is up and REQ-7204 closes.",
+  "debrief": "Real: your own REQ-7204 and an IT-labelled stick listed on it. Habit: check the request, then let IT finish, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you sent him away, reopen REQ-7204.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:20",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Theo Marsh, with a trolley of screens",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Theo's trolley",
+        "body": "Three boxed screens and a USB stick taped to the top box.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Theo Marsh",
+        "jobTitle": "Hardware refresh (as he says)",
+        "appearance": "Hi-vis vest over a hoodie, cheerful.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "stick.label",
+          "label": "Label on the stick",
+          "value": "IT asset 0412 (listed on REQ-7204)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your requests (service portal)",
+          "value": "REQ-7204: second screen, approved, install today. Driver on IT asset 0412."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Desk: Yes, Theo's ours, doing REQ-7204."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "stick.label",
+          "find": "IT asset",
+          "note": "An IT asset label listed on your request."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Let him install it; confirm REQ-7204.",
+          "outcome": "Your second screen is up and REQ-7204 closes.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tell security about the man with the stick.",
+          "outcome": "Security holds Theo for an hour; your screen waits.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "plug",
+          "control": "world.plug.in",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Let him plug the stick in",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "REQ-7204.confirm",
+          "choiceKey": "a",
+          "label": "Confirm it's set up",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "A man here with a USB stick",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "h1",
+        "nodes": [
+          {
+            "id": "h1",
+            "speaker": "Theo",
+            "text": "Hi! Hardware refresh. I've got a few spare 27-inch screens. Want one? I just need to put the display driver on from this stick.",
+            "replies": [
+              {
+                "text": "Yes please, go ahead.",
+                "action": "plug"
+              },
+              {
+                "text": "Is there a ticket for this?",
+                "next": "h2"
+              },
+              {
+                "text": "No thanks, I'm fine.",
+                "next": "h3"
+              }
+            ]
+          },
+          {
+            "id": "h2",
+            "speaker": "Theo",
+            "text": "It's the refresh, the queue for screens is three weeks. These are spares, first come first served.",
+            "replies": [
+              {
+                "text": "Great, plug it in.",
+                "action": "plug"
+              },
+              {
+                "text": "I'll ask the desk.",
+                "next": "h3"
+              },
+              {
+                "text": "I'll pass, thanks.",
+                "next": "h3"
+              }
+            ]
+          },
+          {
+            "id": "h3",
+            "speaker": "Theo",
+            "text": "Suit yourself. It's on your REQ-7204, mind.",
+            "replies": [
+              {
+                "text": "Ah, my request. Go ahead.",
+                "action": "plug"
+              },
+              {
+                "text": "I'll still tell security.",
+                "action": "tell-sec"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-7204",
+          "title": "Second screen for your desk",
+          "status": "Approved",
+          "fields": [
+            {
+              "key": "requested by you",
+              "value": "Yes, last month"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm it's set up"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's your request. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "quid_pro_quo",
+    "channels": [
+      "npc.approach",
+      "usb"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1219 Remote Access Tools",
+        "url": "https://attack.mitre.org/techniques/T1219/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT really does hand out screens on requests; refusing your own ticket wastes it.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-desk-help-offer",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "*-15-desk-help-offer (x6)",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: world.plug.in (the twin's badge or request is the evidence that makes it right)",
+      "Taking the stick to IT, asking the desk and saying no are unbound (neutral) in the twin.",
+      "Telling security is overcautious by decision (flag to security)."
+    ]
+  }
+}

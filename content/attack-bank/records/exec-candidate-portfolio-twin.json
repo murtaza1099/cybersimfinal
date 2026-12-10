@@ -1,0 +1,223 @@
+{
+  "id": "exec-candidate-portfolio-twin",
+  "familyId": "malicious_file",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CANDIDATE PORTFOLIO",
+  "title": "The portfolio before the panel",
+  "setting": "{{now.weekday}}, 09:55. The CFO panel is this afternoon.",
+  "message": "The search firm sends an encrypted portfolio for a CFO candidate.",
+  "explanation": "Inside the zip is a real PDF, and CAND-4471 in the hiring system shows the same portfolio uploaded by HR. Read it and move Jamie to the final panel.",
+  "teachingPoint": "Check the file, then do the work through the hiring system.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Jamie goes through to the final panel with your note.",
+  "debrief": "Real: a true PDF, and the same portfolio already in CAND-4471. Habit: check the file type, then work through the hiring system, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT and HR it was the real portfolio.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Priya Lund — Jamie Alvarez: portfolio before the panel",
+      "artifact": {
+        "from": "Priya Lund",
+        "replyTo": "",
+        "subject": "Jamie Alvarez: portfolio before the panel",
+        "body": "Hi {{player.first_name}},\n\nAhead of this afternoon's panel, here is Jamie Alvarez's portfolio: the turnaround plan and two board papers she wrote. The file is encrypted as it holds her current employer's figures; the password is 2291.\n\nGrateful if you could look before the panel and tell me if she should go through.\n\nBest,\nPriya Lund\nHarborstone Advisory",
+        "finePrint": "",
+        "attachment": "Alvarez_portfolio.zip",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "priya.lund@harborstone.example.com"
+        },
+        {
+          "key": "file.type",
+          "label": "Inside the zip (properties)",
+          "value": "PDF document, 2.1 MB, 14 pages"
+        },
+        {
+          "key": "verify.1",
+          "label": "Hiring system, CAND-4471",
+          "value": "CAND-4471: portfolio on file, uploaded by HR at 09:40."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.hr_partner.first_name}} (HR)",
+          "value": "{{people.hr_partner.first_name}}: Yes, Priya sent it to us too. It's in the system."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "PDF document",
+          "note": "A real PDF."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "Harborstone's next shortlist stalls; the panel goes ahead without your view.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Read it and move Jamie to the panel.",
+          "outcome": "Jamie goes through to the final panel with your note.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Alvarez_portfolio.pdf",
+          "choiceKey": "b",
+          "label": "Open PDF",
+          "lines": []
+        },
+        {
+          "id": "shortlist",
+          "control": "work.action",
+          "arg": "CAND-4471.shortlist",
+          "choiceKey": "b",
+          "label": "Shortlist",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Alvarez_portfolio.pdf",
+          "size": "2.1 MB",
+          "folder": "Alvarez_portfolio.zip/",
+          "kind": "PDF document"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "candidates",
+          "id": "CAND-4471",
+          "title": "Jamie Alvarez · CFO shortlist",
+          "status": "Panel today",
+          "fields": [
+            {
+              "key": "portfolio on file",
+              "value": "Alvarez_portfolio.pdf (HR, 09:40)"
+            }
+          ],
+          "actions": [
+            {
+              "key": "shortlist",
+              "value": "Shortlist"
+            },
+            {
+              "key": "addNote",
+              "value": "Add panel note"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "It's a plain PDF. Fine to open."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "malicious_file",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "DomainTools: Skeleton Spider's trusted cloud malware delivery (FIN6, fake job seekers, More_eggs)",
+        "url": "https://dti.domaintools.com/research/skeleton-spider-trusted-cloud-malware-delivery",
+        "primary": true,
+        "date": "2025-06-10"
+      },
+      {
+        "label": "Proofpoint: Security brief, TA4557 targets recruiters directly via email (More_Eggs)",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-ta4557-targets-recruiters-directly-email",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Search firms really send executives candidate papers before panels.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-candidate-portfolio",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-09-encrypted-candidate-portfolio",
+    "reviewNotes": [
+      "Reporting the file is unbound (neutral) in the twin; report + block of the sender is overcautious by decision.",
+      "Forwarding to HR is unbound in the twin."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

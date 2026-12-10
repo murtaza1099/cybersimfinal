@@ -50,13 +50,13 @@
       "choices": [
         { "key": "a", "text": "Open the link and sign in to add the numbers.", "outcome": "The page looks right. Ten minutes later your mailbox sends the same link to your team.", "grade": "unsafe", "halfRight": false, "endsChain": true, "reaction": "" },
         { "key": "b", "text": "Reply on the email to ask if this is the right version.", "outcome": "The reply goes to the look-alike address, which answers: yes, use it.", "grade": "unsafe", "halfRight": true, "endsChain": true, "reaction": "Reply sent." },
-        { "key": "c", "text": "Look for the sheet on the shared drive and report the email.", "outcome": "The file isn't on the drive. Your manager never sent it, and IT blocks the sender.", "grade": "safe", "halfRight": false, "endsChain": true, "reaction": "" }
+        { "key": "c", "text": "Report the email and block the sender.", "outcome": "The file isn't on the drive. Your manager never sent it, and IT blocks the sender.", "grade": "safe", "halfRight": false, "endsChain": true, "reaction": "" }
       ],
       "actions": [
         { "id": "open-link", "control": "mail.link.click", "arg": "plan", "choiceKey": "a", "label": "Open the plan", "lines": [] },
         { "id": "reply-check", "control": "mail.reply.send", "arg": "check-version", "choiceKey": "b", "label": "Is this the latest version?", "lines": ["{{people.manager.first_name}}: Yes, that's the one. Quick please!"] },
-        { "id": "drive", "control": "browser.bookmark.open", "arg": "shared-drive", "choiceKey": "c", "label": "Shared drive", "lines": [] },
-        { "id": "report", "control": "mail.report", "arg": "", "choiceKey": "c", "label": "Report", "lines": [] }
+        { "id": "report", "control": "mail.report", "arg": "", "choiceKey": "c", "label": "Report", "lines": [] },
+        { "id": "block", "control": "mail.block", "arg": "", "choiceKey": "c", "label": "Block sender", "lines": [] }
       ],
       "records": [
         { "app": "browser", "table": "bookmarks", "id": "shared-drive", "title": "{{org.name}} shared drive", "status": "Company", "fields": [{ "key": "url", "value": "https://drive.{{org.domain}}/" }] }
@@ -83,6 +83,6 @@
     "twinOf": null,
     "onWrong": "universal-mailbox-rule-after-takeover",
     "onRight": "universal-teams-followup-same-lure",
-    "reviewNotes": ["Gold example for the Claude Project. onWrong/onRight ids are placeholders until those attacks exist."]
+    "reviewNotes": ["Gold example for the Claude Project. onWrong/onRight ids are placeholders until those attacks exist.", "Checks never decide (decision A, 9 Dec 2026): opening the shared-drive bookmark is neutral; it shows verify.1 and counts for verifyBonus. The beat is decided by report + block."]
   }
 }

@@ -1,0 +1,270 @@
+{
+  "id": "it-cfo-mfa-reset-call-twin",
+  "familyId": "helpdesk_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The CFO locked out at the gate",
+  "setting": "{{now.weekday}}, 11:15. You're on the service desk phones.",
+  "message": "The CFO calls for an MFA reset before a board call.",
+  "explanation": "Caller ID proves nothing either way. Calling {{people.cfo.first_name}} back on the directory line reaches them at the gate, and they confirm. After that check, issue the pass and log it.",
+  "teachingPoint": "Call back on the directory number, then reset.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "{{people.cfo.first_name}} signs in at the gate and joins the board call.",
+  "debrief": "Real: the directory call-back reached {{people.cfo.first_name}}, who confirmed. Habit: call back first, then issue the pass and log the check, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you rejected it, reopen REQ-7040 and call the CFO back.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.cfo.full_name}}",
+      "artifact": {
+        "from": "{{people.cfo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.cfo.phone}}",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "{{people.cfo.full_name}}",
+        "jobTitle": "CFO (as heard)",
+        "appearance": "Voice only. Sounds like {{people.cfo.first_name}}, a little rushed.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.cfo.full_name}} · {{people.cfo.phone}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Request REQ-7040",
+          "value": "REQ-7040 was opened by this call."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.cfo.first_name}}'s directory line, {{people.cfo.phone}} (you dial)",
+          "value": "{{people.cfo.first_name}}: Yes, that was me, I'm at the gate. Go ahead."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reject the request and report it to security.",
+          "outcome": "The CFO misses the board call; security finds nothing wrong.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Issue the pass and log the call-back check.",
+          "outcome": "{{people.cfo.first_name}} signs in at the gate in time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "reject",
+          "control": "work.action",
+          "arg": "REQ-7040.reject",
+          "choiceKey": "a",
+          "label": "Reject request",
+          "lines": []
+        },
+        {
+          "id": "tap",
+          "control": "work.action",
+          "arg": "REQ-7040.issueTap",
+          "choiceKey": "b",
+          "label": "Issue pass",
+          "lines": []
+        },
+        {
+          "id": "log",
+          "control": "work.action",
+          "arg": "REQ-7040.logVerification",
+          "choiceKey": "b",
+          "label": "Log check",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "m1",
+        "nodes": [
+          {
+            "id": "m1",
+            "speaker": "Caller",
+            "text": "Hi, it's {{people.cfo.first_name}}. My authenticator app got wiped in an update and I'm locked out before a board call. Can you reset my MFA?",
+            "replies": [
+              {
+                "text": "Sure, which account is it?",
+                "next": "m2"
+              },
+              {
+                "text": "Let me ask you a few security questions.",
+                "next": "m3"
+              },
+              {
+                "text": "I'll call you back on your number.",
+                "next": "m3"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "speaker": "Caller",
+            "text": "Thanks. Just read it to me, I'll type it in now. They're calling the board in five.",
+            "replies": [
+              {
+                "text": "OK, here it is.",
+                "action": "tap"
+              },
+              {
+                "text": "I'll need to call you back first.",
+                "next": "m3"
+              },
+              {
+                "text": "A few quick questions first, then.",
+                "next": "m3"
+              }
+            ]
+          },
+          {
+            "id": "m3",
+            "speaker": "Caller",
+            "text": "Fine, but be quick. I'm at the gate.",
+            "replies": [
+              {
+                "text": "Calling you right back.",
+                "next": "bye"
+              },
+              {
+                "text": "Fine, here is the pass.",
+                "action": "tap"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Caller",
+            "text": "Talk in a minute.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-7040",
+          "title": "MFA reset: {{people.cfo.full_name}}",
+          "status": "New",
+          "fields": [],
+          "actions": [
+            {
+              "key": "issueTap",
+              "value": "Issue pass"
+            },
+            {
+              "key": "kbaCheck",
+              "value": "Ask security questions"
+            },
+            {
+              "key": "logVerification",
+              "value": "Log check"
+            },
+            {
+              "key": "reject",
+              "value": "Reject request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "The call-back confirms it. Issue the pass and log the check."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "helpdesk_impersonation",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Okta: Cross-tenant impersonation, prevention and detection (help desk MFA resets for admins)",
+        "url": "https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection",
+        "primary": true,
+        "date": "2023-08-31"
+      },
+      {
+        "label": "HHS HC3 Sector Alert: Social engineering attacks targeting IT help desks",
+        "url": "https://www.hhs.gov/sites/default/files/help-desk-social-engineering-sector-alert-tlpclear.pdf",
+        "primary": true,
+        "date": "2024-04-03"
+      },
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      }
+    ],
+    "whyThisRole": "Executives really get locked out; the desk must still help them after a call-back.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "it-cfo-mfa-reset-call",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "it-01-cfo-mfa-reset (+ it-02 merged)",
+    "reviewNotes": [
+      "Hanging up, reporting to security and asking security questions are unbound (neutral) in the twin; replies bound to them continue the call.",
+      "Issue pass + log check decide (one control, two args, accepted pattern).",
+      "unsafe-in-attack by decision: work.action REQ-7040.issueTap (the twin's evidence makes the same act the right work)"
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

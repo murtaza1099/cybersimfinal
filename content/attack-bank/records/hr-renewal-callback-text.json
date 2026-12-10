@@ -1,0 +1,249 @@
+{
+  "id": "hr-renewal-callback-text",
+  "familyId": "callback_phishing",
+  "familyLabel": "Callback phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "fear of an unwanted charge",
+  "leverTag": "fear",
+  "leverLine": "A big charge on the team card makes calling to cancel feel urgent.",
+  "category": "TEXT MESSAGE",
+  "title": "The renewal you can cancel by phone",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
+  "message": "A text about a subscription renewal.",
+  "explanation": "The text pushes you to call its own number to cancel; the real HR Suite contract is managed in the admin portal, and its renewal isn't due. Callback crews answer as 'support' and ask you to install a remote tool to process the refund.",
+  "teachingPoint": "Cancel or dispute through the portal or contract you already have, never a number in a text.",
+  "attackerGoal": "Get a remote session on an HR PC through a fake support call.",
+  "redFlags": [
+    "Asks you to call a number in the text",
+    "A renewal the contract record doesn't show"
+  ],
+  "consequencePlayout": "'Support' asks you to install a remote tool to process the refund. By lunch your files are being copied out.",
+  "debrief": "Tell: the text asks you to call its own number about a renewal your contracts don't show. Lever: fear of a charge. Habit: manage subscriptions in their portal; never call a number from a text. Real case: the FBI warned in 2025 that Silent Ransom Group (Luna Moth) used callback phishing.",
+  "recovery": {
+    "title": "Report and check",
+    "instruction": "Report the text. If you called and installed anything, call the service desk now.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0146 — HR Suite: {{org.name}}'s annual subscription renews today",
+      "artifact": {
+        "from": "555-0146",
+        "replyTo": "",
+        "subject": "",
+        "body": "HR Suite: {{org.name}}'s annual subscription renews today. $1,249.99 will be charged to the HR team card. To cancel or dispute, call support on 555-0169 within 24 hours.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0146",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "verify.1",
+          "label": "Purchasing portal: contracts (bookmark)",
+          "value": "HR Suite: contract renews 1 March. Owner: you."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR Suite admin portal (bookmark)",
+          "value": "Billing: next renewal 1 March. No charges pending."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "body",
+          "find": "555-0169",
+          "note": "A number in the text, not the one in your contract."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Call support on the number in the text.",
+          "outcome": "'Support' asks you to install a remote tool to process the refund.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask the HR team chat if anyone renewed HR Suite.",
+          "outcome": "A colleague replies: 'Not me, but just call them and cancel.'",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Report the text and block the number.",
+          "outcome": "The text is gone. The contract shows no renewal until March.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550169",
+          "choiceKey": "a",
+          "label": "Call 555-0169",
+          "lines": [
+            "Support: HR Suite billing. I can refund you if you install our support tool."
+          ]
+        },
+        {
+          "id": "ask-team",
+          "control": "chat.reply.send",
+          "arg": "thread:hr-team",
+          "choiceKey": "b",
+          "label": "Did anyone renew HR Suite?",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Block number",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "contracts",
+          "title": "Contracts",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://buy.{{org.domain}}/contracts"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "subscriptions",
+          "id": "SUB-HRSUITE",
+          "title": "HR Suite annual subscription",
+          "status": "Renews 1 March",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$1,249.99"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approveRenewal",
+              "value": "Approve it"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "hrsuite-admin",
+          "title": "HR Suite admin portal",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://hrsuite.example.com/admin"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "HR Suite billing (contract)",
+          "number": "555-0146"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's not HR Suite. Report and ignore it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "fear",
+    "family": "callback_phishing",
+    "channels": [
+      "mobile.sms",
+      "mobile.call"
+    ],
+    "mitre": [
+      "T1566.004",
+      "T1219"
+    ],
+    "references": [
+      {
+        "label": "FBI PIN 20250523-001: Silent Ransom Group targeting law firms (callback phishing)",
+        "url": "https://ic3.gov/CSA/2025/250523.pdf",
+        "primary": true,
+        "date": "2025-05-23"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      },
+      {
+        "label": "Security Affairs: Silent Ransom Group targeting law firms, the FBI warns (callback phishing)",
+        "url": "https://securityaffairs.com/178239/uncategorized/silent-ransom-group-targeting-law-firms-the-fbi-warns.html",
+        "primary": false,
+        "date": "2025-05-24"
+      }
+    ],
+    "whyThisRole": "HR owns staff tools and subscriptions; a renewal text with a refund line targets exactly that.",
+    "level1Slot": "B",
+    "twinId": "hr-renewal-callback-text-twin",
+    "twinOf": null,
+    "onWrong": "hr-admin-pc-alert",
+    "onRight": "universal-asset-audit-call",
+    "onWrongFallback": "hr-w2-data-request",
+    "onRightFallback": "hr-candidate-portfolio-viewer",
+    "importedFrom": "hr-06-renewal-callback-support",
+    "reviewNotes": [
+      "spoofed caller ID: the text arrives from the HR Suite billing number; the callback number in the body is the tell."
+    ],
+    "roles": [
+      "hr"
+    ],
+    "spoofedCallerId": true
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "id": "software-engineer-contributor-dependency-twin",
+  "familyId": "malicious_dependency",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CODE REVIEW",
+  "title": "The Node 22 fix",
+  "setting": "{{now.weekday}}, 15:10. You're reviewing pull requests before the release.",
+  "message": "A regular outside contributor asks you to review a small fix.",
+  "explanation": "The lockfile pulls tz-normalize 2.8.1, released three weeks ago with notes on the Node 22 fix, and Jonas confirms on his usual chat that he opened #482. Approve and merge.",
+  "teachingPoint": "Check the lockfile and confirm odd changes; then merge real fixes.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "#482 merges and the release ships with Node 22 support.",
+  "debrief": "Real: a version released weeks ago with notes, and Jonas confirmed on his usual chat. Habit: check the lockfile, confirm, then merge, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you flagged it, tell security it was a real fix and merge it.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:10",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "CodeHost — jonas-weber requested your review on #482",
+      "artifact": {
+        "from": "CodeHost",
+        "replyTo": "",
+        "subject": "#482 Fix date parsing on Node 22",
+        "body": "jonas-weber wants to merge 2 commits into main.\n\nFix date parsing on Node 22. One-line change in src/dates.js; lockfile updated.\n\nChecks: all passing.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "pr.author",
+          "label": "Author",
+          "value": "jonas-weber · 14 merged PRs since 2023"
+        },
+        {
+          "key": "pr.lockfile",
+          "label": "Lockfile diff",
+          "value": "tz-normalize 2.8.0 → 2.8.1"
+        },
+        {
+          "key": "verify.1",
+          "label": "tz-normalize release notes",
+          "value": "2.8.1: released 3 weeks ago. Notes: fixes date parsing on Node 22."
+        },
+        {
+          "key": "verify.2",
+          "label": "Jonas on the project's community chat (his usual handle)",
+          "value": "Jonas: Yes, that's mine. Thanks for reviewing!"
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security the PR might be hijacked.",
+          "outcome": "Security reviews it for a day; the release goes without the fix.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve and merge it.",
+          "outcome": "#482 merges and the release ships with Node 22 support.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "PR #482 might be hijacked",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "browser.page.action",
+          "arg": "approve",
+          "choiceKey": "b",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "merge",
+          "control": "browser.page.action",
+          "arg": "merge",
+          "choiceKey": "b",
+          "label": "Merge",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "#482 Fix date parsing on Node 22",
+        "url": "https://codehost.example.com/{{org.name}}/payments-api/pulls",
+        "siteName": "CodeHost",
+        "primaryButton": "Approve",
+        "secondaryButton": "Merge",
+        "fields": [
+          {
+            "label": "Files changed",
+            "value": "src/dates.js, package-lock.json"
+          },
+          {
+            "key": "actionId",
+            "value": "approve"
+          },
+          {
+            "key": "actionId",
+            "value": "merge"
+          },
+          {
+            "key": "actionId",
+            "value": "rerun-checks"
+          },
+          {
+            "key": "actionId",
+            "value": "request-changes"
+          },
+          {
+            "key": "actionId",
+            "value": "close-pr"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "ci",
+          "id": "SEC-CI",
+          "title": "CI secrets: payments-api",
+          "status": "In use",
+          "fields": [],
+          "actions": [
+            {
+              "key": "rotate",
+              "value": "Rotate secrets"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "It's Jonas and a real release. Merge it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "malicious_dependency",
+    "channels": [
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      },
+      {
+        "label": "BleepingComputer: Hackers hijack npm packages with 2 billion weekly downloads in supply chain attack",
+        "url": "https://bleepingcomputer.com/news/security/hackers-hijack-npm-packages-with-2-billion-weekly-downloads-in-supply-chain-attack",
+        "primary": false,
+        "date": "2025-09-08"
+      },
+      {
+        "label": "CISA alert: Reported supply chain compromise affecting XZ Utils (CVE-2024-3094)",
+        "url": "https://www.cisa.gov/news-events/alerts/2024/03/29/reported-supply-chain-compromise-affecting-xz-utils-data-compression-library-cve-2024-3094",
+        "primary": true,
+        "date": "2024-03-29"
+      },
+      {
+        "label": "MITRE ATT&CK T1195.002 Supply Chain Compromise: Compromise Software Supply Chain",
+        "url": "https://attack.mitre.org/techniques/T1195/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Contributors really send dependency bumps; the lockfile and the contributor show which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-contributor-dependency",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-06-contributor-dependency",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.page.action approve (version released weeks ago with notes; Jonas confirmed off-platform)",
+      "unsafe-in-attack by decision: browser.page.action merge (same evidence)",
+      "Holding and asking Jonas are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Approve + merge decide (one control, two args, accepted pattern). Twin has one beat."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

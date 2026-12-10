@@ -1,0 +1,232 @@
+{
+  "id": "exec-journalist-interview",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "reward of being named a leader to watch",
+  "leverTag": "reward",
+  "leverLine": "Being on a '40 leaders' list is flattering, and good for the company.",
+  "category": "EMAIL",
+  "title": "40 leaders to watch",
+  "setting": "{{now.weekday}}, 14:30. Between board prep sessions.",
+  "message": "A journalist asks to interview you for a 'leaders to watch' feature.",
+  "explanation": "To read the questions, the 'press portal' wants your {{org.name}} sign-in. No journalist needs your work account, and Comms has no request from The Meridian Review.",
+  "teachingPoint": "Never sign in with your work account to read a journalist's questions; route media requests through Comms.",
+  "attackerGoal": "Steal an executive's sign-in with a flattering press request.",
+  "redFlags": [
+    "A press portal that wants your work sign-in"
+  ],
+  "consequencePlayout": "You sign in to read the questions. That evening your mailbox is searched for deal documents.",
+  "debrief": "Tell: a press portal that wants your work sign-in. Lever: reward. Habit: route press requests through Comms; never sign in to read questions. Real case: Mandiant (2024) found APT42 posing as journalists to send credential-harvesting links.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report it to security and Comms; if you signed in, call the desk to reset.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:30",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Hannah Cole — Interview: 40 leaders to watch",
+      "artifact": {
+        "from": "Hannah Cole, The Meridian Review",
+        "replyTo": "",
+        "subject": "Interview: 40 leaders to watch",
+        "body": "Dear {{player.display_name}},\n\nI'm writing a feature for The Meridian Review's '40 leaders to watch' list, and {{org.name}}'s growth this year puts you on it. Could I send you five questions?\n\nThey're in our press portal. Sign in with your {{org.name}} account to view and answer them by Friday:\n\n[View interview questions]\n\nWarm regards,\nHannah Cole, Senior Writer",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "hannah.cole@meridianreview.example.net"
+        },
+        {
+          "key": "link.questions",
+          "label": "Link target",
+          "value": "https://press.meridianreview.example.net/q/40"
+        },
+        {
+          "key": "body.ask",
+          "label": "What the portal needs",
+          "value": "Your {{org.name}} sign-in"
+        },
+        {
+          "key": "verify.1",
+          "label": "Comms: media requests",
+          "value": "No media request logged."
+        },
+        {
+          "key": "verify.2",
+          "label": "Comms team on internal chat",
+          "value": "Comms: We've had nothing from them. Don't sign in."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "body.ask",
+          "find": "sign-in",
+          "note": "A journalist never needs your work account."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report it and send it to Comms.",
+          "outcome": "Comms has no request. Security finds two other execs got it.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Sign in to read the questions first.",
+          "outcome": "That evening your mailbox is searched for deal documents.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply asking for the questions by email.",
+          "outcome": "'The portal keeps them secure, please use it.' Same link.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "comms",
+          "control": "mail.forward.send",
+          "arg": "comms",
+          "choiceKey": "a",
+          "label": "Send to Comms",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "mail.link.click",
+          "arg": "questions",
+          "choiceKey": "b",
+          "label": "View questions",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "questions-by-email",
+          "choiceKey": "c",
+          "label": "Could you email the questions?",
+          "lines": [
+            "Hannah Cole: The portal keeps them secure, please use it."
+          ]
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Press portal: sign in",
+        "url": "https://press.meridianreview.example.net/q/40",
+        "siteName": "The Meridian Review",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "comms",
+          "id": "MEDIA-221",
+          "title": "Meridian Review: 40 leaders feature",
+          "status": "Not logged",
+          "fields": [],
+          "actions": [
+            {
+              "key": "accept",
+              "value": "Accept interview"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not a real request. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "reward",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.002",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "Google Cloud / Mandiant: Uncharmed, untangling Iran's APT42 operations (posing as journalists and event organizers)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/untangling-iran-apt42-operations",
+        "primary": true,
+        "date": "2024-05-01"
+      },
+      {
+        "label": "CyberScoop: Iranian hackers impersonate journalists in social engineering campaign",
+        "url": "https://cyberscoop.com/iranian-hackers-impersonate-journalists-in-social-engineering-campaign/",
+        "primary": false,
+        "date": "2024-05"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives get press requests; flattery and a 'portal' get the sign-in.",
+    "level1Slot": null,
+    "twinId": "exec-journalist-interview-twin",
+    "twinOf": null,
+    "onWrong": "universal-verification-code-request",
+    "onRight": "exec-external-helpdesk-teams",
+    "onWrongFallback": "exec-admin-pc-alert",
+    "onRightFallback": "exec-device-code-resync",
+    "importedFrom": "new",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "id": "exec-late-night-mfa-twin",
+  "familyId": "mfa_fatigue",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "SIGN-IN REQUEST",
+  "title": "The prompts from last night",
+  "setting": "{{now.weekday}}, 10:20. You're in the leadership stand-up and just tapped Sign in on the new boardroom tablet.",
+  "message": "Your phone shows a sign-in request as you sign in on the tablet.",
+  "explanation": "The request matches what you just did: Board portal on the boardroom tablet in {{org.office_city}} (REQ-7110), and there were no other prompts. Approve it and confirm the tablet works.",
+  "teachingPoint": "Approve only prompts you can match to something you started.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The boardroom tablet is ready before Thursday.",
+  "debrief": "Real: you'd just tapped Sign in on the boardroom tablet, in {{org.office_city}}, no other prompts. Habit: approve only what you started, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you denied it, sign in on the tablet again and approve the new prompt.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Sign-in request — {{org.name}}",
+      "artifact": {
+        "from": "Sign-in app",
+        "replyTo": "",
+        "subject": "",
+        "body": "Sign-in request\n{{org.name}}\nApp: Board portal (boardroom tablet)\nLocation: {{org.office_city}}, boardroom\nTime: 10:20\n\n[Approve]   [Deny]",
+        "finePrint": "Earlier: no other requests.",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "prompt",
+          "label": "Sign-in request",
+          "value": "Board portal (boardroom tablet) · {{org.office_city}}, boardroom · 10:20"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "10:15 · Leadership stand-up, boardroom. Sign in on the new tablet (REQ-7110) to show the board portal."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's the boardroom tablet from REQ-7110. Fine to approve what you started."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "prompt",
+          "find": "boardroom",
+          "note": "The tablet you just tapped Sign in on."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve it and confirm the tablet setup.",
+          "outcome": "The boardroom tablet is ready before Thursday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tell security about a prompt you didn't expect.",
+          "outcome": "Security pauses REQ-7110; the tablet isn't ready for Thursday.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "mfa.approve",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "REQ-7110.confirm",
+          "choiceKey": "a",
+          "label": "Confirm it works",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Prompts I didn't start",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-7110",
+          "title": "Boardroom tablet setup",
+          "status": "In progress",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm it works"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the tablet you're signing in on. Approve it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "mfa_fatigue",
+    "channels": [
+      "mobile.sms",
+      "pc.chat"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation",
+        "url": "https://attack.mitre.org/techniques/T1621/",
+        "primary": true
+      },
+      {
+        "label": "CISA fact sheet: Implementing number matching in MFA applications (push bombing)",
+        "url": "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implement-number-matching-in-mfa-applications-508c.pdf",
+        "primary": true,
+        "date": "2022-10"
+      },
+      {
+        "label": "Dark Reading: Uber breach began with MFA bombing of a contractor",
+        "url": "https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack",
+        "primary": false,
+        "date": "2022-09"
+      }
+    ],
+    "whyThisRole": "Executives really do sign in on new boardroom devices; denying their own sign-in blocks the meeting.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-late-night-mfa",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-10-late-night-mfa-fatigue",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: mfa.approve",
+      "Denying is unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "message differs by decision (states the player's own sign-in)"
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

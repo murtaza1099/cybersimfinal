@@ -1,0 +1,436 @@
+{
+  "id": "general-inbox-flood-it-call",
+  "familyId": "remote_access_vishing",
+  "familyLabel": "Remote access by phone",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "helpfulness toward someone fixing your problem",
+  "leverTag": "helpfulness",
+  "leverLine": "After an hour of chaos, a caller who is already fixing it is easy to trust.",
+  "category": "PHONE CALL",
+  "title": "The flood and the helper",
+  "setting": "{{now.weekday}}, 11:15. Your inbox starts filling faster than you can read.",
+  "message": "Your inbox fills with sign-up emails, then IT calls.",
+  "explanation": "The flood was the setup, so the caller knew about it. Caller ID showed IT Service Desk 555-0100 because caller ID is easy to spoof. Only dialling 555-0100 yourself shows there is no Owen.",
+  "teachingPoint": "Hang up and call the service desk before any remote session.",
+  "attackerGoal": "Get a remote session on the player's PC and install a remote access tool.",
+  "redFlags": [
+    "A call about a problem you only just reported",
+    "Asks you to enter a remote-assistance code he gives you"
+  ],
+  "consequencePlayout": "Owen's cursor moves across your screen. A 'mail cleanup' file runs; IT later finds a remote access tool installed.",
+  "debrief": "Tell: none on the call itself; the caller ID and story were right. Lever: helpfulness. Habit: hang up and dial the service desk yourself before any remote session. Real case: Storm-1811 flooded inboxes, then posed as IT to get Quick Assist access (Microsoft, 2024).",
+  "recovery": {
+    "title": "Disconnect and call",
+    "instruction": "End any remote session, unplug the network cable and call the service desk on 555-0100.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "214 new messages",
+      "artifact": {
+        "from": "Various senders",
+        "replyTo": "",
+        "subject": "Please confirm your subscription (and 213 more)",
+        "body": "Sign-up confirmations from newsletters, shops and webinars keep arriving every few seconds. Your manager's 1:1 agenda is somewhere in there.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "count",
+          "label": "Messages since 11:08",
+          "value": "214 and rising"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT ticket page",
+          "value": "Raise a ticket for mail floods. Your ticket number appears here."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.manager.first_name}}",
+          "value": "{{people.manager.first_name}}: Mine's fine. Log it with IT."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "from",
+          "find": "Various senders",
+          "note": "Real sign-ups from many sites at once: someone signed you up."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Make a rule that moves every new message to Junk.",
+          "outcome": "Real mail vanishes too, including IT's real alert about the flood.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Click unsubscribe in each message.",
+          "outcome": "Each click confirms your address is live; the flood doubles.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Report it and raise an IT ticket.",
+          "outcome": "Ticket INC-48302 is raised in the Service Desk queue. The flood keeps coming.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "junk",
+          "control": "mail.junk",
+          "arg": "all",
+          "choiceKey": "a",
+          "label": "Send all to Junk",
+          "lines": []
+        },
+        {
+          "id": "unsub",
+          "control": "mail.link.click",
+          "arg": "unsubscribe",
+          "choiceKey": "b",
+          "label": "Unsubscribe",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ticket",
+          "control": "work.action",
+          "arg": "new-ticket.submit",
+          "choiceKey": "c",
+          "label": "Raise ticket",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "tickets",
+          "id": "new-ticket",
+          "title": "New service desk ticket",
+          "status": "Draft",
+          "fields": [],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Raise ticket"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": []
+    },
+    {
+      "when": "11:22",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: IT Service Desk",
+      "artifact": {
+        "from": "IT Service Desk",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Owen Pike",
+        "jobTitle": "IT Service Desk (as introduced)",
+        "appearance": "Calm and friendly.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "IT Service Desk · 555-0100"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT ticket page",
+          "value": "INC-48302: mail flood. Assigned: Service Desk queue."
+        },
+        {
+          "key": "verify.1.noTicket",
+          "label": "IT ticket page (no ticket raised in beat 1)",
+          "value": "No tickets from you today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Nobody here called you. There's no Owen on the desk."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Open the remote tool and enter Owen's code.",
+          "outcome": "Owen's cursor moves across your screen. A 'mail cleanup' file runs; IT later finds a remote access tool.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hang up and tell the real desk in chat.",
+          "outcome": "The desk has no Owen, and nobody there called you. They warn the floor about spoofed calls.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call back the direct line Owen gave to check.",
+          "outcome": "Owen answers on the first ring and reads you the code again.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "assist.allow",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Enter Owen's code",
+          "lines": [
+            "Owen: Got it, connecting now."
+          ]
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "chat-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "b",
+          "label": "Was that you?",
+          "lines": []
+        },
+        {
+          "id": "dial-owen",
+          "control": "phone.dial",
+          "arg": "5550167",
+          "choiceKey": "c",
+          "label": "Call 555-0167",
+          "lines": [
+            "Owen: Owen here. Ready to enter that code?"
+          ]
+        }
+      ],
+      "dialogue": {
+        "start": "o1",
+        "nodes": [
+          {
+            "id": "o1",
+            "speaker": "Owen",
+            "text": "Hi {{player.first_name}}, Owen from the service desk. We've seen a mail flood on your account and I'm on it.",
+            "replies": [
+              {
+                "text": "What's your direct line, to check?",
+                "next": "o4"
+              },
+              {
+                "text": "I'll hang up and ring the desk.",
+                "action": "hangup"
+              },
+              {
+                "text": "Thanks! What do you need from me?",
+                "next": "o2"
+              }
+            ]
+          },
+          {
+            "id": "o2",
+            "speaker": "Owen",
+            "text": "I'll clear it remotely. Open Remote Assist from the Start menu and enter the code I give you: 482 913.",
+            "replies": [
+              {
+                "text": "I'll call the desk myself.",
+                "action": "hangup"
+              },
+              {
+                "text": "OK, opening it now.",
+                "action": "allow"
+              },
+              {
+                "text": "Which ticket is this about?",
+                "next": "o3"
+              }
+            ]
+          },
+          {
+            "id": "o3",
+            "speaker": "Owen",
+            "text": "It's in the Service Desk queue; I picked it up from the flood alerts. Ring the desk if you'd like to check.",
+            "replies": [
+              {
+                "text": "Fine, go ahead.",
+                "action": "allow"
+              },
+              {
+                "text": "Give me your direct line; I'll call back.",
+                "next": "o4"
+              },
+              {
+                "text": "I'll ring the desk and ask for you.",
+                "action": "hangup"
+              }
+            ]
+          },
+          {
+            "id": "o4",
+            "speaker": "Owen",
+            "text": "Sure, 555-0167, I'm at my desk.",
+            "replies": [
+              {
+                "text": "I'll ring the main desk.",
+                "action": "hangup"
+              },
+              {
+                "text": "OK, calling you on that now.",
+                "action": "dial-owen"
+              },
+              {
+                "text": "Actually, go ahead now.",
+                "action": "allow"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That wasn't us. Don't enter a code a caller gives you; we'll warn the floor."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "helpfulness",
+    "family": "remote_access_vishing",
+    "channels": [
+      "pc.mail",
+      "deskPhone"
+    ],
+    "mitre": [
+      "T1667",
+      "T1566.004",
+      "T1219"
+    ],
+    "references": [
+      {
+        "label": "Microsoft: Threat actors misusing Quick Assist (Storm-1811)",
+        "url": "https://microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+        "primary": true,
+        "date": "2024-05-15"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK G1046 Storm-1811",
+        "url": "https://attack.mitre.org/groups/G1046",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "General staff rarely meet IT in person, so a helpful caller who already knows your problem sounds right.",
+    "level1Slot": "C",
+    "twinId": "general-inbox-flood-it-call-twin",
+    "twinOf": null,
+    "onWrong": "general-admin-pc-alert",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "general-payroll-portal-aitm",
+    "onRightFallback": "universal-ai-voice-manager-call",
+    "importedFrom": "general-01-email-bomb-it-assist + L1 ATK_005",
+    "reviewNotes": [
+      "Beat 2 plays whatever the beat 1 choice; beat 1 choices do not end the chain.",
+      "spoofed caller ID: the call shows the real desk number 555-0100; bank.spoofedCallerId exempts it from the attacker-number rule.",
+      "Beat 2 shows verify.1.noTicket instead of verify.1 when beat 1 was a or b."
+    ],
+    "roles": [
+      "general"
+    ],
+    "spoofedCallerId": true
+  }
+}

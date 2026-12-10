@@ -1,0 +1,233 @@
+{
+  "id": "it-contractor-device-code",
+  "familyId": "device_code",
+  "familyLabel": "Device code phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "helpfulness toward a contractor who's stuck",
+  "leverTag": "helpfulness",
+  "leverLine": "Helping a contractor finish is part of the job, and the page is the real sign-in.",
+  "category": "CHAT",
+  "title": "The one-time approval",
+  "setting": "{{now.weekday}}, 13:05. You're working the integration queue.",
+  "message": "A contractor asks you to approve his sync agent with a sign-in code.",
+  "explanation": "The profile is external, noah.price@syncbridge.example.net, and the code came in his message, not from anything you started. Entering it signs his device in with your admin rights.",
+  "teachingPoint": "Only enter a sign-in code shown on a screen you're setting up yourself.",
+  "attackerGoal": "Get an admin token by having IT approve the attacker's device.",
+  "redFlags": [
+    "A sign-in code sent to you",
+    "An external profile"
+  ],
+  "consequencePlayout": "Nothing seems to happen. His laptop now holds your admin session and starts reading every mailbox.",
+  "debrief": "Tell: a sign-in code you didn't start, from an external profile. Lever: helpfulness. Habit: only enter a code shown on a screen you set up. Real case: in 2025 Microsoft found Storm-2372 used chat and device-code lures to capture sign-ins.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Revoke your sessions, check new sign-ins and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:05",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Noah Price: quick approval for the sync agent?",
+      "artifact": {
+        "from": "Noah Price",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, Noah from the HR system migration. The sync agent needs an admin to approve it once. Could you go to login.{{org.domain}}/device and enter K7PD-2QMX? Takes a second.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "noah.price@syncbridge.example.net · External organisation"
+        },
+        {
+          "key": "code.origin",
+          "label": "Where the code came from",
+          "value": "In his message. You haven't started a sign-in."
+        },
+        {
+          "key": "verify.1",
+          "label": "Request REQ-6620",
+          "value": "REQ-6620: not found."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the HR migration lead",
+          "value": "Migration lead: No Noah on our team. Don't enter anything."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "External",
+          "note": "Not a {{org.domain}} account."
+        },
+        {
+          "field": "code.origin",
+          "find": "In his message",
+          "note": "You didn't start a sign-in."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask him for the migration ticket number.",
+          "outcome": "'REQ-6620, check with the lead.' It doesn't exist.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Report the chat and tell security.",
+          "outcome": "Security finds an outside account; nobody named Noah works on the migration.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Open the page and enter the code.",
+          "outcome": "Nothing happens. His laptop now holds your admin session.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "ticket-number",
+          "choiceKey": "a",
+          "label": "What's the ticket number?",
+          "lines": [
+            "Noah Price: REQ-6620. The lead knows."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Outside device code",
+          "lines": []
+        },
+        {
+          "id": "enter",
+          "control": "browser.submit",
+          "arg": "device-code",
+          "choiceKey": "c",
+          "label": "Enter code",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "device-code",
+        "title": "Enter code",
+        "url": "https://login.{{org.domain}}/device",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Next",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-6620",
+          "title": "HR migration: sync agent approval",
+          "status": "Not found",
+          "fields": [],
+          "actions": [
+            {
+              "key": "complete",
+              "value": "Mark complete"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Outside account. Don't enter the code."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "helpfulness",
+    "family": "device_code",
+    "channels": [
+      "pc.chat",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1528",
+      "T1566.003"
+    ],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/",
+        "primary": true,
+        "date": "2025-02-13"
+      },
+      {
+        "label": "H-ISAC TLP White threat bulletin: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.aha.org/h-isac-white-reports/2025-02-14-h-isac-tlp-white-threat-bulletin-storm-2372-conducts-device-code-phishing-campaign",
+        "primary": false,
+        "date": "2025-02-14"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT admins approve integrations; a device code entered by an admin hands over an admin session.",
+    "level1Slot": null,
+    "twinId": "it-contractor-device-code-twin",
+    "twinOf": null,
+    "onWrong": "it-admin-pc-alert",
+    "onRight": "it-cfo-mfa-reset-call",
+    "onWrongFallback": "it-isp-network-closet",
+    "onRightFallback": "it-exec-mfa-reset-ticket",
+    "importedFrom": "it-04-teams-device-code",
+    "reviewNotes": [],
+    "roles": [
+      "it"
+    ]
+  }
+}

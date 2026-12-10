@@ -1,0 +1,292 @@
+{
+  "id": "universal-bank-fraud-callback-twin",
+  "familyId": "vishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The payment going through in ten minutes",
+  "setting": "{{now.weekday}}, 15:20. You're at your desk.",
+  "message": "A bank fraud team calls about a payment on your company card.",
+  "explanation": "The call comes from 555-0125, the number on your card, asks for no code, and the card app shows the same alert. The $1,940 is the Brightline Events conference booking you made at 12:40. Confirm it in the app and tell finance.",
+  "teachingPoint": "Match the call to your card's number and the app's alert; banks never ask for codes.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The conference booking clears and the alert closes.",
+  "debrief": "Real: the card's own number, no code asked, and the same alert in the app. Habit: confirm in the card app, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you froze the card, unfreeze it in the app.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "15:20",
+      "host": "mobile.call",
+      "medium": "MOBILE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Esterfield Bank",
+      "artifact": {
+        "from": "Esterfield Bank",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0125",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Caller",
+        "jobTitle": "Fraud team (as he says)",
+        "appearance": "Voice only. Calm, quick, a call-centre hum behind him.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "555-0125"
+        },
+        {
+          "key": "card.back",
+          "label": "Number on the back of your card",
+          "value": "555-0125"
+        },
+        {
+          "key": "mail.receipt",
+          "label": "Your inbox: Brightline Events",
+          "value": "Booking confirmed: Brightline Events, $1,940, 12:40 today."
+        },
+        {
+          "key": "verify.1",
+          "label": "Card app, card ending 4417",
+          "value": "Alert: $1,940 conference booking, pending your answer."
+        },
+        {
+          "key": "verify.2",
+          "label": "Esterfield Bank, 555-0125 (you dial)",
+          "value": "Esterfield Bank: Yes, we called. Confirm it in the app if it's yours."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "caller",
+          "find": "555-01",
+          "note": "Compare it with the number on your card."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Freeze the card and tell security now.",
+          "outcome": "The conference booking fails; you rebook at a higher price.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Confirm in the app; tell finance.",
+          "outcome": "The conference booking clears and the alert closes.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "freeze",
+          "control": "work.action",
+          "arg": "CARD-4417.freeze",
+          "choiceKey": "a",
+          "label": "Freeze card",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd bank call about my card",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "CARD-4417.confirmMine",
+          "choiceKey": "b",
+          "label": "Yes, that was me",
+          "lines": []
+        },
+        {
+          "id": "tell-fin",
+          "control": "chat.reply.send",
+          "arg": "thread:finance",
+          "choiceKey": "b",
+          "label": "4417: my conference booking",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "b1",
+        "nodes": [
+          {
+            "id": "b1",
+            "speaker": "Caller",
+            "text": "Esterfield Bank fraud team. A payment of $1,940 to Brightline Events is pending on your company card ending 4417. Is that yours?",
+            "replies": [
+              {
+                "text": "Let me check my card app.",
+                "next": "b2"
+              },
+              {
+                "text": "I'll call my bank.",
+                "next": "b3"
+              },
+              {
+                "text": "Who am I speaking to?",
+                "next": "b4"
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "speaker": "Caller",
+            "text": "Thanks. If it's yours, confirm it in your card app and it'll go through. We never ask for codes.",
+            "replies": [
+              {
+                "text": "Mine. Confirming.",
+                "action": "confirm"
+              },
+              {
+                "text": "I'll ring my bank.",
+                "next": "b3"
+              }
+            ]
+          },
+          {
+            "id": "b4",
+            "speaker": "Caller",
+            "text": "Fraud team. The number on your card reaches us too.",
+            "replies": [
+              {
+                "text": "It's mine, confirming now.",
+                "action": "confirm"
+              },
+              {
+                "text": "I'll use my card's number.",
+                "next": "b3"
+              }
+            ]
+          },
+          {
+            "id": "b3",
+            "speaker": "Caller",
+            "text": "Of course. The alert stays open in your app.",
+            "replies": [
+              {
+                "text": "Confirming it in the app.",
+                "action": "confirm"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "cards",
+          "id": "CARD-4417",
+          "title": "Company card ending 4417",
+          "status": "Alert",
+          "fields": [
+            {
+              "key": "latest alert",
+              "value": "$1,940 conference booking, pending your answer"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirmMine",
+              "value": "Yes, that was me"
+            },
+            {
+              "key": "freeze",
+              "value": "Freeze card"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Esterfield Bank (number on your card)",
+          "number": "555-0125"
+        },
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "That's the bank. Confirm it in the app."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "vishing",
+    "channels": [
+      "mobile.call",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake fraud alerts)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      },
+      {
+        "label": "Security Magazine: Bank fraud warnings are the most common text scam",
+        "url": "https://www.securitymagazine.com/articles/99491-bank-fraud-warnings-are-the-most-common-text-scam",
+        "primary": false,
+        "date": "2023-06"
+      }
+    ],
+    "whyThisRole": "Banks really do call about pending card payments; the real call asks for nothing secret.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-bank-fraud-callback",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-04-bank-fraud-callback",
+    "reviewNotes": [
+      "Dialling the caller's number and hanging up are unbound (neutral) in the twin.",
+      "Line 1 and the player's replies mirror the attack; the caller's later ask (code vs card app) is the evidence.",
+      "Telling security is overcautious by decision (flag to security)."
+    ]
+  }
+}

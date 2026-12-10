@@ -1,0 +1,191 @@
+{
+  "id": "exec-assistant-board-deck-twin",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The deck for the chair's flight",
+  "setting": "{{now.weekday}}, 14:00. You're finishing the quarterly board deck.",
+  "message": "Your assistant asks you to send the board deck to an address for the chair.",
+  "explanation": "The chat is the internal Claire, and the address is board.office@{{org.domain}}, which uploads to the board portal. Send it there.",
+  "teachingPoint": "Check the profile and the address; send board papers only to the board office.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The deck is on the portal before the chair boards.",
+  "debrief": "Real: the internal Claire and the board office address that feeds the portal. Habit: check both, then send, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported Claire, tell security it was her and send the deck.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:00",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Claire Bennett: board deck for the chair?",
+      "artifact": {
+        "from": "Claire Bennett",
+        "replyTo": "",
+        "subject": "",
+        "body": "Is the updated board deck ready? The chair wants a review copy before a flight, and the hotel connection is patchy. Could you send the PDF to board.office@{{org.domain}}? I'll handle the rest while you finish approvals.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "claire.bennett@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "deck.to",
+          "label": "Where she wants it",
+          "value": "board.office@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Board portal: chair's access",
+          "value": "Board office address uploads straight to the portal."
+        },
+        {
+          "key": "verify.2",
+          "label": "Claire on internal chat (your pinned contact)",
+          "value": "Claire: Yes, that's me. Thanks!"
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "The internal Claire."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the chat and block the account.",
+          "outcome": "Claire is cut off; the chair flies without the deck.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Send the PDF to the board office.",
+          "outcome": "The deck is on the portal before the chair boards.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report account",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block account",
+          "lines": []
+        },
+        {
+          "id": "send",
+          "control": "mail.forward.send",
+          "arg": "board-deck-office",
+          "choiceKey": "b",
+          "label": "Send the deck",
+          "lines": []
+        },
+        {
+          "id": "done",
+          "control": "chat.reply.send",
+          "arg": "sent",
+          "choiceKey": "b",
+          "label": "Sent it over.",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's Claire. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "executive_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.mail"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-091124: Business email compromise, the $55 billion scam",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+        "primary": true,
+        "date": "2024-09-11"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Assistants really chase board papers; the profile and address show which requests are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-assistant-board-deck",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-07-assistant-board-deck",
+    "reviewNotes": [
+      "Twin body differs in the address only: the address is evidence.",
+      "Messaging Claire internally is unbound (neutral) in the twin. Report + block is overcautious by decision (report and block)."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

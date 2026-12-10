@@ -1,0 +1,207 @@
+{
+  "id": "universal-staff-bonus-sheet",
+  "familyId": "malicious_file",
+  "familyLabel": "Malicious file",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "curiosity about everyone's bonus",
+  "leverTag": "curiosity",
+  "leverLine": "Everyone's bonus, sent to you by mistake: it's hard not to look.",
+  "category": "EMAIL",
+  "title": "The bonus list",
+  "setting": "{{now.weekday}}, 16:40. Bonus letters go out next week.",
+  "message": "Payroll emails a 'managers only' bonus list to a large group.",
+  "explanation": "The sender's display looks internal, but the attachment is an SVG image, not a spreadsheet: it opens in your browser and shows a sign-in page. Bonus allocations live in the HR app, which says they aren't final until next week.",
+  "teachingPoint": "Check the attachment's file type before opening; report confidential files sent to you by mistake.",
+  "attackerGoal": "Steal sign-ins with a file people can't resist opening.",
+  "redFlags": [
+    "A spreadsheet that's really an SVG image",
+    "Confidential data emailed to many people"
+  ],
+  "consequencePlayout": "You open it and sign in to 'unlock' the sheet. Your account mails the same file to 400 people.",
+  "debrief": "Tell: the 'spreadsheet' is an SVG image that opens a sign-in page. Lever: curiosity. Habit: check the file type; report mistaken confidential mail. Real case: Hoxhunt reported SVG attachments rising fast in 2025, opening pages that steal sign-ins.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the email; if you signed in, ask the desk to revoke your sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "16:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Payroll — Final bonus allocations (managers only)",
+      "artifact": {
+        "from": "Payroll",
+        "replyTo": "",
+        "subject": "Final bonus allocations (managers only)",
+        "body": "Hi all,\n\nAttached are the final {{now.fiscal_quarter}} bonus allocations by person, for managers only. Please don't forward.\n\nPayroll",
+        "finePrint": "",
+        "attachment": "Bonus_allocations.xlsx.svg",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "payroll@{{org.domain}}"
+        },
+        {
+          "key": "file.type",
+          "label": "Attachment type",
+          "value": "SVG image (opens in your browser)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Bonus review in the HR app",
+          "value": "Bonus review: allocations not final until next week."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.hr_partner.full_name}} on internal chat",
+          "value": "{{people.hr_partner.first_name}}: Payroll hasn't sent anything. Don't open it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "SVG",
+          "note": "Not a spreadsheet: it opens a web page."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Forward it to HR so they know.",
+          "outcome": "HR opens it to check. Now two accounts are sending it.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Forwarded."
+        },
+        {
+          "key": "b",
+          "text": "Report it, then delete it.",
+          "outcome": "Security pulls it from 400 inboxes; payroll sent nothing.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Open the sheet to see if it's real.",
+          "outcome": "It asks you to sign in to unlock it. You do.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "fwd",
+          "control": "mail.forward.send",
+          "arg": "hr",
+          "choiceKey": "a",
+          "label": "Forward it to HR to check",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "mail.delete",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Delete",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "mail.attachment.open",
+          "arg": "Bonus_allocations.xlsx.svg",
+          "choiceKey": "c",
+          "label": "Open the bonus sheet",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Bonus_allocations.xlsx.svg",
+          "size": "38 KB",
+          "folder": "Downloads",
+          "kind": "SVG image (opens in your browser)"
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Don't open it. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "curiosity",
+    "family": "malicious_file",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.001",
+      "T1204.002"
+    ],
+    "references": [
+      {
+        "label": "Hoxhunt: SVG phishing email attachments (Mini-Report 2026)",
+        "url": "https://hoxhunt.com/blog/svg-phishing-email-attachments-mini-report",
+        "primary": true,
+        "date": "2026-01-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1566.001 Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone wonders what colleagues earn; a 'mistaken' bonus list gets opened by almost everyone.",
+    "level1Slot": null,
+    "twinId": "universal-staff-bonus-sheet-twin",
+    "twinOf": null,
+    "onWrong": "universal-asset-audit-call",
+    "onRight": "universal-team-policy-acknowledgement",
+    "onWrongFallback": "universal-bank-fraud-callback",
+    "onRightFallback": "universal-verify-human-page",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

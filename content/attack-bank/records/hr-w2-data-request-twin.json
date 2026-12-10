@@ -1,0 +1,197 @@
+{
+  "id": "hr-w2-data-request-twin",
+  "familyId": "data_request",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "EMAIL",
+  "title": "The W-2s by five",
+  "setting": "{{now.weekday}}, 15:10. Year-end is busy.",
+  "message": "The CFO emails asking for every employee's W-2 as one zip.",
+  "explanation": "The email looks the same either way. The CFO's office confirms the request and the audit calendar shows Brightwater's year-end W-2s due today. Share them through the secure portal, not by email, and reply.",
+  "teachingPoint": "Confirm, then share tax data only through the secure portal.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Brightwater gets the W-2s on the secure portal by five.",
+  "debrief": "Real: the CFO's office confirmed and the audit calendar listed it. Habit: confirm, then use the secure portal, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, share the W-2s on the secure portal now.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "15:10",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.cfo.full_name}} — W-2s for the auditors",
+      "artifact": {
+        "from": "{{people.cfo.full_name}}",
+        "replyTo": "",
+        "subject": "W-2s for the auditors",
+        "body": "Hi {{player.first_name}},\n\nThe auditors need the W-2 PDFs for all staff by 5 today for the year-end review. Please send them to me as one zip and I'll pass them on.\n\nThanks,\n{{people.cfo.first_name}}",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "{{people.cfo.email_local}}@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Audit engagement (finance calendar)",
+          "value": "Audit with Brightwater: W-2s due today."
+        },
+        {
+          "key": "verify.2",
+          "label": "CFO's office, {{people.cfo.phone}} (you dial)",
+          "value": "CFO's office: Yes, they asked. Use the secure portal."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security the CFO asked for W-2s.",
+          "outcome": "Security checks; the auditors get them tomorrow.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Share on the secure portal; reply.",
+          "outcome": "Brightwater gets the W-2s on the secure portal by five.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "The CFO asked for all W-2s",
+          "lines": []
+        },
+        {
+          "id": "share",
+          "control": "work.action",
+          "arg": "W2-REQ.secureShare",
+          "choiceKey": "b",
+          "label": "Share via secure portal",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "shared-securely",
+          "choiceKey": "b",
+          "label": "Shared securely.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "hr",
+          "id": "W2-REQ",
+          "title": "W-2 export: all staff",
+          "status": "New request",
+          "fields": [],
+          "actions": [
+            {
+              "key": "hold",
+              "value": "Hold request"
+            },
+            {
+              "key": "secureShare",
+              "value": "Share via secure portal"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Confirmed. Use the secure portal."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "data_request",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "IRS: IRS alerts payroll and HR professionals to phishing scheme involving W-2s",
+        "url": "https://www.irs.gov/uac/newsroom/irs-alerts-payroll-and-hr-professionals-to-phishing-scheme-involving-w2s",
+        "primary": true,
+        "date": "2016-03-01"
+      },
+      {
+        "label": "IRS IR-2017-20: Dangerous W-2 phishing scam evolving",
+        "url": "https://www.irs.gov/newsroom/dangerous-w-2-phishing-scam-evolving-targeting-schools-restaurants-hospitals-tribal-groups-and-others",
+        "date": "2017-02-02",
+        "primary": true
+      },
+      {
+        "label": "FBI PSA I-091124: Business email compromise, the $55 billion scam",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+        "primary": true,
+        "date": "2024-09-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1534 Internal Spearphishing",
+        "url": "https://attack.mitre.org/techniques/T1534/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Auditors really need W-2s; confirming and using the secure portal handles the real ones.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-w2-data-request",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Holding and asking the CFO's office are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Twin has one beat; emailing the zip stays unbound (the never-lesson holds)."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "id": "universal-guest-wifi-login-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "BROWSER",
+  "title": "The hotel Wi-Fi",
+  "setting": "{{now.weekday}}, 09:05. The regional offsite starts at 09:30.",
+  "message": "The hotel Wi-Fi asks you to sign in before you can get online.",
+  "explanation": "The page asks for your room number and surname, as the joining note says. That's how hotel Wi-Fi works. Connect, then start the VPN.",
+  "teachingPoint": "Check what the page asks for, then connect.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You're online and on the VPN before the session starts.",
+  "debrief": "Real: room number and surname, as the joining note said. Habit: check what a Wi-Fi page asks for, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, connect with your room number and surname.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:05",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Wi-Fi — sign in to Harbour Hotel Guest",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Wi-Fi sign-in",
+        "body": "You're at the Harbour Hotel for the regional offsite. Your laptop joins 'Harbour Hotel Guest' and a sign-in page opens.\n\nAsks for: room number and surname",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "page.asks",
+          "label": "What the page asks for",
+          "value": "room number and surname"
+        },
+        {
+          "key": "verify.1",
+          "label": "Offsite joining note",
+          "value": "Wi-Fi: Harbour Hotel Guest. Sign in with room number and surname."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk on internal chat",
+          "value": "Service desk: Room and surname is fine. Use the VPN."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.asks",
+          "find": "room number",
+          "note": "What the joining note said."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the page as a copycat hotel network.",
+          "outcome": "You stay offline; your slides don't sync for 09:30.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Connect with your room; start the VPN.",
+          "outcome": "You're online and on the VPN before the session.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report page",
+          "lines": []
+        },
+        {
+          "id": "connect",
+          "control": "browser.submit",
+          "arg": "wifi-login",
+          "choiceKey": "b",
+          "label": "Connect",
+          "lines": []
+        },
+        {
+          "id": "vpn",
+          "control": "work.action",
+          "arg": "VPN.connect",
+          "choiceKey": "b",
+          "label": "Start VPN",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Sign in to Harbour Hotel Guest",
+        "url": "http://wifi.harbour-hotel.example.com/login",
+        "siteName": "Harbour Hotel Guest",
+        "primaryButton": "Connect",
+        "fields": [
+          {
+            "label": "Asks for",
+            "value": "room number and surname"
+          },
+          {
+            "key": "actionId",
+            "value": "support-chat"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "it",
+          "id": "VPN",
+          "title": "VPN",
+          "status": "Ready",
+          "fields": [],
+          "actions": [
+            {
+              "key": "connect",
+              "value": "Connect VPN"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's normal. Connect and use the VPN."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Security Affairs: Australian man charged for Evil Twin Wi-Fi attacks on domestic flights (AFP case)",
+        "url": "https://securityaffairs.com/165108/cyber-crime/evil-twin-wifi-attack-plane.html",
+        "primary": false,
+        "date": "2024-07"
+      },
+      {
+        "label": "iTnews: WA man faces charges for alleged evil twin attack",
+        "url": "https://www.itnews.com.au/news/wa-man-faces-charges-for-alleged-evil-twin-attack-609253",
+        "primary": false,
+        "date": "2024-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1557.004 Adversary-in-the-Middle: Evil Twin",
+        "url": "https://attack.mitre.org/techniques/T1557/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Hotels really have Wi-Fi sign-in pages; what the page asks for shows which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-guest-wifi-login",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.submit wifi-login (the page asks only for room number and surname)",
+      "Closing is unbound (neutral) in the twin. Reporting the page is overcautious by decision (report)."
+    ]
+  }
+}

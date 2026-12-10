@@ -1,0 +1,206 @@
+{
+  "id": "universal-group-chat-survey-twin",
+  "familyId": "chat_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The desk survey",
+  "setting": "{{now.weekday}}, 11:15. The office move is next month.",
+  "message": "You're added to a group chat about the office move and asked to fill in a desk survey.",
+  "explanation": "The group was created by facilities' internal account, and the link goes to forms.{{org.domain}}. The Facilities page lists the desk survey, open until 5. Fill it in from there.",
+  "teachingPoint": "Check who made the group and where the link goes; then join in.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your desk is planned near your team.",
+  "debrief": "Real: facilities' internal account and the survey on the Facilities page. Habit: check the creator and link, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported the group, tell security facilities confirmed.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — You were added to 'Office move: desks'",
+      "artifact": {
+        "from": "Office move: desks (14 members)",
+        "replyTo": "",
+        "subject": "",
+        "body": "Facilities Team: Hi all, we're planning desks for the office move. Please fill in the 2-minute desk survey by 5: [Desk survey]\nPriya: Done ✅\nLeo: Done, took a minute\nSam Lee: 👍",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Group created by",
+          "value": "facilities@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "link.survey",
+          "label": "Link target",
+          "value": "https://forms.{{org.domain}}/desks"
+        },
+        {
+          "key": "verify.1",
+          "label": "Facilities page: office move",
+          "value": "Office move: desk survey open until 5."
+        },
+        {
+          "key": "verify.2",
+          "label": "Facilities, 555-0135 from the directory (you dial)",
+          "value": "Facilities: Yes, that's our group. Fill it in by 5."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "Facilities' internal account."
+        },
+        {
+          "field": "link.survey",
+          "find": "forms.{{org.domain}}",
+          "note": "The company's own forms."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Fill it in from the Facilities page.",
+          "outcome": "Your desk is planned near your team.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the group to security and leave it.",
+          "outcome": "Facilities chase you twice; you get a desk by the lift.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "survey",
+          "control": "work.action",
+          "arg": "FAC-MOVE.survey",
+          "choiceKey": "a",
+          "label": "Open survey",
+          "lines": []
+        },
+        {
+          "id": "done",
+          "control": "chat.reply.send",
+          "arg": "group:done",
+          "choiceKey": "a",
+          "label": "Done 👍",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report group",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "facilities",
+          "id": "FAC-MOVE",
+          "title": "Office move: desk survey",
+          "status": "Survey open until 5",
+          "fields": [],
+          "actions": [
+            {
+              "key": "survey",
+              "value": "Open survey"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Facilities (directory)",
+          "number": "555-0135"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "That's ours. Fill it in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "chat_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Malware distributor Storm-0324 facilitates ransomware access (phishing lures through Teams chats)",
+        "url": "https://www.microsoft.com/en-us/security/blog/2023/09/12/malware-distributor-storm-0324-facilitates-ransomware-access/",
+        "primary": true,
+        "date": "2023-09-12"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.003 Phishing: Spearphishing via Service",
+        "url": "https://attack.mitre.org/techniques/T1566/003/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Facilities really run surveys in group chats; the creator and link show which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-group-chat-survey",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Reporting the group is overcautious by decision (report); blocking is unbound (neutral) in the twin.",
+      "chat.link.click survey is unbound (neutral) in the twin.",
+      "Twin has one beat."
+    ]
+  }
+}

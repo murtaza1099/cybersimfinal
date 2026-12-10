@@ -1,0 +1,240 @@
+{
+  "id": "hr-ceo-event-voicemail",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Executive impersonation",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "authority of the CEO's voice",
+  "leverTag": "authority",
+  "leverLine": "It's the CEO, it's their event, and they're too busy to be asked twice.",
+  "category": "VOICEMAIL",
+  "title": "The venue we'll lose today",
+  "setting": "{{now.weekday}}, 11:20. You're organising the leadership offsite.",
+  "message": "The CEO leaves a voicemail asking for the venue deposit today.",
+  "explanation": "EVT-0918 shows the deposit already paid last week, under contract. The 'details in the email' would be new bank details.",
+  "teachingPoint": "Check the booking record before acting on a payment voicemail; call the CEO's office on the directory line.",
+  "attackerGoal": "Get a second 'deposit' sent to the attacker's account.",
+  "redFlags": [
+    "Deposit already paid on the record"
+  ],
+  "consequencePlayout": "Finance sends the 'deposit' to the new details. Westmere never asked for it.",
+  "debrief": "Tell: the record shows the deposit already paid. Lever: authority. Habit: check the record; call the CEO's office on the directory line. Real case: the FBI warned in 2024 that criminals clone executives' voices to push payments.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Ask finance to recall the payment and tell security and the CEO's office.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "11:20",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Voicemail from {{people.ceo.full_name}}",
+      "artifact": {
+        "from": "{{people.ceo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0186",
+        "senderBadge": "",
+        "transcript": [
+          "{{people.ceo.first_name}}: Hi, it's {{people.ceo.first_name}}. I signed off the leadership offsite budget this morning.",
+          "{{people.ceo.first_name}}: Westmere Events need the deposit today or we lose the venue. Can you get finance to send it? Their details are in the email they sent you.",
+          "{{people.ceo.first_name}}: I'm in back-to-backs. Call me on 555-0186 if you're stuck."
+        ]
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "vm.number",
+          "label": "Call-back number in the message",
+          "value": "555-0186"
+        },
+        {
+          "key": "evt.deposit",
+          "label": "EVT-0918 deposit",
+          "value": "Paid last week ($12,000)"
+        },
+        {
+          "key": "venue.email",
+          "label": "Westmere's email",
+          "value": "New bank details for the deposit."
+        },
+        {
+          "key": "verify.1",
+          "label": "Executive office calendar",
+          "value": "CEO in board meetings all day."
+        },
+        {
+          "key": "verify.2",
+          "label": "CEO's office, 555-0111 (you dial)",
+          "value": "CEO's office: They haven't called anyone. The deposit's paid."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "evt.deposit",
+          "find": "Paid",
+          "note": "The deposit was already paid."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask finance to send the deposit today.",
+          "outcome": "Finance pays the new details. Westmere never asked.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call back the number in the message.",
+          "outcome": "The same voice: 'Yes, today please.'",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Hold it; ask the CEO's office in chat.",
+          "outcome": "The CEO never called. The deposit was paid last week.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "request",
+          "control": "work.action",
+          "arg": "EVT-0918.requestPayment",
+          "choiceKey": "a",
+          "label": "Request payment now",
+          "lines": []
+        },
+        {
+          "id": "dial-vm",
+          "control": "phone.dial",
+          "arg": "5550186",
+          "choiceKey": "b",
+          "label": "Call 555-0186",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "EVT-0918.hold",
+          "choiceKey": "c",
+          "label": "Hold",
+          "lines": []
+        },
+        {
+          "id": "ask-office",
+          "control": "chat.reply.send",
+          "arg": "thread:ceo-office",
+          "choiceKey": "c",
+          "label": "Did the CEO call?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "events",
+          "id": "EVT-0918",
+          "title": "Leadership offsite · Westmere Events",
+          "status": "Booked",
+          "fields": [
+            {
+              "key": "deposit",
+              "value": "Paid last week ($12,000)"
+            }
+          ],
+          "actions": [
+            {
+              "key": "requestPayment",
+              "value": "Request payment"
+            },
+            {
+              "key": "hold",
+              "value": "Hold"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "CEO's office",
+          "number": "555-0111"
+        }
+      ],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Already paid. Hold it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "authority",
+    "family": "executive_impersonation",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR runs events and works with finance; a CEO's voice asking for a deposit lands on them.",
+    "level1Slot": null,
+    "twinId": "hr-ceo-event-voicemail-twin",
+    "twinOf": null,
+    "onWrong": "hr-w2-data-request",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "hr-new-hire-equipment-address",
+    "onRightFallback": "hr-screening-vendor-ach",
+    "importedFrom": "hr-04-ceo-event-wire-voicemail",
+    "reviewNotes": [],
+    "roles": [
+      "hr"
+    ]
+  }
+}

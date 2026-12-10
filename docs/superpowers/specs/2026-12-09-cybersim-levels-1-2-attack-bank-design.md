@@ -230,3 +230,18 @@ styling values within the spec checklist.
 1. Stage 2 of the PC (one React PC inside Level 2) — decide after Stage 1 ships.
 2. Confirm the 40 universal / 60 role split.
 3. Provide a Supabase test project (or approve Claude Code creating local Supabase with Docker).
+4. Callback rules (agreed 9 Dec 2026, content plan): an `onWrong` / `onRight` callback overrides the difficulty
+   staircase for that one event only; the family's staircase position is unchanged afterwards. A callback never targets
+   an attack the player has already seen: the composer uses `bank.onWrongFallback` / `bank.onRightFallback`, and if
+   that was seen too, an unseen attack from the player's role pack or the universal pack at the same or higher
+   difficulty, same family first, else same lever; if none exists, the callback is skipped and the normal staircase
+   chooses. Remaining longer cycles (six onWrong, one onRight) are accepted, since this rule prevents replays. No attack is the
+   `onWrong`/`onRight` target of more than 8 records, and no two records point at each other in the same field.
+5. Checks never decide (decision A, 9 Dec 2026): `browser.bookmark.open`, `world.visitlog.check` and `phone.dial` to a
+   directory/official number (555-0100–0149) are neutral; they show evidence, play the verify line and count for
+   `verifyBonus`. Beats are decided by the act: in attacks report, deny, eject, hang up, leave at reception or chat the
+   real person; in twins doing the work. The safe path still needs at least 2 deciding controls.
+   Code impact: Unity action matcher and Level 1 matchAction must treat these controls as neutral (tasks C3 + D1).
+6. Spoofed caller ID (9 Dec 2026): an attack call or text may show a real official number when `bank.spoofedCallerId`
+   is true (with a reviewNote "spoofed caller ID"). The validator exempts the displayed sender from the 555-0150–0199
+   rule; any number the attacker gives in dialogue must still be 555-0150–0199.

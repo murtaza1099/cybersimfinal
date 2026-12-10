@@ -1,0 +1,207 @@
+{
+  "id": "universal-deepfake-meeting-audio-fix-twin",
+  "familyId": "deepfake",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "MEETING",
+  "title": "The audio fix",
+  "setting": "{{now.weekday}}, 10:00. Weekly sync, and your audio has dropped.",
+  "message": "In a video meeting, your manager tells you to install an audio fix.",
+  "explanation": "The meeting looks the same either way. Your manager, on internal chat, confirms they're in the sync, and Company Apps has the audio update IT pushed this morning. Install it from there, not from the banner.",
+  "teachingPoint": "Confirm, then install only from Company Apps.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your audio comes back and you give your update.",
+  "debrief": "Real: your manager confirmed on internal chat and IT's update was in Company Apps. Habit: confirm, then install from Company Apps, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you called security, tell them your manager confirmed.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:00",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Meeting — Weekly sync is live",
+      "artifact": {
+        "from": "Weekly sync",
+        "replyTo": "",
+        "subject": "Weekly sync",
+        "body": "Video: {{people.manager.full_name}}, Priya, Leo.\nBanner: Your audio device isn't working. [Install audio fix]\n\n{{people.manager.first_name}}: Your audio's dropped again. Hit the banner and install the audio fix, we all had to this morning.\nPriya: Yep, took a minute.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "meet.url",
+          "label": "Meeting address",
+          "value": "https://meet.example.com/j/weekly-sync"
+        },
+        {
+          "key": "fix.file",
+          "label": "Audio fix file",
+          "value": "AudioFix.pkg (signed: Meet Support)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "Weekly sync, 10:00, link from your manager."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your manager on internal chat",
+          "value": "Manager: Yes, that's me. IT pushed the audio update to Company Apps this morning."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Leave the call and report it to security.",
+          "outcome": "You miss your update; security finds a normal meeting.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Install it from Company Apps; unmute.",
+          "outcome": "Your audio comes back and you give your update.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Meeting asked me to install a fix",
+          "lines": []
+        },
+        {
+          "id": "install",
+          "control": "work.action",
+          "arg": "MEET-AUDIO.install",
+          "choiceKey": "b",
+          "label": "Install from Company Apps",
+          "lines": []
+        },
+        {
+          "id": "unmute",
+          "control": "browser.page.action",
+          "arg": "unmute",
+          "choiceKey": "b",
+          "label": "Unmute",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "Weekly sync",
+        "url": "https://meet.example.com/j/weekly-sync",
+        "siteName": "Meet",
+        "primaryButton": "Install audio fix",
+        "fields": [
+          {
+            "key": "actionId",
+            "value": "meeting-chat"
+          },
+          {
+            "key": "actionId",
+            "value": "unmute"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "apps",
+          "id": "MEET-AUDIO",
+          "title": "Meet audio update",
+          "status": "Available: pushed by IT today",
+          "fields": [],
+          "actions": [
+            {
+              "key": "install",
+              "value": "Install"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Yes, we pushed it. Install it from Company Apps."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "deepfake",
+    "channels": [
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "The Hacker News: BlueNoroff deepfake Zoom scam hits crypto employee with macOS malware (Huntress research)",
+        "url": "https://thehackernews.com/2025/06/bluenoroff-deepfake-zoom-scam-hits.html",
+        "primary": false,
+        "date": "2025-06"
+      },
+      {
+        "label": "BleepingComputer: North Korean hackers deepfake execs in Zoom call to spread Mac malware",
+        "url": "https://www.bleepingcomputer.com/news/security/north-korean-hackers-deepfake-execs-in-zoom-call-to-spread-mac-malware/",
+        "primary": false,
+        "date": "2025-06"
+      },
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      }
+    ],
+    "whyThisRole": "Meetings really need fixes sometimes; a quick check with the person shows which asks are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-deepfake-meeting-audio-fix",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Banner install is unbound (neutral) in the twin: the never-lesson holds.",
+      "Leaving and asking the manager are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Twin has one beat; Company Apps install + unmute decide."
+    ]
+  }
+}

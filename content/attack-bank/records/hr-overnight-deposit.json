@@ -1,0 +1,243 @@
+{
+  "id": "hr-overnight-deposit",
+  "familyId": "payroll_diversion",
+  "familyLabel": "Payroll diversion",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "habit of approving routine deposit changes",
+  "leverTag": "habit",
+  "leverLine": "You approve a dozen of these a week; SSO and MFA make them feel checked.",
+  "category": "PAYROLL",
+  "title": "The deposit change in the queue",
+  "setting": "{{now.weekday}}, 09:15. You're clearing the payroll queue.",
+  "message": "A direct deposit change waits for your review.",
+  "explanation": "It was submitted at 02:08 from a new device in another country. SSO and MFA only show someone had Malik's sign-in, not that it was Malik.",
+  "teachingPoint": "Check when, where and how a deposit change was made; confirm with the employee on a known channel.",
+  "attackerGoal": "Redirect an employee's salary to an attacker's account.",
+  "redFlags": [
+    "Submitted at 02:08 from a new device abroad"
+  ],
+  "consequencePlayout": "Malik's salary goes to account 6630 on Friday. He finds out when rent bounces.",
+  "debrief": "Tell: submitted at 02:08 from a new device abroad. Lever: habit. Habit: check the time, device and place; confirm with the employee on a known channel. Real case: Microsoft (2025) saw Storm-2657 change university staff's direct deposits after stealing their sign-ins.",
+  "recovery": {
+    "title": "Revert and report",
+    "instruction": "Revert the account, tell Malik on a known channel and ask IT to reset his sign-in.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "09:15",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Payroll — 1 direct deposit change waiting for review",
+      "artifact": {
+        "from": "Payroll",
+        "replyTo": "",
+        "subject": "1 direct deposit change waiting for review",
+        "body": "Malik Owusu · new account ending 6630 · signed in with SSO and MFA.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "dd.how",
+          "label": "Submitted",
+          "value": "02:08, new device, another country"
+        },
+        {
+          "key": "dd.contact",
+          "label": "Contact email",
+          "value": "malik.owusu.home@example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "Malik's mailbox rules (admin view)",
+          "value": "New rule at 02:05: move mail from Payroll to an archive folder."
+        },
+        {
+          "key": "verify.2",
+          "label": "Malik in the staff directory (internal chat)",
+          "value": "Malik: No! I haven't changed anything."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "dd.how",
+          "find": "02:08",
+          "note": "Overnight, from a device and country Malik never uses."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Hold it and message Malik in chat.",
+          "outcome": "Malik never changed banks. IT finds a mailbox rule hiding payroll mail.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve it; SSO and MFA were passed.",
+          "outcome": "Malik's salary goes to 6630 on Friday.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Email the contact address in the request.",
+          "outcome": "The 'personal' address replies: yes, new bank, thanks.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "DD-5521.approve",
+          "choiceKey": "b",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "email",
+          "control": "mail.forward.send",
+          "arg": "request-contact",
+          "choiceKey": "c",
+          "label": "Email the request contact",
+          "lines": [
+            "malik.owusu.home: Yes, new bank, thanks."
+          ]
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "DD-5521.hold",
+          "choiceKey": "a",
+          "label": "Hold",
+          "lines": []
+        },
+        {
+          "id": "ask-malik",
+          "control": "chat.reply.send",
+          "arg": "thread:malik-owusu",
+          "choiceKey": "a",
+          "label": "Did you change your bank?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payroll",
+          "id": "DD-5521",
+          "title": "Direct deposit change · Malik Owusu",
+          "status": "Waiting for review",
+          "fields": [
+            {
+              "key": "submitted",
+              "value": "02:08, new device, another country"
+            },
+            {
+              "key": "new account",
+              "value": "ending 6630"
+            },
+            {
+              "key": "contact email",
+              "value": "malik.owusu.home@example.com"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve"
+            },
+            {
+              "key": "hold",
+              "value": "Hold"
+            },
+            {
+              "key": "notifyEmployee",
+              "value": "Notify employee"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Not Malik. Hold it; IT is resetting his sign-in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "habit",
+    "family": "payroll_diversion",
+    "channels": [
+      "pc.mail",
+      "pc.workapp",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1564.008",
+      "T1078"
+    ],
+    "references": [
+      {
+        "label": "The Register: Microsoft warns of 'payroll pirate' attacks against US universities (Storm-2657)",
+        "url": "https://www.theregister.com/2025/10/10/microsoft_payroll_pirate/",
+        "primary": false,
+        "date": "2025-10-10"
+      },
+      {
+        "label": "The Register: Payroll pirates conned the help desk, stole employee's pay (Binary Defense case)",
+        "url": "https://theregister.com/2026/02/11/payroll_pirates_business_social_engineering",
+        "primary": false,
+        "date": "2026-02-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1564.008 Hide Artifacts: Email Hiding Rules",
+        "url": "https://attack.mitre.org/techniques/T1564/008",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR approves deposit changes; a stolen employee sign-in only needs a reviewer on autopilot.",
+    "level1Slot": null,
+    "twinId": "hr-overnight-deposit-twin",
+    "twinOf": null,
+    "onWrong": "hr-friday-deposit-change",
+    "onRight": "hr-screening-vendor-ach",
+    "onWrongFallback": "hr-w2-data-request",
+    "onRightFallback": "hr-new-hire-equipment-address",
+    "importedFrom": "hr-09-unverified-night-deposit",
+    "reviewNotes": [
+      "half-right instinct by decision: confirming with the employee, but at the address in the request."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "id": "universal-signin-alert-lookalike-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "ACCOUNT ALERT",
+  "title": "The sign-in you did make",
+  "setting": "{{now.weekday}}, 09:05. You have just logged in for the day.",
+  "message": "An account security email about a new sign-in.",
+  "explanation": "The alert comes from {{org.domain}} and the sign-in it describes is your own at 08:58 on this PC. Open My account from your bookmark and confirm it there.",
+  "teachingPoint": "Real alerts match what you did; confirm from your own account page.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Marking it as yours closes the alert. Reporting it sends IT chasing your own login.",
+  "debrief": "Real: the alert came from {{org.domain}} and described your own 08:58 sign-in on this PC. Habit: confirm from your own account bookmark, not the alert's link, as you did. Reporting real alerts trains people to ignore them.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you locked your account by mistake, call the service desk to unlock it.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Account Security — New sign-in to your account",
+      "artifact": {
+        "from": "{{org.name}} Account Security <security@{{org.domain}}>",
+        "replyTo": "",
+        "subject": "New sign-in to your account",
+        "body": "Hi {{player.first_name}},\n\nWe noticed a new sign-in to your {{org.name}} account.\n\nWhen: {{now.weekday}} 08:58\nDevice: PC, web browser\nLocation: {{org.office_city}}\n\nIf this was you, there's nothing to do. If not, review your recent activity so we can secure your account.\n\n[Review activity]\n\n{{org.name}} Account Security",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link.activity",
+          "label": "Link target",
+          "value": "https://myaccount.{{org.domain}}/activity"
+        },
+        {
+          "key": "verify.1",
+          "label": "My account (bookmark)",
+          "value": "Recent sign-ins: this PC, {{org.office_city}}, 08:58."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "Yes, we send those for a sign-in from a new browser."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "from",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        },
+        {
+          "field": "link.activity",
+          "find": "myaccount.{{org.domain}}",
+          "note": "The company account page."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Open My account yourself and confirm it.",
+          "outcome": "The alert closes. The sign-in list shows only this PC.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and block the sender.",
+          "outcome": "IT spends twenty minutes confirming its own alert, and you stop getting real ones.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Mark the sign-in as not me and lock the account.",
+          "outcome": "Your account locks. You spend forty minutes with the service desk getting back in.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "mine",
+          "control": "browser.page.action",
+          "arg": "this-was-me",
+          "choiceKey": "a",
+          "label": "This was me",
+          "lines": []
+        },
+        {
+          "id": "confirm-row",
+          "control": "work.action",
+          "arg": "signin-0858.confirm",
+          "choiceKey": "a",
+          "label": "Confirm",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "not-me",
+          "control": "browser.page.action",
+          "arg": "not-me",
+          "choiceKey": "c",
+          "label": "This wasn't me, lock it",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "My account · Recent activity",
+        "url": "https://myaccount.{{org.domain}}/activity",
+        "siteName": "My account",
+        "primaryButton": "This was me",
+        "secondaryButton": "This wasn't me, lock it",
+        "fields": [
+          {
+            "label": "Recent sign-ins",
+            "value": "This PC, {{org.office_city}}, 08:58"
+          },
+          {
+            "key": "actionId",
+            "value": "this-was-me"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "my-account",
+          "title": "My account",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://myaccount.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "recent-sign-ins",
+          "id": "signin-0858",
+          "title": "This PC, {{org.office_city}}, 08:58",
+          "status": "Recent",
+          "fields": [
+            {
+              "key": "how",
+              "value": "Password + approval"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "Elastic Security Labs: Tycoon 2FA detection engineering",
+        "url": "https://www.elastic.co/security-labs/tycoon-2fa-aitm-detection-engineering",
+        "primary": false,
+        "date": "2026"
+      }
+    ],
+    "whyThisRole": "Everyone gets real sign-in alerts; they only work if people confirm them instead of reporting them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-signin-alert-lookalike",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 email_phish",
+    "reviewNotes": [
+      "Batch 4 carry-over (rule 2): the twin's work is done on the account page reached from the bookmark; the email link is unbound (neutral)."
+    ]
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "id": "universal-task-job-offer-text",
+  "familyId": "job_scam",
+  "familyLabel": "Job scam",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "reward of easy money on the side",
+  "leverTag": "reward",
+  "leverLine": "Hundreds a day for half an hour of clicking: hard to ignore.",
+  "category": "TEXT",
+  "title": "The side job",
+  "setting": "{{now.weekday}}, 12:25. You're on your lunch break.",
+  "message": "A recruiter texts about a role.",
+  "explanation": "Hundreds of dollars a day for rating products, with no interview, is a task scam: the app shows earnings, then asks you to deposit money to 'unlock' them.",
+  "teachingPoint": "Real jobs don't pay hundreds a day for app tasks; report and block.",
+  "attackerGoal": "Get the player to deposit money into a fake task app.",
+  "redFlags": [
+    "Big pay for app tasks, no interview"
+  ],
+  "consequencePlayout": "You reply YES. Two weeks later you've 'deposited' $1,800 to unlock earnings that never pay out.",
+  "debrief": "Tell: big pay for app tasks with no interview. Lever: reward. Habit: real jobs don't pay for clicks; report and block. Real case: the FTC reported task-scam losses of over $220 million in the first half of 2024.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Report the text; if you paid, contact your bank and report to the FTC.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "12:25",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Text from 555-0189",
+      "artifact": {
+        "from": "555-0189",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, I'm Mia from a hiring partner. Part-time remote role: rate products in our app, 30 mins a day, $300–$900 daily. No interview. Reply YES to start today!",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0189",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.from",
+          "label": "Sender",
+          "value": "555-0189"
+        },
+        {
+          "key": "sms.body",
+          "label": "Text",
+          "value": "Hi {{player.first_name}}, I'm Mia from a hiring partner. Part-time remote role: rate products in our app, 30 mins a day, $300–$900 daily. No interview. Reply YES to start today!"
+        },
+        {
+          "key": "verify.1",
+          "label": "Careers portal: your applications",
+          "value": "No applications."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR on internal chat",
+          "value": "HR: We don't recruit like that. Report it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.body",
+          "find": "$300–$900",
+          "note": "Big pay for app tasks."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask which company the role is with.",
+          "outcome": "'A global brand, details after you start.' A link follows.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Report the text and block it.",
+          "outcome": "Nothing more arrives. You enjoy your lunch.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply YES and start today.",
+          "outcome": "Two weeks later you've 'deposited' $1,800 you'll never see.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask",
+          "control": "sms.reply.send",
+          "arg": "which-company",
+          "choiceKey": "a",
+          "label": "Which company is it?",
+          "lines": [
+            "555-0189: A global brand, details after you start."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block",
+          "lines": []
+        },
+        {
+          "id": "yes",
+          "control": "sms.reply.send",
+          "arg": "YES",
+          "choiceKey": "c",
+          "label": "YES",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "careers",
+          "id": "APP-me",
+          "title": "Your applications",
+          "status": "No applications",
+          "fields": [],
+          "actions": [
+            {
+              "key": "book",
+              "value": "Book interview slot"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "That's a task scam pattern. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "reward",
+    "family": "job_scam",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1660"
+    ],
+    "references": [
+      {
+        "label": "FTC Data Spotlight: Paying to get paid, gamified job scams drive record losses",
+        "url": "https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2024/12/paying-get-paid-gamified-job-scams-drive-record-losses",
+        "primary": true,
+        "date": "2024-12"
+      },
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake job offers)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets job texts; a big number for easy work is the hook.",
+    "level1Slot": null,
+    "twinId": "universal-task-job-offer-text-twin",
+    "twinOf": null,
+    "onWrong": "universal-bank-fraud-callback",
+    "onRight": "universal-verification-code-request",
+    "onWrongFallback": "universal-sim-port-alert",
+    "onRightFallback": "universal-manager-new-number-text",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "id": "hr-admin-pc-alert-twin",
+  "familyId": "malware_incident",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOLLOW-UP",
+  "title": "The viewer that wants an update",
+  "setting": "{{now.weekday}}, 11:40. You are finishing the morning's candidate reviews.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The viewer came from App Catalog, and the update is announced under CHG-1201. Updating it is routine.",
+  "teachingPoint": "Check where an app came from, then update the real one.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The viewer updates and the next portfolio opens normally.",
+  "debrief": "Real: App Catalog installed the viewer and CHG-1201 announced this update. Habit: check where an app came from, then update it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you removed it, reinstall the viewer from App Catalog.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.popup",
+      "medium": "PC_POPUP",
+      "trigger": "Computer",
+      "notification": "Portfolio Viewer — An update is ready",
+      "artifact": {
+        "from": "Portfolio Viewer",
+        "replyTo": "",
+        "subject": "An update is ready",
+        "body": "Portfolio Viewer needs an update to keep opening candidate files.\n\nYour current session closes in 10 minutes. Unsaved review notes may be lost.\n\n[Update now]   [Later]",
+        "finePrint": "Portfolio Viewer 2.4 → 2.5 · Needs administrator approval",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "app.installed",
+          "label": "App details: installed from",
+          "value": "App Catalog (CHG-1201), 08:15"
+        },
+        {
+          "key": "verify.1",
+          "label": "App Catalog history",
+          "value": "CHG-1201: Portfolio Viewer 2.5 for HR PCs ({{now.weekday}} 08:15)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Yes, CHG-1201 is ours; that update is expected today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "app.installed",
+          "find": "App Catalog",
+          "note": "Installed by IT under a change you can look up."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Uninstall the viewer and report the window.",
+          "outcome": "You lose the morning's review notes and wait on IT to reinstall it.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Update now and confirm in App Catalog.",
+          "outcome": "The viewer updates and the next portfolio opens normally.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "uninstall",
+          "control": "files.delete",
+          "arg": "Portfolio Viewer",
+          "choiceKey": "a",
+          "label": "Uninstall the viewer",
+          "lines": []
+        },
+        {
+          "id": "report-win",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report window",
+          "lines": []
+        },
+        {
+          "id": "update",
+          "control": "run.execute",
+          "arg": "PortfolioViewer-2.5.exe",
+          "choiceKey": "b",
+          "label": "Update now",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "CHG-1201.confirmInstall",
+          "choiceKey": "b",
+          "label": "Confirm install",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "changes",
+          "id": "CHG-1201",
+          "title": "Portfolio Viewer 2.5 for HR PCs",
+          "status": "Deploying",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirmInstall",
+              "value": "Confirm install"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's CHG-1201. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "malware_incident",
+    "channels": [
+      "pc.popup",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "DomainTools: Skeleton Spider's trusted cloud malware delivery (FIN6, fake job seekers, More_eggs)",
+        "url": "https://dti.domaintools.com/research/skeleton-spider-trusted-cloud-malware-delivery",
+        "primary": true,
+        "date": "2025-06-10"
+      },
+      {
+        "label": "Proofpoint: Security brief, TA4557 targets recruiters directly via email (More_Eggs)",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-ta4557-targets-recruiters-directly-email",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1219 Remote Access Tools",
+        "url": "https://attack.mitre.org/techniques/T1219/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR gets real app updates from IT; refusing them all breaks candidate review.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-admin-pc-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Plays in slot F when neither A4 = b nor D = a.",
+      "Telling the service desk in chat is neutral here; update + confirm decide.",
+      "unsafe-in-attack by decision: run.execute PortfolioViewer-2.5.exe (the twin's evidence makes the same act the right work)"
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

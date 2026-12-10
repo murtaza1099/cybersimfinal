@@ -1,0 +1,213 @@
+{
+  "id": "software-engineer-dependency-confusion-twin",
+  "familyId": "malicious_dependency",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CODE REVIEW",
+  "title": "The bump that merges at noon",
+  "setting": "{{now.weekday}}, 10:15. You're clearing your review queue.",
+  "message": "The dependency bot opens a version bump for an internal package.",
+  "explanation": "The source is packages.{{org.domain}}, the internal registry, and 3.4.2 is the platform team's patch from yesterday. Approve it.",
+  "teachingPoint": "Check where a bump comes from, then approve the real ones.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The bump merges and the auth fix reaches every service.",
+  "debrief": "Real: the internal registry and a known patch. Habit: check the source registry, then approve, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you closed it, reopen the PR and approve.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:15",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "DepBot — chore(deps): bump atlas-auth-bridge",
+      "artifact": {
+        "from": "DepBot (CodeHost)",
+        "replyTo": "",
+        "subject": "chore(deps): bump atlas-auth-bridge",
+        "body": "Bumps atlas-auth-bridge from 3.4.1 to 3.4.2.\nSource: https://packages.{{org.domain}}/npm\n\nRelease notes: Fixes token refresh (platform team).\nChecks: passing.\n\nThis PR will auto-merge at 12:00 unless someone objects.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "dep.source",
+          "label": "Source registry",
+          "value": "https://packages.{{org.domain}}/npm"
+        },
+        {
+          "key": "verify.1",
+          "label": "Internal package list (atlas-auth-bridge)",
+          "value": "Latest internal version: 3.4.2 (yesterday)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the platform team",
+          "value": "Platform: Yes, that's our patch. Go ahead."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "dep.source",
+          "find": "packages.{{org.domain}}",
+          "note": "The internal registry."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Close the PR and tell security.",
+          "outcome": "The auth fix waits a week; security finds nothing.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve and merge it.",
+          "outcome": "The bump merges and the auth fix reaches every service.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd atlas-auth-bridge bump",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "browser.page.action",
+          "arg": "approve",
+          "choiceKey": "b",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "merge",
+          "control": "browser.page.action",
+          "arg": "merge",
+          "choiceKey": "b",
+          "label": "Merge",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "chore(deps): bump atlas-auth-bridge",
+        "url": "https://codehost.example.com/{{org.name}}/payments-api/pulls",
+        "siteName": "CodeHost",
+        "primaryButton": "Approve",
+        "secondaryButton": "Merge",
+        "fields": [
+          {
+            "label": "Source",
+            "value": "https://packages.{{org.domain}}/npm"
+          },
+          {
+            "key": "actionId",
+            "value": "approve"
+          },
+          {
+            "key": "actionId",
+            "value": "merge"
+          },
+          {
+            "key": "actionId",
+            "value": "rerun-checks"
+          },
+          {
+            "key": "actionId",
+            "value": "request-changes"
+          },
+          {
+            "key": "actionId",
+            "value": "close-pr"
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Internal registry. Approve it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "malicious_dependency",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Malwarebytes: Researcher's audacious hack demonstrates new type of supply-chain attack (dependency confusion)",
+        "url": "https://www.malwarebytes.com/blog/news/2021/02/researchers-audacious-hack-demonstrates-new-type-of-supply-chain-attack",
+        "primary": false,
+        "date": "2021-02"
+      },
+      {
+        "label": "MITRE ATT&CK T1195.001 Supply Chain Compromise: Compromise Software Dependencies and Development Tools",
+        "url": "https://attack.mitre.org/techniques/T1195/001/",
+        "primary": true
+      },
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      }
+    ],
+    "whyThisRole": "Bot bumps are mostly real; the source registry shows which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-dependency-confusion",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-10-dependency-confusion",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.page.action approve (internal registry, known patch)",
+      "Closing the PR is unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Approve + merge decide (one control, two args, accepted pattern)."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

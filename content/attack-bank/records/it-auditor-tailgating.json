@@ -1,0 +1,249 @@
+{
+  "id": "it-auditor-tailgating",
+  "familyId": "physical_pretext",
+  "familyLabel": "Physical pretexting",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "social proof of a team already inside",
+  "leverTag": "social_proof",
+  "leverLine": "If his whole team went in, stopping one auditor feels petty.",
+  "category": "DOOR",
+  "title": "The auditor at the IT door",
+  "setting": "{{now.weekday}}, 14:20. You're heading back to the IT area.",
+  "message": "A visitor with audit folders asks you to let him through the IT door.",
+  "explanation": "His badge says escort required, host Sam Patel, and Sam isn't with him. The visitor log shows no audit today and Sam is on leave.",
+  "teachingPoint": "Escort-required visitors go in only with their host; send them to reception.",
+  "attackerGoal": "Get unescorted into the IT area.",
+  "redFlags": [
+    "An escort-required badge with no escort"
+  ],
+  "consequencePlayout": "He's in. By three, a laptop is missing from the build bench.",
+  "debrief": "Tell: an escort-required badge and no escort. Lever: social proof. Habit: escort-required means with the host; send others to reception. Real case: the FBI warned in 2026 that people posing as IT staff walked into offices to steal data.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Tell security what he looked like and where he went.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "14:20",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "A visitor catches up with you at the IT door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "IT department door",
+        "body": "You're about to tap in. A man with an armful of audit folders steps up right behind you.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Owen Clarke",
+        "jobTitle": "Says he's with the audit team",
+        "appearance": "Lanyard, three folders, a laptop bag.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "person.badge",
+          "label": "His badge",
+          "value": "Visitor · escort required · host: Sam Patel (IT)"
+        },
+        {
+          "key": "cal.today",
+          "label": "Your calendar, 14:15",
+          "value": "Nothing booked"
+        },
+        {
+          "key": "verify.1",
+          "label": "Visitor log",
+          "value": "No audit visitors today. Sam Patel: on leave."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "Reception: We haven't signed in any auditors."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "person.badge",
+          "find": "escort required",
+          "note": "He has to be with Sam, and Sam isn't here."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Walk him to reception and tell security.",
+          "outcome": "Reception has no audit today. Security takes it from there.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Let him through; his team is inside.",
+          "outcome": "He's in. By three, a laptop is missing from the build bench.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask him to wait here while you find Sam.",
+          "outcome": "He waits until someone else badges in, and follows.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "walk",
+          "control": "world.walk.reception",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Walk him to reception",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "No escort, IT door",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "it-door",
+          "choiceKey": "b",
+          "label": "Let him through the door",
+          "lines": []
+        },
+        {
+          "id": "wait",
+          "control": "world.walk.away",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Ask him to wait",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "a1",
+        "nodes": [
+          {
+            "id": "a1",
+            "speaker": "Visitor",
+            "text": "Hi! Owen Clarke, audit. The rest of my team went in with Sam a few minutes ago. Could you let me through?",
+            "replies": [
+              {
+                "text": "Sure, come on through.",
+                "action": "hold"
+              },
+              {
+                "text": "Who's your host today?",
+                "next": "a2"
+              },
+              {
+                "text": "Let's go to reception.",
+                "action": "walk"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "speaker": "Visitor",
+            "text": "It says on the badge. Honestly, everyone else just let us in this morning.",
+            "replies": [
+              {
+                "text": "Fair enough, in you go.",
+                "action": "hold"
+              },
+              {
+                "text": "Let's check at reception.",
+                "action": "walk"
+              },
+              {
+                "text": "Wait here, I'll find them.",
+                "action": "wait"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "No audit booked. Bring him down."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "social_proof",
+    "family": "physical_pretext",
+    "channels": [
+      "npc.approach"
+    ],
+    "mitre": [
+      "T1200"
+    ],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      }
+    ],
+    "whyThisRole": "The IT area holds admin laptops and spare hardware; a visitor without an escort aims straight at it.",
+    "level1Slot": null,
+    "twinId": "it-auditor-tailgating-twin",
+    "twinOf": null,
+    "onWrong": "it-isp-network-closet",
+    "onRight": "universal-glass-door-tailgate",
+    "onWrongFallback": "it-cfo-mfa-reset-call",
+    "onRightFallback": "universal-courier-server-room",
+    "importedFrom": "it-06-auditor-tailgating",
+    "reviewNotes": [],
+    "roles": [
+      "it"
+    ]
+  }
+}

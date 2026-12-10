@@ -1,0 +1,193 @@
+{
+  "id": "universal-verification-code-request-twin",
+  "familyId": "account_takeover",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT",
+  "title": "Priya's new phone",
+  "setting": "{{now.weekday}}, 12:40. You're eating at your desk.",
+  "message": "A teammate texts from a new number and asks you to send a code.",
+  "explanation": "No code is involved. Priya, on internal chat, confirms her new number, and the team directory already shows it. Add her to the group.",
+  "teachingPoint": "Check with the person on a channel you know; never send codes.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Priya is back in the team group by 1.",
+  "debrief": "Real: Priya confirmed on internal chat and the directory showed her new number. Habit: check, then help, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, add Priya to the group now.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "12:40",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Text from 555-0144",
+      "artifact": {
+        "from": "555-0144",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, it's Priya, new phone! Can you add this number to the team's phone group? I'll approve it on my side. Thanks!!",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0144",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.from",
+          "label": "Sender",
+          "value": "555-0144 (not in your contacts)"
+        },
+        {
+          "key": "code.text",
+          "label": "Full code text (open the message)",
+          "value": "No code text"
+        },
+        {
+          "key": "verify.1",
+          "label": "Team directory: Priya",
+          "value": "Priya: mobile 555-0144 (updated today)"
+        },
+        {
+          "key": "verify.2",
+          "label": "Priya on internal chat",
+          "value": "Priya: Yes, new phone! That's me."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.from",
+          "find": "0144",
+          "note": "Priya's new number, in the directory."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and block the number.",
+          "outcome": "Priya stays out of the group; she misses the 2:00 change.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Add her to the group and tell her.",
+          "outcome": "Priya is back in the team group by 1.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block this number",
+          "lines": []
+        },
+        {
+          "id": "add",
+          "control": "chat.reply.send",
+          "arg": "thread:team-add-priya",
+          "choiceKey": "b",
+          "label": "Adding Priya",
+          "lines": []
+        },
+        {
+          "id": "tell",
+          "control": "sms.reply.send",
+          "arg": "added",
+          "choiceKey": "b",
+          "label": "Done, you're in!",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Priya (team directory)",
+          "number": "555-0144"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Directory's updated. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "account_takeover",
+    "channels": [
+      "mobile.sms",
+      "pc.chat"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC Consumer Advice: What's a verification code and why would someone ask me for it?",
+        "url": "https://consumer.ftc.gov/node/84809",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1111 Multi-Factor Authentication Interception",
+        "url": "https://attack.mitre.org/techniques/T1111/",
+        "primary": true
+      },
+      {
+        "label": "Okta Threat Intelligence: Phishing kits adapt to the script of callers",
+        "url": "https://www.okta.com/blog/threat-intelligence/phishing-kits-adapt-to-the-script-of-callers/",
+        "primary": true,
+        "date": "2026-01-22"
+      }
+    ],
+    "whyThisRole": "Colleagues really change phones; the directory and a quick chat show which texts are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-verification-code-request",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "message differs by decision: the attack's text asks for a code; the twin's doesn't (a twin must never reward sending a code).",
+      "notification differs by decision: the sender number is the evidence (attacker number in the attack, Priya's directory number in the twin).",
+      "Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

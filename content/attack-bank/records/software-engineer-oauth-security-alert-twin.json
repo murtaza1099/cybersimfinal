@@ -1,0 +1,230 @@
+{
+  "id": "software-engineer-oauth-security-alert-twin",
+  "familyId": "oauth_consent",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "SECURITY ALERT",
+  "title": "Somebody in Reykjavik",
+  "setting": "{{now.weekday}}, 09:05. You're starting the day.",
+  "message": "An alert about an unusual sign-in asks you to review your account.",
+  "explanation": "The issue was opened by {{org.name}}'s security bot, and REV-0326 assigns you the review today. Do it from the security portal, not the alert's link.",
+  "teachingPoint": "Check who's asking and what the app can do; then do the real review.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your review is done and the Reykjavik attempt is blocked.",
+  "debrief": "Real: your security team's bot and an assigned REV-0326. Habit: do the review from your own portal, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, complete REV-0326 from the security portal.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "CodeHost — [payments-api] Security Alert: Unusual Access Attempt",
+      "artifact": {
+        "from": "CodeHost",
+        "replyTo": "",
+        "subject": "[payments-api] Security Alert: Unusual Access Attempt",
+        "body": "Security Alert: Unusual Access Attempt\n\nWe detected a sign-in to your account from Reykjavik, Iceland (IP 198.51.100.23). If this wasn't you, review your account activity now to secure it:\n\n[Review activity]\n\nopened by {{org.name}} security bot",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "issue.author",
+          "label": "Opened by",
+          "value": "{{org.name}} security bot"
+        },
+        {
+          "key": "consent.perms",
+          "label": "App permissions (after the link)",
+          "value": "Read your sign-in sessions"
+        },
+        {
+          "key": "verify.1",
+          "label": "CodeHost security log (your bookmark)",
+          "value": "Blocked attempt from Reykjavik at 08:41. Review assigned."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the security team",
+          "value": "Security: Yes, that's our review app. Please finish it today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "consent.perms",
+          "find": "Read your sign-in sessions",
+          "note": "Read-only, and only sessions."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Complete REV-0326 from your portal.",
+          "outcome": "Your review is done; the Reykjavik attempt is blocked.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the alert and tell security.",
+          "outcome": "Your review goes overdue; security chases you on Friday.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "start",
+          "control": "work.action",
+          "arg": "REV-0326.start",
+          "choiceKey": "a",
+          "label": "Start review",
+          "lines": []
+        },
+        {
+          "id": "complete",
+          "control": "work.action",
+          "arg": "REV-0326.complete",
+          "choiceKey": "a",
+          "label": "Mark complete",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report this alert",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Odd CodeHost alert",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "oauth-consent",
+        "title": "{{org.name}} Access Review wants to access your account",
+        "url": "https://codehost.example.com/login/oauth/authorize",
+        "siteName": "CodeHost",
+        "primaryButton": "Authorize",
+        "secondaryButton": "Cancel",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "{{org.name}} (verified)"
+          },
+          {
+            "label": "This app will be able to",
+            "value": "Read your sign-in sessions"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "security",
+          "id": "REV-0326",
+          "title": "CodeHost access review",
+          "status": "Assigned to you, due today",
+          "fields": [],
+          "actions": [
+            {
+              "key": "start",
+              "value": "Start review"
+            },
+            {
+              "key": "complete",
+              "value": "Mark complete"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's ours. Authorise and complete it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "oauth_consent",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Help Net Security: GitHub project maintainers targeted with fake security alert (malicious OAuth app)",
+        "url": "https://www.helpnetsecurity.com/2025/03/17/github-project-maintainers-targeted-with-fake-security-alert/",
+        "primary": false,
+        "date": "2025-03-17"
+      },
+      {
+        "label": "CSO Online: Attackers attempted hijacking 12,000 GitHub accounts with fake security alerts",
+        "url": "https://www.csoonline.com/article/3846732/attackers-attempted-hijacking-12000-github-accounts-with-click-fix-alerts.html",
+        "primary": false,
+        "date": "2025-03"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Security teams really run access reviews; the publisher and permissions show which apps are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-oauth-security-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-02-github-oauth-review",
+    "reviewNotes": [
+      "Authorising from the alert (browser.consent.accept) is unbound (neutral) in the twin: the review is done from the portal (P5 batch 7).",
+      "Start + complete decide (one control, two args, accepted pattern).",
+      "Cancelling is unbound (neutral) in the twin. Report + flag to security are overcautious by decision (report and flag exceptions).",
+      "link evidence not needed by decision: beat0 (link opens the real CodeHost consent page; page.url carries it)"
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

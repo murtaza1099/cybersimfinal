@@ -1,0 +1,203 @@
+{
+  "id": "exec-late-night-mfa",
+  "familyId": "mfa_fatigue",
+  "familyLabel": "MFA fatigue",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "habit of clearing prompts to get back to the meeting",
+  "leverTag": "habit",
+  "leverLine": "Prompts appear all day; tapping Approve is how you make them stop.",
+  "category": "SIGN-IN REQUEST",
+  "title": "The prompts from last night",
+  "setting": "{{now.weekday}}, 10:20. You're in the leadership stand-up, laptop closed.",
+  "message": "Your phone shows a sign-in request during the stand-up.",
+  "explanation": "You aren't signing in to anything, the request comes from another country, and six more came overnight. Someone has your password and is waiting for you to tap Approve.",
+  "teachingPoint": "Never approve a prompt you didn't start; deny it and tell security.",
+  "attackerGoal": "Get into an executive's mailbox by wearing them down with prompts.",
+  "redFlags": [
+    "A prompt you didn't start",
+    "Location in another country"
+  ],
+  "consequencePlayout": "The prompts stop. By lunch your mailbox forwards board mail to an outside address.",
+  "debrief": "Tell: a prompt you didn't start, from another country. Lever: habit. Habit: never approve what you didn't start; deny and tell security. Real case: Uber's 2022 breach began when a contractor approved a prompt after a night of requests.",
+  "recovery": {
+    "title": "Reset and report",
+    "instruction": "Tell security, change your password from a known device and review your sign-ins.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Sign-in request — {{org.name}}",
+      "artifact": {
+        "from": "Sign-in app",
+        "replyTo": "",
+        "subject": "",
+        "body": "Sign-in request\n{{org.name}}\nApp: Email\nLocation: Another country (unrecognised network)\nTime: 10:20\n\n[Approve]   [Deny]",
+        "finePrint": "Earlier: 6 requests between 01:12 and 01:19, all unanswered.",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "prompt",
+          "label": "Sign-in request",
+          "value": "Email · Another country (unrecognised network) · 10:20"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "Stand-up until 10:45. Nothing else booked."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's your password being used from abroad. Deny everything; we're resetting it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "prompt",
+          "find": "Another country",
+          "note": "You're in the stand-up, not signing in from abroad."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve it so the prompts stop.",
+          "outcome": "The prompts stop. By lunch your mailbox forwards board mail outside.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Deny it and tell security in chat.",
+          "outcome": "Security finds your password in use abroad and locks the sign-in.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask your assistant to check with IT.",
+          "outcome": "Your assistant is in a meeting. The prompts keep coming through lunch.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "mfa.approve",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "assistant",
+          "control": "chat.reply.send",
+          "arg": "thread:assistant",
+          "choiceKey": "c",
+          "label": "Can you ask IT about my prompts?",
+          "lines": []
+        },
+        {
+          "id": "deny",
+          "control": "mfa.deny",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Deny",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Prompts I didn't start",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not you. Deny it; we're locking the sign-in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "habit",
+    "family": "mfa_fatigue",
+    "channels": [
+      "mobile.sms",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1621",
+      "T1078"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation",
+        "url": "https://attack.mitre.org/techniques/T1621/",
+        "primary": true
+      },
+      {
+        "label": "CISA fact sheet: Implementing number matching in MFA applications (push bombing)",
+        "url": "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implement-number-matching-in-mfa-applications-508c.pdf",
+        "primary": true,
+        "date": "2022-10"
+      },
+      {
+        "label": "Dark Reading: Uber breach began with MFA bombing of a contractor",
+        "url": "https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack",
+        "primary": false,
+        "date": "2022-09"
+      }
+    ],
+    "whyThisRole": "Executives get prompts on every device they own; an attacker only needs one tired tap.",
+    "level1Slot": "B",
+    "twinId": "exec-late-night-mfa-twin",
+    "twinOf": null,
+    "onWrong": "exec-admin-pc-alert",
+    "onRight": "exec-device-code-resync",
+    "onWrongFallback": "exec-acquisition-escrow-call",
+    "onRightFallback": "exec-external-helpdesk-teams",
+    "importedFrom": "exec-10-late-night-mfa-fatigue",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

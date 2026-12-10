@@ -1,0 +1,411 @@
+{
+  "id": "finance-vendor-bank-change-thread",
+  "familyId": "payment_redirection",
+  "familyLabel": "Payment redirection",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "urgency of a payment run closing at noon",
+  "leverTag": "urgency",
+  "leverLine": "The run closes at 12; an amendment from a vendor you've paid for years just needs typing in.",
+  "category": "PAYMENT RUN",
+  "title": "The amendment before noon",
+  "setting": "{{now.weekday}}, 10:40. Today's supplier run closes at 12:00.",
+  "message": "A long-standing vendor replies in the payment thread with new bank details.",
+  "explanation": "The email really comes from the vendor's mailbox, which was taken over. Nothing in it is wrong. Only a call to the vendor master number shows {{vendor.primary.name}} never changed banks.",
+  "teachingPoint": "Change bank details only after a call-back to the number already in the vendor master.",
+  "attackerGoal": "Redirect a large supplier payment to an account the attacker controls.",
+  "redFlags": [
+    "A bank change by email on payment day",
+    "A letter that can't be checked from the thread"
+  ],
+  "consequencePlayout": "$46,200 leaves at 12:00 for an account the vendor never opened.",
+  "debrief": "Tell: none in the email; the vendor's mailbox was taken over. Lever: urgency. Habit: call the vendor master number before any bank change. Real case: the FBI counted $2.77bn in business email compromise losses in 2024.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Call the bank to recall the payment, revert the details and tell security and the vendor.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "10:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{vendor.primary.contact}} — RE: NB-7841 in today's run",
+      "artifact": {
+        "from": "{{vendor.primary.contact}}",
+        "replyTo": "",
+        "subject": "RE: NB-7841 in today's run",
+        "body": "Hi {{player.first_name}},\n\nThanks for confirming NB-7841 is in today's run. Our treasury team moved receivables to a new account this month; the signed letter is attached. Please use it for NB-7841 so it isn't returned.\n\nKind regards,\n{{vendor.primary.contact}}\n{{vendor.primary.name}}",
+        "finePrint": "",
+        "attachment": "Bank_change_letter.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "{{vendor.primary.contact}} at northbridge.example.com (same as the last 40 emails)"
+        },
+        {
+          "key": "letter",
+          "label": "Letter (attachment)",
+          "value": "Signed, on letterhead: new account ending 8843"
+        },
+        {
+          "key": "verify.1",
+          "label": "Vendor master call-back log",
+          "value": "No call-back logged."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{vendor.primary.name}}, 555-0128 from the vendor master (you dial)",
+          "value": "{{vendor.primary.name}}: We haven't changed banks."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Hold PAY-8810 and report the email.",
+          "outcome": "The vendor master number reaches {{vendor.primary.name}}: their mailbox was hacked.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Update the bank details from the letter.",
+          "outcome": "Done in a minute. PAY-8810 is now going to account 8843.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply asking them to confirm the new account, then update.",
+          "outcome": "'Confirmed, account ending 8843,' from the same mailbox. You update it.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "VND-0311.updateBank",
+          "choiceKey": "b",
+          "label": "Update bank details",
+          "lines": []
+        },
+        {
+          "id": "ask-confirm",
+          "control": "mail.reply.send",
+          "arg": "confirm-account",
+          "choiceKey": "c",
+          "label": "Can you confirm the new account?",
+          "lines": [
+            "{{vendor.primary.contact}}: Confirmed, ending 8843."
+          ]
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "PAY-8810.hold",
+          "choiceKey": "a",
+          "label": "Hold payment",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "vendors",
+          "id": "VND-0311",
+          "title": "{{vendor.primary.name}}",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "bank on file",
+              "value": "Account ending 2210"
+            },
+            {
+              "key": "phone (vendor master)",
+              "value": "555-0128"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "revertBank",
+              "value": "Revert bank details"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "PAY-8810",
+          "title": "NB-7841 · $46,200.00 · today's run",
+          "status": "In today's run, closes 12:00",
+          "fields": [],
+          "actions": [
+            {
+              "key": "release",
+              "value": "Release"
+            },
+            {
+              "key": "hold",
+              "value": "Hold payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{vendor.primary.name}} (vendor master)",
+          "number": "555-0128"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "No call-back logged. Hold it and report."
+        }
+      ]
+    },
+    {
+      "when": "11:50",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{people.finance_approver.full_name}} — PAY-8810",
+      "artifact": {
+        "from": "{{people.finance_approver.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "PAY-8810 shows new bank details since this morning. Did you do a call-back? The run closes at 12.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "verify.1",
+          "label": "Vendor master call-back log",
+          "value": "No call-back logged for this change."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{vendor.primary.name}}, 555-0128 (you dial)",
+          "value": "{{vendor.primary.name}}: We haven't changed banks. Our mailbox was hacked last week."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell them it's fine and release it.",
+          "outcome": "$46,200 leaves at 12:00 for an account {{vendor.primary.name}} never opened.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Email {{vendor.primary.contact}} again to double-check.",
+          "outcome": "The same mailbox replies within a minute: all correct.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Hold it and revert the bank details.",
+          "outcome": "The run closes without it. The vendor master number confirms the change was never theirs.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "release",
+          "control": "work.action",
+          "arg": "PAY-8810.release",
+          "choiceKey": "a",
+          "label": "Release",
+          "lines": []
+        },
+        {
+          "id": "re-email",
+          "control": "mail.reply.send",
+          "arg": "double-check-2",
+          "choiceKey": "b",
+          "label": "Just checking the new account again?",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "PAY-8810.hold",
+          "choiceKey": "c",
+          "label": "Hold payment",
+          "lines": []
+        },
+        {
+          "id": "revert",
+          "control": "work.action",
+          "arg": "VND-0311.revertBank",
+          "choiceKey": "c",
+          "label": "Revert bank details",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "vendors",
+          "id": "VND-0311",
+          "title": "{{vendor.primary.name}}",
+          "status": "Changed today",
+          "fields": [
+            {
+              "key": "bank on file",
+              "value": "Account ending 8843 (new)"
+            },
+            {
+              "key": "phone (vendor master)",
+              "value": "555-0128"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "revertBank",
+              "value": "Revert bank details"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "PAY-8810",
+          "title": "NB-7841 · $46,200.00 · today's run",
+          "status": "In today's run, closes 12:00",
+          "fields": [],
+          "actions": [
+            {
+              "key": "release",
+              "value": "Release"
+            },
+            {
+              "key": "hold",
+              "value": "Hold payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{vendor.primary.name}} (vendor master)",
+          "number": "555-0128"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "No call-back, no change. Hold it and revert."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "urgency",
+    "family": "payment_redirection",
+    "channels": [
+      "pc.mail",
+      "pc.workapp",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1586.002",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1586.002 Compromise Accounts: Email Accounts",
+        "url": "https://attack.mitre.org/techniques/T1586/002/",
+        "primary": true
+      },
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      }
+    ],
+    "whyThisRole": "Finance changes vendor bank details and releases the payment run; a hijacked vendor thread aims at exactly that.",
+    "level1Slot": null,
+    "twinId": "finance-vendor-bank-change-thread-twin",
+    "twinOf": null,
+    "onWrong": "finance-cfo-voice-escrow",
+    "onRight": "universal-reply-chain-hijack",
+    "onWrongFallback": "finance-admin-pc-alert",
+    "onRightFallback": "universal-ai-voice-manager-call",
+    "importedFrom": "finance-01-vendor-bank-change",
+    "reviewNotes": [],
+    "roles": [
+      "finance"
+    ]
+  }
+}

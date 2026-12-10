@@ -1,0 +1,238 @@
+{
+  "id": "universal-sim-port-alert",
+  "familyId": "sim_swap",
+  "familyLabel": "SIM swap",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "fear of losing your number",
+  "leverTag": "fear",
+  "leverLine": "Thirty minutes to stop someone stealing your number makes you dial first and think later.",
+  "category": "TEXT",
+  "title": "The number transfer",
+  "setting": "{{now.weekday}}, 17:20. You're about to leave.",
+  "message": "Your mobile carrier texts that your number is being moved to a new SIM.",
+  "explanation": "The text gives 555-0181, not Brightline's support line in your company mobile record (555-0149). The 'fraud team' on 0181 asks for your PIN and code: exactly what's needed to move your number.",
+  "teachingPoint": "Call your carrier only on the number in your records; never give a PIN or code to a caller.",
+  "attackerGoal": "Get the account PIN and code to port the player's number and intercept their sign-in codes.",
+  "redFlags": [
+    "Number in the text isn't in your records",
+    "Caller asks for your PIN and code"
+  ],
+  "consequencePlayout": "You give the PIN. At 18:05 your phone loses signal, and your sign-in codes go to someone else.",
+  "debrief": "Tell: the text's number isn't the carrier line in your records. Lever: fear. Habit: call the carrier on the number you have; never give a PIN or code. Real case: the FBI warned in 2022 that SIM swap losses rose to $68 million in a year.",
+  "recovery": {
+    "title": "Lock the line",
+    "instruction": "Call the carrier on the number in your records, set a port-out PIN, and tell IT.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "17:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Brightline — number transfer request",
+      "artifact": {
+        "from": "Brightline",
+        "replyTo": "",
+        "subject": "",
+        "body": "Brightline: We've received a request to move your number to a new SIM. If this wasn't you, call 555-0181 within 30 minutes to stop it.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "Brightline",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.number",
+          "label": "Number in the text",
+          "value": "555-0181"
+        },
+        {
+          "key": "carrier.line",
+          "label": "Brightline support (company mobile record)",
+          "value": "555-0149"
+        },
+        {
+          "key": "verify.1",
+          "label": "Company mobile record",
+          "value": "Brightline support: 555-0149. No SIM change requested."
+        },
+        {
+          "key": "verify.2",
+          "label": "Brightline, 555-0149 (you dial)",
+          "value": "Brightline: No transfer on your line. That text isn't us."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.number",
+          "find": "0181",
+          "note": "Not the carrier line in your records."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text; lock the line.",
+          "outcome": "Brightline, on 555-0149: no transfer. The lock holds.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call 555-0181 and give the PIN.",
+          "outcome": "The 'fraud team' takes your PIN. At 18:05 your phone loses signal.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply NO to the text to stop it.",
+          "outcome": "'Thanks. A specialist will call you.' They do, from 0181.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "lock",
+          "control": "work.action",
+          "arg": "MOB-me.lock",
+          "choiceKey": "a",
+          "label": "Add port lock",
+          "lines": []
+        },
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550181",
+          "choiceKey": "b",
+          "label": "Call 555-0181",
+          "lines": [
+            "'Brightline fraud team': I can stop it now. I just need your account PIN and the code I'm texting you."
+          ]
+        },
+        {
+          "id": "pin",
+          "control": "sms.reply.send",
+          "arg": "pin",
+          "choiceKey": "b",
+          "label": "Send PIN",
+          "lines": []
+        },
+        {
+          "id": "no",
+          "control": "sms.reply.send",
+          "arg": "NO",
+          "choiceKey": "c",
+          "label": "NO",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mobile",
+          "id": "MOB-me",
+          "title": "Your work mobile",
+          "status": "No change requested",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm SIM change"
+            },
+            {
+              "key": "lock",
+              "value": "Add port lock"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Brightline support (company mobile record)",
+          "number": "555-0149"
+        },
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not a real request. We'll lock the line."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "fear",
+    "family": "sim_swap",
+    "channels": [
+      "mobile.sms",
+      "mobile.call",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1451",
+      "T1111"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-020822: Criminals increasing SIM swap schemes to steal millions of dollars from US public",
+        "url": "https://www.ic3.gov/PSA/2022/PSA220208",
+        "primary": true,
+        "date": "2022-02-08"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1451 SIM Card Swap",
+        "url": "https://attack.mitre.org/techniques/T1451/",
+        "primary": true
+      },
+      {
+        "label": "FTC Consumer Advice: What's a verification code and why would someone ask me for it?",
+        "url": "https://consumer.ftc.gov/node/84809",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone's phone gets their sign-in codes; whoever owns the number owns the codes.",
+    "level1Slot": null,
+    "twinId": "universal-sim-port-alert-twin",
+    "twinOf": null,
+    "onWrong": "universal-reply-chain-hijack",
+    "onRight": "universal-ai-voice-manager-call",
+    "onWrongFallback": "universal-verification-code-request",
+    "onRightFallback": "universal-server-closet-contractor",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

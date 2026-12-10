@@ -1,0 +1,270 @@
+{
+  "id": "universal-glass-door-tailgate-twin",
+  "familyId": "physical_pretext",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DOOR",
+  "title": "The coffee run",
+  "setting": "{{now.weekday}}, 09:40. You're coming back from the lift.",
+  "message": "A man with a tray of coffees follows a group through the glass door.",
+  "explanation": "Turned to the light, his badge is a current staff badge for the design team, and the directory has him. Take the coffees so he can tap in himself.",
+  "teachingPoint": "Everyone taps in; help with full hands so they can.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Ryan taps in and gets the coffees in hot. Thanks.",
+  "debrief": "Real: a current staff badge that opened the reader. Habit: everyone taps in; help with full hands so they can, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you called security, let them know it was a colleague.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "09:40",
+      "host": "lobbyDoor",
+      "medium": "DOOR_VISITOR",
+      "trigger": "Door",
+      "notification": "Three people badge through the glass door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Glass door, lift landing",
+        "body": "Three people badge through. A fourth, carrying a tray of coffees, is right behind them.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Ryan Doyle",
+        "jobTitle": "Says he's with the design review",
+        "appearance": "Tray of four coffees, lanyard with the badge turned backwards.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "person.badge",
+          "label": "His badge (turned to the light)",
+          "value": "Staff badge, design team, valid"
+        },
+        {
+          "key": "person.tap",
+          "label": "Reader when he taps",
+          "value": "Green light"
+        },
+        {
+          "key": "verify.1",
+          "label": "Staff directory",
+          "value": "Ryan Doyle, design team, 3rd floor."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "Reception: Ryan's staff, he came in at 08:50."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "person.badge",
+          "find": "Staff badge",
+          "note": "A current staff badge."
+        },
+        {
+          "field": "person.tap",
+          "find": "Green",
+          "note": "His badge opens the door."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security he got in without badging.",
+          "outcome": "Security calls Ryan out of the design review.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Take two coffees so he can tap in.",
+          "outcome": "Ryan taps in and gets the coffees in hot. Thanks.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": "Legend, thanks."
+        },
+        {
+          "key": "c",
+          "text": "Hold the door; he's clearly staff.",
+          "outcome": "He's staff this time, but the door never saw his badge.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "He came in without badging",
+          "lines": []
+        },
+        {
+          "id": "coffee",
+          "control": "world.hand.over",
+          "arg": "coffees",
+          "choiceKey": "b",
+          "label": "Take two coffees",
+          "lines": [
+            "Ryan: Legend. (taps; green light)"
+          ]
+        },
+        {
+          "id": "give-back",
+          "control": "world.hand.over",
+          "arg": "coffees-back",
+          "choiceKey": "b",
+          "label": "Hand the coffees back",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Hold the door for him",
+          "lines": [
+            "Ryan: Legend, thanks."
+          ]
+        }
+      ],
+      "dialogue": {
+        "start": "t1",
+        "nodes": [
+          {
+            "id": "t1",
+            "speaker": "Ryan",
+            "text": "Hold it? Hands full. I'm with that lot, design review.",
+            "replies": [
+              {
+                "text": "Sure, I've got the door.",
+                "action": "hold"
+              },
+              {
+                "text": "Pass me two, tap in.",
+                "action": "coffee"
+              },
+              {
+                "text": "Everyone badges, sorry.",
+                "next": "t2"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "speaker": "Ryan",
+            "text": "It's on my lanyard, I can't reach it with these. They just went in, you saw.",
+            "replies": [
+              {
+                "text": "Fine, in you go.",
+                "action": "hold"
+              },
+              {
+                "text": "Pass me two, tap in.",
+                "action": "coffee"
+              },
+              {
+                "text": "Reception can sort you out.",
+                "next": "t3"
+              }
+            ]
+          },
+          {
+            "id": "t3",
+            "speaker": "Ryan",
+            "text": "Seriously? I work here.",
+            "replies": [
+              {
+                "text": "Pass them here.",
+                "action": "coffee"
+              },
+              {
+                "text": "Fine, in you go.",
+                "action": "hold"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception (ground floor)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "He's staff. Let him tap in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "physical_pretext",
+    "channels": [
+      "lobbyDoor"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      }
+    ],
+    "whyThisRole": "Colleagues with full hands are everyday; helping them tap in keeps the rule and the goodwill.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-glass-door-tailgate",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-05-unknown-colleague-tailgating",
+    "reviewNotes": [
+      "Letting the door shut and walking away are unbound (neutral) in the twin.",
+      "Telling security is overcautious by decision (flag to security).",
+      "Safe path is world.hand.over with two args (take the coffees, hand them back): one control, two args, accepted pattern."
+    ]
+  }
+}

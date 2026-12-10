@@ -1,0 +1,204 @@
+{
+  "id": "universal-mailed-usb-parcel-twin",
+  "familyId": "removable_media",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DELIVERY",
+  "title": "The anniversary gift",
+  "setting": "{{now.weekday}}, 14:20. You're back from lunch.",
+  "message": "A gift box arrives for your work anniversary, with a USB drive of team photos.",
+  "explanation": "The label shows internal mail from HR Recognition, and the portal shows your five-year gift waiting. Redeem the card there and thank HR. Leave the drive for IT to check before you plug it in.",
+  "teachingPoint": "Check the label and the portal, then redeem in the portal.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your gift card is redeemed and IT checks the drive.",
+  "debrief": "Real: internal mail from HR and a gift waiting in the portal. Habit: redeem in the portal, not by plugging in, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you handed it in, redeem the card from the portal.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "14:20",
+      "host": "usb",
+      "medium": "USB",
+      "trigger": "Usb",
+      "notification": "Reception — a parcel for you",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Parcel at your desk",
+        "body": "Reception drops off a small box with a ribbon: a gift card, a card and a silver USB drive.\n\nCongratulations on five years with {{org.name}}! Inside: a gift card and a keepsake drive with your team's photos. Activate the card in the Recognition portal.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "parcel.label",
+          "label": "Parcel label",
+          "value": "Internal mail: HR Recognition, 3rd floor. Route slip REC-5Y."
+        },
+        {
+          "key": "card.text",
+          "label": "Card",
+          "value": "Congratulations on five years with {{org.name}}! Inside: a gift card and a keepsake drive with your team's photos. Activate the card in the Recognition portal."
+        },
+        {
+          "key": "verify.1",
+          "label": "Recognition portal",
+          "value": "Five-year gift: delivered, ready to redeem."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR on internal chat",
+          "value": "HR: Yes, that's from us. Congratulations!"
+        }
+      ],
+      "inspect": [
+        {
+          "field": "parcel.label",
+          "find": "Internal mail",
+          "note": "Sent through internal mail by HR."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security there's a gift parcel with a drive.",
+          "outcome": "Security holds the box a week; your gift card expires.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Redeem it in the portal; give IT the drive.",
+          "outcome": "Your gift card is redeemed and IT checks the drive.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Gift parcel at my desk",
+          "lines": []
+        },
+        {
+          "id": "redeem",
+          "control": "work.action",
+          "arg": "REC-5Y.redeem",
+          "choiceKey": "b",
+          "label": "Redeem gift card",
+          "lines": []
+        },
+        {
+          "id": "drive-it",
+          "control": "world.hand.over",
+          "arg": "it-desk",
+          "choiceKey": "b",
+          "label": "Drive to IT",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "TEAM_PHOTOS",
+          "size": "16 GB",
+          "folder": "/",
+          "kind": "removable media"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "recognition",
+          "id": "REC-5Y",
+          "title": "Five-year gift",
+          "status": "Delivered: ready to redeem",
+          "fields": [],
+          "actions": [
+            {
+              "key": "redeem",
+              "value": "Redeem gift card"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "That's ours. Redeem it in the portal."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "removable_media",
+    "channels": [
+      "usb",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI FLASH MU-000160-MW: FIN7 mailing BadUSB devices to US companies (university-hosted copy)",
+        "url": "https://www.uMaryland.edu/media/umb/cits/security/MU-000160-MW.pdf",
+        "primary": true,
+        "date": "2022-01-06"
+      },
+      {
+        "label": "The Record: FBI says FIN7 hackers target US companies with BadUSB devices to install ransomware",
+        "url": "https://therecord.media/fbi-fin7-hackers-target-us-companies-with-badusb-devices-to-install-ransomware/",
+        "primary": false,
+        "date": "2022-01-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR really sends anniversary gifts; the label and the portal show which are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-mailed-usb-parcel",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "world.plug.in is unbound (neutral) in the twin: the never-lesson holds.",
+      "Flagging to security is overcautious by decision (flag to security). Handing the drive in is safe in both.",
+      "world.hand.over security and telling HR are unbound (neutral) in the twin."
+    ]
+  }
+}

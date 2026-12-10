@@ -1,0 +1,221 @@
+{
+  "id": "finance-board-voicemail-twin",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "VOICEMAIL",
+  "title": "Everyone's on board",
+  "setting": "{{now.weekday}}, 14:40. You're back from a meeting.",
+  "message": "A board director leaves a voicemail asking you to pay a consultancy fee.",
+  "explanation": "PR-5520 has PO-3310, approved by {{people.cfo.first_name}} and the CEO, and the number in the message is the board office's directory line. Submit it for this week's run.",
+  "teachingPoint": "Pay what's approved in the flow; the PO is the proof.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Stonewell is paid on time for the work the board signed off.",
+  "debrief": "Real: PO-3310 approved by the CFO and CEO, and the directory number in the message. Habit: check the flow, then pay, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you discarded it, restore PR-5520 from PO-3310.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "14:40",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Voicemail from Elaine Porter (board)",
+      "artifact": {
+        "from": "Elaine Porter",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0115",
+        "senderBadge": "",
+        "transcript": [
+          "Elaine: Hello, it's Elaine Porter from the board.",
+          "Elaine: The leadership team agreed Stonewell Advisory's first fee, $58,000. {{people.ceo.first_name}} and {{people.cfo.first_name}} are both aware and everyone's on board.",
+          "Elaine: Could you get it into this week's run? Call me on 555-0115 if you need anything."
+        ]
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "vm.number",
+          "label": "Call-back number in the message",
+          "value": "555-0115"
+        },
+        {
+          "key": "directory",
+          "label": "Board office in the directory",
+          "value": "555-0115"
+        },
+        {
+          "key": "pr.po",
+          "label": "PR-5520 purchase order",
+          "value": "PO-3310, approved by CFO and CEO"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approval flow, PR-5520",
+          "value": "PR-5520: approved, ready for payment."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.cfo.first_name}}",
+          "value": "{{people.cfo.first_name}}: Yes, approved. Put it in this week."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "pr.po",
+          "find": "PO-3310",
+          "note": "Approved by the CFO and CEO."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security about the director's voicemail.",
+          "outcome": "Security calls the board office; the run goes without it.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Submit it and tell the board office.",
+          "outcome": "Stonewell is paid on time for work the board signed off.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd voicemail about a big fee",
+          "lines": []
+        },
+        {
+          "id": "submit",
+          "control": "work.action",
+          "arg": "PR-5520.submit",
+          "choiceKey": "b",
+          "label": "Submit for this week's run",
+          "lines": []
+        },
+        {
+          "id": "tell-board",
+          "control": "chat.reply.send",
+          "arg": "thread:board-office",
+          "choiceKey": "b",
+          "label": "Stonewell's in the run",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "PR-5520",
+          "title": "Stonewell Advisory · $58,000.00",
+          "status": "Draft",
+          "fields": [
+            {
+              "key": "PO",
+              "value": "PO-3310, approved by CFO and CEO"
+            }
+          ],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Submit for this week's run"
+            },
+            {
+              "key": "discard",
+              "value": "Discard request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Board office",
+          "number": "555-0115"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Approved. Submit it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "executive_impersonation",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Directors really leave voicemails about approved fees; the PO shows which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-board-voicemail",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-09-board-voicemail",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action PR-5520.submit (the twin's evidence makes the same act the right work)",
+      "Discarding and asking the CFO are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security)."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

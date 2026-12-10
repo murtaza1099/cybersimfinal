@@ -1,0 +1,246 @@
+{
+  "id": "it-admin-pc-alert-twin",
+  "familyId": "malware_incident",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOLLOW-UP",
+  "title": "The block you'd normally allow",
+  "setting": "{{now.weekday}}, 11:40. You're back from the morning queue.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The PowerShell was started by the backup agent rollout under CHG-1210 and connects to backup.{{org.domain}}. The change calendar lists it. Allow it under the change.",
+  "teachingPoint": "Check what started a process, then allow the real one under its change.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Backups run tonight as planned.",
+  "debrief": "Real: CHG-1210 started it and the destination was backup.{{org.domain}}. Habit: check what started it, then allow it under the change, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked it, allow it under CHG-1210 before tonight's backup.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.popup",
+      "medium": "PC_POPUP",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — Outbound connection blocked",
+      "artifact": {
+        "from": "{{org.name}} Endpoint Protection",
+        "replyTo": "",
+        "subject": "Outbound connection blocked",
+        "body": "PowerShell on this PC tried to connect out 3 times and was blocked.\n\n[View details]   [Allow]   [Keep blocked]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "alert.started",
+          "label": "Details: started by",
+          "value": "Software deployment (CHG-1210), 08:30"
+        },
+        {
+          "key": "alert.dest",
+          "label": "Details: destination",
+          "value": "backup.{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "CHG-1210: backup agent rollout to IT PCs, {{now.weekday}} 08:30."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's the backup agent from CHG-1210. Allow it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "alert.started",
+          "find": "CHG-1210",
+          "note": "Started by a change you can look up."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Keep it blocked and reject the change.",
+          "outcome": "Tonight's backups fail across the IT floor.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Allow it under CHG-1210.",
+          "outcome": "Backups run tonight as planned.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "block",
+          "control": "work.action",
+          "arg": "EDR-5531.keepBlocked",
+          "choiceKey": "a",
+          "label": "Keep blocked",
+          "lines": []
+        },
+        {
+          "id": "reject",
+          "control": "work.action",
+          "arg": "CHG-1210.reject",
+          "choiceKey": "a",
+          "label": "Reject change",
+          "lines": []
+        },
+        {
+          "id": "allow",
+          "control": "work.action",
+          "arg": "EDR-5531.allow",
+          "choiceKey": "b",
+          "label": "Allow",
+          "lines": []
+        },
+        {
+          "id": "note",
+          "control": "work.action",
+          "arg": "CHG-1210.linkAlert",
+          "choiceKey": "b",
+          "label": "Link change",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "edr",
+          "id": "EDR-5531",
+          "title": "PowerShell outbound blocked (your PC)",
+          "status": "Blocked",
+          "fields": [],
+          "actions": [
+            {
+              "key": "allow",
+              "value": "Allow"
+            },
+            {
+              "key": "keepBlocked",
+              "value": "Keep blocked"
+            },
+            {
+              "key": "isolate",
+              "value": "Isolate this PC"
+            },
+            {
+              "key": "deleteTask",
+              "value": "Delete the task"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "changes",
+          "id": "CHG-1210",
+          "title": "Backup agent rollout to IT PCs",
+          "status": "In progress",
+          "fields": [],
+          "actions": [
+            {
+              "key": "linkAlert",
+              "value": "Link change"
+            },
+            {
+              "key": "reject",
+              "value": "Reject change"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        },
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's CHG-1210. Allow it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "malware_incident",
+    "channels": [
+      "pc.popup",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Trend Micro: Information stealer masquerades as LDAPNightmare (CVE-2024-49113) PoC exploit",
+        "url": "https://www.trendmicro.com/en_us/research/25/a/information-stealer-masquerades-as-ldapnightmare-poc-exploit.html",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK T1059.001 Command and Scripting Interpreter: PowerShell",
+        "url": "https://attack.mitre.org/techniques/T1059/001/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT gets real alerts from its own rollouts; blocking them breaks real work.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "it-admin-pc-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Plays in slot F when neither A4 = a nor D = a.",
+      "Isolating the PC and telling security are unbound (neutral) in the twin.",
+      "Allow + link decide (one control, two args, accepted pattern).",
+      "unsafe-in-attack by decision: work.action EDR-5531.allow (the twin's evidence makes the same act the right work)"
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

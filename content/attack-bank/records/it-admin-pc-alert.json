@@ -1,0 +1,382 @@
+{
+  "id": "it-admin-pc-alert",
+  "familyId": "malware_incident",
+  "familyLabel": "Malware follow-up",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "habit of allowing your own tools",
+  "leverTag": "habit",
+  "leverLine": "IT staff allow blocked PowerShell all day; it's usually their own script.",
+  "category": "FOLLOW-UP",
+  "title": "The block you'd normally allow",
+  "setting": "{{now.weekday}}, 11:40. You're back from the morning queue.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The PowerShell was started by a scheduled task the 'repro' script created at 09:58. Allowing it lets the loader reach its server. Only the details and security show where it came from.",
+  "teachingPoint": "Check what started a blocked process before you allow it; isolate anything you didn't start.",
+  "attackerGoal": "Turn a loader on an admin PC into a working remote-control channel.",
+  "redFlags": [
+    "Started by a task you didn't create",
+    "Your habit of allowing your own scripts"
+  ],
+  "consequencePlayout": "The connection opens. That night your admin account is used to create a new domain admin.",
+  "debrief": "Tell: the blocked PowerShell was started by a task from the morning's script. Lever: habit. Habit: check what started a process before allowing it; isolate and call security. Real case: Trend Micro (2025) found a fake exploit whose scheduled task fetched more code.",
+  "recovery": {
+    "title": "Isolate and report",
+    "instruction": "Isolate the PC in the console, leave it on and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.popup",
+      "medium": "PC_POPUP",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — Outbound connection blocked",
+      "artifact": {
+        "from": "{{org.name}} Endpoint Protection",
+        "replyTo": "",
+        "subject": "Outbound connection blocked",
+        "body": "PowerShell on this PC tried to connect out 3 times and was blocked.\n\n[View details]   [Allow]   [Keep blocked]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "alert.started",
+          "label": "Details: started by",
+          "value": "Scheduled task 'SyncHelper' (created 09:58 by check_exposure.ps1)"
+        },
+        {
+          "key": "alert.dest",
+          "label": "Details: destination",
+          "value": "repro-cdn.example.net"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "No changes scheduled for your PC today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's a beacon to a host we've never seen. Isolate it now."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "alert.started",
+          "find": "09:58",
+          "note": "Created by the morning's script, not by you."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Allow it; it's probably one of my scripts.",
+          "outcome": "The connection opens. That night your account creates a new domain admin.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Isolate this PC and tell security in chat.",
+          "outcome": "Security finds the loader from the morning's script and cleans the PC.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the scheduled task and carry on.",
+          "outcome": "The task is gone, but the loader re-creates it at the next sign-in.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "work.action",
+          "arg": "EDR-5531.allow",
+          "choiceKey": "a",
+          "label": "Allow",
+          "lines": []
+        },
+        {
+          "id": "delete-task",
+          "control": "work.action",
+          "arg": "EDR-5531.deleteTask",
+          "choiceKey": "c",
+          "label": "Delete the task",
+          "lines": []
+        },
+        {
+          "id": "isolate",
+          "control": "work.action",
+          "arg": "EDR-5531.isolate",
+          "choiceKey": "b",
+          "label": "Isolate this PC",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Not my script",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "edr",
+          "id": "EDR-5531",
+          "title": "PowerShell outbound blocked (your PC)",
+          "status": "Blocked",
+          "fields": [],
+          "actions": [
+            {
+              "key": "allow",
+              "value": "Allow"
+            },
+            {
+              "key": "keepBlocked",
+              "value": "Keep blocked"
+            },
+            {
+              "key": "isolate",
+              "value": "Isolate this PC"
+            },
+            {
+              "key": "deleteTask",
+              "value": "Delete the task"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        },
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not yours. Isolate and we'll take it from here."
+        }
+      ]
+    },
+    {
+      "when": "11:40",
+      "host": "pc.files",
+      "medium": "PC_FILES",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Drive E: (Salary review)",
+        "body": "The drive you plugged in earlier is still connected. A new file has appeared next to the salary sheet.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.type",
+          "label": "Type",
+          "value": "Shortcut (.lnk), 2 KB"
+        },
+        {
+          "key": "file.target",
+          "label": "Target",
+          "value": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden …"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{org.name}} protection history",
+          "value": "Quarantined: update.vbs from E:, 10:31. One process still active."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We see your PC calling out since 10:31. Leave it on; we're isolating it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Shortcut",
+          "note": "Not a PDF: a shortcut that runs a program."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Eject the drive and report the file.",
+          "outcome": "The desk isolates your PC and finds the script from the morning still running.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the 'safe copy' to see the salary file.",
+          "outcome": "Nothing seems to open. The script now runs every time you sign in.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the new file and carry on.",
+          "outcome": "The file is gone, along with the clue IT needed. The script keeps running.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "eject",
+          "control": "files.eject",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Eject drive",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "a",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "b",
+          "label": "Open safe copy",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "files.delete",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "c",
+          "label": "Delete file",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Salary review.xlsx",
+          "size": "18 KB",
+          "folder": "E:/",
+          "kind": "file"
+        },
+        {
+          "name": "Salary review (safe copy).pdf.lnk",
+          "size": "2 KB",
+          "folder": "E:/",
+          "kind": "shortcut"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "habit",
+    "family": "malware_incident",
+    "channels": [
+      "pc.popup",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1053.005",
+      "T1059.001",
+      "T1091"
+    ],
+    "references": [
+      {
+        "label": "Trend Micro: Information stealer masquerades as LDAPNightmare (CVE-2024-49113) PoC exploit",
+        "url": "https://www.trendmicro.com/en_us/research/25/a/information-stealer-masquerades-as-ldapnightmare-poc-exploit.html",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK T1059.001 Command and Scripting Interpreter: PowerShell",
+        "url": "https://attack.mitre.org/techniques/T1059/001/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT admins allow their own tools by reflex; a loader on their PC only needs one click.",
+    "level1Slot": "F",
+    "twinId": "it-admin-pc-alert-twin",
+    "twinOf": null,
+    "onWrong": "it-isp-network-closet",
+    "onRight": "it-cfo-mfa-reset-call",
+    "onWrongFallback": "universal-colleague-account-file-share",
+    "onRightFallback": "universal-mailbox-rule-after-takeover",
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Beat 1 plays only if A4 was a (ran the script on your PC); beat 2 only if D was a (plugged in the drive); if both, beat 1 only; otherwise the twin plays.",
+      "Beat 1 mirrors the twin's alert exactly; only 'started by' and 'destination' in the details differ.",
+      "Difficulty high kept by decision (as general F): the details are the only in-band clue."
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

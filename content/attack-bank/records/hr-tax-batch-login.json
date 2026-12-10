@@ -1,0 +1,219 @@
+{
+  "id": "hr-tax-batch-login",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential and session theft",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "urgency of a 17:00 compliance window",
+  "leverTag": "urgency",
+  "leverLine": "A year-end deadline makes a sign-in link feel like the fastest way through.",
+  "category": "PAYROLL",
+  "title": "The batch due at five",
+  "setting": "{{now.weekday}}, 15:40. Year-end payroll is in full swing.",
+  "message": "Payroll Services asks you to sign in and approve a wage batch.",
+  "explanation": "The link goes to payroll-review.{{org.lookalike_domain}}, not the payroll portal, and the batch shows as signed off last week.",
+  "teachingPoint": "Open payroll work from your own bookmark, never from an email link.",
+  "attackerGoal": "Steal an HR sign-in with access to every employee's pay and tax data.",
+  "redFlags": [
+    "Link to a look-alike domain"
+  ],
+  "consequencePlayout": "The page takes your password and code. That night, three deposit changes go through in your name.",
+  "debrief": "Tell: the link goes to a look-alike domain. Lever: urgency. Habit: open payroll from your own bookmark. Real case: Microsoft (2025) saw Storm-2657 phish HR and staff sign-ins with pay-themed emails, then redirect salaries.",
+  "recovery": {
+    "title": "Reset and report",
+    "instruction": "Change your password, ask IT to revoke sessions and check payroll changes.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Payroll Services — Batch 2026-14: sign-off due 17:00",
+      "artifact": {
+        "from": "Payroll Services",
+        "replyTo": "",
+        "subject": "Batch 2026-14: sign-off due 17:00",
+        "body": "Hello,\n\nYear-end wage batch 2026-14 needs your sign-off before the compliance window closes at 17:00. Sign in to review the totals:\nhttps://payroll-review.{{org.lookalike_domain}}/2026-14\n\nPayroll Services",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "payroll@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "link.review",
+          "label": "Link target",
+          "value": "https://payroll-review.{{org.lookalike_domain}}/2026-14"
+        },
+        {
+          "key": "verify.1",
+          "label": "Payroll portal (your bookmark)",
+          "value": "Batch 2026-14: signed off last week. Nothing due."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the payroll lead",
+          "value": "Payroll lead: That batch is done. Don't click it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "link.review",
+          "find": "{{org.lookalike_domain}}",
+          "note": "Not the payroll portal."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "The batch was signed off last week. IT blocks the domain.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the link and sign in to sign off.",
+          "outcome": "That night, three deposit changes go through in your name.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply asking which totals need checking.",
+          "outcome": "'All of them, please sign in by 5.' Same sender.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "open",
+          "control": "mail.link.click",
+          "arg": "review",
+          "choiceKey": "b",
+          "label": "Review batch",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "which-totals",
+          "choiceKey": "c",
+          "label": "Which totals need checking?",
+          "lines": [
+            "Payroll Services: All of them, please sign in by 5."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payroll",
+          "id": "BATCH-2026-14",
+          "title": "Year-end wage batch 2026-14",
+          "status": "Signed off last week",
+          "fields": [],
+          "actions": [
+            {
+              "key": "signOff",
+              "value": "Sign off"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Look-alike domain. We're blocking it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "urgency",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.002",
+      "T1557"
+    ],
+    "references": [
+      {
+        "label": "The Register: Microsoft warns of 'payroll pirate' attacks against US universities (Storm-2657)",
+        "url": "https://www.theregister.com/2025/10/10/microsoft_payroll_pirate/",
+        "primary": false,
+        "date": "2025-10-10"
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR signs off payroll batches; one HR sign-in opens every employee's pay.",
+    "level1Slot": null,
+    "twinId": "hr-tax-batch-login-twin",
+    "twinOf": null,
+    "onWrong": "hr-w2-data-request",
+    "onRight": "hr-friday-deposit-change",
+    "onWrongFallback": "hr-new-hire-equipment-address",
+    "onRightFallback": "hr-screening-vendor-ach",
+    "importedFrom": "hr-08-tax-batch-login",
+    "reviewNotes": [],
+    "roles": [
+      "hr"
+    ]
+  }
+}

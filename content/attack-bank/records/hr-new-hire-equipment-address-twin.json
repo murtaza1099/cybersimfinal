@@ -1,0 +1,330 @@
+{
+  "id": "hr-new-hire-equipment-address-twin",
+  "familyId": "remote_worker_fraud",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "Ship my laptop somewhere else",
+  "setting": "{{now.weekday}}, 11:15. You're preparing Monday's starters.",
+  "message": "A new hire calls to change where their laptop ships.",
+  "explanation": "The hiring manager confirms Kai told them about the move, so the address change is real. Do it with the usual approval.",
+  "teachingPoint": "Confirm with the hiring manager, then ship.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Kai's laptop arrives on Thursday.",
+  "debrief": "Real: the hiring manager confirmed Kai had moved. Habit: confirm address changes with the hiring manager, then ship with approval, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held it, release the shipment today.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Kai Morgan (new hire)",
+      "artifact": {
+        "from": "Kai Morgan (new hire)",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0143",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Kai Morgan",
+        "jobTitle": "New hire, Platform Engineer (as introduced)",
+        "appearance": "Voice only. Friendly and organised.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "555-0143 (number on Kai's onboarding record)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Onboarding: ONB-552",
+          "value": "Address on file: Denver, CO. No change submitted."
+        },
+        {
+          "key": "verify.2",
+          "label": "Hiring manager, directory line (you dial)",
+          "value": "Yes, Kai told me on Friday he'd moved across town. Go ahead."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Cancel the laptop and flag Kai to security.",
+          "outcome": "Kai starts Monday without a laptop.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Update the address and send for approval.",
+          "outcome": "The manager approves; the laptop ships today.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ship to the new address without approval.",
+          "outcome": "It arrives, but the change skipped approval; audit flags it.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "cancel",
+          "control": "work.action",
+          "arg": "ONB-552.cancelShipment",
+          "choiceKey": "a",
+          "label": "Cancel shipment",
+          "lines": []
+        },
+        {
+          "id": "flag",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Flag ONB-552 to security",
+          "lines": []
+        },
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "ONB-552.updateAddress",
+          "choiceKey": "b",
+          "label": "Update address",
+          "lines": []
+        },
+        {
+          "id": "approval",
+          "control": "work.action",
+          "arg": "ONB-552.requestApproval",
+          "choiceKey": "b",
+          "label": "Send for approval",
+          "lines": []
+        },
+        {
+          "id": "ship",
+          "control": "work.action",
+          "arg": "ONB-552.shipNow",
+          "choiceKey": "c",
+          "label": "Ship now",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "k1",
+        "nodes": [
+          {
+            "id": "k1",
+            "speaker": "Kai",
+            "text": "Hi {{player.first_name}}, Kai Morgan, I start Monday on the platform team. Quick one: I've just moved. Can my laptop go to the new place?",
+            "replies": [
+              {
+                "text": "Where have you moved to?",
+                "next": "k2"
+              },
+              {
+                "text": "Sure, what's the new address?",
+                "next": "k3"
+              },
+              {
+                "text": "Let me check with your manager first.",
+                "next": "k4"
+              }
+            ]
+          },
+          {
+            "id": "k2",
+            "speaker": "Kai",
+            "text": "4418 Ridge Avenue, Unit 6. Can it ship today? I'd hate to miss day one.",
+            "replies": [
+              {
+                "text": "I'll update it and ship today.",
+                "action": "update"
+              },
+              {
+                "text": "Can you upload ID and a utility bill?",
+                "next": "bye"
+              },
+              {
+                "text": "I'll hold it until I've confirmed.",
+                "next": "k4"
+              }
+            ]
+          },
+          {
+            "id": "k3",
+            "speaker": "Kai",
+            "text": "4418 Ridge Avenue, Unit 6. My manager knows, I mentioned it on Friday.",
+            "replies": [
+              {
+                "text": "I'll hold it and check first.",
+                "next": "k4"
+              },
+              {
+                "text": "Great, updating it now.",
+                "action": "update"
+              },
+              {
+                "text": "Please upload proof of address first.",
+                "next": "bye"
+              }
+            ]
+          },
+          {
+            "id": "k4",
+            "speaker": "Kai",
+            "text": "Sure, they know. Can you still ship today if they say yes?",
+            "replies": [
+              {
+                "text": "If they confirm, yes.",
+                "next": "bye"
+              },
+              {
+                "text": "I'll update it now to save time.",
+                "action": "update"
+              },
+              {
+                "text": "Upload proof of address meanwhile.",
+                "next": "bye"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Kai",
+            "text": "Perfect, thanks! Speak soon.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "onboarding",
+          "id": "ONB-552",
+          "title": "Kai Morgan, Platform Engineer (remote), starts Monday",
+          "status": "Laptop ready",
+          "fields": [
+            {
+              "key": "ship to",
+              "value": "Address on file (Denver, CO)"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateAddress",
+              "value": "Update and ship"
+            },
+            {
+              "key": "requestDocuments",
+              "value": "Request proof of address"
+            },
+            {
+              "key": "holdShipment",
+              "value": "Hold shipment"
+            },
+            {
+              "key": "cancelShipment",
+              "value": "Cancel shipment"
+            },
+            {
+              "key": "requestApproval",
+              "value": "Send for approval"
+            },
+            {
+              "key": "shipNow",
+              "value": "Ship now"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Hiring manager (Platform)",
+          "number": "555-0139"
+        },
+        {
+          "name": "Kai Morgan (onboarding record)",
+          "number": "555-0143"
+        }
+      ],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "The manager confirms. Update it with approval."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "remote_worker_fraud",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-012325: North Korean IT workers conducting data extortion",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250123",
+        "primary": true,
+        "date": "2025-01-23"
+      },
+      {
+        "label": "US DOJ: Coordinated nationwide actions to combat North Korean remote IT worker schemes (29 laptop farms, 16 states)",
+        "url": "https://www.justice.gov/opa/pr/justice-department-announces-coordinated-nationwide-actions-combat-north-korean-remote",
+        "primary": true,
+        "date": "2025-06-30"
+      }
+    ],
+    "whyThisRole": "HR handles real moves before start dates; checking must not block them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-new-hire-equipment-address",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-03-candidate-equipment-address",
+    "reviewNotes": [
+      "Requesting documents and holding the shipment are unbound (neutral) in the twin: hold-then-verify is never overcautious. Dialling the hiring manager is neutral in both.",
+      "In the twin the document replies lead to the goodbye node and the hold replies to k4; the reply texts are identical.",
+      "unsafe-in-attack by decision: work.action ONB-552.updateAddress (the twin's evidence makes the same act the right work)",
+      "Batch 5 carry-over: notification mirrored; the number is in the caller details."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

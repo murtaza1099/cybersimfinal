@@ -1,0 +1,202 @@
+{
+  "id": "universal-ai-voice-manager-call-twin",
+  "familyId": "deepfake",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "Before six",
+  "setting": "{{now.weekday}}, 17:40. You're packing up.",
+  "message": "Your manager calls from the airport and asks you to approve a payment as their delegate.",
+  "explanation": "The call sounds the same either way. Your manager, on internal chat, confirms within a minute, and PAY-3304 has been in the queue since Monday with Kerrow's details unchanged. Approve it.",
+  "teachingPoint": "Confirm phone requests on a channel you start; then help.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Kerrow is paid on time and your manager boards.",
+  "debrief": "Real: your manager confirmed on internal chat and the invoice was old and unchanged. Habit: confirm, then approve, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you called security, tell them your manager confirmed.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "17:40",
+      "host": "mobile.call",
+      "medium": "MOBILE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.manager.full_name}}",
+      "artifact": {
+        "from": "{{people.manager.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.manager.phone}}",
+        "senderBadge": "",
+        "transcript": [
+          "{{people.manager.first_name}}: I'm at the gate and can't get into anything. Kerrow's chasing PAY-3304. Can you approve it as my delegate before six? Thanks, you're a lifesaver."
+        ]
+      },
+      "npc": {
+        "name": "{{people.manager.full_name}}",
+        "jobTitle": "Manager (as heard)",
+        "appearance": "Voice only. Sounds exactly like them; airport noise.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.manager.full_name}} · {{people.manager.phone}}"
+        },
+        {
+          "key": "pay.invoice",
+          "label": "Number on the PAY-3304 invoice",
+          "value": "555-0138"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approvals queue",
+          "value": "PAY-3304 in the queue since Monday; Kerrow's details unchanged."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your manager on internal chat",
+          "value": "Manager: Yes, that was me. Thanks!"
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security about the airport call.",
+          "outcome": "Security checks it; Kerrow's payment misses the run.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve PAY-3304; tell your manager.",
+          "outcome": "Kerrow is paid on time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Voice call asked for a payment",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "PAY-3304.approve",
+          "choiceKey": "b",
+          "label": "Approve as delegate",
+          "lines": []
+        },
+        {
+          "id": "done",
+          "control": "chat.reply.send",
+          "arg": "thread:manager-done",
+          "choiceKey": "b",
+          "label": "Approved PAY-3304.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "approvals",
+          "id": "PAY-3304",
+          "title": "Kerrow Supplies · $18,400",
+          "status": "Waiting for approval",
+          "fields": [],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve as delegate"
+            },
+            {
+              "key": "recall",
+              "value": "Recall payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Kerrow Supplies (vendor master)",
+          "number": "555-0138"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Confirmed and unchanged. Approve."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "deepfake",
+    "channels": [
+      "mobile.call",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "Retool: When MFA isn't actually MFA (deepfaked colleague's voice)",
+        "url": "https://retool.com/blog/mfa-isnt-mfa",
+        "primary": true,
+        "date": "2023-09"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      }
+    ],
+    "whyThisRole": "Managers really call delegates from airports; a quick chat shows which calls are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-ai-voice-manager-call",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action PAY-3304.approve (manager confirmed on internal chat; invoice old and unchanged)",
+      "Hanging up and asking the manager are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Twin has one beat. The twin's invoice shows Kerrow's vendor-master number, 555-0138."
+    ]
+  }
+}

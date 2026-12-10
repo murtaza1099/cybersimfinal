@@ -1,0 +1,240 @@
+{
+  "id": "finance-supplier-qr-remittance-twin",
+  "familyId": "qr_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "REMITTANCE",
+  "title": "The remittance you have to scan",
+  "setting": "{{now.weekday}}, 09:55. You're matching incoming customer payments.",
+  "message": "A customer's remittance advice with a PDF.",
+  "explanation": "The sender is ap@harborstone.example.com, as in the customer master, and the AR app shows the payment for INV-20417 received this morning. The work is to match it in AR; the QR code isn't needed.",
+  "teachingPoint": "Match remittances in the AR app, even when the email is real.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "INV-20417 is reconciled and closed.",
+  "debrief": "Real: the sender matched the customer master and AR showed the payment received. Habit: match it in the AR app; skip the QR code, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you signed in on your phone, tell the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Harborstone Advisory Accounts — Remittance advice INV-20417",
+      "artifact": {
+        "from": "Harborstone Advisory Accounts",
+        "replyTo": "",
+        "subject": "Remittance advice INV-20417",
+        "body": "Hello,\n\nPlease find attached our remittance advice for your invoice INV-20417. To view the payment breakdown, scan the code with your phone and sign in with your work email.\n\nKind regards,\nAccounts Payable\nHarborstone Advisory",
+        "finePrint": "",
+        "attachment": "Remittance_INV-20417.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "ap@harborstone.example.com"
+        },
+        {
+          "key": "qr.target",
+          "label": "QR code target",
+          "value": "https://portal.harborstone.example.com/remit/INV-20417"
+        },
+        {
+          "key": "verify.1",
+          "label": "Customer master (bookmark)",
+          "value": "Harborstone Advisory: ap@harborstone.example.com (no other addresses)"
+        },
+        {
+          "key": "verify.2",
+          "label": "Accounts receivable app",
+          "value": "INV-20417: payment received {{now.weekday}} 08:15. Awaiting match."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "harborstone.example.com",
+          "note": "The customer's domain in the customer master."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "A real customer is blocked; their next remittance bounces.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Match INV-20417 and thank the customer.",
+          "outcome": "INV-20417 is reconciled and closed.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Scan the code and sign in to see the breakdown.",
+          "outcome": "It's the real portal, but your work sign-in is now on your phone.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "reconcile",
+          "control": "work.action",
+          "arg": "INV-20417.reconcile",
+          "choiceKey": "b",
+          "label": "Match payment",
+          "lines": []
+        },
+        {
+          "id": "thanks",
+          "control": "mail.reply.send",
+          "arg": "thanks",
+          "choiceKey": "b",
+          "label": "Thanks, got it.",
+          "lines": []
+        },
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Scan the QR code",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "customer-master",
+          "title": "Customer master",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://ar.{{org.domain}}/customers"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "invoices",
+          "id": "INV-20417",
+          "title": "Harborstone Advisory invoice",
+          "status": "Payment received",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$12,840"
+            }
+          ],
+          "actions": [
+            {
+              "key": "reconcile",
+              "value": "Match payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Yes, that one's real. Match it in AR."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "qr_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "ESET WeLiveSecurity: How QR code phishing can slip past corporate security measures",
+        "url": "https://www.welivesecurity.com/en/business-security/qr-code-phishing-slip-past-corporate-security-measures/",
+        "primary": false,
+        "date": "2026"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.001 Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance staff get real customer remittances with QR codes; the habit must hold for them too.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-supplier-qr-remittance",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-06-supplier-qr-remittance",
+    "reviewNotes": [
+      "qr.open stays unsafe in the twin: the attack teaches not to sign in from an emailed QR code."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

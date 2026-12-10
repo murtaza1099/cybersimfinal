@@ -1,0 +1,191 @@
+{
+  "id": "software-engineer-recruiter-test-text-twin",
+  "familyId": "fake_recruiter",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT MESSAGE",
+  "title": "The 10-minute skills check",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes during code review.",
+  "message": "A recruiter texts about a remote role with a quick test.",
+  "explanation": "Casey at TalentBridge is in your contacts, you've emailed with talentbridge.example.com for a week, and the link goes to that same domain.",
+  "teachingPoint": "Check you know the recruiter and the link's domain, then go ahead.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You finish the check and book a call for Friday.",
+  "debrief": "Real: Casey was in your contacts and the link went to talentbridge.example.com, which you'd emailed for a week. Habit: check, then go ahead, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked Casey, unblock them in your phone settings.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0148 — Hi {{player.first_name}}, Casey from TalentBridge",
+      "artifact": {
+        "from": "555-0148",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, Casey from TalentBridge. Your profile fits a remote Staff Engineer role, $250k. Quick 10-minute skills check before we talk: https://talentbridge.example.com/t/8f2",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0148",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link",
+          "label": "Link target",
+          "value": "https://talentbridge.example.com/t/8f2"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your email: TalentBridge",
+          "value": "TalentBridge: a week of emails with Casey from talentbridge.example.com."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your contacts",
+          "value": "Casey (TalentBridge), 555-0148."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "link",
+          "find": "talentbridge.example.com",
+          "note": "The recruiter's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and block the number.",
+          "outcome": "Casey can't reach you; the role goes to someone else.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tap the link and reply to book.",
+          "outcome": "You finish the check and book a call for Friday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block number",
+          "lines": []
+        },
+        {
+          "id": "tap",
+          "control": "sms.link.tap",
+          "arg": "talentbridge",
+          "choiceKey": "b",
+          "label": "Open link",
+          "lines": []
+        },
+        {
+          "id": "book",
+          "control": "sms.reply.send",
+          "arg": "friday",
+          "choiceKey": "b",
+          "label": "Friday works",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Casey (TalentBridge)",
+          "number": "555-0148"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "You know this recruiter. Fine."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "fake_recruiter",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "BleepingComputer: North Korean hackers adopt ClickFix attacks to target crypto firms (fake interviews)",
+        "url": "https://bleepingcomputer.com/news/security/north-korean-hackers-adopt-clickfix-attacks-to-target-crypto-firms",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Unit 42: Two campaigns by North Korea bad actors target job hunters (Contagious Interview)",
+        "url": "https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake job offers)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      }
+    ],
+    "whyThisRole": "Engineers deal with real recruiters; checking must not cost them the job.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-recruiter-test-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-08-recruiter-coding-test",
+    "reviewNotes": [
+      "Asking which company is unbound (neutral) in the twin.",
+      "notification differs by decision (accepted in batch 3 review)"
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

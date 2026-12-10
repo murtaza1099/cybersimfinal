@@ -1,0 +1,363 @@
+{
+  "id": "exec-device-code-resync",
+  "familyId": "device_code",
+  "familyLabel": "Device code phishing",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "fear of a board meeting with a blank screen",
+  "leverTag": "fear",
+  "leverLine": "Five minutes before the board, a dead display is a personal embarrassment.",
+  "category": "CHAT",
+  "title": "The display before nine",
+  "setting": "{{now.weekday}}, 08:40. You're at your desk before the 9:00 board.",
+  "message": "The board office asks you to enter a code so the boardroom display can load the pack.",
+  "explanation": "The board office account is real but taken over; the code was made on the attacker's laptop. Nothing in the chat shows it. Only calling the board office on 555-0115 reveals nobody sent it.",
+  "teachingPoint": "Enter a sign-in code only for a screen you can see, or after a call-back on the directory line.",
+  "attackerGoal": "Get a long-lived token for an executive's mailbox.",
+  "redFlags": [
+    "A sign-in code for a screen you can't see"
+  ],
+  "consequencePlayout": "The code signs the attacker's laptop in as you. Your mail, including the board pack, syncs to Amsterdam.",
+  "debrief": "Tell: none in the chat; the board office, on 555-0115, never sent it. Lever: fear. Habit: enter codes only for screens you can see, or after a call-back. Real case: in 2025 Microsoft and Volexity saw device-code lures take over accounts through trusted contacts.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Ask security to revoke your sessions and tell the board office their account is compromised.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "08:40",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Board office: display needs your code before 9",
+      "artifact": {
+        "from": "Board office",
+        "replyTo": "",
+        "subject": "",
+        "body": "Morning {{player.first_name}}. After last night's update the boardroom display lost your calendar link, so the board pack won't load on screen. It's showing R8KD-P4VN. Can you enter it at login.{{org.domain}}/device before 9?",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "board.office@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "code.origin",
+          "label": "Where the code came from",
+          "value": "Per the message, the boardroom display. You're at your desk and can't see it."
+        },
+        {
+          "key": "verify.1",
+          "label": "Boardroom booking",
+          "value": "Boardroom: display set up yesterday, no issues logged."
+        },
+        {
+          "key": "verify.2",
+          "label": "Board office, 555-0115 (you dial)",
+          "value": "Board office: We haven't messaged you. The display's fine."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Enter the code so the pack loads.",
+          "outcome": "Nothing changes on your screen. Twelve minutes later an alert arrives.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the message and tell security.",
+          "outcome": "The board office never sent it; their account was taken over.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply asking for a fresh code; that one's old.",
+          "outcome": "A new code arrives in a minute, from the same account.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "enter",
+          "control": "browser.submit",
+          "arg": "device-code",
+          "choiceKey": "a",
+          "label": "Enter code",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Odd code request",
+          "lines": []
+        },
+        {
+          "id": "fresh",
+          "control": "chat.reply.send",
+          "arg": "fresh-code",
+          "choiceKey": "c",
+          "label": "Can you send a fresh code?",
+          "lines": [
+            "Board office: Sure, try T4QZ-9PLM."
+          ]
+        }
+      ],
+      "page": {
+        "template": "device-code",
+        "title": "Enter code",
+        "url": "https://login.{{org.domain}}/device",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Next",
+        "fields": []
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Board office",
+          "number": "555-0115"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "The board office account is compromised. Don't enter anything."
+        }
+      ]
+    },
+    {
+      "when": "+12m",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Security — New sign-in to your account",
+      "artifact": {
+        "from": "{{org.name}} Security",
+        "replyTo": "",
+        "subject": "New sign-in to your account",
+        "body": "A new device signed in to your account at 08:44: Linux · Amsterdam · authentication broker.\n\nWas this you?",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "signin.where",
+          "label": "Where",
+          "value": "Linux · Amsterdam"
+        },
+        {
+          "key": "verify.1",
+          "label": "Boardroom booking",
+          "value": "Display is a {{org.name}} Windows device in {{org.office_city}}."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "signin.where",
+          "find": "Amsterdam",
+          "note": "The boardroom isn't in Amsterdam."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Confirm it; it must be the boardroom display.",
+          "outcome": "The Linux laptop keeps your mail. The board pack leaks that week.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask the board office if it was the display.",
+          "outcome": "'Yes, that's the display.' The same account answers.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Mark it not you and call security.",
+          "outcome": "Security revokes the session; the Amsterdam laptop loses your mail.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "mine",
+          "control": "work.action",
+          "arg": "SIGNIN-8812.confirmMine",
+          "choiceKey": "a",
+          "label": "Yes, this was me",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "thread:board-office",
+          "choiceKey": "b",
+          "label": "Was that sign-in the display?",
+          "lines": [
+            "Board office: Yes, that's the display."
+          ]
+        },
+        {
+          "id": "notmine",
+          "control": "work.action",
+          "arg": "SIGNIN-8812.notMine",
+          "choiceKey": "c",
+          "label": "No, secure my account",
+          "lines": []
+        },
+        {
+          "id": "tell-sec2",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "Sign-in wasn't me",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "security",
+          "id": "SIGNIN-8812",
+          "title": "New sign-in: Linux · Amsterdam",
+          "status": "Unreviewed",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirmMine",
+              "value": "Yes, this was me"
+            },
+            {
+              "key": "notMine",
+              "value": "No, secure my account"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not the display. We're revoking it now."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "fear",
+    "family": "device_code",
+    "channels": [
+      "pc.chat",
+      "pc.browser",
+      "pc.mail"
+    ],
+    "mitre": [
+      "T1528",
+      "T1078"
+    ],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/",
+        "primary": true,
+        "date": "2025-02-13"
+      },
+      {
+        "label": "H-ISAC TLP White threat bulletin: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.aha.org/h-isac-white-reports/2025-02-14-h-isac-tlp-white-threat-bulletin-storm-2372-conducts-device-code-phishing-campaign",
+        "primary": false,
+        "date": "2025-02-14"
+      },
+      {
+        "label": "Infosecurity Magazine: Russian hackers target Microsoft 365 accounts with device code phishing (Volexity research)",
+        "url": "https://www.infosecurity-magazine.com/news/russian-microsoft-device-code/",
+        "primary": false,
+        "date": "2025-02"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives' mailboxes hold the board pack; a code entered once gives months of access.",
+    "level1Slot": null,
+    "twinId": "exec-device-code-resync-twin",
+    "twinOf": null,
+    "onWrong": "exec-acquisition-escrow-call",
+    "onRight": "universal-ai-voice-manager-call",
+    "onWrongFallback": "exec-admin-pc-alert",
+    "onRightFallback": "universal-server-closet-contractor",
+    "importedFrom": "exec-03-device-code-resync",
+    "reviewNotes": [
+      "Beat 2 plays only after beat 1's enter-code choice (endsChain false).",
+      "High: the chat comes from the real (compromised) board office account; only the directory call reveals it.",
+      "Dialling 555-0115 is neutral (verify.2). In beat 2, notMine + the security thread decide."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

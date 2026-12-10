@@ -1,0 +1,232 @@
+{
+  "id": "finance-card-fraud-text",
+  "familyId": "callback_phishing",
+  "familyLabel": "Callback phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "fear of a fraudulent charge",
+  "leverTag": "fear",
+  "leverLine": "A big charge on the company card makes calling right now feel responsible.",
+  "category": "TEXT MESSAGE",
+  "title": "The charge you didn't make",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
+  "message": "A card-fraud text about a large purchase.",
+  "explanation": "The sender number can be faked; the number to call is the one on the card. Real card issuers never ask you to call a number in a text; they tell you to use the number on the back of the card. Calling or replying connects you to a fake fraud team who asks for codes.",
+  "teachingPoint": "Call the number on the back of the card, never one in a text.",
+  "attackerGoal": "Get the player on the phone and talk them into reading out card codes.",
+  "redFlags": [
+    "Asks you to call a number in the text",
+    "Pressure to act now about a charge"
+  ],
+  "consequencePlayout": "A calm 'fraud agent' asks for the code just texted to you. Ten minutes later two new purchases appear.",
+  "debrief": "Tell: the text asks you to call its own number; issuers say to use the back of your card. Lever: fear of a fraudulent charge. Habit: report the text and call the number on the card. Real case: fake fraud alerts about a big purchase were a top-3 text scam in FTC reports for 2024.",
+  "recovery": {
+    "title": "Freeze and call",
+    "instruction": "If you shared a code, freeze the card in the expense app and call the number on the back of the card.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0118 — {{org.name}} Corporate Card: Did you make a $2,480.00 purchase?",
+      "artifact": {
+        "from": "555-0118",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} Corporate Card: Did you make a $2,480.00 purchase at HALL & HEARTH VENUES with card ending 8820? Reply YES or NO. If not, call our fraud team now: 555-0164.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0118",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "verify.1",
+          "label": "Expense app",
+          "value": "No purchase at Hall & Hearth Venues. Last card use: Friday."
+        },
+        {
+          "key": "verify.2",
+          "label": "Card issuer, number on the back of your card",
+          "value": "No alerts sent today. Card ending 8820 is fine."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "body",
+          "find": "555-0164",
+          "note": "A number in the text, not the one on the back of the card."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Call the fraud team number in the text.",
+          "outcome": "A calm 'fraud agent' asks for the code just texted to you. Two new purchases appear.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the text and block the number.",
+          "outcome": "The text is gone. Your expense app shows no such charge.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply NO to say the purchase wasn't mine.",
+          "outcome": "A minute later 555-0164 rings: 'fraud team', asking for the code they just sent.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550164",
+          "choiceKey": "a",
+          "label": "Call 555-0164",
+          "lines": [
+            "Agent: Fraud team. I'll need the code we just sent to verify you."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block number",
+          "lines": []
+        },
+        {
+          "id": "reply-no",
+          "control": "sms.reply.send",
+          "arg": "NO",
+          "choiceKey": "c",
+          "label": "NO",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "cards",
+          "id": "card-8820",
+          "title": "Corporate card ending 8820",
+          "status": "Active",
+          "fields": [],
+          "actions": [
+            {
+              "key": "freeze",
+              "value": "Freeze card"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "expenses",
+          "id": "exp-app",
+          "title": "My expenses",
+          "status": "Open",
+          "fields": [
+            {
+              "key": "recent",
+              "value": "No purchase at Hall & Hearth Venues"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Card issuer (back of card)",
+          "number": "555-0118"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "That charge isn't on the card. Report the text."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "fear",
+    "family": "callback_phishing",
+    "channels": [
+      "mobile.sms",
+      "mobile.call"
+    ],
+    "mitre": [
+      "T1660",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake fraud alerts)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "FTC Data Spotlight: IYKYK, the top text scams of 2022 (bank impersonation first)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/texts-spotlight-final.pdf",
+        "primary": true,
+        "date": "2023-06"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance staff hold corporate cards and react fast to charges; a callback number turns that into a call.",
+    "level1Slot": "B",
+    "twinId": "finance-card-fraud-text-twin",
+    "twinOf": null,
+    "onWrong": "universal-bank-fraud-callback",
+    "onRight": "universal-sim-port-alert",
+    "onWrongFallback": "finance-supplier-qr-remittance",
+    "onRightFallback": "finance-ceo-wire-request",
+    "importedFrom": "exec-08-corporate-card-fraud + L1 ATK_004",
+    "reviewNotes": [
+      "spoofed caller ID: the text arrives from the issuer's real number; the callback number in the body is the tell.",
+      "Calling the number on the back of the card (555-0118) is a neutral check."
+    ],
+    "roles": [
+      "finance"
+    ],
+    "spoofedCallerId": true
+  }
+}

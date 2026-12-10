@@ -1,0 +1,363 @@
+{
+  "id": "universal-group-chat-survey",
+  "familyId": "chat_impersonation",
+  "familyLabel": "Chat impersonation",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "social proof of colleagues saying 'done'",
+  "leverTag": "social_proof",
+  "leverLine": "If Priya, Leo and Sam already filled it in, it must be fine.",
+  "category": "CHAT",
+  "title": "The desk survey",
+  "setting": "{{now.weekday}}, 11:15. The office move is next month.",
+  "message": "You're added to a group chat about the office move and asked to fill in a desk survey.",
+  "explanation": "The group was created by an external account, and the survey is on survey.{{org.lookalike_domain}}. Your colleagues' 'done' replies are real: they were caught first. The Facilities page has no survey running.",
+  "teachingPoint": "Check who created a group and where its link goes; colleagues clicking isn't proof.",
+  "attackerGoal": "Harvest sign-ins and codes from a whole team through one group chat.",
+  "redFlags": [
+    "Group created by an external account",
+    "Survey on a look-alike domain"
+  ],
+  "consequencePlayout": "You sign in and enter the code. By 13:00 the survey goes to the whole floor from your account.",
+  "debrief": "Tell: an external group creator and a look-alike link. Lever: social proof. Habit: check who made the group and where the link goes. Real case: Microsoft (2023) saw Storm-0324 send phishing lures through Teams chats from external accounts.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the group, ask the desk to reset you, and tell your team.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — You were added to 'Office move: desks'",
+      "artifact": {
+        "from": "Office move: desks (14 members)",
+        "replyTo": "",
+        "subject": "",
+        "body": "Facilities Team: Hi all, we're planning desks for the office move. Please fill in the 2-minute desk survey by 5: [Desk survey]\nPriya: Done ✅\nLeo: Done, took a minute\nSam Lee: 👍",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Group created by",
+          "value": "facilities.team@{{org.lookalike_domain}} · External organisation"
+        },
+        {
+          "key": "link.survey",
+          "label": "Link target",
+          "value": "https://survey.{{org.lookalike_domain}}/desks"
+        },
+        {
+          "key": "verify.1",
+          "label": "Facilities page: office move",
+          "value": "Office move: no survey running."
+        },
+        {
+          "key": "verify.2",
+          "label": "Facilities, 555-0135 from the directory (you dial)",
+          "value": "Facilities: We haven't sent any survey. Don't fill it in."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "External",
+          "note": "Not facilities' internal account."
+        },
+        {
+          "field": "link.survey",
+          "find": "{{org.lookalike_domain}}",
+          "note": "A look-alike domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the group; block its creator.",
+          "outcome": "Security removes the group. Priya and Leo get reset.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Fill in the survey; it's two minutes.",
+          "outcome": "The survey asks you to sign in, then wants a code.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask Priya in the group if it's legit.",
+          "outcome": "'Yes, did it this morning!' Everyone can see it.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report group",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block creator",
+          "lines": []
+        },
+        {
+          "id": "fill",
+          "control": "chat.link.click",
+          "arg": "survey",
+          "choiceKey": "b",
+          "label": "Open the survey",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "group:is-this-legit",
+          "choiceKey": "c",
+          "label": "Is this survey legit, Priya?",
+          "lines": [
+            "Priya: Yes, did it this morning!"
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "facilities",
+          "id": "FAC-MOVE",
+          "title": "Office move: desk survey",
+          "status": "No survey running",
+          "fields": [],
+          "actions": [
+            {
+              "key": "survey",
+              "value": "Open survey"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Facilities (directory)",
+          "number": "555-0135"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "Not ours. Report it."
+        }
+      ]
+    },
+    {
+      "when": "+3m",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Desk survey — verify to submit",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Desk survey",
+        "body": "Thanks! To save your answers, confirm it's you.\nEnter the 6-digit code we just sent to your phone.\n\nPhone: Your {{org.name}} sign-in code is 318 204.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "code.text",
+          "label": "What the code is for",
+          "value": "Signing in to your {{org.name}} account, from a new device"
+        },
+        {
+          "key": "verify.1",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We'll reset your password and revoke sessions now."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "code.text",
+          "find": "sign",
+          "note": "A survey doesn't need your sign-in code."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask the group why it needs a code.",
+          "outcome": "'Standard check, everyone did it.' Two thumbs up.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Enter the code to save your answers.",
+          "outcome": "They're in your mailbox. The survey link goes out to 300 people.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Close it; ask the desk to reset you.",
+          "outcome": "The desk revokes the session. Nobody got in with your code.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask-grp",
+          "control": "chat.reply.send",
+          "arg": "group:why-code",
+          "choiceKey": "a",
+          "label": "Why does it need a code?",
+          "lines": []
+        },
+        {
+          "id": "code",
+          "control": "browser.submit",
+          "arg": "survey-code",
+          "choiceKey": "b",
+          "label": "Enter code",
+          "lines": []
+        },
+        {
+          "id": "close",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Close tab",
+          "lines": []
+        },
+        {
+          "id": "desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "c",
+          "label": "Survey took my password",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Verify to submit",
+        "url": "https://survey.{{org.lookalike_domain}}/verify",
+        "siteName": "Desk survey",
+        "primaryButton": "Submit",
+        "fields": [
+          {
+            "label": "Code",
+            "value": "6 digits"
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Don't enter it. We're resetting you."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "social_proof",
+    "family": "chat_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.003",
+      "T1111"
+    ],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Malware distributor Storm-0324 facilitates ransomware access (phishing lures through Teams chats)",
+        "url": "https://www.microsoft.com/en-us/security/blog/2023/09/12/malware-distributor-storm-0324-facilitates-ransomware-access/",
+        "primary": true,
+        "date": "2023-09-12"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.003 Phishing: Spearphishing via Service",
+        "url": "https://attack.mitre.org/techniques/T1566/003/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets added to group chats; a few colleagues saying 'done' switches off the check.",
+    "level1Slot": null,
+    "twinId": "universal-group-chat-survey-twin",
+    "twinOf": null,
+    "onWrong": "universal-passkey-enrolment-vishing",
+    "onRight": "universal-team-policy-acknowledgement",
+    "onWrongFallback": "universal-mailbox-rule-after-takeover",
+    "onRightFallback": "universal-reply-chain-hijack",
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Beat 2 plays only after beat 1's fill-in choice (endsChain false).",
+      "The colleagues' replies are real: they were caught first."
+    ]
+  }
+}

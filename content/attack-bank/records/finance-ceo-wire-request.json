@@ -1,0 +1,241 @@
+{
+  "id": "finance-ceo-wire-request",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Executive impersonation (BEC)",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "authority of the CEO",
+  "leverTag": "authority",
+  "leverLine": "A confidential request from the CEO feels like trust, not a test.",
+  "category": "PAYMENT REQUEST",
+  "title": "The confidential retainer",
+  "setting": "{{now.weekday}}, 09:20. Month-end payments are queued.",
+  "message": "The CEO asks you to pay a law firm's retainer today.",
+  "explanation": "The sender details show {{org.lookalike_domain}}, one letter off, and there is no payment request in the payments app. Real payments start as an approved request, however senior the sender.",
+  "teachingPoint": "Pay only what's approved in the payments app; confirm unusual requests with the approver directly.",
+  "attackerGoal": "Wire $48,500 to an account the attacker controls.",
+  "redFlags": [
+    "Sender address one letter off {{org.domain}}",
+    "No approved payment request behind it"
+  ],
+  "consequencePlayout": "The $48,500 leaves at 09:40. By the time {{people.ceo.first_name}} hears of it, the account is empty.",
+  "debrief": "Tell: the CEO's name on a one-letter-off domain, and no approved request in the payments app. Lever: authority and secrecy. Habit: pay only approved requests; confirm with the approver in chat. Real case: the FBI recorded $2.77 billion in BEC losses in 2024 (IC3 via Nacha).",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Call the bank to recall the wire at once, then tell {{people.cfo.full_name}} and the service desk.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.ceo.full_name}} — Halden & Pryce retainer",
+      "artifact": {
+        "from": "{{people.ceo.full_name}}",
+        "replyTo": "",
+        "subject": "Halden & Pryce retainer",
+        "body": "Hi {{player.first_name}},\n\nI'm finalising a confidential acquisition with outside counsel. Please send the $48,500 retainer to Halden & Pryce LLP today; their letter with the account details is attached.\n\nKeep this between you, me and {{people.cfo.first_name}} until it's announced.\n\n{{people.ceo.first_name}}",
+        "finePrint": "",
+        "attachment": "Halden_Pryce_engagement_letter.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "{{people.ceo.email_local}}@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "letter.phone",
+          "label": "Engagement letter: contact",
+          "value": "Halden & Pryce LLP · accounts 555-0176"
+        },
+        {
+          "key": "verify.1",
+          "label": "Payments app (bookmark)",
+          "value": "No payment request for Halden & Pryce."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.cfo.first_name}}",
+          "value": "{{people.cfo.first_name}}: I know of no retainer. Please don't pay it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "{{org.lookalike_domain}}",
+          "note": "One letter off {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Create the payment and send it today.",
+          "outcome": "The $48,500 leaves at 09:40. The account is emptied within the hour.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and ask {{people.cfo.first_name}} in chat.",
+          "outcome": "{{people.cfo.first_name}} knows of no retainer. IT blocks the domain.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call the number in the letter to confirm the bank details.",
+          "outcome": "A polite 'Halden & Pryce' clerk confirms every digit and asks when it will arrive.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        }
+      ],
+      "actions": [
+        {
+          "id": "pay",
+          "control": "work.action",
+          "arg": "new-payment.submit",
+          "choiceKey": "a",
+          "label": "Create a payment",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ask-cfo",
+          "control": "chat.reply.send",
+          "arg": "thread:cfo",
+          "choiceKey": "b",
+          "label": "Is this retainer real?",
+          "lines": []
+        },
+        {
+          "id": "dial-letter",
+          "control": "phone.dial",
+          "arg": "5550176",
+          "choiceKey": "c",
+          "label": "Call 555-0176 from the letter",
+          "lines": [
+            "Clerk: Halden & Pryce accounts. Yes, those are our details."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "payments",
+          "title": "Payments",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://pay.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "new-payment",
+          "title": "New payment",
+          "status": "Draft",
+          "fields": [],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Create a payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "cfo",
+          "says": "Not one of ours. Thanks for asking first."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "authority",
+    "family": "executive_impersonation",
+    "channels": [
+      "pc.mail",
+      "pc.workapp",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.001"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      }
+    ],
+    "whyThisRole": "Finance staff can send money, so a CEO's name and a deadline are aimed straight at them.",
+    "level1Slot": "A2",
+    "twinId": "finance-ceo-wire-request-twin",
+    "twinOf": null,
+    "onWrong": "finance-cfo-voice-escrow",
+    "onRight": "finance-procurement-chat",
+    "onWrongFallback": "finance-admin-pc-alert",
+    "onRightFallback": "finance-vendor-bank-change-thread",
+    "importedFrom": "L1 ceo_fraud",
+    "reviewNotes": [
+      "Payments bookmark and the CFO directory call are neutral checks; report + chat to the CFO decide."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

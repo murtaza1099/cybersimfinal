@@ -1,0 +1,222 @@
+{
+  "id": "universal-device-code-compliance-twin",
+  "familyId": "device_code",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "COMPLIANCE",
+  "title": "The code in the email",
+  "setting": "{{now.weekday}}, 11:05. You're catching up on mail, with the meeting-room tablet on your desk.",
+  "message": "Compliance asks you to sign in with a code to open your attestation packet.",
+  "explanation": "The sender is {{org.domain}}, and the code is the one on the tablet you just woke; the email asks you to use that, not a code it sends. Enter it and open ATT-0412.",
+  "teachingPoint": "Enter a code only when it matches a screen you're setting up yourself.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The packet opens on the room tablet and the session starts on time.",
+  "debrief": "Real: {{org.domain}} sender, and the code came from the tablet you started, not from the email. Habit: only enter a code from a screen in front of you, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT it was the compliance session.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Compliance Office — {{now.fiscal_quarter}} attestation due today",
+      "artifact": {
+        "from": "Compliance Office",
+        "replyTo": "",
+        "subject": "{{now.fiscal_quarter}} attestation due today",
+        "body": "Hi {{player.first_name}},\n\nYour {{now.fiscal_quarter}} code of conduct attestation is due today. To open the secure packet on the meeting-room tablet, go to [Sign in to the packet] and enter the code the tablet shows when asked.\n\nCompliance Office",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "compliance@{{org.domain}}"
+        },
+        {
+          "key": "link.packet",
+          "label": "Link target",
+          "value": "https://login.{{org.domain}}/device"
+        },
+        {
+          "key": "code.origin",
+          "label": "Where the code came from",
+          "value": "On the meeting-room tablet on your desk: you woke it at 11:03 and it shows R8KL-4VTX."
+        },
+        {
+          "key": "verify.1",
+          "label": "Compliance portal (your bookmark)",
+          "value": "ATT-0412: due today. Group session in meeting room 2 at 11:15; sign the tablet in first."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the compliance team",
+          "value": "Compliance: Yes, use the code on the room tablet."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "code.origin",
+          "find": "tablet",
+          "note": "The code is on a screen you're setting up."
+        },
+        {
+          "field": "sender.address",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "The room sits idle; the session moves to next week.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Enter the code and open it.",
+          "outcome": "The packet opens on the room tablet and the session starts.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "enter",
+          "control": "browser.submit",
+          "arg": "device-code",
+          "choiceKey": "b",
+          "label": "Enter code",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "work.action",
+          "arg": "ATT-0412.open",
+          "choiceKey": "b",
+          "label": "Open",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "device-code",
+        "title": "Enter code",
+        "url": "https://login.{{org.domain}}/device",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Next",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "attestations",
+          "id": "ATT-0412",
+          "title": "{{now.fiscal_quarter}} code of conduct",
+          "status": "Due today",
+          "fields": [],
+          "actions": [
+            {
+              "key": "open",
+              "value": "Open"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the room tablet. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "device_code",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/",
+        "primary": true,
+        "date": "2025-02-13"
+      },
+      {
+        "label": "H-ISAC TLP White threat bulletin: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.aha.org/h-isac-white-reports/2025-02-14-h-isac-tlp-white-threat-bulletin-storm-2372-conducts-device-code-phishing-campaign",
+        "primary": false,
+        "date": "2025-02-14"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Shared-room devices really do use sign-in codes; the code must be the one on your screen.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-device-code-compliance",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-10-device-code-compliance",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.submit device-code (the code comes from the tablet the player started, not from the email)",
+      "Twin body differs in the code line only: the code in the email is the attack's evidence (P5 batch 5).",
+      "Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

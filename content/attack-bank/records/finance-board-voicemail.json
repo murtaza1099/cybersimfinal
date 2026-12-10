@@ -1,0 +1,240 @@
+{
+  "id": "finance-board-voicemail",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Executive impersonation",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "social proof of 'everyone's on board'",
+  "leverTag": "social_proof",
+  "leverLine": "When the CEO, the CFO and the board are said to agree, checking feels like doubting all of them.",
+  "category": "VOICEMAIL",
+  "title": "Everyone's on board",
+  "setting": "{{now.weekday}}, 14:40. You're back from a meeting.",
+  "message": "A board director leaves a voicemail asking you to pay a consultancy fee.",
+  "explanation": "PR-5520 has no purchase order and nobody approved it. A real board-approved fee arrives with a PO, not a voicemail.",
+  "teachingPoint": "Pay only through the approval flow, whoever says everyone agreed.",
+  "attackerGoal": "Get a fee paid outside the approval flow on the word of a 'director'.",
+  "redFlags": [
+    "No purchase order behind the request"
+  ],
+  "consequencePlayout": "The fee is paid Friday. Stonewell Advisory's account closes the following week.",
+  "debrief": "Tell: no purchase order behind a board 'approval'. Lever: social proof. Habit: pay only through the approval flow; check with the CFO in chat. Real case: the FBI warned in 2024 that criminals use AI voices of executives to push payments.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Ask the bank to recall the payment and tell the CFO and security.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "14:40",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Voicemail from Elaine Porter (board)",
+      "artifact": {
+        "from": "Elaine Porter",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0183",
+        "senderBadge": "",
+        "transcript": [
+          "Elaine: Hello, it's Elaine Porter from the board.",
+          "Elaine: The leadership team agreed Stonewell Advisory's first fee, $58,000. {{people.ceo.first_name}} and {{people.cfo.first_name}} are both aware and everyone's on board.",
+          "Elaine: Could you get it into this week's run? Call me on 555-0183 if you need anything."
+        ]
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "vm.number",
+          "label": "Call-back number in the message",
+          "value": "555-0183"
+        },
+        {
+          "key": "directory",
+          "label": "Board office in the directory",
+          "value": "555-0115"
+        },
+        {
+          "key": "pr.po",
+          "label": "PR-5520 purchase order",
+          "value": "None"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approval flow, PR-5520",
+          "value": "No approvals on PR-5520."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.cfo.first_name}}",
+          "value": "{{people.cfo.first_name}}: I've never heard of Stonewell. Don't pay it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "pr.po",
+          "find": "None",
+          "note": "No purchase order: nobody approved it."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Discard PR-5520 and ask the CFO in chat.",
+          "outcome": "{{people.cfo.first_name}} has never heard of Stonewell. Security takes the voicemail.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Submit PR-5520 for this week's run.",
+          "outcome": "The fee is paid Friday. Stonewell's account closes a week later.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call Elaine back on the number she left.",
+          "outcome": "'Yes, all agreed, please push it through.' Same voice.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "submit",
+          "control": "work.action",
+          "arg": "PR-5520.submit",
+          "choiceKey": "b",
+          "label": "Submit for this week's run",
+          "lines": []
+        },
+        {
+          "id": "dial-vm",
+          "control": "phone.dial",
+          "arg": "5550183",
+          "choiceKey": "c",
+          "label": "Call 555-0183",
+          "lines": []
+        },
+        {
+          "id": "discard",
+          "control": "work.action",
+          "arg": "PR-5520.discard",
+          "choiceKey": "a",
+          "label": "Discard request",
+          "lines": []
+        },
+        {
+          "id": "ask-cfo",
+          "control": "chat.reply.send",
+          "arg": "thread:cfo",
+          "choiceKey": "a",
+          "label": "Is Stonewell approved?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "PR-5520",
+          "title": "Stonewell Advisory · $58,000.00",
+          "status": "Draft",
+          "fields": [
+            {
+              "key": "PO",
+              "value": "None"
+            }
+          ],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Submit for this week's run"
+            },
+            {
+              "key": "discard",
+              "value": "Discard request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Board office",
+          "number": "555-0115"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "No PO, no payment. Discard it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "social_proof",
+    "family": "executive_impersonation",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance can create payment requests; a voice claiming the board agrees aims straight at them.",
+    "level1Slot": null,
+    "twinId": "finance-board-voicemail-twin",
+    "twinOf": null,
+    "onWrong": "finance-ceo-wire-request",
+    "onRight": "finance-cfo-voice-escrow",
+    "onWrongFallback": "finance-procurement-chat",
+    "onRightFallback": "finance-vendor-bank-change-thread",
+    "importedFrom": "finance-09-board-voicemail",
+    "reviewNotes": [],
+    "roles": [
+      "finance"
+    ]
+  }
+}

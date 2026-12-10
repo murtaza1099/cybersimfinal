@@ -1,0 +1,230 @@
+{
+  "id": "universal-team-policy-acknowledgement",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "social proof of 32 colleagues already done",
+  "leverTag": "social_proof",
+  "leverLine": "If 32 of 40 people have done it, you're the one holding things up.",
+  "category": "EMAIL",
+  "title": "The remote work policy",
+  "setting": "{{now.weekday}}, 15:05. It's a quiet afternoon.",
+  "message": "HR emails an updated policy and says most of your department has acknowledged it.",
+  "explanation": "The sender is hr-policies@{{org.lookalike_domain}}, and the QR code goes to a sign-in page on the same look-alike. The HR portal has no new remote work policy, and nobody counted 32 acknowledgements.",
+  "teachingPoint": "Check the sender; acknowledge policies in the HR portal, not by scanning a code.",
+  "attackerGoal": "Steal sign-ins on staff phones, outside the company's mail protection.",
+  "redFlags": [
+    "Sender on a look-alike domain",
+    "Acknowledge by QR code, not in the HR portal"
+  ],
+  "consequencePlayout": "You scan and sign in on your phone. The next morning your account sends the 'handbook' to the whole department.",
+  "debrief": "Tell: a look-alike sender, and a QR code instead of the HR portal. Lever: social proof. Habit: check the sender; acknowledge in the HR portal. Real case: Kaspersky (2025) found fake HR handbooks with QR codes leading to sign-in pages.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the email; if you signed in on your phone, ask the desk to revoke your sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "HR Policies — Remote work policy: acknowledge by Friday",
+      "artifact": {
+        "from": "HR Policies",
+        "replyTo": "",
+        "subject": "Remote work policy: acknowledge by Friday",
+        "body": "Hi {{player.first_name}},\n\nThe updated remote work policy is attached. 32 of 40 people in {{player.department}} have already acknowledged it. Please scan the code on page 2 to acknowledge by Friday.\n\nHR Policies",
+        "finePrint": "",
+        "attachment": "Employee_Handbook_RemoteWork.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "hr-policies@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "qr.target",
+          "label": "Where the QR code goes",
+          "value": "https://hr-policy.{{org.lookalike_domain}}/ack"
+        },
+        {
+          "key": "verify.1",
+          "label": "HR portal: policies",
+          "value": "Remote work policy: no new version since last year."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.hr_partner.full_name}} on internal chat",
+          "value": "{{people.hr_partner.first_name}}: We haven't sent any policy this month."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "{{org.lookalike_domain}}",
+          "note": "A look-alike domain."
+        },
+        {
+          "field": "qr.target",
+          "find": "{{org.lookalike_domain}}",
+          "note": "The same look-alike."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report it and block the sender.",
+          "outcome": "Security pulls it from 40 inboxes; HR confirms no new policy.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Scan the code on your phone and sign in.",
+          "outcome": "Your account sends the 'handbook' out the next morning.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Forward it to the team to see who's done it.",
+          "outcome": "Six more people scan it before HR sees your email.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Forwarded."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Scan the code",
+          "lines": []
+        },
+        {
+          "id": "fwd",
+          "control": "mail.forward.send",
+          "arg": "team",
+          "choiceKey": "c",
+          "label": "Forward to your whole team",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Employee_Handbook_RemoteWork.pdf",
+          "size": "212 KB",
+          "folder": "Downloads",
+          "kind": "PDF"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "hr",
+          "id": "POL-RW",
+          "title": "Remote work policy",
+          "status": "No new version",
+          "fields": [],
+          "actions": [
+            {
+              "key": "ack",
+              "value": "Acknowledge"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Not ours. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "social_proof",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1566.001",
+      "T1566.002"
+    ],
+    "references": [
+      {
+        "label": "Kaspersky: New phishing scam lures users with fake HR policy updates (employee handbook with QR code)",
+        "url": "https://www.kaspersky.com/blog/employee-handbook-phishing-scheme/53836/",
+        "primary": true,
+        "date": "2025-07-18"
+      },
+      {
+        "label": "Kaspersky press release: Deceptive docs, attackers target employees with fake HR updates",
+        "url": "https://me-en.kaspersky.com/about/press-releases/deceptive-docs-attackers-target-employees-with-fake-hr-updates",
+        "primary": false,
+        "date": "2025-07-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.001 Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets policy updates; a count of colleagues who've 'done it' makes skipping the checks feel rude.",
+    "level1Slot": null,
+    "twinId": "universal-team-policy-acknowledgement-twin",
+    "twinOf": null,
+    "onWrong": "universal-mailbox-rule-after-takeover",
+    "onRight": "universal-reply-chain-hijack",
+    "onWrongFallback": "universal-verification-code-request",
+    "onRightFallback": "universal-group-chat-survey",
+    "importedFrom": "new",
+    "reviewNotes": [
+      "half-right instinct by decision: checking the '32 of 40' claim, through the wrong channel (accepted in the batch 9 P5 review)."
+    ]
+  }
+}

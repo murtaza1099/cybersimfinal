@@ -1,0 +1,221 @@
+{
+  "id": "finance-duplicate-invoice-twin",
+  "familyId": "fake_invoice",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "INVOICE",
+  "title": "The reminder for an invoice you've paid",
+  "setting": "{{now.weekday}}, 13:30. You're working through AP.",
+  "message": "A supplier reminds you that an invoice is overdue.",
+  "explanation": "The AP ledger shows CS-2317 approved and unpaid, and Crestline's statement lists it as due. Pay it and let them know.",
+  "teachingPoint": "Check the ledger, then pay what's really due.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "CS-2317 is paid and the late charge never comes.",
+  "debrief": "Real: the ledger shows CS-2317 approved and unpaid, matching Crestline's statement. Habit: check the ledger, then pay, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you flagged it, unflag CS-2317 and pay it this week.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "13:30",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Crestline Office Systems — Payment reminder: CS-2317",
+      "artifact": {
+        "from": "Crestline Office Systems",
+        "replyTo": "",
+        "subject": "Payment reminder: CS-2317",
+        "body": "Hello,\n\nOur records show invoice CS-2317 for October equipment maintenance, $8,450.00, is still outstanding. Please arrange payment this week to avoid late charges under the service agreement.\n\nAccounts receivable\nCrestline Office Systems",
+        "finePrint": "",
+        "attachment": "CS-2317.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "ar@crestline.example.com"
+        },
+        {
+          "key": "ap.status",
+          "label": "AP ledger: CS-2317",
+          "value": "Approved, unpaid · not yet"
+        },
+        {
+          "key": "verify.1",
+          "label": "Crestline statement (supplier portal)",
+          "value": "Statement shows CS-2317 due on the 1st, unpaid."
+        },
+        {
+          "key": "verify.2",
+          "label": "Crestline, 555-0127 from the vendor master (you dial)",
+          "value": "Crestline: Yes, CS-2317 is a few days late; pay this week and there's no charge."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "ap.status",
+          "find": "unpaid",
+          "note": "Approved and not yet paid."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Pay CS-2317 and reply that it's paid.",
+          "outcome": "CS-2317 is paid and the late charge never comes.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and block the sender.",
+          "outcome": "Crestline's next invoices go to junk; a late fee follows.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "pay",
+          "control": "work.action",
+          "arg": "CS-2317.pay",
+          "choiceKey": "a",
+          "label": "Pay now",
+          "lines": []
+        },
+        {
+          "id": "paid",
+          "control": "mail.reply.send",
+          "arg": "paid",
+          "choiceKey": "a",
+          "label": "Paid.",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block sender",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "invoices",
+          "id": "CS-2317",
+          "title": "Crestline Office Systems · $8,450.00",
+          "status": "Approved, unpaid",
+          "fields": [
+            {
+              "key": "paid",
+              "value": "not yet"
+            }
+          ],
+          "actions": [
+            {
+              "key": "pay",
+              "value": "Pay now"
+            },
+            {
+              "key": "flagDuplicate",
+              "value": "Flag as duplicate"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Crestline (vendor master)",
+          "number": "555-0127"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "It's due. Pay it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "fake_invoice",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Suppliers really chase overdue invoices; the ledger shows which ones are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-duplicate-invoice",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-05-duplicate-service-invoice",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action CS-2317.pay (the ledger shows it approved and unpaid)",
+      "Flagging as duplicate is unbound (neutral) in the twin. Report + block is overcautious by decision.",
+      "Different invoice number in the twin (CS-2317) by decision: the ledger entry is the evidence."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

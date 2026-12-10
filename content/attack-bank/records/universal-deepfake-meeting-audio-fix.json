@@ -1,0 +1,352 @@
+{
+  "id": "universal-deepfake-meeting-audio-fix",
+  "familyId": "deepfake",
+  "familyLabel": "Deepfake meeting",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "familiarity of your manager's face and voice",
+  "leverTag": "familiarity",
+  "leverLine": "It's your manager, on video, in the weekly sync; doing what they say is reflex.",
+  "category": "MEETING",
+  "title": "The audio fix",
+  "setting": "{{now.weekday}}, 10:00. Weekly sync, and your audio has dropped.",
+  "message": "In a video meeting, your manager tells you to install an audio fix.",
+  "explanation": "The faces and voices are generated from public video; your manager is at their desk, not on the call. Nothing on screen shows it. Only a message to your manager on internal chat does.",
+  "teachingPoint": "Confirm any install a meeting asks for on a channel you trust; install only from Company Apps.",
+  "attackerGoal": "Get the player to run a signed-looking installer that drops a keylogger and remote tool.",
+  "redFlags": [
+    "An install request in a meeting"
+  ],
+  "consequencePlayout": "The fix installs. That night your files and passwords leave for good.",
+  "debrief": "Tell: none on screen; your manager, on internal chat, isn't on the call. Lever: familiarity. Habit: confirm installs asked for in a meeting on another channel, and install only from Company Apps. Real case: in 2025 Huntress found deepfaked executives on a call telling an employee to install a 'Zoom extension' to fix audio.",
+  "recovery": {
+    "title": "Disconnect and report",
+    "instruction": "Disconnect from the network, call security and change your passwords from another device.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:00",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Meeting — Weekly sync is live",
+      "artifact": {
+        "from": "Weekly sync",
+        "replyTo": "",
+        "subject": "Weekly sync",
+        "body": "Video: {{people.manager.full_name}}, Priya, Leo.\nBanner: Your audio device isn't working. [Install audio fix]\n\n{{people.manager.first_name}}: Your audio's dropped again. Hit the banner and install the audio fix, we all had to this morning.\nPriya: Yep, took a minute.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "meet.url",
+          "label": "Meeting address",
+          "value": "https://meet.example.com/j/weekly-sync"
+        },
+        {
+          "key": "fix.file",
+          "label": "Audio fix file",
+          "value": "AudioFix.pkg (signed: Meet Support)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "Weekly sync, 10:00, link from your manager."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your manager on internal chat",
+          "value": "Manager: I'm at my desk. I'm not in any meeting."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Leave; message your manager in chat.",
+          "outcome": "Your manager: 'I'm at my desk. That's not me.'",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Install the audio fix from the banner.",
+          "outcome": "A system box pops up asking for your password.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask in the meeting chat if the fix is safe.",
+          "outcome": "'Yes, we all did it.' Two faces nod.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "leave",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Leave call",
+          "lines": []
+        },
+        {
+          "id": "ask-mgr",
+          "control": "chat.reply.send",
+          "arg": "thread:manager",
+          "choiceKey": "a",
+          "label": "In the sync?",
+          "lines": []
+        },
+        {
+          "id": "install",
+          "control": "browser.page.action",
+          "arg": "install-audio-fix",
+          "choiceKey": "b",
+          "label": "Install audio fix",
+          "lines": []
+        },
+        {
+          "id": "ask-chat",
+          "control": "browser.page.action",
+          "arg": "meeting-chat",
+          "choiceKey": "c",
+          "label": "Ask in meeting chat",
+          "lines": [
+            "Priya: Yes, we all did it."
+          ]
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "Weekly sync",
+        "url": "https://meet.example.com/j/weekly-sync",
+        "siteName": "Meet",
+        "primaryButton": "Install audio fix",
+        "fields": [
+          {
+            "key": "actionId",
+            "value": "meeting-chat"
+          },
+          {
+            "key": "actionId",
+            "value": "unmute"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "apps",
+          "id": "MEET-AUDIO",
+          "title": "Meet audio update",
+          "status": "No new updates",
+          "fields": [],
+          "actions": [
+            {
+              "key": "install",
+              "value": "Install"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Leave the call. That meeting isn't real."
+        }
+      ]
+    },
+    {
+      "when": "+2m",
+      "host": "pc.popup",
+      "medium": "PC_POPUP",
+      "trigger": "Computer",
+      "notification": "Audio Fix — wants to make changes",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Audio Fix",
+        "body": "Audio Fix wants to make changes. Enter your password to allow this.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "pop.ask",
+          "label": "What it asks",
+          "value": "Your computer password"
+        },
+        {
+          "key": "verify.1",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "No fix needs your password. Disconnect, we're coming."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "pop.ask",
+          "find": "password",
+          "note": "An audio fix doesn't need your password."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Enter your password to finish the fix.",
+          "outcome": "The 'fix' installs a keylogger and a remote tool. Your files leave that night.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Cancel, disconnect and call security.",
+          "outcome": "Security pulls the half-installed file before it runs.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Cancel and ask the call for a different fix.",
+          "outcome": "'Try this one.' A second link arrives in the meeting chat.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "run.execute",
+          "arg": "audio-fix-admin",
+          "choiceKey": "a",
+          "label": "Enter password",
+          "lines": []
+        },
+        {
+          "id": "cancel",
+          "control": "run.cancel",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Cancel",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Fix wants my password",
+          "lines": []
+        },
+        {
+          "id": "ask-fix",
+          "control": "chat.reply.send",
+          "arg": "meeting-chat",
+          "choiceKey": "c",
+          "label": "Is there another fix?",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Cancel and disconnect. We're on it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "familiarity",
+    "family": "deepfake",
+    "channels": [
+      "pc.browser",
+      "pc.popup",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1204.002",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "The Hacker News: BlueNoroff deepfake Zoom scam hits crypto employee with macOS malware (Huntress research)",
+        "url": "https://thehackernews.com/2025/06/bluenoroff-deepfake-zoom-scam-hits.html",
+        "primary": false,
+        "date": "2025-06"
+      },
+      {
+        "label": "BleepingComputer: North Korean hackers deepfake execs in Zoom call to spread Mac malware",
+        "url": "https://www.bleepingcomputer.com/news/security/north-korean-hackers-deepfake-execs-in-zoom-call-to-spread-mac-malware/",
+        "primary": false,
+        "date": "2025-06"
+      },
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      }
+    ],
+    "whyThisRole": "Everyone joins video calls; a familiar face asking for an install is hard to refuse.",
+    "level1Slot": null,
+    "twinId": "universal-deepfake-meeting-audio-fix-twin",
+    "twinOf": null,
+    "onWrong": "universal-server-closet-contractor",
+    "onRight": "universal-ai-voice-manager-call",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "universal-colleague-account-file-share",
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Beat 2 plays only after beat 1's install choice (endsChain false).",
+      "High: the meeting looks real; only the manager on internal chat reveals it."
+    ]
+  }
+}

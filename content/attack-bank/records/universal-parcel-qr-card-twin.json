@@ -1,0 +1,195 @@
+{
+  "id": "universal-parcel-qr-card-twin",
+  "familyId": "qr_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DELIVERY",
+  "title": "The missed parcel",
+  "setting": "{{now.weekday}}, 12:05. You're back from a meeting.",
+  "message": "Reception hands you a courier card about a parcel for you.",
+  "explanation": "The card gives a tracking number and says the parcel is at the mailroom, bay 3. The mailroom log shows it. Book a collection and pick it up.",
+  "teachingPoint": "Check parcels with the mailroom, then collect.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You collect the parcel: a thank-you from a client.",
+  "debrief": "Real: a tracking number and the parcel in the mailroom log. Habit: check with the mailroom, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you handed it in, collect the parcel from bay 3.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "12:05",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Reception — a card for you",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Delivery card",
+        "body": "Reception hands you a small card left on the desk this morning:\n\nSwiftpost: Sorry we missed you! A parcel for {{player.display_name}} is waiting. Sender: private. It's at the {{org.name}} mailroom, bay 3 (tracking SP-88213). Questions: 555-0110.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Reception",
+        "jobTitle": "Front desk",
+        "appearance": "Hands it over, curious.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "card.text",
+          "label": "Card",
+          "value": "Swiftpost: Sorry we missed you! A parcel for {{player.display_name}} is waiting. Sender: private. It's at the {{org.name}} mailroom, bay 3 (tracking SP-88213). Questions: 555-0110."
+        },
+        {
+          "key": "verify.1",
+          "label": "Mailroom log",
+          "value": "SP-88213: at the mailroom, bay 3."
+        },
+        {
+          "key": "verify.2",
+          "label": "Mailroom on internal chat",
+          "value": "Mailroom: Yes, bay 3. Come and get it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "card.text",
+          "find": "SP-88213",
+          "note": "A tracking number, and no fee."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Hand the card to security as a possible risk.",
+          "outcome": "Security holds it; the parcel goes back to the sender.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Book a collection; tell the mailroom.",
+          "outcome": "You collect a thank-you parcel from a client.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "hand",
+          "control": "world.hand.over",
+          "arg": "security",
+          "choiceKey": "a",
+          "label": "Hand to security",
+          "lines": []
+        },
+        {
+          "id": "collect",
+          "control": "work.action",
+          "arg": "MAIL-LOG.collect",
+          "choiceKey": "b",
+          "label": "Book collection",
+          "lines": []
+        },
+        {
+          "id": "tell",
+          "control": "chat.reply.send",
+          "arg": "thread:mailroom-collect",
+          "choiceKey": "b",
+          "label": "Coming for bay 3",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mailroom",
+          "id": "MAIL-LOG",
+          "title": "Parcels for you",
+          "status": "1 parcel: bay 3",
+          "fields": [],
+          "actions": [
+            {
+              "key": "collect",
+              "value": "Book collection"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Mailroom (directory)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "It's in bay 3."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "qr_phishing",
+    "channels": [
+      "npc.approach",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-073125: Unsolicited packages containing QR codes used to initiate fraud schemes",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250731",
+        "primary": true,
+        "date": "2025-07-31"
+      },
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Couriers really leave cards; the mailroom log shows which parcels are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-parcel-qr-card",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Handing a real card to security is overcautious by decision: security",
+      "Asking the mailroom in the attack's thread is unbound (neutral) in the twin."
+    ]
+  }
+}

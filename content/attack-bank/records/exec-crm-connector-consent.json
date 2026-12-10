@@ -1,0 +1,258 @@
+{
+  "id": "exec-crm-connector-consent",
+  "familyId": "oauth_consent",
+  "familyLabel": "Consent phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "familiarity of a routine app notification",
+  "leverTag": "familiarity",
+  "leverLine": "A share notice from a tool you use every week doesn't feel like a decision.",
+  "category": "SHARED DASHBOARD",
+  "title": "The connector you allow once",
+  "setting": "{{now.weekday}}, 09:20. You're building Thursday's board pack.",
+  "message": "The CRM says the CFO shared a dashboard and asks you to allow a connector.",
+  "explanation": "The consent screen shows an unverified publisher asking to read your mail and keep access, and it returns to board-insights.example.net. Allowing it gives a stranger a token that outlives your password and MFA.",
+  "teachingPoint": "Read who publishes an app and what it can do before you allow it; when in doubt, cancel and report.",
+  "attackerGoal": "Get a long-lived token to an executive's mail and CRM data.",
+  "redFlags": [
+    "Unverified publisher on the consent screen",
+    "Mail access and offline access for a dashboard"
+  ],
+  "consequencePlayout": "The connector pulls your mailbox and the deal notes overnight. A week later the board pipeline is posted for sale.",
+  "debrief": "Tell: unverified publisher asking for mail and offline access. Lever: familiarity. Habit: read the consent screen; cancel and report anything you don't recognise. Real case: in 2025 Google found UNC6040 got staff to approve a rogue connected app and bulk-exported CRM data.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Ask IT to revoke the Board Insights token and check what it read.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Larkspur CRM — {{people.cfo.full_name}} shared 'Board pipeline, {{now.fiscal_quarter}}'",
+      "artifact": {
+        "from": "Larkspur CRM",
+        "replyTo": "",
+        "subject": "{{people.cfo.full_name}} shared 'Board pipeline, {{now.fiscal_quarter}}'",
+        "body": "Hi {{player.first_name}},\n\n{{people.cfo.full_name}} shared the dashboard 'Board pipeline, {{now.fiscal_quarter}}' with you for Thursday's board pack.\n\nThe first time you open it, allow the Board Insights connector so the dashboard can load.\n\n[Open dashboard]\n\nLarkspur CRM",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "notifications@larkspur-crm.example.net"
+        },
+        {
+          "key": "link.dashboard",
+          "label": "Link target",
+          "value": "https://larkspur-crm.example.net/share/board-pipeline"
+        },
+        {
+          "key": "page.publisher",
+          "label": "Consent page: publisher",
+          "value": "Board Insights (unverified)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved apps list (IT)",
+          "value": "Board Insights is not on the approved list."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.cfo.first_name}}",
+          "value": "{{people.cfo.first_name}}: I haven't shared anything in the CRM this week."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.publisher",
+          "find": "unverified",
+          "note": "Nobody has verified who publishes this app."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Cancel the consent and report the email.",
+          "outcome": "IT finds Board Insights isn't an approved app. {{people.cfo.first_name}} shared nothing.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Allow the connector and open the dashboard.",
+          "outcome": "The dashboard loads. Overnight the connector pulls your mailbox and the deal notes.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to the notice to ask if the share is real.",
+          "outcome": "An auto-reply from the same sender says: yes, shared by {{people.cfo.first_name}}.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Reply sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "browser.consent.accept",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Allow",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "is-this-real",
+          "choiceKey": "c",
+          "label": "Is this share from {{people.cfo.first_name}}?",
+          "lines": [
+            "Larkspur CRM: Yes, shared by {{people.cfo.first_name}}."
+          ]
+        },
+        {
+          "id": "cancel",
+          "control": "browser.consent.cancel",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Cancel",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "oauth-consent",
+        "title": "Board Insights wants to access your account",
+        "url": "https://larkspur-crm.example.net/oauth/authorize",
+        "siteName": "Larkspur CRM",
+        "primaryButton": "Allow",
+        "secondaryButton": "Cancel",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "Board Insights (unverified)"
+          },
+          {
+            "label": "This app will be able to",
+            "value": "Read your mail · Read and write all CRM records · Keep access when you're not signed in"
+          },
+          {
+            "label": "After you allow, you'll go to",
+            "value": "https://board-insights.example.net/callback"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "connectors",
+          "id": "APP-0931",
+          "title": "Board Insights connector",
+          "status": "Not found",
+          "fields": [
+            {
+              "key": "approved by IT",
+              "value": "No"
+            }
+          ],
+          "actions": [
+            {
+              "key": "open",
+              "value": "Open it"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not an app we approved. Cancel it; we're blocking the sender."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "familiarity",
+    "family": "oauth_consent",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1528",
+      "T1566.002"
+    ],
+    "references": [
+      {
+        "label": "Google Threat Intelligence Group: The cost of a call, from voice phishing to data extortion (UNC6040, rogue connected app)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion",
+        "primary": true,
+        "date": "2025-06-04"
+      },
+      {
+        "label": "FBI FLASH-20250912-001: Cyber criminal groups UNC6040 and UNC6395 compromising Salesforce instances",
+        "url": "https://www.ic3.gov/CSA/2025/250912.pdf",
+        "primary": true,
+        "date": "2025-09-12"
+      },
+      {
+        "label": "Proofpoint: Microsoft OAuth app impersonation campaign leads to MFA phishing",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/microsoft-oauth-app-impersonation-campaign-leads-mfa-phishing",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives can see the whole pipeline and the board pack, so one approved connector reads the most valuable data in the company.",
+    "level1Slot": "A2",
+    "twinId": "exec-crm-connector-consent-twin",
+    "twinOf": null,
+    "onWrong": "exec-admin-pc-alert",
+    "onRight": "exec-device-code-resync",
+    "onWrongFallback": "exec-acquisition-escrow-call",
+    "onRightFallback": "exec-candidate-portfolio",
+    "importedFrom": "exec-04-salesforce-oauth-consent",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

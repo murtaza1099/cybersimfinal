@@ -1,0 +1,253 @@
+{
+  "id": "software-engineer-registry-maintainer-2fa-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "REGISTRY NOTICE",
+  "title": "Update your 2FA or be locked",
+  "setting": "{{now.weekday}}, 09:20. You maintain two of the team's public packages.",
+  "message": "The package registry asks you to update two-factor authentication.",
+  "explanation": "The sender is packagehub.example.com, and your settings page, opened from the bookmark, shows the same notice: add a security key within 48 hours. Do it there.",
+  "teachingPoint": "Open the registry from your bookmark and do the update there.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your account has a security key and your packages stay open.",
+  "debrief": "Real: the sender was packagehub.example.com and the settings page showed the same notice. Habit: do it from your bookmark, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked PackageHub, unblock it; their next notice may matter.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "PackageHub Support — Update your two-factor authentication",
+      "artifact": {
+        "from": "PackageHub Support",
+        "replyTo": "",
+        "subject": "Update your two-factor authentication",
+        "body": "Hi {{player.first_name}},\n\nAs part of a registry-wide security review, maintainer accounts must update their two-factor authentication. Accounts that are not updated within 48 hours will be locked and their packages frozen.\n\n[Update two-factor authentication]\n\nPackageHub Support",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "support@packagehub.example.com"
+        },
+        {
+          "key": "link.update",
+          "label": "Link target",
+          "value": "https://packagehub.example.com/settings/2fa"
+        },
+        {
+          "key": "verify.1",
+          "label": "PackageHub settings (bookmark)",
+          "value": "Action needed: add a security key within 48 hours."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the platform team",
+          "value": "Platform: Yes, PackageHub is requiring keys for maintainers this week."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "packagehub.example.com",
+          "note": "The registry's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "Two days later your account locks and a release is stuck.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Add a key, confirm in the register.",
+          "outcome": "Your account has a security key; the packages stay open.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report to security",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block this sender",
+          "lines": []
+        },
+        {
+          "id": "add-key",
+          "control": "browser.page.action",
+          "arg": "add-security-key",
+          "choiceKey": "b",
+          "label": "Add security key",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "PKG-maintainers.confirmKey",
+          "choiceKey": "b",
+          "label": "Confirm key added",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "PackageHub · Two-factor authentication",
+        "url": "https://packagehub.example.com/settings/2fa",
+        "siteName": "PackageHub",
+        "primaryButton": "Add security key",
+        "secondaryButton": "Save recovery codes",
+        "fields": [
+          {
+            "label": "Two-factor",
+            "value": "App codes only. Action needed: add a security key within 48 hours"
+          },
+          {
+            "label": "Last change",
+            "value": "3 months ago"
+          },
+          {
+            "key": "actionId",
+            "value": "add-security-key"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "packagehub",
+          "title": "PackageHub settings",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://packagehub.example.com/settings/2fa"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "packages",
+          "id": "PKG-maintainers",
+          "title": "Team public packages: maintainer security",
+          "status": "Review due",
+          "fields": [
+            {
+              "key": "packages",
+              "value": "2 public packages"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirmKey",
+              "value": "Confirm key added"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "It's real. Do it from the bookmark."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Aikido: We got lucky, the supply chain disaster that almost happened (npm 2FA-update phishing, Sept 2025)",
+        "url": "https://www.aikido.dev/blog/we-got-lucky-the-supply-chain-disaster-that-almost-happened",
+        "primary": true,
+        "date": "2025-09"
+      },
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      },
+      {
+        "label": "BleepingComputer: Hackers hijack npm packages with 2 billion weekly downloads in supply chain attack",
+        "url": "https://bleepingcomputer.com/news/security/hackers-hijack-npm-packages-with-2-billion-weekly-downloads-in-supply-chain-attack",
+        "primary": false,
+        "date": "2025-09-08"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Registries really do tighten 2FA; maintainers must still act on real notices.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-registry-maintainer-2fa",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-01-npm-maintainer-2fa",
+    "reviewNotes": [
+      "Clicking the email link is unbound (neutral) in the twin.",
+      "Add key (page primary button, actionId add-security-key) + confirming it on PKG-maintainers decide; asking the platform team is neutral here. The settings page shows the same buttons in both records; they are unbound in the attack."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

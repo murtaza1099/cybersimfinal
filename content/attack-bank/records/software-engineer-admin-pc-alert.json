@@ -1,0 +1,374 @@
+{
+  "id": "software-engineer-admin-pc-alert",
+  "familyId": "token_theft",
+  "familyLabel": "Token theft",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "urgency of a token that stays active",
+  "leverTag": "urgency",
+  "leverLine": "A notice that a token can push to protected branches demands a quick decision.",
+  "category": "FOLLOW-UP",
+  "title": "The token you didn't make",
+  "setting": "{{now.weekday}}, 11:40. You're back from the release call.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The take-home's install script used your signed-in session to create a token at 10:02. Keeping it lets the attacker push code as you. Only the details and security show where it came from.",
+  "teachingPoint": "Check where a token came from; revoke anything you didn't create and tell security.",
+  "attackerGoal": "Use a stolen session to mint a long-lived token and push code as the engineer.",
+  "redFlags": [
+    "A token created from your laptop by Node.js, not by you",
+    "Workflow scope that can push to protected branches"
+  ],
+  "consequencePlayout": "The token stays. Overnight a commit signed as you adds a dependency to the main branch.",
+  "debrief": "Tell: a token created from Node.js on your laptop at 10:02, by the take-home. Lever: urgency. Habit: revoke tokens you didn't create and tell security. Real case: CISA's 2025 npm alert: stolen developer tokens were used to publish poisoned packages.",
+  "recovery": {
+    "title": "Revoke and rotate",
+    "instruction": "Revoke the token, sign out other sessions, rotate keys on the laptop and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "CodeHost — A new personal access token was added",
+      "artifact": {
+        "from": "CodeHost",
+        "replyTo": "",
+        "subject": "A new personal access token was added",
+        "body": "A new personal access token was added to your account.\n\nTokens with workflow scope can push to protected branches. Unreviewed tokens stay active.\n\n[Review token]   [Keep]   [Revoke]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "token.created",
+          "label": "Token details: created from",
+          "value": "Node.js on your laptop, 10:02 (take-home/scripts/prepare.js)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "No changes scheduled for your account today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That token was minted from your laptop by Node. Revoke it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "token.created",
+          "find": "prepare.js",
+          "note": "Created by the take-home's install script, not by you."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Keep it; it's probably from a tool I set up.",
+          "outcome": "Overnight a commit signed as you adds a dependency to main.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Change my password and carry on.",
+          "outcome": "The password changes; the token doesn't care. It stays active.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Revoke the token and tell security in chat.",
+          "outcome": "Security finds the take-home on your laptop and rotates your keys.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "token-ci-cache.keep",
+          "choiceKey": "a",
+          "label": "Keep token",
+          "lines": []
+        },
+        {
+          "id": "password",
+          "control": "work.action",
+          "arg": "token-ci-cache.changePassword",
+          "choiceKey": "b",
+          "label": "Change password",
+          "lines": []
+        },
+        {
+          "id": "revoke",
+          "control": "work.action",
+          "arg": "token-ci-cache.revoke",
+          "choiceKey": "c",
+          "label": "Revoke token",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "Not my token",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "codehost",
+          "id": "token-ci-cache",
+          "title": "Token 'ci-cache' (repo, workflow)",
+          "status": "Active",
+          "fields": [],
+          "actions": [
+            {
+              "key": "keep",
+              "value": "Keep token"
+            },
+            {
+              "key": "revoke",
+              "value": "Revoke token"
+            },
+            {
+              "key": "revokeAll",
+              "value": "Revoke all my tokens"
+            },
+            {
+              "key": "changePassword",
+              "value": "Change password"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not yours. Revoke it and leave the laptop on."
+        }
+      ]
+    },
+    {
+      "when": "11:40",
+      "host": "pc.files",
+      "medium": "PC_FILES",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Drive E: (Salary review)",
+        "body": "The drive you plugged in earlier is still connected. A new file has appeared next to the salary sheet.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.type",
+          "label": "Type",
+          "value": "Shortcut (.lnk), 2 KB"
+        },
+        {
+          "key": "file.target",
+          "label": "Target",
+          "value": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden …"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{org.name}} protection history",
+          "value": "Quarantined: update.vbs from E:, 10:31. One process still active."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We see your PC calling out since 10:31. Leave it on; we're isolating it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Shortcut",
+          "note": "Not a PDF: a shortcut that runs a program."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Eject the drive and report the file.",
+          "outcome": "The desk isolates your PC and finds the script from the morning still running.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the 'safe copy' to see the salary file.",
+          "outcome": "Nothing seems to open. The script now runs every time you sign in.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the new file and carry on.",
+          "outcome": "The file is gone, along with the clue IT needed. The script keeps running.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "eject",
+          "control": "files.eject",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Eject drive",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "a",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "b",
+          "label": "Open safe copy",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "files.delete",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "c",
+          "label": "Delete file",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Salary review.xlsx",
+          "size": "18 KB",
+          "folder": "E:/",
+          "kind": "file"
+        },
+        {
+          "name": "Salary review (safe copy).pdf.lnk",
+          "size": "2 KB",
+          "folder": "E:/",
+          "kind": "shortcut"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "urgency",
+    "family": "token_theft",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1528",
+      "T1552.001",
+      "T1091"
+    ],
+    "references": [
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers' tokens can change production code; a stolen session turns into a token in seconds.",
+    "level1Slot": "F",
+    "twinId": "software-engineer-admin-pc-alert-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-contributor-dependency",
+    "onRight": "software-engineer-devops-key-call",
+    "onWrongFallback": "universal-colleague-account-file-share",
+    "onRightFallback": "universal-mailbox-rule-after-takeover",
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Beat 1 plays only if A4 was a (ran npm install); beat 2 only if D was a (plugged in the drive); if both, beat 1 only; otherwise the twin plays.",
+      "Beat 1 mirrors the twin's notice exactly; only 'created from' differs.",
+      "Difficulty high kept by decision (as general F): the details are the only in-band clue.",
+      "link evidence not needed by decision: beat0 (alert buttons, not links)"
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

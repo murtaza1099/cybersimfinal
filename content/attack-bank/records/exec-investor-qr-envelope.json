@@ -1,0 +1,210 @@
+{
+  "id": "exec-investor-qr-envelope",
+  "familyId": "qr_phishing",
+  "familyLabel": "QR code phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "reward of a VIP seat and a dining credit",
+  "leverTag": "reward",
+  "leverLine": "A reserved seat and a $250 credit feel like a perk of the job.",
+  "category": "DELIVERY",
+  "title": "The VIP seat",
+  "setting": "{{now.weekday}}, 12:30. You're heading out for lunch.",
+  "message": "Reception hands you an investor dinner invitation with a QR code.",
+  "explanation": "The envelope has no sender, nobody invited you, and the card offers a dining credit for scanning. Real investor events come through your calendar and investor relations.",
+  "teachingPoint": "Don't scan QR codes from unsolicited mail; check events with your assistant or IR.",
+  "attackerGoal": "Get an executive to sign in on a phishing page from their phone.",
+  "redFlags": [
+    "No sender and a credit for scanning"
+  ],
+  "consequencePlayout": "The page asks for your work sign-in to 'confirm the seat'. That evening your mailbox is read from abroad.",
+  "debrief": "Tell: no sender, and a credit for scanning. Lever: reward. Habit: don't scan codes from unsolicited mail; check with IR. Real case: in 2025 the FBI warned of unsolicited packages with QR codes that steal details or install malware.",
+  "recovery": {
+    "title": "Reset and report",
+    "instruction": "If you scanned and signed in, change your password from your PC and call security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "12:30",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Reception — an envelope for you",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Envelope",
+        "body": "Reception hands you a heavy cream envelope. Inside, a printed card:\n\nNorthstar Capital Investor Dinner, Thursday. A VIP seat is reserved in your name. Scan to confirm and claim your $250 dining credit. RSVP questions: 555-0158.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Reception",
+        "jobTitle": "Front desk",
+        "appearance": "Hands it over with a smile.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "card.sender",
+          "label": "Sender on the envelope",
+          "value": "None"
+        },
+        {
+          "key": "qr.dest",
+          "label": "QR code (phone preview)",
+          "value": "dinner-vip.example.net/confirm"
+        },
+        {
+          "key": "card.phone",
+          "label": "Number on the card",
+          "value": "555-0158"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "Nothing on Thursday evening."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your assistant, on internal chat",
+          "value": "Assistant: I didn't book you anything with Northstar."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "card.sender",
+          "find": "None",
+          "note": "No sender on the envelope."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Scan it and confirm the seat.",
+          "outcome": "That evening your mailbox is read from abroad.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call the number on the back of the card.",
+          "outcome": "'Northstar events' confirms and asks you to scan.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        },
+        {
+          "key": "c",
+          "text": "Don't scan; hand it to security.",
+          "outcome": "Security finds the page harvests sign-ins. Three other execs got one.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Scan",
+          "lines": []
+        },
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550158",
+          "choiceKey": "b",
+          "label": "Call 555-0158",
+          "lines": [
+            "Northstar events: Yes, please scan to confirm."
+          ]
+        },
+        {
+          "id": "cancel",
+          "control": "qr.cancel",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Don't scan",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "QR invite",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Don't scan it. Bring it over."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "reward",
+    "family": "qr_phishing",
+    "channels": [
+      "npc.approach",
+      "mobile.call"
+    ],
+    "mitre": [
+      "T1566.002",
+      "T1204.001"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-073125: Unsolicited packages containing QR codes used to initiate fraud schemes",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250731",
+        "primary": true,
+        "date": "2025-07-31"
+      },
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "ESET WeLiveSecurity: How QR code phishing can slip past corporate security measures",
+        "url": "https://www.welivesecurity.com/en/business-security/qr-code-phishing-slip-past-corporate-security-measures/",
+        "primary": false,
+        "date": "2026"
+      }
+    ],
+    "whyThisRole": "Executives get invitations and perks; a printed QR code skips every mail filter.",
+    "level1Slot": null,
+    "twinId": "exec-investor-qr-envelope-twin",
+    "twinOf": null,
+    "onWrong": "universal-verification-code-request",
+    "onRight": "exec-crm-connector-consent",
+    "onWrongFallback": "exec-acquisition-escrow-call",
+    "onRightFallback": "exec-device-code-resync",
+    "importedFrom": "exec-06-investor-qr-envelope",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

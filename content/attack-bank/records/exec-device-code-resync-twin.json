@@ -1,0 +1,205 @@
+{
+  "id": "exec-device-code-resync-twin",
+  "familyId": "device_code",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The display before nine",
+  "setting": "{{now.weekday}}, 08:40. You're at your desk before the 9:00 board.",
+  "message": "The board office asks you to enter a code so the boardroom display can load the pack.",
+  "explanation": "Calling the board office on 555-0115 reaches Lena, standing at the display: it shows R8KD-P4VN and she sent the message. After that check, enter the code.",
+  "teachingPoint": "A code for a screen you can't see needs a call-back first; then enter it.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The pack loads on the boardroom display at 08:55.",
+  "debrief": "Real: the directory call-back reached Lena at the display, which showed the code. Habit: call back first, then enter it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell security the board office confirmed it.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "08:40",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Board office: display needs your code before 9",
+      "artifact": {
+        "from": "Board office",
+        "replyTo": "",
+        "subject": "",
+        "body": "Morning {{player.first_name}}. After last night's update the boardroom display lost your calendar link, so the board pack won't load on screen. It's showing R8KD-P4VN. Can you enter it at login.{{org.domain}}/device before 9?",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "board.office@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "code.origin",
+          "label": "Where the code came from",
+          "value": "Per the message, the boardroom display. You're at your desk and can't see it."
+        },
+        {
+          "key": "verify.1",
+          "label": "Boardroom booking",
+          "value": "Boardroom: display re-imaged last night; Lena setting up."
+        },
+        {
+          "key": "verify.2",
+          "label": "Board office, 555-0115 (you dial)",
+          "value": "Board office: Yes, that's me at the display. It shows R8KD-P4VN."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Enter the code so the pack loads.",
+          "outcome": "The pack loads on the display at 08:55.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the message and tell security.",
+          "outcome": "Security calls the board office; the pack loads at 09:20.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "enter",
+          "control": "browser.submit",
+          "arg": "device-code",
+          "choiceKey": "a",
+          "label": "Enter code",
+          "lines": []
+        },
+        {
+          "id": "done",
+          "control": "chat.reply.send",
+          "arg": "code-entered",
+          "choiceKey": "a",
+          "label": "Entered it.",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Odd code request",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "device-code",
+        "title": "Enter code",
+        "url": "https://login.{{org.domain}}/device",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Next",
+        "fields": []
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Board office",
+          "number": "555-0115"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "The board office confirmed on the directory line. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "device_code",
+    "channels": [
+      "pc.chat",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/",
+        "primary": true,
+        "date": "2025-02-13"
+      },
+      {
+        "label": "H-ISAC TLP White threat bulletin: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.aha.org/h-isac-white-reports/2025-02-14-h-isac-tlp-white-threat-bulletin-storm-2372-conducts-device-code-phishing-campaign",
+        "primary": false,
+        "date": "2025-02-14"
+      },
+      {
+        "label": "Infosecurity Magazine: Russian hackers target Microsoft 365 accounts with device code phishing (Volexity research)",
+        "url": "https://www.infosecurity-magazine.com/news/russian-microsoft-device-code/",
+        "primary": false,
+        "date": "2025-02"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Shared displays really use sign-in codes; a call-back shows which requests are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-device-code-resync",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-03-device-code-resync",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.submit device-code (directory call-back confirmed the code on the display)",
+      "Report + flag to security are overcautious by decision (report and flag exceptions).",
+      "Twin has one beat."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

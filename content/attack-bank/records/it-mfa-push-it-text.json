@@ -1,0 +1,207 @@
+{
+  "id": "it-mfa-push-it-text",
+  "familyId": "mfa_fatigue",
+  "familyLabel": "MFA fatigue",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "urgency to make the prompts stop",
+  "leverTag": "urgency",
+  "leverLine": "Three prompts in three minutes and a text saying it's being fixed: approving feels like help.",
+  "category": "TEXT MESSAGE",
+  "title": "Approve the next prompt",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone keeps buzzing.",
+  "message": "Sign-in prompts, then a text from the service desk.",
+  "explanation": "You didn't start any sign-in. The prompts come from a browser abroad using your password, and the text is spoofed. A text can't tell you which prompt is safe; only one you started yourself is.",
+  "teachingPoint": "Approve only a sign-in you just started; deny the rest and report.",
+  "attackerGoal": "Get past MFA on an IT admin's account by wearing the user down.",
+  "redFlags": [
+    "Prompts for a sign-in you didn't start",
+    "A text asking you to approve the next prompt"
+  ],
+  "consequencePlayout": "You approve. A new admin session opens from abroad and a mailbox rule appears on the desk account.",
+  "debrief": "Tell: prompts for a sign-in you didn't start. Lever: urgency. Habit: approve only what you started; deny the rest and tell security. Real case: Uber's 2022 breach began with MFA push bombing; CISA recommends number matching to stop it.",
+  "recovery": {
+    "title": "Deny and reset",
+    "instruction": "Deny, change your password and ask security to revoke sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0100 — {{org.name}} Service Desk: we're fixing a sync fault on your account",
+      "artifact": {
+        "from": "555-0100",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} Service Desk: we're fixing a sync fault on your account. Approve the next sign-in prompt to finish. No reply needed.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "prompt",
+          "label": "Sign-in prompts",
+          "value": "3 prompts, 10:17–10:20. Latest: browser, abroad"
+        },
+        {
+          "key": "verify.1",
+          "label": "Sign-in activity (admin console)",
+          "value": "Sign-ins with your password: 10:17, 10:18, 10:20 from a browser abroad. None from your PC."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk queue",
+          "value": "No sync-fault ticket. Nobody on the desk sent a text."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "prompt",
+          "find": "Sign-in prompts",
+          "note": "Where the sign-ins come from."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve the next prompt so the desk can finish.",
+          "outcome": "A new admin session opens from abroad and a mailbox rule appears.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Deny the prompt and tell security in chat.",
+          "outcome": "Security sees your password used from abroad and forces a reset.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Silence the phone and get on with the queue.",
+          "outcome": "The prompts stop for now. Your password is still out there.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "mfa.approve",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Approve sign-in",
+          "lines": []
+        },
+        {
+          "id": "silence",
+          "control": "phone.ignore",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Silence phone",
+          "lines": []
+        },
+        {
+          "id": "deny",
+          "control": "mfa.deny",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Deny",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Not my prompts",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Those aren't yours. Deny and we'll reset your password."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "urgency",
+    "family": "mfa_fatigue",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1621",
+      "T1078"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation",
+        "url": "https://attack.mitre.org/techniques/T1621/",
+        "primary": true
+      },
+      {
+        "label": "CISA fact sheet: Implementing number matching in MFA applications (push bombing)",
+        "url": "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implement-number-matching-in-mfa-applications-508c.pdf",
+        "primary": true,
+        "date": "2022-10"
+      },
+      {
+        "label": "Dark Reading: Uber breach began with MFA bombing of a contractor",
+        "url": "https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack",
+        "primary": false,
+        "date": "2022-09"
+      }
+    ],
+    "whyThisRole": "IT admins' accounts unlock everything; wearing one down with prompts is cheap.",
+    "level1Slot": "B",
+    "twinId": "it-mfa-push-it-text-twin",
+    "twinOf": null,
+    "onWrong": "it-admin-pc-alert",
+    "onRight": "it-exec-mfa-reset-ticket",
+    "onWrongFallback": "it-isp-network-closet",
+    "onRightFallback": "it-contractor-device-code",
+    "importedFrom": "general-10-mfa-push-it-text",
+    "reviewNotes": [
+      "spoofed caller ID: the text shows the service desk number; the tell is prompts you didn't start (low: visible in the prompt list).",
+      "Checking sign-in activity and the desk queue are neutral; deny + tell security decide.",
+      "half-right instinct by decision: refusing the prompts, but not reporting the stolen password."
+    ],
+    "roles": [
+      "it"
+    ],
+    "spoofedCallerId": true
+  }
+}

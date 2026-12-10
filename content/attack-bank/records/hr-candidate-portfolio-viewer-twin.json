@@ -1,0 +1,241 @@
+{
+  "id": "hr-candidate-portfolio-viewer-twin",
+  "familyId": "malicious_file",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CANDIDATE",
+  "title": "The portfolio in a zip",
+  "setting": "{{now.weekday}}, 09:55. You're shortlisting for the Design Lead role.",
+  "message": "A candidate sends their portfolio as a zip.",
+  "explanation": "Inside the zip are two real PDFs. The candidate is in the hiring system for REQ-311, and the hiring manager is expecting the portfolio.",
+  "teachingPoint": "Check what's inside, then do the work.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Jordan moves to interview.",
+  "debrief": "Real: the zip held two PDFs and Jordan was in REQ-311. Habit: check file types before you open, then move the candidate on, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, ask the service desk to release it.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Jordan Ellis — Portfolio for the Design Lead role",
+      "artifact": {
+        "from": "Jordan Ellis",
+        "replyTo": "",
+        "subject": "Portfolio for the Design Lead role",
+        "body": "Hi {{player.first_name}},\n\nThanks for getting back to me about the Design Lead role. My portfolio is attached; it's large, so I've zipped it.\n\nLooking forward to hearing from you,\nJordan Ellis",
+        "finePrint": "",
+        "attachment": "Jordan_Ellis_Portfolio.zip",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "jordan.ellis.design@example.com"
+        },
+        {
+          "key": "zip.contents",
+          "label": "Inside the zip (properties)",
+          "value": "Jordan Ellis - Portfolio.pdf (PDF, 24 MB); Case study - Transit app.pdf (PDF, 11 MB)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Hiring system: Design Lead (REQ-311)",
+          "value": "Jordan Ellis: applied 3 days ago. Hiring manager asked for a portfolio yesterday."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the hiring manager",
+          "value": "Hiring manager: Yes, I asked Jordan for it. Send it over when you've looked."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "zip.contents",
+          "find": ".pdf",
+          "note": "Real PDF files."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "IT confirms the PDFs are clean. Jordan waits a day for a reply.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the portfolio and invite Jordan.",
+          "outcome": "The portfolio is strong; Jordan moves to interview.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Jordan Ellis - Portfolio.pdf",
+          "choiceKey": "b",
+          "label": "Open the PDF",
+          "lines": []
+        },
+        {
+          "id": "advance",
+          "control": "work.action",
+          "arg": "REQ-311.moveToInterview",
+          "choiceKey": "b",
+          "label": "Move forward",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Jordan Ellis - Portfolio.pdf",
+          "size": "24 MB",
+          "folder": "Jordan_Ellis_Portfolio.zip/",
+          "kind": "PDF"
+        },
+        {
+          "name": "Case study - Transit app.pdf",
+          "size": "11 MB",
+          "folder": "Jordan_Ellis_Portfolio.zip/",
+          "kind": "PDF"
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "hiring",
+          "title": "Hiring system",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://hire.{{org.domain}}/REQ-311"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "candidates",
+          "id": "REQ-311",
+          "title": "Jordan Ellis · Design Lead",
+          "status": "Applied",
+          "fields": [
+            {
+              "key": "files",
+              "value": "Portfolio requested"
+            }
+          ],
+          "actions": [
+            {
+              "key": "requestUpload",
+              "value": "Request upload"
+            },
+            {
+              "key": "moveToInterview",
+              "value": "Move forward"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Those are plain PDFs. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "malicious_file",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "DomainTools: Skeleton Spider's trusted cloud malware delivery (FIN6, fake job seekers, More_eggs)",
+        "url": "https://dti.domaintools.com/research/skeleton-spider-trusted-cloud-malware-delivery",
+        "primary": true,
+        "date": "2025-06-10"
+      },
+      {
+        "label": "Proofpoint: Security brief, TA4557 targets recruiters directly via email (More_Eggs)",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-ta4557-targets-recruiters-directly-email",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR gets real portfolios by email; they must open the safe ones.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-candidate-portfolio-viewer",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-02-candidate-portfolio-viewer",
+    "reviewNotes": [
+      "Asking Jordan to upload through the hiring system is neutral here (not graded)."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

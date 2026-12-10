@@ -1,0 +1,216 @@
+{
+  "id": "universal-shared-plan-session-theft-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "SHARED DOCUMENT",
+  "title": "The plan that needs your numbers",
+  "setting": "Mid-afternoon at {{org.name}}. Quarter planning is due today.",
+  "message": "A colleague shared a planning document.",
+  "explanation": "The sender is {{org.domain}}, the link opens drive.{{org.domain}}, and the sheet is in the shared drive, shared with you at 14:05. Open it from the shared drive, add your numbers and reply to {{people.manager.first_name}}.",
+  "teachingPoint": "Check the sender and link; real shares also show up in the drive.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your numbers are in before 3 and the plan goes out on time.",
+  "debrief": "Real: {{org.domain}} sender, a drive.{{org.domain}} link, and the sheet in your shared drive. Habit: open shared work where it lives, then do it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT it was a real share so the sender is unblocked.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "+0",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.manager.full_name}} — {{now.fiscal_quarter}} plan: your section",
+      "artifact": {
+        "from": "{{people.manager.full_name}} <{{people.manager.email_local}}@{{org.domain}}>",
+        "replyTo": "",
+        "subject": "{{now.fiscal_quarter}} plan: your section",
+        "body": "Hi {{player.first_name}},\n\nCan you add your numbers before 3? I've shared the sheet: {{now.fiscal_quarter}} plan.xlsx\n\nThanks,\n{{people.manager.first_name}}",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link.plan",
+          "label": "Link target",
+          "value": "https://drive.{{org.domain}}/s/7Hk2"
+        },
+        {
+          "key": "verify.1",
+          "label": "Shared drive",
+          "value": "{{now.fiscal_quarter}} plan.xlsx, shared with you at 14:05"
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with your manager",
+          "value": "{{people.manager.first_name}}: Yes, add yours before 3 please."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "from",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        },
+        {
+          "field": "link.plan",
+          "find": "drive.{{org.domain}}",
+          "note": "The company document service."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "Your manager's mail lands in junk; the plan goes out without your numbers.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Add your numbers from the drive.",
+          "outcome": "Your numbers are in before 3 and the plan goes out on time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "edit",
+          "control": "work.action",
+          "arg": "plan-xlsx.edit",
+          "choiceKey": "b",
+          "label": "Edit",
+          "lines": []
+        },
+        {
+          "id": "reply-done",
+          "control": "mail.reply.send",
+          "arg": "done",
+          "choiceKey": "b",
+          "label": "Done.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "shared-drive",
+          "title": "{{org.name}} shared drive",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://drive.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "shared-with-me",
+          "id": "plan-xlsx",
+          "title": "{{now.fiscal_quarter}} plan.xlsx",
+          "status": "Shared with you 14:05",
+          "fields": [
+            {
+              "key": "owner",
+              "value": "{{people.manager.full_name}}"
+            }
+          ],
+          "actions": [
+            {
+              "key": "edit",
+              "value": "Edit"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's our drive. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "session_theft",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "Elastic Security Labs: Tycoon 2FA detection engineering",
+        "url": "https://www.elastic.co/security-labs/tycoon-2fa-aitm-detection-engineering",
+        "primary": false,
+        "date": "2026"
+      }
+    ],
+    "whyThisRole": "Managers really share plans by email; the drive confirms it.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-shared-plan-session-theft",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "gold example",
+    "reviewNotes": [
+      "Report + block is overcautious by decision (as in other mail twins).",
+      "Replying to check the version and clicking the email link are unbound (neutral) in the twin: the work is done from the drive."
+    ]
+  }
+}

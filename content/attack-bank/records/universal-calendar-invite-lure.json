@@ -1,0 +1,211 @@
+{
+  "id": "universal-calendar-invite-lure",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential and session theft",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "curiosity about changes to your team",
+  "leverTag": "curiosity",
+  "leverLine": "A confidential briefing about your own team is impossible not to open.",
+  "category": "CALENDAR",
+  "title": "The briefing in five minutes",
+  "setting": "{{now.weekday}}, 13:55. You're between tasks.",
+  "message": "A confidential briefing about your team appears in your calendar.",
+  "explanation": "The organizer is {{people.hr_partner.email_local}}@{{org.lookalike_domain}} and the pack link opens a sign-in page there. HR's real calendar has no briefing.",
+  "teachingPoint": "Check the organizer before you open anything in an invite; report the ones you can't place.",
+  "attackerGoal": "Collect sign-ins with a lure nobody can ignore.",
+  "redFlags": [
+    "Organizer one character off {{org.domain}}",
+    "A 'pack' link that asks you to sign in"
+  ],
+  "consequencePlayout": "The pack asks you to sign in, then shows an error. Your mailbox is read that night.",
+  "debrief": "Tell: the organizer's domain is one character off. Lever: curiosity. Habit: check the organizer; report invites you can't place. Real case: Check Point found calendar invites used to slip sign-in lures past mail filters.",
+  "recovery": {
+    "title": "Reset and report",
+    "instruction": "If you signed in, change your password and ask the desk to revoke sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Invitation: Team changes briefing (confidential), 14:00",
+      "artifact": {
+        "from": "{{people.hr_partner.full_name}}",
+        "replyTo": "",
+        "subject": "Team changes briefing (confidential)",
+        "body": "Short briefing on changes to your team before the wider announcement. Please read the pack before we start.\n\n[Open briefing pack]   [Accept]   [Decline]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "invite.start",
+          "label": "Start",
+          "value": "14:00"
+        },
+        {
+          "key": "invite.end",
+          "label": "End",
+          "value": "14:20"
+        },
+        {
+          "key": "invite.organizer",
+          "label": "Organizer",
+          "value": "{{people.hr_partner.email_local}}@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "invite.joinUrl",
+          "label": "Pack and join link",
+          "value": "https://briefing.{{org.lookalike_domain}}/pack"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar and HR's",
+          "value": "No briefing in HR's calendar today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.hr_partner.first_name}}",
+          "value": "{{people.hr_partner.first_name}}: I haven't sent any briefing today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "invite.organizer",
+          "find": "{{org.lookalike_domain}}",
+          "note": "One character off {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the invite and decline it.",
+          "outcome": "IT finds the look-alike organizer and pulls it from every calendar.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the pack and sign in to read it.",
+          "outcome": "An error after sign-in. Your mailbox is read that night.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to the organizer to ask what the pack is.",
+          "outcome": "'Just the slides, please read before 14:00.' From the look-alike organizer.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "join",
+          "control": "calendar.join",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Open briefing pack",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "calendar.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "decline",
+          "control": "calendar.decline",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Decline",
+          "lines": []
+        },
+        {
+          "id": "ask-org",
+          "control": "mail.reply.send",
+          "arg": "what-is-the-pack",
+          "choiceKey": "c",
+          "label": "What's in the pack?",
+          "lines": [
+            "{{people.hr_partner.first_name}}: Just the slides, please read before 14:00."
+          ]
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not our domain. We're pulling the invite."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "curiosity",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.calendar",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.002"
+    ],
+    "references": [
+      {
+        "label": "Check Point: Calendar notifications bypassing email security policies",
+        "url": "https://blog.checkpoint.com/securing-user-and-access/google-calendar-notifications-bypassing-email-security-policies/",
+        "primary": true,
+        "date": "2024-12"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      }
+    ],
+    "whyThisRole": "Everyone's calendar takes invites from anyone, and a team briefing is hard to ignore.",
+    "level1Slot": null,
+    "twinId": "universal-calendar-invite-lure-twin",
+    "twinOf": null,
+    "onWrong": "universal-passkey-enrolment-vishing",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "universal-mailbox-rule-after-takeover",
+    "onRightFallback": "universal-server-closet-contractor",
+    "importedFrom": "finance-10-calendar-legal-review",
+    "reviewNotes": []
+  }
+}

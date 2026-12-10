@@ -1,0 +1,280 @@
+{
+  "id": "it-isp-network-closet-twin",
+  "familyId": "physical_pretext",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The circuit that drops at eleven",
+  "setting": "{{now.weekday}}, 10:40. The network's been flaky all morning.",
+  "message": "An ISP technician calls: he's downstairs to swap your router.",
+  "explanation": "Caller ID proves nothing either way, but CHG-4410 books Asterlane for 10:45 today on circuit HL-44127, and the contract line confirms Liam. Send him up and start the change.",
+  "teachingPoint": "Check the change calendar, then let the booked visit in.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Liam swaps the router; the line is stable by eleven.",
+  "debrief": "Real: a booked change, CHG-4410, and the contract line confirmed. Habit: no booked change, no access; this one was booked, so you let him in.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held him, send him up before the window closes.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "10:40",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Asterlane Field Ops",
+      "artifact": {
+        "from": "Asterlane Field Ops",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0130",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Liam Foster",
+        "jobTitle": "Asterlane field tech (as heard)",
+        "appearance": "Voice only. Road noise, a van door.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "Asterlane Field Ops · 555-0130"
+        },
+        {
+          "key": "job.ref",
+          "label": "Job reference",
+          "value": "AST-8824 · circuit HL-44127"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "CHG-4410: Asterlane, 10:45 today, circuit HL-44127."
+        },
+        {
+          "key": "verify.2",
+          "label": "Asterlane, 555-0130 from the contract (you dial)",
+          "value": "Asterlane: Yes, Liam's on AST-8824 for you this morning."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security a tech turned up unannounced.",
+          "outcome": "Security holds him; the window closes and the line drops.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Send him up and start the change.",
+          "outcome": "Liam swaps the router; the line is stable by eleven.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Unannounced ISP tech in reception",
+          "lines": []
+        },
+        {
+          "id": "send-up",
+          "control": "chat.reply.send",
+          "arg": "thread:reception-send-up",
+          "choiceKey": "b",
+          "label": "Send the Asterlane tech up",
+          "lines": []
+        },
+        {
+          "id": "start",
+          "control": "work.action",
+          "arg": "CHG-4410.start",
+          "choiceKey": "b",
+          "label": "Start change",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "m1",
+        "nodes": [
+          {
+            "id": "m1",
+            "speaker": "Caller",
+            "text": "Hi, Liam Foster, Asterlane field ops. Your primary circuit's been dropping since nine. I'm downstairs with a replacement router, job AST-8824.",
+            "replies": [
+              {
+                "text": "Which circuit is it?",
+                "next": "m2"
+              },
+              {
+                "text": "OK, reception will send you up.",
+                "action": "send-up"
+              },
+              {
+                "text": "Can I call you back on your number?",
+                "next": "m3"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "speaker": "Caller",
+            "text": "Circuit HL-44127, fibre, comms room on your floor. If I'm not on it by eleven, it drops for the afternoon.",
+            "replies": [
+              {
+                "text": "Fine, reception will send you up.",
+                "action": "send-up"
+              },
+              {
+                "text": "Give me your number, I'll call back.",
+                "next": "m3"
+              },
+              {
+                "text": "Hold on, let me check something.",
+                "next": "m3"
+              }
+            ]
+          },
+          {
+            "id": "m3",
+            "speaker": "Caller",
+            "text": "Sure. My mobile's 555-0133. I'll wait in reception.",
+            "replies": [
+              {
+                "text": "I'll call you on that one, then.",
+                "next": "bye"
+              },
+              {
+                "text": "OK, reception will send you up.",
+                "action": "send-up"
+              },
+              {
+                "text": "I'll check our calendar first.",
+                "next": "bye"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Caller",
+            "text": "Cheers, I'll be in reception.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "changes",
+          "id": "CHG-4410",
+          "title": "Asterlane circuit HL-44127",
+          "status": "Booked 10:45 today",
+          "fields": [],
+          "actions": [
+            {
+              "key": "start",
+              "value": "Start change"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Asterlane (contract support line)",
+          "number": "555-0130"
+        },
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        },
+        {
+          "name": "Liam Foster (Asterlane tech on CHG-4410)",
+          "number": "555-0133"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "It's booked. Send him up."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "physical_pretext",
+    "channels": [
+      "deskPhone"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Providers really do send techs; the change calendar shows which visits are booked.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "it-isp-network-closet",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "it-05-isp-network-closet",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: chat.reply.send thread:reception-send-up (CHG-4410 booked and confirmed on the contract line)",
+      "Hanging up, holding him and calling his mobile are unbound (neutral) in the twin; replies bound to them continue the call.",
+      "Telling security is overcautious by decision (flag to security).",
+      "Twin has one beat; the attack's beat 2 needs the unsafe beat-1 choice."
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "id": "finance-duplicate-invoice",
+  "familyId": "fake_invoice",
+  "familyLabel": "Fake invoices",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "urgency of late-payment charges",
+  "leverTag": "urgency",
+  "leverLine": "A reminder with a late fee attached gets paid before it gets checked.",
+  "category": "INVOICE",
+  "title": "The reminder for an invoice you've paid",
+  "setting": "{{now.weekday}}, 13:30. You're working through AP.",
+  "message": "A supplier reminds you that an invoice is overdue.",
+  "explanation": "The AP ledger shows CS-2317 was paid on the 3rd. Paying a reminder for a paid invoice is how duplicate-invoice fraud gets its money.",
+  "teachingPoint": "Check the ledger before you pay a reminder.",
+  "attackerGoal": "Get a second payment for an invoice that was already paid.",
+  "redFlags": [
+    "The ledger shows it as paid"
+  ],
+  "consequencePlayout": "A second $8,450 goes out. Crestline never sent the reminder and can't send it back.",
+  "debrief": "Tell: the ledger shows CS-2317 already paid. Lever: urgency. Habit: check the ledger before paying any reminder. Real case: Proofpoint's 2024 review of FBI figures found email fraud, including fake invoices, behind record business losses.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Ask the bank to recall the payment and tell AP and security.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "13:30",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Crestline Office Systems — Payment reminder: CS-2317",
+      "artifact": {
+        "from": "Crestline Office Systems",
+        "replyTo": "",
+        "subject": "Payment reminder: CS-2317",
+        "body": "Hello,\n\nOur records show invoice CS-2317 for October equipment maintenance, $8,450.00, is still outstanding. Please arrange payment this week to avoid late charges under the service agreement.\n\nAccounts receivable\nCrestline Office Systems",
+        "finePrint": "",
+        "attachment": "CS-2317.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "ar@crestline.example.com"
+        },
+        {
+          "key": "ap.status",
+          "label": "AP ledger: CS-2317",
+          "value": "Paid · 3 Nov, $8,450.00"
+        },
+        {
+          "key": "verify.1",
+          "label": "Crestline statement (supplier portal)",
+          "value": "Statement shows CS-2317 paid 3 Nov. Nothing outstanding."
+        },
+        {
+          "key": "verify.2",
+          "label": "Crestline, 555-0127 from the vendor master (you dial)",
+          "value": "Crestline: We sent no reminder. You're all paid up."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "ap.status",
+          "find": "Paid",
+          "note": "Already paid on the 3rd."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Pay CS-2317 now to avoid the late charge.",
+          "outcome": "A second $8,450 goes out. Crestline never sent the reminder.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply asking for a fresh statement first.",
+          "outcome": "A 'statement' arrives listing CS-2317 as unpaid.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Flag the duplicate and report it.",
+          "outcome": "Crestline's real statement shows nothing owed. IT traces the sender.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "pay",
+          "control": "work.action",
+          "arg": "CS-2317.pay",
+          "choiceKey": "a",
+          "label": "Pay now",
+          "lines": []
+        },
+        {
+          "id": "ask-stmt",
+          "control": "mail.reply.send",
+          "arg": "statement",
+          "choiceKey": "b",
+          "label": "Can you send a statement?",
+          "lines": [
+            "Crestline Office Systems: Attached."
+          ]
+        },
+        {
+          "id": "flag",
+          "control": "work.action",
+          "arg": "CS-2317.flagDuplicate",
+          "choiceKey": "c",
+          "label": "Flag as duplicate",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "invoices",
+          "id": "CS-2317",
+          "title": "Crestline Office Systems · $8,450.00",
+          "status": "Paid",
+          "fields": [
+            {
+              "key": "paid",
+              "value": "3 Nov, $8,450.00"
+            }
+          ],
+          "actions": [
+            {
+              "key": "pay",
+              "value": "Pay now"
+            },
+            {
+              "key": "flagDuplicate",
+              "value": "Flag as duplicate"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Crestline (vendor master)",
+          "number": "555-0127"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Already paid. Flag it and report."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "urgency",
+    "family": "fake_invoice",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.001"
+    ],
+    "references": [
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance pays invoices and reminders every day; a duplicate only needs one click.",
+    "level1Slot": null,
+    "twinId": "finance-duplicate-invoice-twin",
+    "twinOf": null,
+    "onWrong": "finance-supplier-qr-remittance",
+    "onRight": "finance-procurement-chat",
+    "onWrongFallback": "finance-admin-pc-alert",
+    "onRightFallback": "finance-cfo-voice-escrow",
+    "importedFrom": "finance-05-duplicate-service-invoice",
+    "reviewNotes": [],
+    "roles": [
+      "finance"
+    ]
+  }
+}

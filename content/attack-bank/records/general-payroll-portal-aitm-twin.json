@@ -1,0 +1,213 @@
+{
+  "id": "general-payroll-portal-aitm-twin",
+  "familyId": "session_theft",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "EMAIL",
+  "title": "Re-verify before Friday",
+  "setting": "{{now.weekday}}, 08:50. You're starting the week.",
+  "message": "HR asks you to re-verify your payroll profile or your pay will be held.",
+  "explanation": "The email looks the same either way. Your bookmarked portal shows 'Re-verify before Friday' on your profile, so the request is real. Do it there, not from the link, and tell HR.",
+  "teachingPoint": "Open payroll from your bookmark and do what it shows there.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your profile is verified and Friday's pay lands as usual.",
+  "debrief": "Real: your own portal showed the same request. Habit: do it from the bookmark, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, re-verify from your bookmark today.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "08:50",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "HR Payroll — Re-verify before Friday's run",
+      "artifact": {
+        "from": "HR Payroll",
+        "replyTo": "",
+        "subject": "Re-verify before Friday's run",
+        "body": "Hi {{player.first_name}},\n\nYour payroll profile needs re-verification before Friday's run, or your pay will be held. It takes a minute:\n\n[Verify payroll profile]\n\nPayroll team, HR",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "payroll@{{org.domain}}"
+        },
+        {
+          "key": "link.verify",
+          "label": "Link target",
+          "value": "https://links.{{org.domain}}/r/9c1f (rewritten by mail protection)"
+        },
+        {
+          "key": "popup.url",
+          "label": "Address in the sign-in window",
+          "value": "https://payroll.{{org.domain}}/login"
+        },
+        {
+          "key": "verify.1",
+          "label": "Payroll portal (your bookmark)",
+          "value": "Re-verify before Friday (HR notice, this week)."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR on internal chat",
+          "value": "HR: Yes, we sent it. Please do it in the portal."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and tell security.",
+          "outcome": "Security checks; you forget to re-verify and pay is held.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Re-verify in your portal; tell HR.",
+          "outcome": "Your profile is verified and Friday's pay lands.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Payroll re-verify email",
+          "lines": []
+        },
+        {
+          "id": "verify",
+          "control": "work.action",
+          "arg": "PROF-me.verify",
+          "choiceKey": "b",
+          "label": "Re-verify profile",
+          "lines": []
+        },
+        {
+          "id": "tell-hr",
+          "control": "chat.reply.send",
+          "arg": "thread:hr",
+          "choiceKey": "b",
+          "label": "Done, via bookmark",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "{{org.name}} sign-in",
+        "url": "https://payroll.{{org.domain}}/login",
+        "siteName": "{{org.name}} Payroll",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "payroll",
+          "id": "PROF-me",
+          "title": "Your payroll profile",
+          "status": "Action needed: re-verify",
+          "fields": [],
+          "actions": [
+            {
+              "key": "verify",
+              "value": "Re-verify profile"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Real notice. Do it from your bookmark."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "session_theft",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "Kaspersky: Browser-in-the-browser attacks, from theory to reality",
+        "url": "https://www.kaspersky.com/blog/browser-in-the-browser-phishing-facebook/55374/",
+        "primary": false
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      }
+    ],
+    "whyThisRole": "HR really asks for re-verification; the bookmarked portal shows which requests are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-payroll-portal-aitm",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Signing in from the link stays unbound (neutral) in the twin: the never-lesson holds.",
+      "Report + flag to security are overcautious by decision (report and flag exceptions)."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

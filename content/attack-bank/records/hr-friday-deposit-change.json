@@ -1,0 +1,258 @@
+{
+  "id": "hr-friday-deposit-change",
+  "familyId": "payroll_diversion",
+  "familyLabel": "Payroll diversion",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "helpfulness toward a colleague who's stuck",
+  "leverTag": "helpfulness",
+  "leverLine": "Helping a locked-out colleague get paid feels like the job.",
+  "category": "PAYROLL",
+  "title": "The colleague who switched banks",
+  "setting": "{{now.weekday}}, 09:20. Payroll changes close Thursday.",
+  "message": "A colleague asks you to change their direct deposit.",
+  "explanation": "The sender details show marcus.lee.sales@example.com, a personal address, and there's no lockout ticket. Changing pay details on an email request sends Friday's salary to a stranger.",
+  "teachingPoint": "Change pay details only after confirming with the employee on a channel you already have.",
+  "attackerGoal": "Divert an employee's salary to a mule account.",
+  "redFlags": [
+    "Sender address outside {{org.domain}}",
+    "No lockout ticket behind 'I'm locked out'"
+  ],
+  "consequencePlayout": "Friday's pay goes to the new account. On Monday Marcus asks where his salary is.",
+  "debrief": "Tell: a personal sender address and no lockout ticket. Lever: helpfulness. Habit: confirm pay changes with the employee on chat or their directory line. Real case: the FBI warned that payroll diversion starts with stolen or spoofed employee requests (2018), and in 2025 about fake self-service sites.",
+  "recovery": {
+    "title": "Reverse and report",
+    "instruction": "Reverse the change in payroll before the run and tell the service desk.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Marcus Lee — Direct deposit before Friday",
+      "artifact": {
+        "from": "Marcus Lee",
+        "replyTo": "",
+        "subject": "Direct deposit before Friday",
+        "body": "Hi {{player.first_name}},\n\nI'm locked out of the self-service portal on my new phone. Could you update my direct deposit to the account in the attached form before Friday's run? I've switched banks.\n\nThanks so much,\nMarcus\nSales · Mobile 555-0178",
+        "finePrint": "",
+        "attachment": "Direct_deposit_form.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "marcus.lee.sales@example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT ticket page",
+          "value": "No lockout ticket for Marcus Lee."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with Marcus",
+          "value": "Marcus: What email? I haven't changed banks."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "example.com",
+          "note": "A personal address, not {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Update the bank details in payroll before Friday.",
+          "outcome": "Friday's pay goes to the new account. On Monday Marcus asks where it went.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call the mobile number in his signature to confirm.",
+          "outcome": "A friendly 'Marcus' confirms every digit of the new account.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        },
+        {
+          "key": "c",
+          "text": "Report the email and ask Marcus in chat.",
+          "outcome": "Marcus is at a client site: 'What email? I haven't changed banks.'",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "EMP-2214.updateBank",
+          "choiceKey": "a",
+          "label": "Update bank details",
+          "lines": []
+        },
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550178",
+          "choiceKey": "b",
+          "label": "Call 555-0178",
+          "lines": [
+            "Voice: Marcus here. Yes, that's my new account."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "thread:marcus",
+          "choiceKey": "c",
+          "label": "Did you email me?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "employees",
+          "id": "EMP-2214",
+          "title": "Marcus Lee",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "bank",
+              "value": "account ending 4471"
+            },
+            {
+              "key": "next payroll",
+              "value": "Friday"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "requestApproval",
+              "value": "Send for approval"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/tickets"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Marcus Lee (Sales)",
+          "number": "555-0124"
+        },
+        {
+          "name": "Marcus Lee (mobile)",
+          "number": "555-0125"
+        }
+      ],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Marcus confirms he never sent it. Report and leave payroll as it is."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "helpfulness",
+    "family": "payroll_diversion",
+    "channels": [
+      "pc.mail",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-091818: Social engineering to obtain employee credentials for payroll diversion",
+        "url": "https://ic3.gov/PSA/2018/PSA180918",
+        "primary": true,
+        "date": "2018-09-18"
+      },
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      },
+      {
+        "label": "SecurityWeek: FBI warns of cyber thieves targeting payroll accounts",
+        "url": "https://www.securityweek.com/fbi-alerts-warns-cyber-thieves-targeting-payroll-accounts",
+        "primary": false,
+        "date": "2018-09"
+      }
+    ],
+    "whyThisRole": "HR can change pay details, so a colleague's 'quick favour' is aimed straight at them.",
+    "level1Slot": "A2",
+    "twinId": "hr-friday-deposit-change-twin",
+    "twinOf": null,
+    "onWrong": "hr-w2-data-request",
+    "onRight": "hr-screening-vendor-ach",
+    "onWrongFallback": "hr-new-hire-equipment-address",
+    "onRightFallback": "hr-admin-pc-alert",
+    "importedFrom": "hr-01-friday-deposit-change",
+    "reviewNotes": [
+      "The signature mobile is 555-0178 (attacker); the directory lists Marcus on 555-0124 and mobile 555-0125. Dialling directory numbers is neutral."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "general-exec-chat-favour",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Executive impersonation",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "authority of the CEO asking you personally",
+  "leverTag": "authority",
+  "leverLine": "Being picked by the CEO for a discreet favour is hard to say no to.",
+  "category": "TEXT MESSAGE",
+  "title": "A discreet favour",
+  "setting": "{{now.weekday}}, 15:20. You're preparing an afternoon meeting.",
+  "message": "The CEO texts asking you to buy gift cards.",
+  "explanation": "It's from 555-0153, not the CEO's number, and it asks for card codes by text. Real company purchases go through the purchasing portal.",
+  "teachingPoint": "Check who a text is from; buy nothing and send no codes by text.",
+  "attackerGoal": "Get gift card codes, which can't be traced or reversed.",
+  "redFlags": [
+    "A new number using the CEO's name"
+  ],
+  "consequencePlayout": "You send $1,000 of codes. They're spent within minutes and the 'CEO' asks for more.",
+  "debrief": "Tell: a new number using the CEO's name. Lever: authority. Habit: check the sender; company purchases go through the portal. Real case: in 2026 the FTC warned that scammers pose as bosses to get staff to buy gift cards.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Report the text, tell security and, if you bought cards, call the card issuer now.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Messages — {{people.ceo.first_name}}: are you at your desk?",
+      "artifact": {
+        "from": "555-0153",
+        "replyTo": "",
+        "subject": "",
+        "body": "It's {{people.ceo.first_name}}, new number. Are you at your desk? I need a discreet favour: 5 gift cards, $200 each, for client thank-yous today. Text me photos of the codes and I'll reimburse you tonight.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0153",
+        "senderBadge": "Not in contacts",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.sender",
+          "label": "Sent from",
+          "value": "555-0153 · Not in contacts"
+        },
+        {
+          "key": "verify.1",
+          "label": "Purchasing portal",
+          "value": "No gift card request from the CEO."
+        },
+        {
+          "key": "verify.2",
+          "label": "CEO's office, 555-0111 (you dial)",
+          "value": "CEO's office: They're in a meeting. That's not their number."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.sender",
+          "find": "555-0153",
+          "note": "Not the CEO's number in your contacts."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and tell security.",
+          "outcome": "The CEO is in a meeting and never texted. Security warns the floor.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Buy the cards and text the codes.",
+          "outcome": "They're spent in minutes, and the 'CEO' asks for more.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Text back to ask what they're for.",
+          "outcome": "'Client thank-yous. Keep it between us.' Same number.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "New-number CEO text",
+          "lines": []
+        },
+        {
+          "id": "codes",
+          "control": "sms.reply.send",
+          "arg": "gift-codes",
+          "choiceKey": "b",
+          "label": "Here are the codes.",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "sms.reply.send",
+          "arg": "what-for",
+          "choiceKey": "c",
+          "label": "What are they for?",
+          "lines": [
+            "555-0153: Client thank-yous. Keep it between us."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "purchasing",
+          "id": "PR-5531",
+          "title": "Gift cards",
+          "status": "No request found",
+          "fields": [],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Submit request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "CEO's office",
+          "number": "555-0111"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not the CEO. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "authority",
+    "family": "executive_impersonation",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "FTC consumer alert: No, that's not your boss asking you to buy gift cards",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2026/01/no-thats-not-your-boss-asking-you-buy-gift-cards",
+        "primary": true,
+        "date": "2026-01"
+      },
+      {
+        "label": "FTC consumer alert: In the check-out line buying gift cards? Read on to avoid a scam",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2024/02/check-out-line-buying-gift-cards-read-avoid-scam",
+        "primary": true,
+        "date": "2024-02"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Anyone the CEO might text is a target; gift cards can't be traced or reversed.",
+    "level1Slot": null,
+    "twinId": "general-exec-chat-favour-twin",
+    "twinOf": null,
+    "onWrong": "general-boss-gift-cards",
+    "onRight": "universal-group-chat-survey",
+    "onWrongFallback": "general-inbox-flood-it-call",
+    "onRightFallback": "universal-team-policy-acknowledgement",
+    "importedFrom": "general-06-ceo-private-message",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

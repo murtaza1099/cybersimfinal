@@ -1,0 +1,235 @@
+{
+  "id": "universal-device-code-compliance",
+  "familyId": "device_code",
+  "familyLabel": "Device code phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "authority of a compliance deadline",
+  "leverTag": "authority",
+  "leverLine": "Nobody argues with Compliance on the day an attestation is due.",
+  "category": "COMPLIANCE",
+  "title": "The code in the email",
+  "setting": "{{now.weekday}}, 11:05. You're catching up on mail, with the meeting-room tablet on your desk.",
+  "message": "Compliance asks you to sign in with a code to open your attestation packet.",
+  "explanation": "The sign-in page is real, which is the trick: the code in the email was made by someone else, so entering it signs their device in as you. The sender, compliance@{{org.lookalike_domain}}, is one character off.",
+  "teachingPoint": "Only enter a sign-in code that appeared on a screen you are setting up yourself.",
+  "attackerGoal": "Get a token for the player's account by having them approve the attacker's device.",
+  "redFlags": [
+    "A sign-in code you didn't start",
+    "Sender one character off {{org.domain}}"
+  ],
+  "consequencePlayout": "The packet never opens. Someone else's laptop is now signed in as you, mail and files included.",
+  "debrief": "Tell: a sign-in code sent to you, from a look-alike sender. Lever: authority. Habit: only enter a code shown on a device you're setting up yourself. Real case: in 2025 Microsoft found Storm-2372 sent device-code lures that captured staff sign-ins.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Report the email and ask the service desk to revoke your sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Compliance Office — {{now.fiscal_quarter}} attestation due today",
+      "artifact": {
+        "from": "Compliance Office",
+        "replyTo": "",
+        "subject": "{{now.fiscal_quarter}} attestation due today",
+        "body": "Hi {{player.first_name}},\n\nYour {{now.fiscal_quarter}} code of conduct attestation is due today. To open the secure packet, go to [Sign in to the packet] and enter the code below when asked.\n\nR8KL-4VTX\n\nCompliance Office",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "compliance@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "link.packet",
+          "label": "Link target",
+          "value": "https://login.{{org.domain}}/device"
+        },
+        {
+          "key": "code.origin",
+          "label": "Where the code came from",
+          "value": "In this email. The tablet on your desk is still asleep; you haven't started a sign-in."
+        },
+        {
+          "key": "verify.1",
+          "label": "Compliance portal (your bookmark)",
+          "value": "ATT-0412: opens on the portal next week. Nothing due today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the compliance team",
+          "value": "Compliance: We never send codes. Attestations open on the portal."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "code.origin",
+          "find": "In this email",
+          "note": "You didn't start a sign-in, so the code isn't yours."
+        },
+        {
+          "field": "sender.address",
+          "find": "{{org.lookalike_domain}}",
+          "note": "One character off {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Open the sign-in page and enter the code.",
+          "outcome": "Nothing opens. Someone else's laptop is now signed in as you.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and block the sender.",
+          "outcome": "IT finds the look-alike sender. Your attestation isn't even open yet.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply asking for a fresh code; this one's old.",
+          "outcome": "A new code arrives in a minute, from the same sender.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Reply sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "enter",
+          "control": "browser.submit",
+          "arg": "device-code",
+          "choiceKey": "a",
+          "label": "Enter code",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "new-code",
+          "choiceKey": "c",
+          "label": "Can you send a new code?",
+          "lines": [
+            "Compliance Office: Here you go: T4QZ-9PLM."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block sender",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "device-code",
+        "title": "Enter code",
+        "url": "https://login.{{org.domain}}/device",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Next",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "attestations",
+          "id": "ATT-0412",
+          "title": "{{now.fiscal_quarter}} code of conduct",
+          "status": "Opens next week",
+          "fields": [],
+          "actions": [
+            {
+              "key": "open",
+              "value": "Open"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not ours. Don't enter the code; we're blocking it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "authority",
+    "family": "device_code",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1528",
+      "T1566.002"
+    ],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/",
+        "primary": true,
+        "date": "2025-02-13"
+      },
+      {
+        "label": "H-ISAC TLP White threat bulletin: Storm-2372 conducts device code phishing campaign",
+        "url": "https://www.aha.org/h-isac-white-reports/2025-02-14-h-isac-tlp-white-threat-bulletin-storm-2372-conducts-device-code-phishing-campaign",
+        "primary": false,
+        "date": "2025-02-14"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets compliance deadlines, and the sign-in page they're sent to is the real one.",
+    "level1Slot": null,
+    "twinId": "universal-device-code-compliance-twin",
+    "twinOf": null,
+    "onWrong": "universal-mailbox-rule-after-takeover",
+    "onRight": "universal-passkey-enrolment-vishing",
+    "onWrongFallback": "universal-reply-chain-hijack",
+    "onRightFallback": "universal-calendar-invite-lure",
+    "importedFrom": "hr-10-device-code-compliance",
+    "reviewNotes": []
+  }
+}

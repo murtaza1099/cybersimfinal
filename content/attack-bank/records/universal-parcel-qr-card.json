@@ -1,0 +1,215 @@
+{
+  "id": "universal-parcel-qr-card",
+  "familyId": "qr_phishing",
+  "familyLabel": "QR phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "curiosity about a parcel from a private sender",
+  "leverTag": "curiosity",
+  "leverLine": "A parcel you weren't expecting, from someone who won't say: you want to know.",
+  "category": "DELIVERY",
+  "title": "The missed parcel",
+  "setting": "{{now.weekday}}, 12:05. You're back from a meeting.",
+  "message": "Reception hands you a courier card about a parcel for you.",
+  "explanation": "The card wants a redelivery fee by QR code. The mailroom log has no parcel for you, and the company mailroom never charges for deliveries.",
+  "teachingPoint": "Don't pay fees by QR code; check parcels with the mailroom.",
+  "attackerGoal": "Collect card details through a tiny redelivery fee.",
+  "redFlags": [
+    "A fee to pay by QR code"
+  ],
+  "consequencePlayout": "You scan and pay $1.45. That night the card is used for a $900 purchase.",
+  "debrief": "Tell: a redelivery fee to pay by QR code. Lever: curiosity. Habit: check parcels with the mailroom; pay nothing by QR. Real case: in 2025 the FBI warned of unsolicited packages and cards with QR codes leading to payment-stealing sites.",
+  "recovery": {
+    "title": "Report and cancel",
+    "instruction": "If you paid, call your card issuer on the number on the card.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "12:05",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Reception — a card for you",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Delivery card",
+        "body": "Reception hands you a small card left on the desk this morning:\n\nSwiftpost: Sorry we missed you! A parcel for {{player.display_name}} is waiting. Sender: private. Scan to book redelivery (a $1.45 redelivery fee applies). Questions: 555-0184.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Reception",
+        "jobTitle": "Front desk",
+        "appearance": "Hands it over, curious.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "card.text",
+          "label": "Card",
+          "value": "Swiftpost: Sorry we missed you! A parcel for {{player.display_name}} is waiting. Sender: private. Scan to book redelivery (a $1.45 redelivery fee applies). Questions: 555-0184."
+        },
+        {
+          "key": "verify.1",
+          "label": "Mailroom log",
+          "value": "No parcel logged for you this week."
+        },
+        {
+          "key": "verify.2",
+          "label": "Mailroom on internal chat",
+          "value": "Mailroom: Nothing here for you, and we never charge."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "card.text",
+          "find": "fee",
+          "note": "A fee to pay by QR code."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Hand it to security; ask the mailroom.",
+          "outcome": "The mailroom has no parcel for you. Security collects three more cards.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call the number on the card to check it.",
+          "outcome": "'Swiftpost' says scan it today or the parcel goes back.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        },
+        {
+          "key": "c",
+          "text": "Scan the code and pay the $1.45.",
+          "outcome": "That night the card is used for a $900 purchase.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "hand",
+          "control": "world.hand.over",
+          "arg": "security",
+          "choiceKey": "a",
+          "label": "Hand to security",
+          "lines": []
+        },
+        {
+          "id": "ask-mail",
+          "control": "chat.reply.send",
+          "arg": "thread:mailroom",
+          "choiceKey": "a",
+          "label": "Parcel for me?",
+          "lines": []
+        },
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550184",
+          "choiceKey": "b",
+          "label": "Call 555-0184",
+          "lines": [
+            "'Swiftpost': Scan it today, or the parcel goes back."
+          ]
+        },
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Scan the code on the card",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mailroom",
+          "id": "MAIL-LOG",
+          "title": "Parcels for you",
+          "status": "Nothing logged",
+          "fields": [],
+          "actions": [
+            {
+              "key": "collect",
+              "value": "Book collection"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Mailroom (directory)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "No parcel. Hand the card in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "curiosity",
+    "family": "qr_phishing",
+    "channels": [
+      "npc.approach",
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1660"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-073125: Unsolicited packages containing QR codes used to initiate fraud schemes",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250731",
+        "primary": true,
+        "date": "2025-07-31"
+      },
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets parcels at work; a missed-delivery card is the easiest thing to scan.",
+    "level1Slot": null,
+    "twinId": "universal-parcel-qr-card-twin",
+    "twinOf": null,
+    "onWrong": "universal-verification-code-request",
+    "onRight": "universal-mailed-usb-parcel",
+    "onWrongFallback": "universal-sim-port-alert",
+    "onRightFallback": "universal-hardware-refresh-form",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

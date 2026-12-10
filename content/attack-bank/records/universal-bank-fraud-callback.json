@@ -1,0 +1,300 @@
+{
+  "id": "universal-bank-fraud-callback",
+  "familyId": "vishing",
+  "familyLabel": "Voice phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "fear of a fraudulent charge going through",
+  "leverTag": "fear",
+  "leverLine": "A payment about to leave your company card makes you want to do whatever stops it.",
+  "category": "PHONE CALL",
+  "title": "The payment going through in ten minutes",
+  "setting": "{{now.weekday}}, 15:20. You're at your desk.",
+  "message": "A bank fraud team calls about a payment on your company card.",
+  "explanation": "The caller ID is 555-0177, not the 555-0125 on your card, and he wants the code the bank just texted you. That code approves a payment; it doesn't stop one. The card app shows no alert.",
+  "teachingPoint": "Banks never ask for a code; hang up and call the number on your card.",
+  "attackerGoal": "Get the one-time code that approves a card payment or a new device.",
+  "redFlags": [
+    "Caller ID doesn't match the number on the card",
+    "Asked to read back a code"
+  ],
+  "consequencePlayout": "The code goes back. Two payments clear on the card within the hour.",
+  "debrief": "Tell: a caller ID that isn't the number on your card, asking for a code. Lever: fear. Habit: never share a code; hang up and call the number on your card. Real case: the FTC listed fake bank fraud alerts among the top text scams of 2024; reply, and a caller like this one follows.",
+  "recovery": {
+    "title": "Freeze and report",
+    "instruction": "Freeze the card in the app, call the bank on the card's number and tell finance.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "15:20",
+      "host": "mobile.call",
+      "medium": "MOBILE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Esterfield Bank",
+      "artifact": {
+        "from": "Esterfield Bank",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0177",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Caller",
+        "jobTitle": "Fraud team (as he says)",
+        "appearance": "Voice only. Calm, quick, a call-centre hum behind him.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "555-0177"
+        },
+        {
+          "key": "card.back",
+          "label": "Number on the back of your card",
+          "value": "555-0125"
+        },
+        {
+          "key": "mail.receipt",
+          "label": "Your inbox: Brightline Events",
+          "value": "No email from Brightline Events."
+        },
+        {
+          "key": "verify.1",
+          "label": "Card app, card ending 4417",
+          "value": "No alerts, no pending payments."
+        },
+        {
+          "key": "verify.2",
+          "label": "Esterfield Bank, 555-0125 (you dial)",
+          "value": "Esterfield Bank: We have no alert on that card and never ask for codes."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "caller",
+          "find": "555-01",
+          "note": "Compare it with the number on your card."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Text the code back so they stop it.",
+          "outcome": "Two payments clear on the card within the hour.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hang up and tell security.",
+          "outcome": "The bank on 555-0125 finds no pending payment. Security logs the number.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call back the direct line he gives you.",
+          "outcome": "'Fraud team, Daniel speaking.' Same voice, same request.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "text-code",
+          "control": "sms.reply.send",
+          "arg": "code",
+          "choiceKey": "a",
+          "label": "Text the code back to the bank",
+          "lines": []
+        },
+        {
+          "id": "dial-caller",
+          "control": "phone.dial",
+          "arg": "5550177",
+          "choiceKey": "c",
+          "label": "Call 555-0177",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Odd bank call about my card",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "b1",
+        "nodes": [
+          {
+            "id": "b1",
+            "speaker": "Caller",
+            "text": "Esterfield Bank fraud team. A payment of $1,940 to Brightline Events is pending on your company card ending 4417. Is that yours?",
+            "replies": [
+              {
+                "text": "Let me check my card app.",
+                "next": "b2"
+              },
+              {
+                "text": "I'll call my bank.",
+                "action": "hangup"
+              },
+              {
+                "text": "Who am I speaking to?",
+                "next": "b4"
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "speaker": "Caller",
+            "text": "It isn't showing there yet. I've texted you a security code. Read it back or text it to us, and we'll stop the payment.",
+            "replies": [
+              {
+                "text": "OK, texting it now.",
+                "action": "text-code"
+              },
+              {
+                "text": "I'll ring my bank.",
+                "action": "hangup"
+              },
+              {
+                "text": "What's your direct number?",
+                "next": "b4"
+              }
+            ]
+          },
+          {
+            "id": "b4",
+            "speaker": "Caller",
+            "text": "Daniel Price, fraud team. Direct line 555-0177, case 88-412.",
+            "replies": [
+              {
+                "text": "I'll call you on that number.",
+                "action": "dial-caller"
+              },
+              {
+                "text": "OK, texting the code.",
+                "action": "text-code"
+              },
+              {
+                "text": "I'll use my card's number.",
+                "action": "hangup"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "cards",
+          "id": "CARD-4417",
+          "title": "Company card ending 4417",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "latest alert",
+              "value": "None"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirmMine",
+              "value": "Yes, that was me"
+            },
+            {
+              "key": "freeze",
+              "value": "Freeze card"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Esterfield Bank (number on your card)",
+          "number": "555-0125"
+        },
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Not the bank. Don't share any code."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "fear",
+    "family": "vishing",
+    "channels": [
+      "mobile.call",
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1566.004",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake fraud alerts)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      },
+      {
+        "label": "Security Magazine: Bank fraud warnings are the most common text scam",
+        "url": "https://www.securitymagazine.com/articles/99491-bank-fraud-warnings-are-the-most-common-text-scam",
+        "primary": false,
+        "date": "2023-06"
+      }
+    ],
+    "whyThisRole": "Everyone with a company card or a bank account can be called about a 'pending payment'.",
+    "level1Slot": null,
+    "twinId": "universal-bank-fraud-callback-twin",
+    "twinOf": null,
+    "onWrong": "universal-sim-port-alert",
+    "onRight": "universal-ai-voice-manager-call",
+    "onWrongFallback": "universal-reply-chain-hijack",
+    "onRightFallback": "universal-server-closet-contractor",
+    "importedFrom": "finance-04-bank-fraud-callback",
+    "reviewNotes": []
+  }
+}

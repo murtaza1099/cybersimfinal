@@ -1,0 +1,198 @@
+{
+  "id": "universal-unpaid-toll-text-twin",
+  "familyId": "smishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT",
+  "title": "The unpaid toll",
+  "setting": "{{now.weekday}}, 08:15. You drove pool car 07 to a client yesterday.",
+  "message": "A text says the pool car you drove has an unpaid toll.",
+  "explanation": "The link is citytolls.example.org, the agency's own site, and the Fleet app shows one toll for car 07 that the fleet account couldn't pay. Pay it from the Fleet app, not the link.",
+  "teachingPoint": "Check the link and the Fleet app; pay from the Fleet app.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The toll is paid from the fleet account and no fee is added.",
+  "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, pay the toll from the Fleet app.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "08:15",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "{{org.office_city}} Tolls — unpaid toll",
+      "artifact": {
+        "from": "{{org.office_city}} Tolls",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.office_city}} Tolls: Pool car plate ending 4K7 has an unpaid toll of $6.85. Pay today to avoid a $50 late fee: https://citytolls.example.org/pay",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{org.office_city}} Tolls",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.link",
+          "label": "Link in the text",
+          "value": "https://citytolls.example.org/pay"
+        },
+        {
+          "key": "verify.1",
+          "label": "Fleet app: pool car 07",
+          "value": "POOL-07: one toll unpaid (card declined), yesterday 17:42. Toll alerts go to the booking driver."
+        },
+        {
+          "key": "verify.2",
+          "label": "Fleet desk on internal chat",
+          "value": "Fleet desk: Yes, the card failed. Pay it in the app."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.link",
+          "find": "citytolls.example.org",
+          "note": "The toll agency's own site."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Pay it in the Fleet app; tell the desk.",
+          "outcome": "The toll is paid from the fleet account; no fee.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the text and block the toll agency.",
+          "outcome": "The toll goes unpaid and the $50 fee lands on the fleet.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "paytoll",
+          "control": "work.action",
+          "arg": "POOL-07.payToll",
+          "choiceKey": "a",
+          "label": "Pay in Fleet app",
+          "lines": []
+        },
+        {
+          "id": "tell",
+          "control": "chat.reply.send",
+          "arg": "thread:fleet",
+          "choiceKey": "a",
+          "label": "Paid it",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block this sender",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "fleet",
+          "id": "POOL-07",
+          "title": "Pool car 07 (plate …4K7)",
+          "status": "Toll unpaid: card declined",
+          "fields": [],
+          "actions": [
+            {
+              "key": "payToll",
+              "value": "Pay toll from fleet account"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "That's real. Pay it in the Fleet app."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "smishing",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-041224: Smishing scam regarding debt for unpaid tolls",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240412",
+        "primary": true,
+        "date": "2024-04-12"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      },
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake fraud alerts)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      }
+    ],
+    "whyThisRole": "Toll agencies really text; the link and the Fleet app show which texts are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-unpaid-toll-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "sms.link.tap pay is unbound (neutral) in the twin: the never-lesson holds.",
+      "Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "id": "universal-courier-server-room-twin",
+  "familyId": "physical_pretext",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "VISITOR",
+  "title": "The part IT ordered",
+  "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
+  "message": "A courier at the glass door has a delivery for IT.",
+  "explanation": "The visitor log has the booking and the ticket exists with delivery to reception. Calling reception confirms it. Walk the courier down; couriers never come through the glass door.",
+  "teachingPoint": "Booked deliveries still go to reception.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Reception signs for the part and IT collects it at 11:20.",
+  "debrief": "Real: the visitor log had the booking and INC-48120 exists, with delivery to reception. Habit: check the log and walk couriers to reception, as you did. Mirrors the decisive first beat only.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you let the courier in, tell reception.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:00",
+      "host": "lobbyDoor",
+      "medium": "DOOR_VISITOR",
+      "trigger": "Door",
+      "notification": "Someone is at the glass door to the lift landing",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Delivery for IT",
+        "body": "A courier holds up a box and a delivery slip.",
+        "finePrint": "",
+        "attachment": "Delivery slip",
+        "senderPhoneOrHandle": "555-0110",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Marco Vela",
+        "jobTitle": "Courier, Birchstone Logistics",
+        "appearance": "Hi-vis vest, handheld scanner, a small box marked 'Network part – fragile'.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "slip",
+          "label": "Delivery slip",
+          "value": "Birchstone Logistics · INC-48120 · Deliver to: reception · Contact 555-0110"
+        },
+        {
+          "key": "verify.1",
+          "label": "Visitor log",
+          "value": "11:00 Birchstone Logistics, IT delivery, booked by Service Desk."
+        },
+        {
+          "key": "verify.2",
+          "label": "IT ticket page",
+          "value": "INC-48120: replacement switch power supply. Deliver to reception today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "slip",
+          "find": "INC-48120",
+          "note": "Matches the IT ticket page."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Keep them outside and report them to security.",
+          "outcome": "Security walks a courier with a booked delivery out. IT's part arrives a day late.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hold the door and show the courier to the server closet.",
+          "outcome": "The part arrives, but a stranger walked the floor unescorted.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Keep the door shut and walk them to reception.",
+          "outcome": "The booking matches. Reception signs; IT collects it at 11:20.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "flag",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Courier at the glass door",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hold the door open",
+          "lines": []
+        },
+        {
+          "id": "walk",
+          "control": "world.walk.reception",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Go to reception",
+          "lines": []
+        },
+        {
+          "id": "shut",
+          "control": "world.door.close",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Shut the door",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "d1",
+        "nodes": [
+          {
+            "id": "d1",
+            "speaker": "Marco",
+            "text": "Hi! Delivery for IT, ticket INC-48120. Slip says reception, but nobody's at the desk.",
+            "replies": [
+              {
+                "text": "Sure, come through. It's on the left.",
+                "action": "hold"
+              },
+              {
+                "text": "Let's go down to reception.",
+                "action": "walk"
+              },
+              {
+                "text": "Wait outside, I'm calling security.",
+                "action": "flag"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        },
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "reception",
+          "says": "Yes, Birchstone is booked. Send them down and we'll sign."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "physical_pretext",
+    "channels": [
+      "lobbyDoor"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      },
+      {
+        "label": "BleepingComputer: FBI warns of Silent Ransom Group in-person data theft attacks",
+        "url": "https://www.bleepingcomputer.com/news/security/fbi-warns-of-silent-ransom-group-in-person-data-theft-attacks/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      }
+    ],
+    "whyThisRole": "Everyone near the door meets real couriers; the habit has to work for them too.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-courier-server-room",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_007 + general-09-courier-parcel-handover",
+    "reviewNotes": [
+      "Mirrors the attack's decisive first beat only.",
+      "Walking away is neutral here (unbound): the attack's safe acts are never overcautious in its twin (re-check 4, 10 Dec)."
+    ]
+  }
+}

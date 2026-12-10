@@ -1,0 +1,217 @@
+{
+  "id": "universal-scheduling-app-consent-twin",
+  "familyId": "oauth_consent",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEAM CHAT",
+  "title": "The app everyone added",
+  "setting": "{{now.weekday}}, 14:10. The team is planning the offsite.",
+  "message": "A teammate shares a scheduling app everyone is adding.",
+  "explanation": "MeetFlow is verified by {{org.name}} IT, asks only to read your free/busy, and APP-1140 is on the approved list. Accept it and book your slot.",
+  "teachingPoint": "Read the publisher and permissions; accept approved apps that ask for little.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your offsite slot is booked in a minute.",
+  "debrief": "Real: verified {{org.name}} IT publisher, free/busy only, on the approved list. Habit: read the consent screen, then accept what checks out, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT it was the approved app.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:10",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Team thread: offsite booking",
+      "artifact": {
+        "from": "Priya (your team)",
+        "replyTo": "",
+        "subject": "",
+        "body": "Everyone's booking offsite slots in MeetFlow, way easier than the sheet. Add it here, takes a sec: [MeetFlow]\n(Five thumbs-up from the team.)",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link.meetflow",
+          "label": "Link target",
+          "value": "https://login.{{org.domain}}/apps/meetflow"
+        },
+        {
+          "key": "page.publisher",
+          "label": "Consent page: publisher",
+          "value": "{{org.name}} IT (verified)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved apps list (IT)",
+          "value": "APP-1140 MeetFlow: approved, free/busy only."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the service desk",
+          "value": "Service Desk: Yes, MeetFlow is approved."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.publisher",
+          "find": "verified",
+          "note": "Verified by {{org.name}} IT."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Accept it and book your slot.",
+          "outcome": "Your offsite slot is booked in a minute.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the app to security first.",
+          "outcome": "Security spends an hour on an approved app; the team waits.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "accept",
+          "control": "browser.consent.accept",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Accept",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "work.action",
+          "arg": "APP-1140.open",
+          "choiceKey": "a",
+          "label": "Open MeetFlow",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Odd app in our team thread",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "oauth-consent",
+        "title": "MeetFlow wants to access your account",
+        "url": "https://login.{{org.domain}}/consent",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Accept",
+        "secondaryButton": "Cancel",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "{{org.name}} IT (verified)"
+          },
+          {
+            "label": "This app will be able to",
+            "value": "Read your free/busy"
+          },
+          {
+            "label": "Used by",
+            "value": "34 people at {{org.name}}"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "connectors",
+          "id": "APP-1140",
+          "title": "MeetFlow",
+          "status": "Approved",
+          "fields": [],
+          "actions": [
+            {
+              "key": "open",
+              "value": "Open MeetFlow"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Approved app. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "oauth_consent",
+    "channels": [
+      "pc.chat",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Proofpoint: Microsoft OAuth app impersonation campaign leads to MFA phishing",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/microsoft-oauth-app-impersonation-campaign-leads-mfa-phishing",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "FBI FLASH-20250912-001: Cyber criminal groups UNC6040 and UNC6395 compromising Salesforce instances",
+        "url": "https://www.ic3.gov/CSA/2025/250912.pdf",
+        "primary": true,
+        "date": "2025-09-12"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Teams really adopt approved apps together; blocking them stalls planning.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-scheduling-app-consent",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-07-recruiting-consent-scope + finance-08-auditor-oauth-connector",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.consent.accept (the twin's evidence makes the same act the right work)",
+      "Cancelling and asking the desk are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security)."
+    ]
+  }
+}

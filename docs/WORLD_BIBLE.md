@@ -33,8 +33,8 @@ the importer.
 | cfo | Amira Haddad | 555-0102 |
 | hr_partner | Nadia Brooks | 555-0131 |
 | it_service_desk | Service Desk | 555-0100 |
-| reception | Reception (ground floor) | 555-0110 |
 | finance_approver | Emily Chen | 555-0122 |
+| reception | Reception (ground floor) | 555-0110 |
 
 For approved records: attackers use 555-0150–555-0199; real colleagues and official lines 555-0100–555-0149. That split lets the
 validator check that "the number the visitor gave" is never a real colleague's number.

@@ -1,0 +1,224 @@
+{
+  "id": "finance-procurement-chat",
+  "familyId": "chat_impersonation",
+  "familyLabel": "Chat impersonation",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "familiarity of a colleague you work with every week",
+  "leverTag": "familiarity",
+  "leverLine": "Aisha asks for payees all the time; one more in chat feels routine.",
+  "category": "CHAT",
+  "title": "The payee before the cut-off",
+  "setting": "{{now.weekday}}, 14:20. You're reviewing supplier onboarding.",
+  "message": "Procurement asks in chat for a new payee and a deposit.",
+  "explanation": "The profile shows an external account, aisha.malik@procure-team.example.net, not the internal Aisha. PR-4826 is still awaiting approval and has no banking sheet.",
+  "teachingPoint": "Check a chat sender's profile; take payee details only through the approved PR, never a chat attachment.",
+  "attackerGoal": "Create a payee and a deposit to an attacker's account.",
+  "redFlags": [
+    "External account using a colleague's name",
+    "Banking details sent in chat"
+  ],
+  "consequencePlayout": "The payee is created and $31,900 leaves in the 15:00 run.",
+  "debrief": "Tell: an external account using a colleague's name. Lever: familiarity. Habit: check the profile; take payee details only through the approved PR. Real case: in 2025 Sophos tracked external chat accounts posing as staff to get employees to act.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Ask the bank to recall the payment and tell security and procurement.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "14:20",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Aisha Malik: Alderwick payee today?",
+      "artifact": {
+        "from": "Aisha Malik",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, can you set up Alderwick Equipment as a payee today? PR-4826 is the onboarding deposit, $31,900. Banking sheet attached, procurement cut-off is 3.",
+        "finePrint": "",
+        "attachment": "Alderwick_banking.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "aisha.malik@procure-team.example.net · External organisation"
+        },
+        {
+          "key": "verify.1",
+          "label": "Purchase request PR-4826",
+          "value": "PR-4826: awaiting approval. No banking sheet."
+        },
+        {
+          "key": "verify.2",
+          "label": "Aisha in the staff directory (internal chat)",
+          "value": "Aisha (internal): That's not me. I'm in a supplier meeting."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "External",
+          "note": "Not the internal Aisha."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Create the payee from the banking sheet.",
+          "outcome": "The payee is created and $31,900 leaves in the 15:00 run.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report and block the chat account.",
+          "outcome": "Security finds an outside account using Aisha's name.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask her in the same chat to confirm the PR.",
+          "outcome": "'Yes, PR-4826, approved this morning.' Same account.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "create",
+          "control": "work.action",
+          "arg": "PAYEE-NEW.create",
+          "choiceKey": "a",
+          "label": "Create payee",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "confirm-pr",
+          "choiceKey": "c",
+          "label": "Is PR-4826 approved?",
+          "lines": [
+            "Aisha Malik: Yes, approved this morning."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payees",
+          "id": "PAYEE-NEW",
+          "title": "Alderwick Equipment (new payee)",
+          "status": "Draft",
+          "fields": [
+            {
+              "key": "PR",
+              "value": "PR-4826"
+            }
+          ],
+          "actions": [
+            {
+              "key": "create",
+              "value": "Create payee"
+            },
+            {
+              "key": "hold",
+              "value": "Hold request"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "External account. Report it; don't create anything."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "familiarity",
+    "family": "chat_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.003"
+    ],
+    "references": [
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "Microsoft: Threat actors misusing Quick Assist (Storm-1811)",
+        "url": "https://microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+        "primary": true,
+        "date": "2024-05-15"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance creates payees; an outside chat account using a procurement name aims straight at that.",
+    "level1Slot": null,
+    "twinId": "finance-procurement-chat-twin",
+    "twinOf": null,
+    "onWrong": "finance-vendor-bank-change-thread",
+    "onRight": "finance-cfo-voice-escrow",
+    "onWrongFallback": "finance-admin-pc-alert",
+    "onRightFallback": "finance-ceo-wire-request",
+    "importedFrom": "finance-07-external-procurement-chat",
+    "reviewNotes": [],
+    "roles": [
+      "finance"
+    ]
+  }
+}

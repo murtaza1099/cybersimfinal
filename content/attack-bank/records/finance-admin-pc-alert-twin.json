@@ -1,0 +1,238 @@
+{
+  "id": "finance-admin-pc-alert-twin",
+  "familyId": "account_takeover",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOLLOW-UP",
+  "title": "The rule IT made",
+  "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The rule was created by the Service Desk under CHG-1192, files supplier statements into a Statements folder, and the IT page announces it.",
+  "teachingPoint": "Check where a change came from, then keep what's real.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Statements now file themselves; your inbox is quieter.",
+  "debrief": "Real: the rule was created by the Service Desk under CHG-1192, which the IT page announced. Habit: check where a change came from, then keep it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you turned it off, ask the service desk to turn it back on.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Mail — A new inbox rule was added to your mailbox",
+      "artifact": {
+        "from": "{{org.name}} Mail",
+        "replyTo": "",
+        "subject": "A new inbox rule was added to your mailbox",
+        "body": "A rule named \"Statements\" was added to your mailbox.\n\nIt moves messages from *@vendor-primary.example.com to Statements.\n\n[View rule]   [Keep rule]   [Turn off rule]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "rule.created",
+          "label": "Rule details: created by",
+          "value": "Service Desk (CHG-1192), 08:30"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT announcements (bookmark)",
+          "value": "CHG-1192: finance mailboxes get a 'Statements' rule for supplier statements ({{now.weekday}} 08:30)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Yes, CHG-1192 is ours; we added that rule this morning."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "rule.created",
+          "find": "Service Desk",
+          "note": "Created under a change you can look up."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Keep the rule and acknowledge the notice.",
+          "outcome": "Statements now file themselves into the Statements folder.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Turn off the rule, since you didn't ask for it.",
+          "outcome": "Supplier statements flood your inbox again until IT turns it back on.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "rule-stmt.keep",
+          "choiceKey": "a",
+          "label": "Keep the rule on",
+          "lines": []
+        },
+        {
+          "id": "ack",
+          "control": "work.action",
+          "arg": "rule-notice.acknowledge",
+          "choiceKey": "a",
+          "label": "Acknowledge",
+          "lines": []
+        },
+        {
+          "id": "off",
+          "control": "work.action",
+          "arg": "rule-stmt.turnOff",
+          "choiceKey": "b",
+          "label": "Turn off the rule",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mail_rules",
+          "id": "rule-stmt",
+          "title": "Statements",
+          "status": "On",
+          "fields": [
+            {
+              "key": "moves",
+              "value": "*@vendor-primary.example.com to Statements"
+            }
+          ],
+          "actions": [
+            {
+              "key": "keep",
+              "value": "Keep the rule on"
+            },
+            {
+              "key": "turnOff",
+              "value": "Turn off the rule"
+            },
+            {
+              "key": "delete",
+              "value": "Delete rule myself"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-announcements",
+          "title": "IT announcements",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/news"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "notices",
+          "id": "rule-notice",
+          "title": "New inbox rule notice",
+          "status": "Unread",
+          "fields": [],
+          "actions": [
+            {
+              "key": "acknowledge",
+              "value": "Acknowledge"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's CHG-1192. Keep it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "account_takeover",
+    "channels": [
+      "pc.mail"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1564.008 Hide Artifacts: Email Hiding Rules",
+        "url": "https://attack.mitre.org/techniques/T1564/008",
+        "primary": true
+      },
+      {
+        "label": "Huntress: Thwarting financial fraud, shutting down hackers in Microsoft 365",
+        "url": "https://huntress.com/blog/thwarting-financial-fraud-shutting-down-hackers-in-microsoft-365",
+        "primary": false
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance staff get real mailbox changes from IT; turning them all off breaks real work.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-admin-pc-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Plays in slot F when neither A4 = a nor D = a.",
+      "overcautious by decision: rule-stmt.turnOff (P5 batch 2): turning off IT's real rule turns work away and is not a verification act.",
+      "Telling the service desk in chat is neutral here; keep + acknowledge decide (one control, two args, accepted pattern).",
+      "unsafe-in-attack by decision: work.action rule-stmt.keep (the twin's evidence makes the same act the right work)",
+      "link evidence not needed by decision: beat0 (alert buttons, not links)"
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

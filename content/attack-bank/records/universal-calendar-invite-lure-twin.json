@@ -1,0 +1,189 @@
+{
+  "id": "universal-calendar-invite-lure-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CALENDAR",
+  "title": "The briefing in five minutes",
+  "setting": "{{now.weekday}}, 13:55. You're between tasks.",
+  "message": "A confidential briefing about your team appears in your calendar.",
+  "explanation": "The organizer is {{people.hr_partner.email_local}}@{{org.domain}}, the link opens meet.{{org.domain}}, and the briefing is in HR's calendar. Accept and join.",
+  "teachingPoint": "Check the organizer, then join real briefings.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You hear the team news first-hand, five minutes later.",
+  "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT it was HR's briefing.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Invitation: Team changes briefing (confidential), 14:00",
+      "artifact": {
+        "from": "{{people.hr_partner.full_name}}",
+        "replyTo": "",
+        "subject": "Team changes briefing (confidential)",
+        "body": "Short briefing on changes to your team before the wider announcement. Please read the pack before we start.\n\n[Open briefing pack]   [Accept]   [Decline]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "invite.start",
+          "label": "Start",
+          "value": "14:00"
+        },
+        {
+          "key": "invite.end",
+          "label": "End",
+          "value": "14:20"
+        },
+        {
+          "key": "invite.organizer",
+          "label": "Organizer",
+          "value": "{{people.hr_partner.email_local}}@{{org.domain}}"
+        },
+        {
+          "key": "invite.joinUrl",
+          "label": "Pack and join link",
+          "value": "https://meet.{{org.domain}}/team-briefing"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar and HR's",
+          "value": "14:00 · Team changes briefing, HR."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.hr_partner.first_name}}",
+          "value": "{{people.hr_partner.first_name}}: Yes, join at 2, it's short."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "invite.organizer",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Join and tell HR you're on.",
+          "outcome": "You hear the team news first-hand.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the invite to IT to be safe.",
+          "outcome": "You miss the briefing; IT confirms it was HR's.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "join",
+          "control": "calendar.join",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Join",
+          "lines": []
+        },
+        {
+          "id": "tell-hr",
+          "control": "chat.reply.send",
+          "arg": "thread:hr",
+          "choiceKey": "a",
+          "label": "Joining now",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "calendar.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report to IT",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's HR's invite. Join it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.calendar"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Check Point: Calendar notifications bypassing email security policies",
+        "url": "https://blog.checkpoint.com/securing-user-and-access/google-calendar-notifications-bypassing-email-security-policies/",
+        "primary": true,
+        "date": "2024-12"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      }
+    ],
+    "whyThisRole": "HR really does send short-notice briefings; reporting them means missing them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-calendar-invite-lure",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-10-calendar-legal-review",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: calendar.join (the twin's evidence makes the same act the right work)",
+      "Declining and accepting are unbound (neutral) in the twin. Reporting is overcautious by decision (report)."
+    ]
+  }
+}

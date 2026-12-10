@@ -1,0 +1,253 @@
+{
+  "id": "universal-server-closet-contractor-twin",
+  "familyId": "physical_pretext",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "VISITOR",
+  "title": "The cooling unit",
+  "setting": "{{now.weekday}}, 13:00. You're walking past the comms room.",
+  "message": "A contractor with a signed work order asks you to badge him into the comms room.",
+  "explanation": "The work order looks the same either way. Facilities, on the directory number, confirm FAC-2291 and come up to let Arden in. Check him in on the booking.",
+  "teachingPoint": "Check visits with facilities, and let facilities open restricted doors.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The cooling unit is serviced and the comms room stays cool.",
+  "debrief": "Real: facilities confirmed FAC-2291 on the directory number and came to let him in. Habit: check visits, and leave restricted doors to facilities, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you called security, tell them facilities confirmed.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "13:00",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Mark Hale — at the comms room door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Work order FAC-2291",
+        "body": "Arden Cooling · service of comms-room cooling unit · today 13:00\nApproved: Facilities Director (signed)\nOn-site contact: 555-0140",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Mark Hale",
+        "jobTitle": "Arden Cooling engineer (as he says)",
+        "appearance": "Branded polo, tool case, ladder, laminated ID.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "wo.signed",
+          "label": "Signature",
+          "value": "Facilities Director, signed and stamped"
+        },
+        {
+          "key": "wo.phone",
+          "label": "Number on the work order",
+          "value": "555-0140"
+        },
+        {
+          "key": "verify.1",
+          "label": "Facilities bookings",
+          "value": "FAC-2291: Arden Cooling, today 13:00."
+        },
+        {
+          "key": "verify.2",
+          "label": "Facilities, 555-0135 from the directory (you dial)",
+          "value": "Facilities: Yes, Arden's booked. I'll come up and let him in."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security a contractor wants comms room access.",
+          "outcome": "Security holds him an hour; the service slips.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask facilities to let him in; check him in.",
+          "outcome": "Facilities let him in; the unit is serviced on time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Badge him in yourself; it's booked.",
+          "outcome": "Facilities: 'He's booked, but we escort contractors. Please don't badge anyone in.'",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Contractor wants comms room access",
+          "lines": []
+        },
+        {
+          "id": "ask-fac",
+          "control": "chat.reply.send",
+          "arg": "thread:facilities-escort",
+          "choiceKey": "b",
+          "label": "Arden's here. Can you let him in?",
+          "lines": []
+        },
+        {
+          "id": "checkin",
+          "control": "work.action",
+          "arg": "FAC-2291.checkIn",
+          "choiceKey": "b",
+          "label": "Check contractor in",
+          "lines": []
+        },
+        {
+          "id": "badge-in",
+          "control": "world.door.hold",
+          "arg": "comms-room",
+          "choiceKey": "c",
+          "label": "Badge him in",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "s1",
+        "nodes": [
+          {
+            "id": "s1",
+            "speaker": "Mark",
+            "text": "Afternoon. Facilities booked us for the cooling unit in there, signed off by your director. My badge doesn't open this floor. Could you?",
+            "replies": [
+              {
+                "text": "Let's sort it at reception.",
+                "next": "s2"
+              },
+              {
+                "text": "Sure, here you go.",
+                "action": "badge-in"
+              },
+              {
+                "text": "Let me ring the number on that.",
+                "next": "s2"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "speaker": "Mark",
+            "text": "No problem, I'll wait.",
+            "replies": [
+              {
+                "text": "Facilities are on their way up.",
+                "action": "ask-fac"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "facilities",
+          "id": "FAC-2291",
+          "title": "Comms room cooling service",
+          "status": "Booked today 13:00",
+          "fields": [],
+          "actions": [
+            {
+              "key": "checkIn",
+              "value": "Check contractor in"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Facilities (directory)",
+          "number": "555-0135"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "Booked. We'll let him in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "physical_pretext",
+    "channels": [
+      "npc.approach"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Contractors really service comms rooms; facilities' booking shows which visits are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-server-closet-contractor",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Badging him in is unsafe in both (never-lesson: badge no one into restricted rooms).",
+      "Walking him to reception and asking facilities are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Twin has one beat. The work order's number is Arden's dispatch, 555-0140, in both cases not the directory line.",
+      "legitimate-range number by decision: 555-0140 (Arden dispatch, not in contacts, never dialled)"
+    ]
+  }
+}

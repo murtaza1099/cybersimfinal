@@ -1,0 +1,208 @@
+{
+  "id": "it-vendor-swag-usb-twin",
+  "familyId": "removable_media",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DELIVERY",
+  "title": "The thank-you box",
+  "setting": "{{now.weekday}}, 11:35. You're at your desk.",
+  "message": "A vendor's box arrives at your desk with a USB drive inside.",
+  "explanation": "The card names PO-5512, the switch refresh you ordered, and the number is the vendor master's. PO-5512 shows the config library shipped. Mark it received and load it on the lab station.",
+  "teachingPoint": "Check the order behind a drive, then use it where it belongs.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The config library loads on the lab station and the switch install starts on time.",
+  "debrief": "Real: an open order, PO-5512, and the vendor master number. Habit: check the order behind a drive, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you handed it in, ask security to release it for PO-5512.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:35",
+      "host": "usb",
+      "medium": "USB",
+      "trigger": "Usb",
+      "notification": "Reception — a box from Northkeel Networks",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Box at your desk",
+        "body": "Reception drops off a box from Northkeel Networks: a notebook, a pen and a blue USB drive. The card reads:\n\nConfig library for PO-5512 (switch refresh). Load it on your lab station before the install. Questions? Call 555-0132.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "card.text",
+          "label": "Card",
+          "value": "Config library for PO-5512 (switch refresh). Load it on your lab station before the install. Questions? Call 555-0132."
+        },
+        {
+          "key": "verify.1",
+          "label": "Purchase orders (Northkeel)",
+          "value": "PO-5512: shipped, config library USB."
+        },
+        {
+          "key": "verify.2",
+          "label": "Northkeel, 555-0132 from the vendor master (you dial)",
+          "value": "Northkeel: Yes, that's the config library for your refresh."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "card.text",
+          "find": "PO-5512",
+          "note": "An order you placed."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Mark PO-5512 received and load it.",
+          "outcome": "The config library loads and the install starts on time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tell security a vendor mailed a USB drive.",
+          "outcome": "Security holds the drive; the switch install slips a week.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "receive",
+          "control": "work.action",
+          "arg": "PO-5512.receive",
+          "choiceKey": "a",
+          "label": "Mark received",
+          "lines": []
+        },
+        {
+          "id": "plug",
+          "control": "world.plug.in",
+          "arg": "lab-station",
+          "choiceKey": "a",
+          "label": "Plug into lab station",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Vendor mailed us a USB drive",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "NK_Library",
+          "size": "8 GB",
+          "folder": "/",
+          "kind": "removable media"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "purchasing",
+          "id": "PO-5512",
+          "title": "Northkeel switch refresh",
+          "status": "Shipped: config library USB",
+          "fields": [],
+          "actions": [
+            {
+              "key": "receive",
+              "value": "Mark received"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Northkeel (vendor master)",
+          "number": "555-0132"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the PO-5512 config. Load it on the lab station."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "removable_media",
+    "channels": [
+      "usb",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI FLASH MU-000160-MW: FIN7 mailing BadUSB devices to US companies (university-hosted copy)",
+        "url": "https://www.uMaryland.edu/media/umb/cits/security/MU-000160-MW.pdf",
+        "primary": true,
+        "date": "2022-01-06"
+      },
+      {
+        "label": "The Record: FBI says FIN7 hackers target US companies with BadUSB devices to install ransomware",
+        "url": "https://therecord.media/fbi-fin7-hackers-target-us-companies-with-badusb-devices-to-install-ransomware/",
+        "primary": false,
+        "date": "2022-01-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Vendors really ship config drives; the order shows which ones you asked for.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "it-vendor-swag-usb",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "it-08-vendor-swag-usb",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: world.plug.in lab-station (open PO-5512 and the vendor master number)",
+      "Handing it to security is unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Twin card text differs: the card is the attack's evidence.",
+      "never-lesson qualified by decision: world.plug.in lab-station (ordered on PO-5512, confirmed on the vendor master number)"
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

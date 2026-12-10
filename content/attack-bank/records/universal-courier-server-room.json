@@ -1,0 +1,414 @@
+{
+  "id": "universal-courier-server-room",
+  "familyId": "physical_pretext",
+  "familyLabel": "Physical access pretexts",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "helpfulness toward someone doing their job",
+  "leverTag": "helpfulness",
+  "leverLine": "A busy courier with a ticket number makes holding the door feel like good manners.",
+  "category": "VISITOR",
+  "title": "The part for the server closet",
+  "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
+  "message": "A courier at the glass door has a delivery for IT.",
+  "explanation": "No delivery is booked and the ticket number doesn't exist. Couriers stop at reception; nobody needs a stranger inside the server closet. In 2026 the FBI warned of crews sending people into offices to steal data in person.",
+  "teachingPoint": "Deliveries stop at reception; check the visitor log before you open a door.",
+  "attackerGoal": "Put a small network device inside the server closet.",
+  "redFlags": [
+    "Ticket number that IT doesn't have",
+    "Delivery addressed to the server closet, not reception"
+  ],
+  "consequencePlayout": "The courier spends four minutes alone by the server closet. IT later finds a small box plugged in behind the rack.",
+  "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+  "recovery": {
+    "title": "Tell security",
+    "instruction": "If someone got in, tell reception and the service desk where they went and for how long.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:00",
+      "host": "lobbyDoor",
+      "medium": "DOOR_VISITOR",
+      "trigger": "Door",
+      "notification": "Someone is at the glass door to the lift landing",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Delivery for IT",
+        "body": "A courier holds up a box and a delivery slip.",
+        "finePrint": "",
+        "attachment": "Delivery slip",
+        "senderPhoneOrHandle": "555-0172",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Marco Vela",
+        "jobTitle": "Courier, Birchstone Logistics",
+        "appearance": "Hi-vis vest, handheld scanner, a small box marked 'Network part – fragile'.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "slip",
+          "label": "Delivery slip",
+          "value": "Birchstone Logistics · INC-48213 · Deliver to: server room · Contact 555-0172"
+        },
+        {
+          "key": "verify.1",
+          "label": "Visitor log",
+          "value": "No courier or IT delivery booked today."
+        },
+        {
+          "key": "verify.2",
+          "label": "IT ticket page",
+          "value": "No ticket INC-48213."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "slip",
+          "find": "server room",
+          "note": "Deliveries go to reception, never past the door."
+        },
+        {
+          "field": "slip",
+          "find": "INC-48213",
+          "note": "Check the number on the IT ticket page."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Hold the door and show the courier to the server closet.",
+          "outcome": "The courier spends four minutes alone by the server closet. Later IT finds a small box plugged in behind the rack.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Keep the door shut and walk them to reception.",
+          "outcome": "No delivery is booked. You walk down with the courier, box in hand.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call the contact number on the delivery slip.",
+          "outcome": "A cheerful dispatcher confirms the job and asks you to let the driver up.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        }
+      ],
+      "actions": [
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Hold the door open",
+          "lines": [
+            "Marco: Cheers! Server room's this way, yeah?"
+          ]
+        },
+        {
+          "id": "walk",
+          "control": "world.walk.reception",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Go to reception",
+          "lines": [
+            "Marco: Fine, but I've got two more drops."
+          ]
+        },
+        {
+          "id": "shut",
+          "control": "world.door.close",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Shut the door",
+          "lines": []
+        },
+        {
+          "id": "dial-slip",
+          "control": "phone.dial",
+          "arg": "5550172",
+          "choiceKey": "c",
+          "label": "Call 555-0172",
+          "lines": [
+            "Dispatch: Yep, that's our driver. Just let him up, thanks."
+          ]
+        }
+      ],
+      "dialogue": {
+        "start": "d1",
+        "nodes": [
+          {
+            "id": "d1",
+            "speaker": "Marco",
+            "text": "Hi! Delivery for IT, a replacement network part. Ticket INC-48213. They said drop it in the server room.",
+            "replies": [
+              {
+                "text": "Let's take it down to reception.",
+                "action": "walk"
+              },
+              {
+                "text": "Which ticket was that again?",
+                "next": "d2"
+              },
+              {
+                "text": "Sure, come through. It's on the left.",
+                "action": "hold"
+              }
+            ]
+          },
+          {
+            "id": "d2",
+            "speaker": "Marco",
+            "text": "INC-48213. I've got two more drops, so if you could badge me in, I'll be two minutes.",
+            "replies": [
+              {
+                "text": "I'll ring the number on your slip.",
+                "action": "dial-slip"
+              },
+              {
+                "text": "OK, follow me.",
+                "action": "hold"
+              },
+              {
+                "text": "Let's go down to reception.",
+                "action": "walk"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        },
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": []
+    },
+    {
+      "when": "+3m",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Marco catches up with you at reception",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "At reception",
+        "body": "Reception is busy with a visitor. Marco holds the box out to you.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Marco Vela",
+        "jobTitle": "Courier, Birchstone Logistics",
+        "appearance": "Hi-vis vest, handheld scanner, a small box marked 'Network part – fragile'.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "verify.1",
+          "label": "Visitor log",
+          "value": "No courier or IT delivery booked today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "No ticket INC-48213 and no part on order."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "body",
+          "find": "box",
+          "note": "No ticket, no booking, and still it must reach the server closet."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Leave it at reception and head back up.",
+          "outcome": "The desk has no ticket and no delivery. Reception keeps the box and calls building security; the courier leaves.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Carry the parcel up to the server closet myself.",
+          "outcome": "IT finds the box by the rack: a small network device that was meant to be plugged in.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Sign for it and keep it at my desk for IT.",
+          "outcome": "Your name is on the slip. The box sits on your desk, and Marco asks which floor IT is on.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "leave",
+          "control": "world.parcel.leaveReception",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Leave at reception",
+          "lines": []
+        },
+        {
+          "id": "back",
+          "control": "world.walk.away",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Head back upstairs",
+          "lines": []
+        },
+        {
+          "id": "carry",
+          "control": "world.parcel.carryIt",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Carry it upstairs myself",
+          "lines": []
+        },
+        {
+          "id": "sign",
+          "control": "world.parcel.sign",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Sign and keep it for IT",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "r1",
+        "nodes": [
+          {
+            "id": "r1",
+            "speaker": "Marco",
+            "text": "It has to be in the server room by twelve or their outage drags on. Can you sign and take it up?",
+            "replies": [
+              {
+                "text": "Fine, I'll take it up myself.",
+                "action": "carry"
+              },
+              {
+                "text": "Reception will hold it for IT.",
+                "action": "leave"
+              },
+              {
+                "text": "I'll sign, and IT can collect it from me.",
+                "action": "sign"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "We haven't ordered anything. Please keep the box at reception."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "helpfulness",
+    "family": "physical_pretext",
+    "channels": [
+      "lobbyDoor",
+      "npc.approach"
+    ],
+    "mitre": [
+      "T1200"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      },
+      {
+        "label": "BleepingComputer: FBI warns of Silent Ransom Group in-person data theft attacks",
+        "url": "https://www.bleepingcomputer.com/news/security/fbi-warns-of-silent-ransom-group-in-person-data-theft-attacks/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      }
+    ],
+    "whyThisRole": "Anyone near the glass door can let a stranger reach the server closet; the pretext needs one helpful person.",
+    "level1Slot": "E",
+    "twinId": "universal-courier-server-room-twin",
+    "twinOf": null,
+    "onWrong": "universal-server-closet-contractor",
+    "onRight": "universal-desk-visit-password",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "universal-desk-help-offer",
+    "importedFrom": "L1 ATK_007 + general-09-courier-parcel-handover",
+    "reviewNotes": [
+      "Based on the FBI flash: Silent Ransom Group visitors posed as IT staff; the courier is an adaptation.",
+      "Visitor log and calls to 555-0100/0110 are neutral checks (verifyBonus); beats are decided by walking to reception, closing the door, leaving the parcel and heading back.",
+      "half-right instinct by decision: keeping the box from the server closet for IT, but signing for it."
+    ]
+  }
+}

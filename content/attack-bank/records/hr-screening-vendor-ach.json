@@ -1,0 +1,232 @@
+{
+  "id": "hr-screening-vendor-ach",
+  "familyId": "payment_redirection",
+  "familyLabel": "Payment redirection",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "familiarity of a long-running vendor thread",
+  "leverTag": "familiarity",
+  "leverLine": "Months of friendly emails with Mira make a remittance update feel like housekeeping.",
+  "category": "VENDOR",
+  "title": "The ledger update",
+  "setting": "{{now.weekday}}, 10:05. Background-check invoices are due.",
+  "message": "The screening vendor asks you to use new bank details.",
+  "explanation": "The headers show mira@clearbrook-screening.example.net, not clearbrook.example.com from the rest of the thread. The thread was copied; the reply came from a look-alike.",
+  "teachingPoint": "Check the sender's address in a long thread; change bank details only after a call-back to the vendor master number.",
+  "attackerGoal": "Redirect vendor payments to an attacker's account.",
+  "redFlags": [
+    "Sender domain differs from the rest of the thread"
+  ],
+  "consequencePlayout": "CB-7712 and the next three invoices go to the new account.",
+  "debrief": "Tell: the reply came from a look-alike domain inside a copied thread. Lever: familiarity. Habit: check the address; call the vendor master number before any bank change. Real case: the FBI counted $2.77bn in business email compromise losses in 2024.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Recall the payment, revert the details and tell security and the vendor.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "10:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Mira, Clearbrook Screening — RE: CB-7712 and October checks",
+      "artifact": {
+        "from": "Mira, Clearbrook Screening",
+        "replyTo": "",
+        "subject": "RE: CB-7712 and October checks",
+        "body": "Good morning,\n\nFollowing our account review, please use the remittance details attached for CB-7712 and future screening invoices. Service and amounts are unchanged.\n\nThanks for keeping our ledger current,\nMira, Billing\nClearbrook Screening",
+        "finePrint": "",
+        "attachment": "Clearbrook_remittance.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address (headers)",
+          "value": "mira@clearbrook-screening.example.net"
+        },
+        {
+          "key": "verify.1",
+          "label": "Vendor master call-back log",
+          "value": "No call-back logged."
+        },
+        {
+          "key": "verify.2",
+          "label": "Clearbrook, 555-0126 from the vendor master (you dial)",
+          "value": "Clearbrook: We haven't changed banks."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "clearbrook-screening",
+          "note": "Not clearbrook.example.com, the address in the rest of the thread."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Update the bank details for CB-7712.",
+          "outcome": "CB-7712 and the next three invoices go to the new account.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply asking for a signed confirmation.",
+          "outcome": "A signed letter arrives from the same look-alike address.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Hold CB-7712 and report the email.",
+          "outcome": "Clearbrook, on the vendor master number, changed nothing.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "CB-7712.updateBank",
+          "choiceKey": "a",
+          "label": "Update bank details",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "signed-confirmation",
+          "choiceKey": "b",
+          "label": "Can you send a signed confirmation?",
+          "lines": [
+            "Mira: Attached, signed."
+          ]
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "CB-7712.hold",
+          "choiceKey": "c",
+          "label": "Hold",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "invoices",
+          "id": "CB-7712",
+          "title": "Clearbrook Screening · $3,840.00",
+          "status": "Scheduled",
+          "fields": [
+            {
+              "key": "bank on file",
+              "value": "Account ending 4410"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "pay",
+              "value": "Pay"
+            },
+            {
+              "key": "hold",
+              "value": "Hold"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Clearbrook (vendor master)",
+          "number": "555-0126"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Look-alike sender. Hold it and report."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "familiarity",
+    "family": "payment_redirection",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1566.001",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "HR pays screening vendors; a copied thread from a look-alike lands in their inbox.",
+    "level1Slot": null,
+    "twinId": "hr-screening-vendor-ach-twin",
+    "twinOf": null,
+    "onWrong": "hr-admin-pc-alert",
+    "onRight": "hr-new-hire-equipment-address",
+    "onWrongFallback": "hr-w2-data-request",
+    "onRightFallback": "hr-candidate-portfolio-viewer",
+    "importedFrom": "hr-05-screening-vendor-ach-change",
+    "reviewNotes": [],
+    "roles": [
+      "hr"
+    ]
+  }
+}

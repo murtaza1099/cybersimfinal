@@ -1,0 +1,407 @@
+{
+  "id": "universal-glass-door-tailgate",
+  "familyId": "physical_pretext",
+  "familyLabel": "Physical pretexting",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "social proof of the group ahead",
+  "leverTag": "social_proof",
+  "leverLine": "If the people in front let him follow, holding the door feels normal.",
+  "category": "DOOR",
+  "title": "The coffee run",
+  "setting": "{{now.weekday}}, 09:40. You're coming back from the lift.",
+  "message": "A man with a tray of coffees follows a group through the glass door.",
+  "explanation": "Turned to the light, his badge is a visitor badge that expired yesterday, and the reader blinks red when he taps. He's not in the directory, and the group ahead never knew him.",
+  "teachingPoint": "Everyone badges in, every time; send people without a working badge to reception.",
+  "attackerGoal": "Get onto the floor and into the server closet.",
+  "redFlags": [
+    "Badge turned backwards",
+    "The reader blinks red when he taps"
+  ],
+  "consequencePlayout": "He's in. Twenty minutes later he's at the server closet.",
+  "debrief": "Tell: a backwards badge that turns out to be an expired visitor badge. Lever: social proof. Habit: everyone badges in; send others to reception and tell security. Real case: the FBI warned in 2026 that a ransomware gang sent people into offices to plug in devices and steal data.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Tell security what he looked like and where he went.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "09:40",
+      "host": "lobbyDoor",
+      "medium": "DOOR_VISITOR",
+      "trigger": "Door",
+      "notification": "Three people badge through the glass door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Glass door, lift landing",
+        "body": "Three people badge through. A fourth, carrying a tray of coffees, is right behind them.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Ryan Doyle",
+        "jobTitle": "Says he's with the design review",
+        "appearance": "Tray of four coffees, lanyard with the badge turned backwards.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "person.badge",
+          "label": "His badge (turned to the light)",
+          "value": "Visitor badge, expired yesterday"
+        },
+        {
+          "key": "person.tap",
+          "label": "Reader when he taps",
+          "value": "Red light: badge not valid"
+        },
+        {
+          "key": "verify.1",
+          "label": "Staff directory",
+          "value": "No Ryan Doyle."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "Reception: He signed in yesterday as a visitor. That badge should have come back."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "person.badge",
+          "find": "expired",
+          "note": "A visitor badge from yesterday."
+        },
+        {
+          "field": "person.tap",
+          "find": "Red",
+          "note": "His badge doesn't open the door."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Let it shut and tell security.",
+          "outcome": "Security finds him on the landing with an expired visitor badge.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hold the door; he's with the group.",
+          "outcome": "He's in. Twenty minutes later he's at the server closet.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": "Legend, thanks."
+        },
+        {
+          "key": "c",
+          "text": "Let it shut and go to your desk.",
+          "outcome": "He waits a minute and follows the next person in.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hold the door for him",
+          "lines": [
+            "Ryan: Legend, thanks."
+          ]
+        },
+        {
+          "id": "away",
+          "control": "world.walk.away",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Back to your desk",
+          "lines": []
+        },
+        {
+          "id": "shut",
+          "control": "world.door.close",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Let the door shut",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "No badge, glass door",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "t1",
+        "nodes": [
+          {
+            "id": "t1",
+            "speaker": "Ryan",
+            "text": "Hold it? Hands full. I'm with that lot, design review.",
+            "replies": [
+              {
+                "text": "Sure, I've got the door.",
+                "action": "hold"
+              },
+              {
+                "text": "Pass me two, tap in.",
+                "next": "t4"
+              },
+              {
+                "text": "Everyone badges, sorry.",
+                "action": "shut"
+              }
+            ]
+          },
+          {
+            "id": "t4",
+            "speaker": "Ryan",
+            "text": "(taps; the reader blinks red) It does that. Just hold it?",
+            "replies": [
+              {
+                "text": "Sure, go on.",
+                "action": "hold"
+              },
+              {
+                "text": "Reception can fix it.",
+                "action": "away"
+              },
+              {
+                "text": "I'll let it shut.",
+                "action": "shut"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception (ground floor)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "Not staff. Keep the door shut; security's coming up."
+        }
+      ]
+    },
+    {
+      "when": "10:05",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Ryan Doyle — at the printer bay",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Printer bay",
+        "body": "The man from the glass door is by the server closet, looking at the badge reader.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Ryan Doyle",
+        "jobTitle": "Says IT sent him",
+        "appearance": "Same coffees, now on the printer.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "person.badge",
+          "label": "His badge",
+          "value": "Visitor badge, expired yesterday"
+        },
+        {
+          "key": "verify.1",
+          "label": "Staff directory",
+          "value": "No Ryan Doyle."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "He signed in yesterday. His badge should have come back."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "person.badge",
+          "find": "expired",
+          "note": "A visitor badge from yesterday."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Badge him into the closet.",
+          "outcome": "He's in for four minutes. Something new is plugged in behind the switch.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tell him the desk is on this floor and leave him to it.",
+          "outcome": "He waits for the next person with a badge.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Tell security and walk him down to reception.",
+          "outcome": "Security meets you at reception. Ryan isn't in the directory.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "open-closet",
+          "control": "world.door.hold",
+          "arg": "closet",
+          "choiceKey": "a",
+          "label": "Badge him in",
+          "lines": []
+        },
+        {
+          "id": "leave",
+          "control": "world.walk.away",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Point him to the desk",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "Man at the closet",
+          "lines": []
+        },
+        {
+          "id": "walk",
+          "control": "world.walk.reception",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Walk him to reception",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "c1",
+        "nodes": [
+          {
+            "id": "c1",
+            "speaker": "Ryan",
+            "text": "Hey, thanks for earlier. IT asked me to check the switch in here, but my badge is for the 2nd floor. Could you?",
+            "replies": [
+              {
+                "text": "Sure, here you go.",
+                "action": "open-closet"
+              },
+              {
+                "text": "The desk is just over there.",
+                "action": "leave"
+              },
+              {
+                "text": "Let's go down to reception.",
+                "action": "walk"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception (ground floor)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "Expired visitor badge. Bring him down; security's coming."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "social_proof",
+    "family": "physical_pretext",
+    "channels": [
+      "lobbyDoor",
+      "npc.approach"
+    ],
+    "mitre": [
+      "T1200"
+    ],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      }
+    ],
+    "whyThisRole": "Everyone uses the glass door; one held door undoes every badge reader.",
+    "level1Slot": null,
+    "twinId": "universal-glass-door-tailgate-twin",
+    "twinOf": null,
+    "onWrong": "universal-server-closet-contractor",
+    "onRight": "universal-courier-server-room",
+    "onWrongFallback": "universal-desk-visit-password",
+    "onRightFallback": "universal-mailbox-rule-after-takeover",
+    "importedFrom": "general-05-unknown-colleague-tailgating",
+    "reviewNotes": [
+      "Beat 2 plays only after beat 1's hold-the-door choice (endsChain false).",
+      "Taking the coffees so he can tap is not an action in the attack: the reply only leads to the red-light node."
+    ]
+  }
+}

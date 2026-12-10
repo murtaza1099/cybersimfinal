@@ -1,0 +1,259 @@
+{
+  "id": "hr-friday-deposit-change-twin",
+  "familyId": "payroll_diversion",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PAYROLL",
+  "title": "The colleague who switched banks",
+  "setting": "{{now.weekday}}, 09:20. Payroll changes close Thursday.",
+  "message": "A colleague asks you to change their direct deposit.",
+  "explanation": "The sender is marcus.lee@{{org.domain}}, the IT page shows his lockout ticket, and Marcus confirms in chat.",
+  "teachingPoint": "Confirm with the employee, then make the change with a second approver.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Marcus is paid into his new account on Friday.",
+  "debrief": "Real: the sender was {{org.domain}}, his lockout ticket existed and Marcus confirmed in chat. Habit: confirm, then change with a second approver, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell Marcus how to update through HR.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Marcus Lee — Direct deposit before Friday",
+      "artifact": {
+        "from": "Marcus Lee",
+        "replyTo": "",
+        "subject": "Direct deposit before Friday",
+        "body": "Hi {{player.first_name}},\n\nI'm locked out of the self-service portal on my new phone. Could you update my direct deposit to the account in the attached form before Friday's run? I've switched banks.\n\nThanks so much,\nMarcus\nSales · Mobile 555-0125",
+        "finePrint": "",
+        "attachment": "Direct_deposit_form.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "marcus.lee@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT ticket page",
+          "value": "INC-48319: Marcus Lee locked out of self-service (new phone). Open."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with Marcus",
+          "value": "Marcus: Yes, that was me. New bank, new phone, all at once!"
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "Marcus misses the cut-off and is paid into his closed account.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Update his bank details and send for approval.",
+          "outcome": "Marcus is paid into his new account on Friday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask Marcus to email the full account numbers again.",
+          "outcome": "His full bank details now sit in plain email.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "EMP-2214.updateBank",
+          "choiceKey": "b",
+          "label": "Update bank details",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "EMP-2214.requestApproval",
+          "choiceKey": "b",
+          "label": "Send for approval",
+          "lines": []
+        },
+        {
+          "id": "resend",
+          "control": "mail.reply.send",
+          "arg": "send-again",
+          "choiceKey": "c",
+          "label": "Can you email the numbers again?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "employees",
+          "id": "EMP-2214",
+          "title": "Marcus Lee",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "bank",
+              "value": "account ending 4471"
+            },
+            {
+              "key": "next payroll",
+              "value": "Friday"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "requestApproval",
+              "value": "Send for approval"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/tickets"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Marcus Lee (Sales)",
+          "number": "555-0124"
+        },
+        {
+          "name": "Marcus Lee (mobile)",
+          "number": "555-0125"
+        }
+      ],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Yes, Marcus confirmed. Make the change with a second approver."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "payroll_diversion",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-091818: Social engineering to obtain employee credentials for payroll diversion",
+        "url": "https://ic3.gov/PSA/2018/PSA180918",
+        "primary": true,
+        "date": "2018-09-18"
+      },
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      },
+      {
+        "label": "SecurityWeek: FBI warns of cyber thieves targeting payroll accounts",
+        "url": "https://www.securityweek.com/fbi-alerts-warns-cyber-thieves-targeting-payroll-accounts",
+        "primary": false,
+        "date": "2018-09"
+      }
+    ],
+    "whyThisRole": "HR gets real pay changes from locked-out staff; confirming must not block them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-friday-deposit-change",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-01-friday-deposit-change",
+    "reviewNotes": [
+      "Chatting Marcus and dialling his directory or listed mobile number are neutral here.",
+      "unsafe-in-attack by decision: work.action EMP-2214.updateBank (the twin's evidence makes the same act the right work)"
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "id": "universal-asset-audit-call",
+  "familyId": "recon_vishing",
+  "familyLabel": "Reconnaissance vishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "helpfulness toward a colleague with a list",
+  "leverTag": "helpfulness",
+  "leverLine": "Two minutes to help someone tick you off their list feels like nothing.",
+  "category": "PHONE CALL",
+  "title": "The yearly laptop audit",
+  "setting": "{{now.weekday}}, 11:30. You're at your desk.",
+  "message": "IT asset management calls and asks you to fill in an audit form.",
+  "explanation": "The caller ID is 555-0161, not the service desk's 555-0100, and the form is on assets.{{org.lookalike_domain}}. It collects your username, VPN version and sign-in method: exactly what's needed to call the desk next, as you.",
+  "teachingPoint": "Check where a call and a form really come from; give account details only through the service desk.",
+  "attackerGoal": "Collect the details needed to impersonate the player to the help desk.",
+  "redFlags": [
+    "Caller ID isn't the service desk",
+    "Form on a look-alike domain"
+  ],
+  "consequencePlayout": "Two days later 'you' call the desk from a new phone, with your username and VPN version, and get MFA reset.",
+  "debrief": "Tell: the caller ID isn't the desk and the form is on a look-alike domain. Lever: helpfulness. Habit: give account details only through the service desk. Real case: CISA (2025) and Google (2025) described callers gathering staff details before calling help desks.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Tell the service desk what you shared so they can flag your account.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:30",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: IT asset management",
+      "artifact": {
+        "from": "555-0161",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0161",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Sam",
+        "jobTitle": "IT asset management (as heard)",
+        "appearance": "Voice only. Friendly, unhurried.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "555-0161"
+        },
+        {
+          "key": "form.url",
+          "label": "Form link",
+          "value": "https://assets.{{org.lookalike_domain}}/audit"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "No asset audit scheduled."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Service desk: We don't run audits by phone. Don't fill anything in."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "caller",
+          "find": "0161",
+          "note": "Not the service desk."
+        },
+        {
+          "field": "form.url",
+          "find": "{{org.lookalike_domain}}",
+          "note": "A look-alike domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Fill in the form while he's on the line.",
+          "outcome": "Two days later 'you' call the desk and get MFA reset.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hang up; ask the service desk in chat.",
+          "outcome": "The desk runs no phone audits. They flag your account.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call him back on the number he gives.",
+          "outcome": "Sam answers on 555-0161 and walks you through the form.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "submit",
+          "control": "browser.submit",
+          "arg": "audit-form",
+          "choiceKey": "a",
+          "label": "Submit form",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "ask-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "b",
+          "label": "IT audit call?",
+          "lines": []
+        },
+        {
+          "id": "dial-sam",
+          "control": "phone.dial",
+          "arg": "5550161",
+          "choiceKey": "c",
+          "label": "Call back 555-0161",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "a1",
+        "nodes": [
+          {
+            "id": "a1",
+            "speaker": "Caller",
+            "text": "Hi, Sam from IT asset management. We're doing the yearly laptop audit. I've just emailed you a short form, could you fill it in while I'm on?",
+            "replies": [
+              {
+                "text": "Let me ask the desk.",
+                "action": "hangup"
+              },
+              {
+                "text": "Sure, opening it now.",
+                "action": "submit"
+              },
+              {
+                "text": "What's this form for?",
+                "next": "a2"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "speaker": "Caller",
+            "text": "Asset tag, username, VPN version and which sign-in method you use. Two minutes, then you're off my list.",
+            "replies": [
+              {
+                "text": "OK, filling it in.",
+                "action": "submit"
+              },
+              {
+                "text": "What's your number? I'll call back.",
+                "next": "a4"
+              },
+              {
+                "text": "Let me check with the desk.",
+                "action": "hangup"
+              }
+            ]
+          },
+          {
+            "id": "a4",
+            "speaker": "Caller",
+            "text": "Direct line's 555-0161.",
+            "replies": [
+              {
+                "text": "I'll call you on that.",
+                "action": "dial-sam"
+              },
+              {
+                "text": "I'll ring the desk.",
+                "action": "hangup"
+              },
+              {
+                "text": "Fine, filling it in.",
+                "action": "submit"
+              }
+            ]
+          }
+        ]
+      },
+      "page": {
+        "template": "portal",
+        "title": "Laptop audit",
+        "url": "https://assets.{{org.lookalike_domain}}/audit",
+        "siteName": "Asset audit",
+        "primaryButton": "Submit",
+        "fields": [
+          {
+            "label": "Asks for",
+            "value": "Asset tag · username · VPN version · sign-in method"
+          },
+          {
+            "key": "actionId",
+            "value": "submit"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "audits",
+          "id": "AUD-26",
+          "title": "Yearly laptop audit",
+          "status": "Not found",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm done"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not us. Hang up."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "helpfulness",
+    "family": "recon_vishing",
+    "channels": [
+      "deskPhone",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1598.004",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Google Threat Intelligence Group: The cost of a call, from voice phishing to data extortion (UNC6040, rogue connected app)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion",
+        "primary": true,
+        "date": "2025-06-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1598.004 Phishing for Information: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1598/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone has a laptop and a username; that's all a caller needs to impersonate them next.",
+    "level1Slot": null,
+    "twinId": "universal-asset-audit-call-twin",
+    "twinOf": null,
+    "onWrong": "universal-passkey-enrolment-vishing",
+    "onRight": "universal-server-closet-contractor",
+    "onWrongFallback": "universal-mailbox-rule-after-takeover",
+    "onRightFallback": "universal-desk-help-offer",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

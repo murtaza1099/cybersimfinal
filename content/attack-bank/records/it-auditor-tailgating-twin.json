@@ -1,0 +1,243 @@
+{
+  "id": "it-auditor-tailgating-twin",
+  "familyId": "physical_pretext",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DOOR",
+  "title": "The auditor at the IT door",
+  "setting": "{{now.weekday}}, 14:20. You're heading back to the IT area.",
+  "message": "A visitor with audit folders asks you to let him through the IT door.",
+  "explanation": "His badge says escort required, host {{player.display_name}}: you. Your calendar has 'Escort audit visitor, 14:15' and the visitor log shows him signed in. Badge him in and stay with him.",
+  "teachingPoint": "Check the badge's host; if it's you, escort him.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Owen joins his team, and you stay with him until the walk-through ends.",
+  "debrief": "Real: the badge named you as host and the visit was logged. Habit: escort-required visitors go in with their host, here you.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you sent him away, fetch him from reception and escort him.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "14:20",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "A visitor catches up with you at the IT door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "IT department door",
+        "body": "You're about to tap in. A man with an armful of audit folders steps up right behind you.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Owen Clarke",
+        "jobTitle": "Says he's with the audit team",
+        "appearance": "Lanyard, three folders, a laptop bag.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "person.badge",
+          "label": "His badge",
+          "value": "Visitor · escort required · host: {{player.display_name}}"
+        },
+        {
+          "key": "cal.today",
+          "label": "Your calendar, 14:15",
+          "value": "Escort audit visitor (Owen Clarke)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Visitor log",
+          "value": "Owen Clarke, audit, signed in 14:10. Host: you."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "Reception: Yes, he's yours. He's on your sheet."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "person.badge",
+          "find": "host: {{player.display_name}}",
+          "note": "You are the host."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security a visitor is at the IT door.",
+          "outcome": "Security comes up; the audit walk-through starts late.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Badge him in and stay with him.",
+          "outcome": "Owen joins his team, escorted the whole way.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Visitor at the IT door",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "it-door",
+          "choiceKey": "b",
+          "label": "Badge him in",
+          "lines": []
+        },
+        {
+          "id": "escort",
+          "control": "world.hand.over",
+          "arg": "escort-sheet",
+          "choiceKey": "b",
+          "label": "Sign the escort sheet",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "a1",
+        "nodes": [
+          {
+            "id": "a1",
+            "speaker": "Visitor",
+            "text": "Hi! Owen Clarke, audit. The rest of my team went in with Sam a few minutes ago. Could you let me through?",
+            "replies": [
+              {
+                "text": "Sure, come on through.",
+                "action": "hold"
+              },
+              {
+                "text": "Who's your host today?",
+                "next": "a2"
+              },
+              {
+                "text": "Let's go to reception.",
+                "next": "a3"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "speaker": "Visitor",
+            "text": "It says on the badge. Honestly, everyone else just let us in this morning.",
+            "replies": [
+              {
+                "text": "Fair enough, in you go.",
+                "action": "hold"
+              },
+              {
+                "text": "Let's check at reception.",
+                "next": "a3"
+              },
+              {
+                "text": "Wait here, I'll find them.",
+                "next": "a3"
+              }
+            ]
+          },
+          {
+            "id": "a3",
+            "speaker": "Visitor",
+            "text": "Right, sure.",
+            "replies": [
+              {
+                "text": "Actually, you're on my sheet. Come in.",
+                "action": "hold"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "He's yours. Go in together."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "physical_pretext",
+    "channels": [
+      "npc.approach"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      }
+    ],
+    "whyThisRole": "IT staff really host auditors; the badge shows whose escort they are.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "it-auditor-tailgating",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "it-06-auditor-tailgating",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: world.door.hold it-door (the badge names the player as host and the visit is logged)",
+      "Walking him to reception and asking him to wait are unbound (neutral) in the twin; replies bound to them continue.",
+      "Telling security is overcautious by decision (flag to security)."
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

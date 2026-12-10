@@ -1,0 +1,219 @@
+{
+  "id": "software-engineer-take-home-repo-twin",
+  "familyId": "fake_recruiter",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "RECRUITER",
+  "title": "The take-home that runs itself",
+  "setting": "{{now.weekday}}, 09:55. Your morning standup just ended.",
+  "message": "A recruiter sends a take-home coding task as a zip.",
+  "explanation": "Priya is {{org.name}}'s internal talent partner and you spoke yesterday about an internal move. package.json has no install scripts, only test and start. Check the scripts, then do the task.",
+  "teachingPoint": "Check what a project runs on install, then do the task.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You finish the task and book the final round for Thursday.",
+  "debrief": "Real: Priya was on your calendar yesterday and package.json ran nothing on install. Habit: check the install scripts, then do the task, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell security it was the internal talent team.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Priya Nair — Take-home for the Staff Platform Engineer role",
+      "artifact": {
+        "from": "Priya Nair",
+        "replyTo": "",
+        "subject": "Take-home for the Staff Platform Engineer role",
+        "body": "Hi {{player.first_name}},\n\nGreat speaking yesterday. Attached is the take-home for the Staff Platform Engineer role. Unzip it, run npm install and npm start, then fix the failing test. Most people finish in about 90 minutes. Reply when you're done and we'll book the final round.\n\nBest,\nPriya Nair\nTalent Partner",
+        "finePrint": "",
+        "attachment": "take-home.zip",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "priya.nair@{{org.domain}}"
+        },
+        {
+          "key": "pkg.scripts",
+          "label": "package.json, scripts (open in viewer)",
+          "value": "\"scripts\": { \"start\": \"node src/server.js\", \"test\": \"jest\" }  ·  no install scripts"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar, yesterday",
+          "value": "Yesterday 16:00: internal mobility chat with Priya Nair."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with security",
+          "value": "Security: Priya's on the talent team. Go ahead."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "pkg.scripts",
+          "find": "no install scripts",
+          "note": "Nothing runs on install."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the zip and the email to security.",
+          "outcome": "Security confirms it's internal. Priya waits a day for your reply.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Check scripts, then run npm install.",
+          "outcome": "The tests run; you fix the failing one and book the final round.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "take-home.zip",
+          "choiceKey": "a",
+          "label": "Report zip to IT",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "run",
+          "control": "run.execute",
+          "arg": "npm install",
+          "choiceKey": "b",
+          "label": "Run npm install",
+          "lines": []
+        },
+        {
+          "id": "start",
+          "control": "mail.reply.send",
+          "arg": "starting",
+          "choiceKey": "b",
+          "label": "Starting today.",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "package.json",
+          "size": "1 KB",
+          "folder": "take-home.zip/",
+          "kind": "JSON"
+        },
+        {
+          "name": "src/server.js",
+          "size": "6 KB",
+          "folder": "take-home.zip/",
+          "kind": "JavaScript"
+        },
+        {
+          "name": "test/server.test.js",
+          "size": "3 KB",
+          "folder": "take-home.zip/",
+          "kind": "JavaScript"
+        },
+        {
+          "name": "README.md",
+          "size": "2 KB",
+          "folder": "take-home.zip/",
+          "kind": "Markdown"
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Internal talent team. It's fine."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "fake_recruiter",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Unit 42: Two campaigns by North Korea bad actors target job hunters (Contagious Interview)",
+        "url": "https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/",
+        "primary": true,
+        "date": "2023-11"
+      },
+      {
+        "label": "Socket: North Korea's Contagious Interview campaign, 338 malicious npm packages",
+        "url": "https://socket.dev/blog/north-korea-contagious-interview-campaign-338-malicious-npm-packages",
+        "primary": true,
+        "date": "2025-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers take real coding tests; they need to check them, not refuse them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-take-home-repo",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-03-recruitment-repository",
+    "reviewNotes": [
+      "Running it in a container is unbound (neutral) in the twin.",
+      "Reporting the zip is graded overcautious in the twin as a report act (report and block are exempt).",
+      "unsafe-in-attack by decision: run.execute npm install (the twin's evidence makes the same act the right work)",
+      "never-lesson qualified by decision: run.execute npm install (internal talent partner, no install scripts)"
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

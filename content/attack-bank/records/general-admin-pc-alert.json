@@ -1,0 +1,349 @@
+{
+  "id": "general-admin-pc-alert",
+  "familyId": "credential_reuse",
+  "familyLabel": "Credential reuse and follow-up",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "habit of approving prompts and opening files",
+  "leverTag": "habit",
+  "leverLine": "After a long morning, tapping Approve or opening a file is muscle memory.",
+  "category": "FOLLOW-UP",
+  "title": "The morning catches up",
+  "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
+  "message": "A notice arrives just before lunch.",
+  "explanation": "Earlier slips gave the attacker your password or a foothold. A second prompt right after your own, or a 'safe copy' on a drive, is the next step. Only the service desk can see the sign-in or the infection behind it.",
+  "teachingPoint": "Deny what you didn't start, leave the drive alone and call the service desk.",
+  "attackerGoal": "Reuse a stolen password with an approved MFA prompt, or run a second-stage file.",
+  "redFlags": [
+    "A second sign-in prompt after you were already in",
+    "A shortcut file posing as a PDF"
+  ],
+  "consequencePlayout": "The prompt clears. A minute later your payroll bank details change from a device you've never used.",
+  "debrief": "Tell: a second sign-in prompt or a new file you didn't start, after an earlier slip. Lever: habit. Habit: deny prompts you didn't start, leave unknown drives alone and call the service desk. Real case: Uber's 2022 breach began with repeated MFA prompts and a message posing as IT.",
+  "recovery": {
+    "title": "Deny and call",
+    "instruction": "Deny the prompt or unplug the drive, then call the service desk to reset your password and check the PC.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Sign-in request — {{org.name}}",
+      "artifact": {
+        "from": "Sign-in app",
+        "replyTo": "",
+        "subject": "",
+        "body": "Sign-in request\n{{org.name}}\nLocation: {{org.office_city}}\nTime: 11:40\n\n[Approve]   [Deny]",
+        "finePrint": "At 11:39 the timesheet app asked you to sign in again. You approved that prompt and you're in.",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "prompt",
+          "label": "Sign-in request",
+          "value": "{{org.name}} · {{org.office_city}} · 11:40"
+        },
+        {
+          "key": "verify.1",
+          "label": "Timesheet app",
+          "value": "Signed in at 11:39."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We see a sign-in with your password from a home internet line at 11:40. That's not you."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "prompt",
+          "find": "11:40",
+          "note": "A second prompt, a minute after the one you approved."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve this one too; it's the timesheet again.",
+          "outcome": "The prompt clears. A minute later your payroll bank details change from a device you've never used.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask the team chat if anyone else got a second prompt.",
+          "outcome": "Two people say 'probably a glitch'. The prompt times out, and another arrives at 11:43.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Deny it and tell the service desk in chat.",
+          "outcome": "The desk sees a sign-in with your password from a home line and resets it with you.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "mfa.approve",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "team",
+          "control": "chat.reply.send",
+          "arg": "thread:team",
+          "choiceKey": "b",
+          "label": "Anyone else getting double prompts?",
+          "lines": []
+        },
+        {
+          "id": "deny",
+          "control": "mfa.deny",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Deny",
+          "lines": []
+        },
+        {
+          "id": "chat-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "c",
+          "label": "I got a prompt I didn't start",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    },
+    {
+      "when": "11:40",
+      "host": "pc.files",
+      "medium": "PC_FILES",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Drive E: (Salary review)",
+        "body": "The drive you plugged in earlier is still connected. A new file has appeared next to the salary sheet.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.type",
+          "label": "Type",
+          "value": "Shortcut (.lnk), 2 KB"
+        },
+        {
+          "key": "file.target",
+          "label": "Target",
+          "value": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden …"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{org.name}} protection history",
+          "value": "Quarantined: update.vbs from E:, 10:31. One process still active."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "We see your PC calling out since 10:31. Leave it on; we're isolating it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Shortcut",
+          "note": "Not a PDF: a shortcut that runs a program."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Eject the drive and report the file.",
+          "outcome": "The desk isolates your PC and finds the script from the morning still running.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the 'safe copy' to see the salary file.",
+          "outcome": "Nothing seems to open. The script now runs every time you sign in.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the new file and carry on.",
+          "outcome": "The file is gone, along with the clue IT needed. The script keeps running.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "eject",
+          "control": "files.eject",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Eject drive",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "a",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "b",
+          "label": "Open safe copy",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "files.delete",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "c",
+          "label": "Delete file",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Salary review.xlsx",
+          "size": "18 KB",
+          "folder": "E:/",
+          "kind": "file"
+        },
+        {
+          "name": "Salary review (safe copy).pdf.lnk",
+          "size": "2 KB",
+          "folder": "E:/",
+          "kind": "shortcut"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "habit",
+    "family": "credential_reuse",
+    "channels": [
+      "mobile.sms",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1621",
+      "T1078",
+      "T1091",
+      "T1204.002"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation",
+        "url": "https://attack.mitre.org/techniques/T1621/",
+        "primary": true
+      },
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      },
+      {
+        "label": "Dark Reading: Uber breach began with MFA bombing of a contractor",
+        "url": "https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack",
+        "primary": false,
+        "date": "2022-09"
+      }
+    ],
+    "whyThisRole": "General staff use one password for payroll and benefits, so one stolen login is reused everywhere.",
+    "level1Slot": "F",
+    "twinId": "general-admin-pc-alert-twin",
+    "twinOf": null,
+    "onWrong": "general-payroll-portal-aitm",
+    "onRight": "general-inbox-flood-it-call",
+    "onWrongFallback": "universal-reply-chain-hijack",
+    "onRightFallback": "universal-deepfake-meeting-audio-fix",
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Beat 1 plays only if A4 was b (signed in through the QR page); beat 2 only if D was a (plugged into your own PC); if both, beat 1 only; otherwise the twin plays.",
+      "Each beat stands alone; both use 11:40.",
+      "Difficulty high kept by adil's decision (9 Dec 2026): beat 1's only in-band clue is a second prompt a minute after the player's own; only the desk log confirms it. If a reviewer rates it medium, note it here rather than re-tier.",
+      "P5-2 reviewer rates beat 1 medium: finePrint names the first approval."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "id": "software-engineer-build-error-clickfix-twin",
+  "familyId": "clickfix",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "WEB PAGE",
+  "title": "Twenty minutes to release",
+  "setting": "{{now.weekday}}, 14:40. Release 4.12 just failed to build.",
+  "message": "A search result offers a one-line fix for your build error.",
+  "explanation": "The page is the team's runbook on docs.{{org.domain}}, and the command only cleans the npm cache and reinstalls from the lockfile. Run it and retry the build.",
+  "teachingPoint": "Check where a command comes from and what it does, then run the runbook's fix.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The build goes green and 4.12 ships at 15:00.",
+  "debrief": "Real: the team's own runbook and a command that downloads nothing new. Habit: run fixes from the runbook, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you asked security, tell them it was the runbook.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:40",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Search — npm ERR! code EINTEGRITY fix",
+      "artifact": {
+        "from": "Build recovery guide",
+        "replyTo": "",
+        "subject": "Fix: npm ERR! code EINTEGRITY",
+        "body": "Corrupted module cache? Run the command below in your terminal, then rebuild.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "page.url",
+          "label": "Address bar",
+          "value": "https://docs.{{org.domain}}/runbooks/npm-eintegrity"
+        },
+        {
+          "key": "page.cmd",
+          "label": "The command",
+          "value": "npm cache clean --force && npm ci"
+        },
+        {
+          "key": "verify.1",
+          "label": "Build channel pinned runbook",
+          "value": "Pinned runbook: EINTEGRITY → npm cache clean --force, then npm ci."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the build team",
+          "value": "Build team: Yes, that's the runbook fix."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.cmd",
+          "find": "npm ci",
+          "note": "Cleans the cache and reinstalls from the lockfile; nothing downloaded from a stranger."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Run it and retry the build.",
+          "outcome": "The build goes green and 4.12 ships at 15:00.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask security to check the command first.",
+          "outcome": "Security answers at 15:30; the release slips a day.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "run",
+          "control": "run.execute",
+          "arg": "npm-cache-clean",
+          "choiceKey": "a",
+          "label": "Run in terminal",
+          "lines": []
+        },
+        {
+          "id": "retry",
+          "control": "work.action",
+          "arg": "REL-412.retry",
+          "choiceKey": "a",
+          "label": "Retry build",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Is this build command safe?",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "Fix: npm ERR! code EINTEGRITY",
+        "url": "https://docs.{{org.domain}}/runbooks/npm-eintegrity",
+        "siteName": "Build recovery guide",
+        "fields": [
+          {
+            "label": "Run this in your terminal",
+            "value": "npm cache clean --force && npm ci"
+          },
+          {
+            "key": "actionId",
+            "value": "copy"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "releases",
+          "id": "REL-412",
+          "title": "Release 4.12",
+          "status": "Build failed",
+          "fields": [],
+          "actions": [
+            {
+              "key": "retry",
+              "value": "Retry build"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the runbook. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "clickfix",
+    "channels": [
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Think before you ClickFix",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique",
+        "primary": true,
+        "date": "2025-08-21"
+      },
+      {
+        "label": "CIS: ClickFix, an adaptive social engineering technique",
+        "url": "https://www.cisecurity.org/insights/blog/clickfix-an-adaptive-social-engineering-technique",
+        "primary": false,
+        "date": "2025-10"
+      },
+      {
+        "label": "BleepingComputer: North Korean hackers adopt ClickFix attacks to target crypto firms (fake interviews)",
+        "url": "https://bleepingcomputer.com/news/security/north-korean-hackers-adopt-clickfix-attacks-to-target-crypto-firms",
+        "primary": false,
+        "date": "2025-03-31"
+      }
+    ],
+    "whyThisRole": "Search results really do lead to the team's runbook; the address and the command show which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-build-error-clickfix",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-05-build-error-clickfix",
+    "reviewNotes": [
+      "never-lesson qualified by decision: run.execute (the lesson is no commands from unknown sites; the runbook is the team's own)",
+      "Closing the tab and posting in the build channel are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security)."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

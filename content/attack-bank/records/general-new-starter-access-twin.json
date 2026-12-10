@@ -1,0 +1,217 @@
+{
+  "id": "general-new-starter-access-twin",
+  "familyId": "internal_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The new starter",
+  "setting": "{{now.weekday}}, 10:30. Mid-morning, the team is busy.",
+  "message": "A new starter messages you asking to be added to the team folder.",
+  "explanation": "Jordan's profile is an internal account, the address is jordan.blake@{{org.domain}}, and HR onboarding shows Jordan starting in your team today. Share the folder with that address.",
+  "teachingPoint": "Check the profile and onboarding, then help.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Jordan has the team folder by 11.",
+  "debrief": "Real: an internal account and Jordan in HR onboarding. Habit: check onboarding, then help, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell security HR confirmed Jordan.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:30",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Jordan Blake: hi, new starter here",
+      "artifact": {
+        "from": "Jordan Blake",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi! I'm Jordan, I've just started in {{player.department}} today 🙂 My manager's out until tomorrow and IT haven't added me to the team folder yet. Could you share it with me? jordan.blake@{{org.domain}}",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "jordan.blake@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "share.addr",
+          "label": "Address to share with",
+          "value": "jordan.blake@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "HR onboarding",
+          "value": "Jordan Blake: starts today in {{player.department}}."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.manager.full_name}} on internal chat",
+          "value": "Manager: Yes, Jordan starts today. Thanks for helping."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "An internal account."
+        },
+        {
+          "field": "share.addr",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the chat to security as odd.",
+          "outcome": "Jordan waits a day; their first task slips.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Share the folder and welcome them.",
+          "outcome": "Jordan has the team folder by 11.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report this account",
+          "lines": []
+        },
+        {
+          "id": "share",
+          "control": "work.action",
+          "arg": "DRV-TEAM.share",
+          "choiceKey": "b",
+          "label": "Share with address",
+          "lines": []
+        },
+        {
+          "id": "welcome",
+          "control": "chat.reply.send",
+          "arg": "jordan:welcome",
+          "choiceKey": "b",
+          "label": "Done, welcome!",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "hr",
+          "id": "ONB-JB",
+          "title": "New starter: Jordan Blake",
+          "status": "Starts today",
+          "fields": [],
+          "actions": [
+            {
+              "key": "view",
+              "value": "View onboarding"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "drive",
+          "id": "DRV-TEAM",
+          "title": "{{player.department}} team folder",
+          "status": "Members: 18",
+          "fields": [],
+          "actions": [
+            {
+              "key": "share",
+              "value": "Share with address"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Jordan's in onboarding. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "internal_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Google Threat Intelligence Group: The cost of a call, from voice phishing to data extortion (UNC6040, rogue connected app)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion",
+        "primary": true,
+        "date": "2025-06-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "New starters really ask for folders; the profile and onboarding show which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-new-starter-access",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action DRV-TEAM.share (internal account, company address, Jordan in HR onboarding)",
+      "Blocking is unbound (neutral) in the twin. Reporting is overcautious by decision (report)."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

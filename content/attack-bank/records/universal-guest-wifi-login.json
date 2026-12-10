@@ -1,0 +1,226 @@
+{
+  "id": "universal-guest-wifi-login",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "habit of clicking through Wi-Fi sign-in pages",
+  "leverTag": "habit",
+  "leverLine": "You've clicked 'Connect' on a hundred hotel pages; this one looks the same.",
+  "category": "BROWSER",
+  "title": "The hotel Wi-Fi",
+  "setting": "{{now.weekday}}, 09:05. The regional offsite starts at 09:30.",
+  "message": "The hotel Wi-Fi asks you to sign in before you can get online.",
+  "explanation": "The page asks for your work email and work password. Hotel Wi-Fi never needs your work password; the joining note says to use your room number and surname. This network copies the hotel's name.",
+  "teachingPoint": "Never type your work password into a Wi-Fi page; use the details in the joining note.",
+  "attackerGoal": "Collect work passwords through a copycat Wi-Fi network.",
+  "redFlags": [
+    "A Wi-Fi page that wants your work password"
+  ],
+  "consequencePlayout": "You connect. By the afternoon session someone has signed in to your mailbox from the car park.",
+  "debrief": "Tell: a Wi-Fi page asking for your work password. Lever: habit. Habit: Wi-Fi never needs your work password; use the joining note. Real case: in 2024 Australian police charged a man over copycat Wi-Fi at airports that collected sign-ins.",
+  "recovery": {
+    "title": "Reset and report",
+    "instruction": "Change your password from a trusted connection and tell the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:05",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Wi-Fi — sign in to Harbour Hotel Guest",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Wi-Fi sign-in",
+        "body": "You're at the Harbour Hotel for the regional offsite. Your laptop joins 'Harbour Hotel Guest' and a sign-in page opens.\n\nAsks for: work email and work password",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "page.asks",
+          "label": "What the page asks for",
+          "value": "work email and work password"
+        },
+        {
+          "key": "verify.1",
+          "label": "Offsite joining note",
+          "value": "Wi-Fi: Harbour Hotel Guest. Sign in with room number and surname."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk on internal chat",
+          "value": "Service desk: Never put your password into Wi-Fi. Use your hotspot."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.asks",
+          "find": "work password",
+          "note": "Wi-Fi never needs your work password."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Sign in with your work email to connect.",
+          "outcome": "Someone signs in to your mailbox from the car park.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask the page's support chat if it's the hotel's.",
+          "outcome": "'Yes, official hotel Wi-Fi! Please sign in.'",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Close it and report the page.",
+          "outcome": "You use your phone's hotspot. The hotel finds a second 'Guest' network.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "close",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Close page",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report page",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "browser.page.action",
+          "arg": "support-chat",
+          "choiceKey": "b",
+          "label": "Is this the hotel's Wi-Fi?",
+          "lines": [
+            "Support: Yes, official hotel Wi-Fi! Please sign in."
+          ]
+        },
+        {
+          "id": "connect",
+          "control": "browser.submit",
+          "arg": "wifi-login",
+          "choiceKey": "a",
+          "label": "Connect",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Sign in to Harbour Hotel Guest",
+        "url": "http://wifi.harbour-hotel.example.com/login",
+        "siteName": "Harbour Hotel Guest",
+        "primaryButton": "Connect",
+        "fields": [
+          {
+            "label": "Asks for",
+            "value": "work email and work password"
+          },
+          {
+            "key": "actionId",
+            "value": "support-chat"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "it",
+          "id": "VPN",
+          "title": "VPN",
+          "status": "Ready",
+          "fields": [],
+          "actions": [
+            {
+              "key": "connect",
+              "value": "Connect VPN"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Don't sign in. Use your hotspot."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "habit",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1557.004"
+    ],
+    "references": [
+      {
+        "label": "Security Affairs: Australian man charged for Evil Twin Wi-Fi attacks on domestic flights (AFP case)",
+        "url": "https://securityaffairs.com/165108/cyber-crime/evil-twin-wifi-attack-plane.html",
+        "primary": false,
+        "date": "2024-07"
+      },
+      {
+        "label": "iTnews: WA man faces charges for alleged evil twin attack",
+        "url": "https://www.itnews.com.au/news/wa-man-faces-charges-for-alleged-evil-twin-attack-609253",
+        "primary": false,
+        "date": "2024-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1557.004 Adversary-in-the-Middle: Evil Twin",
+        "url": "https://attack.mitre.org/techniques/T1557/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone joins hotel and event Wi-Fi; a familiar sign-in page gets your password on autopilot.",
+    "level1Slot": null,
+    "twinId": "universal-guest-wifi-login-twin",
+    "twinOf": null,
+    "onWrong": "universal-sim-port-alert",
+    "onRight": "universal-scheduling-app-consent",
+    "onWrongFallback": "universal-verification-code-request",
+    "onRightFallback": "universal-device-code-compliance",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

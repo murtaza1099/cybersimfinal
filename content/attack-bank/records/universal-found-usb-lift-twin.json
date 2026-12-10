@@ -1,0 +1,186 @@
+{
+  "id": "universal-found-usb-lift-twin",
+  "familyId": "removable_media",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOUND DEVICE",
+  "title": "{{people.manager.first_name}}'s slides, found by the lift",
+  "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
+  "message": "A USB drive lies on the floor by the washrooms.",
+  "explanation": "The label names your manager, and they had already reported it lost in chat and at reception. Hand it back unplugged.",
+  "teachingPoint": "Return a named, reported drive to its owner without plugging it in.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your manager has the slides in time for the offsite.",
+  "debrief": "Real: the drive had your manager's name, and they'd reported it lost in chat and at reception. Habit: return it unplugged, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you plugged it in, tell the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:30",
+      "host": "usb",
+      "medium": "USB",
+      "trigger": "Usb",
+      "notification": "You find a USB drive by the lift washrooms",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "USB drive",
+        "body": "A black USB drive lies on the floor by the washrooms near the lift. A label reads: {{people.manager.full_name}} – {{now.fiscal_quarter}} offsite slides.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "label.text",
+          "label": "Label",
+          "value": "{{people.manager.full_name}} – {{now.fiscal_quarter}} offsite slides"
+        },
+        {
+          "key": "verify.1",
+          "label": "Chat with {{people.manager.first_name}}",
+          "value": "{{people.manager.first_name}} (10:12): Has anyone seen a black USB drive? My offsite slides."
+        },
+        {
+          "key": "verify.2",
+          "label": "Lost property log (reception)",
+          "value": "10:14 {{people.manager.full_name}}: black USB drive, lost near the lift."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "label.text",
+          "find": "{{people.manager.full_name}}",
+          "note": "A named owner who reported it lost."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Give it back to my manager.",
+          "outcome": "{{people.manager.first_name}} has the slides in time for the offsite.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Plug it into my PC to check it's theirs.",
+          "outcome": "It is their slides, and now a personal drive has been in your PC.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "hand",
+          "control": "world.hand.over",
+          "arg": "manager",
+          "choiceKey": "a",
+          "label": "Hand it over",
+          "lines": []
+        },
+        {
+          "id": "chat",
+          "control": "chat.reply.send",
+          "arg": "thread:manager",
+          "choiceKey": "a",
+          "label": "Found it!",
+          "lines": []
+        },
+        {
+          "id": "plug",
+          "control": "world.plug.in",
+          "arg": "my-pc",
+          "choiceKey": "c",
+          "label": "Plug into my PC",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "{{now.fiscal_quarter}} offsite",
+          "size": "64 GB",
+          "folder": "/",
+          "kind": "removable media"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "{{people.manager.first_name}} reported that one lost. Hand it back unplugged."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "removable_media",
+    "channels": [
+      "usb",
+      "pc.chat"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Tischer et al., Users really do plug in USB drives they find (IEEE S&P 2016)",
+        "url": "https://research.google/pubs/users-really-do-plug-in-usb-drives-they-find/",
+        "primary": true,
+        "date": "2016-05"
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      },
+      {
+        "label": "Elie Bursztein: 48 percent of people do plug in USB drives found in parking lots",
+        "url": "https://elie.net/blog/security/concerns-about-usb-security-are-real-48-percent-of-people-do-plug-in-usb-drives-found-in-parking-lots",
+        "primary": false
+      }
+    ],
+    "whyThisRole": "Everyone finds lost items; staff need to tell a reported, named drive from bait.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-found-usb-lift",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_006 + general-02-found-usb-layoff-list",
+    "reviewNotes": [
+      "Taking it to IT is neutral here (unbound): the attack's lesson is never overcautious in its twin (re-check 4, 10 Dec)."
+    ]
+  }
+}

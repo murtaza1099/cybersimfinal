@@ -1,0 +1,217 @@
+{
+  "id": "universal-search-ad-download-twin",
+  "familyId": "malvertising",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "BROWSER",
+  "title": "The PDF editor",
+  "setting": "{{now.weekday}}, 13:30. A client's form won't open, and the team uses PaperLeaf.",
+  "message": "You search for a PDF editor your team uses and click the top result to download it.",
+  "explanation": "You're on paperleaf.example.com, the address on the approved software list, and the installer is signed. Still, install it from the approved list's link, not the ad, and tell the team.",
+  "teachingPoint": "Install from the approved list, not from a search result.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "PaperLeaf opens the client's form and you send it back by 3.",
+  "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell the desk it was the real site.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:30",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Browser — PaperLeaf PDF: free download",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Search results",
+        "body": "Search: paperleaf pdf\n\nSponsored · PaperLeaf PDF: free download for Windows\nPaperLeaf, the PDF editor your team uses. Fast, free, safe.\n\npaperleaf.example.com · PaperLeaf: PDF editor\nDownload PaperLeaf for Windows and Mac.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "page.url",
+          "label": "Page you're on",
+          "value": "https://paperleaf.example.com/download"
+        },
+        {
+          "key": "dl.file",
+          "label": "Download",
+          "value": "PaperLeaf_Setup.exe · 90 MB · signed: PaperLeaf Ltd"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved software list",
+          "value": "PaperLeaf: approved, install from paperleaf.example.com."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk on internal chat",
+          "value": "Service desk: Yes, that's the vendor's site."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.url",
+          "find": "paperleaf.example.com",
+          "note": "The address on the approved list."
+        },
+        {
+          "field": "dl.file",
+          "find": "signed",
+          "note": "Signed by the vendor."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the page to the desk as an unsafe download.",
+          "outcome": "The desk checks; the client's form waits a day.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Install it from the approved list; tell the team.",
+          "outcome": "PaperLeaf opens the form and you send it back by 3.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report this download page",
+          "lines": []
+        },
+        {
+          "id": "install",
+          "control": "work.action",
+          "arg": "APP-PAPERLEAF.install",
+          "choiceKey": "b",
+          "label": "Install from the list",
+          "lines": []
+        },
+        {
+          "id": "tell",
+          "control": "chat.reply.send",
+          "arg": "thread:team-paperleaf",
+          "choiceKey": "b",
+          "label": "PaperLeaf's installed",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "PaperLeaf PDF: free download",
+        "url": "https://paperleaf.example.com/download",
+        "siteName": "PaperLeaf",
+        "primaryButton": "Download for Windows",
+        "fields": [
+          {
+            "key": "actionId",
+            "value": "download"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "apps",
+          "id": "APP-PAPERLEAF",
+          "title": "PaperLeaf PDF editor",
+          "status": "Approved: install from paperleaf.example.com",
+          "fields": [],
+          "actions": [
+            {
+              "key": "install",
+              "value": "Install from approved link"
+            },
+            {
+              "key": "log",
+              "value": "Log install"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the real site. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "malvertising",
+    "channels": [
+      "pc.browser",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Malvertising campaign leads to info stealers hosted on GitHub",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/03/06/malvertising-campaign-leads-to-info-stealers-hosted-on-github/",
+        "primary": true,
+        "date": "2025-03-06"
+      },
+      {
+        "label": "FBI PSA I-122122: Cyber criminals impersonating brands using search engine advertisement services to defraud users",
+        "url": "https://www.ic3.gov/PSA/2022/PSA221221",
+        "primary": true,
+        "date": "2022-12-21"
+      },
+      {
+        "label": "MITRE ATT&CK T1583.008 Acquire Infrastructure: Malvertising",
+        "url": "https://attack.mitre.org/techniques/T1583/008/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "People really download approved tools; the address shows which page is the vendor's.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-search-ad-download",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "browser.download.run is unbound (neutral) in the twin: the never-lesson holds.",
+      "Closing is unbound (neutral) in the twin. Reporting the page is overcautious by decision (report)."
+    ]
+  }
+}

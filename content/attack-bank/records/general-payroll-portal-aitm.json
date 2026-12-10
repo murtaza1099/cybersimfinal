@@ -1,0 +1,226 @@
+{
+  "id": "general-payroll-portal-aitm",
+  "familyId": "session_theft",
+  "familyLabel": "Session theft",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "fear of your pay being held",
+  "leverTag": "fear",
+  "leverLine": "Nobody wants to explain a missed rent payment because of a form.",
+  "category": "EMAIL",
+  "title": "Re-verify before Friday",
+  "setting": "{{now.weekday}}, 08:50. You're starting the week.",
+  "message": "HR asks you to re-verify your payroll profile or your pay will be held.",
+  "explanation": "The email comes from HR's real mailbox, which was taken over overnight. Mail protection rewrites the link, so hovering shows nothing useful. The sign-in window even shows payroll.{{org.domain}} in its address bar, but that bar is drawn inside the page. Your payroll portal, opened from your bookmark, shows nothing to verify.",
+  "teachingPoint": "Open payroll from your own bookmark; never sign in from an emailed link, however real it looks.",
+  "attackerGoal": "Steal a signed-in payroll session and change the bank account.",
+  "redFlags": [
+    "A sign-in reached from an email link"
+  ],
+  "consequencePlayout": "You sign in and approve the MFA prompt. On Friday your pay goes to someone else's account.",
+  "debrief": "Tell: none in the email; your bookmarked portal shows nothing to verify. Lever: fear. Habit: open payroll from your own bookmark, never from a link. Real case: in 2025 the FBI warned of fake employee portals used to steal pay.",
+  "recovery": {
+    "title": "Reset and report",
+    "instruction": "Change your password from your bookmark, revoke sessions and check your bank details.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "08:50",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "HR Payroll — Re-verify before Friday's run",
+      "artifact": {
+        "from": "HR Payroll",
+        "replyTo": "",
+        "subject": "Re-verify before Friday's run",
+        "body": "Hi {{player.first_name}},\n\nYour payroll profile needs re-verification before Friday's run, or your pay will be held. It takes a minute:\n\n[Verify payroll profile]\n\nPayroll team, HR",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "payroll@{{org.domain}}"
+        },
+        {
+          "key": "link.verify",
+          "label": "Link target",
+          "value": "https://links.{{org.domain}}/r/9c1f (rewritten by mail protection)"
+        },
+        {
+          "key": "popup.url",
+          "label": "Address in the sign-in window",
+          "value": "https://payroll.{{org.domain}}/login"
+        },
+        {
+          "key": "verify.1",
+          "label": "Payroll portal (your bookmark)",
+          "value": "Profile verified. Nothing to do."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR on internal chat",
+          "value": "HR: We didn't send that. Our mailbox is being looked at."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Sign in from the link to re-verify.",
+          "outcome": "On Friday your pay goes to someone else's account.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply to HR asking if it's real.",
+          "outcome": "'Yes, everyone needs to do it today.' From HR's mailbox.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Close it and report the email.",
+          "outcome": "Your portal shows nothing to verify. Security finds HR's mailbox taken over.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "signin",
+          "control": "browser.submit",
+          "arg": "payroll-login",
+          "choiceKey": "a",
+          "label": "Sign in",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "is-this-real",
+          "choiceKey": "b",
+          "label": "Is this real?",
+          "lines": [
+            "HR Payroll: Yes, everyone needs to do it today."
+          ]
+        },
+        {
+          "id": "close",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Close tab",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "{{org.name}} sign-in",
+        "url": "https://payroll.{{org.domain}}/login",
+        "siteName": "{{org.name}} Payroll",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "payroll",
+          "id": "PROF-me",
+          "title": "Your payroll profile",
+          "status": "Verified",
+          "fields": [],
+          "actions": [
+            {
+              "key": "verify",
+              "value": "Re-verify profile"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "HR's mailbox is compromised. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "fear",
+    "family": "session_theft",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1557",
+      "T1539"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "Kaspersky: Browser-in-the-browser attacks, from theory to reality",
+        "url": "https://www.kaspersky.com/blog/browser-in-the-browser-phishing-facebook/55374/",
+        "primary": false
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      }
+    ],
+    "whyThisRole": "Everyone gets paid; a payroll sign-in from a real HR mailbox is the most trusted link there is.",
+    "level1Slot": null,
+    "twinId": "general-payroll-portal-aitm-twin",
+    "twinOf": null,
+    "onWrong": "general-inbox-flood-it-call",
+    "onRight": "universal-reply-chain-hijack",
+    "onWrongFallback": "general-admin-pc-alert",
+    "onRightFallback": "universal-ai-voice-manager-call",
+    "importedFrom": "new",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

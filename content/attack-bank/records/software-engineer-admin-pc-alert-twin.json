@@ -1,0 +1,226 @@
+{
+  "id": "software-engineer-admin-pc-alert-twin",
+  "familyId": "token_theft",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOLLOW-UP",
+  "title": "The token you didn't make",
+  "setting": "{{now.weekday}}, 11:40. You're back from the release call.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The token was created by platform automation under CHG-1215, which moves CI caching to per-engineer tokens. The change calendar lists it. Keep it and link the change.",
+  "teachingPoint": "Check where a token came from, then keep the real one.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "CI caching works on your next push.",
+  "debrief": "Real: platform automation created it under CHG-1215. Habit: check where it came from, then keep it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you revoked it, ask the platform team to re-issue it under CHG-1215.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "CodeHost — A new personal access token was added",
+      "artifact": {
+        "from": "CodeHost",
+        "replyTo": "",
+        "subject": "A new personal access token was added",
+        "body": "A new personal access token was added to your account.\n\nTokens with workflow scope can push to protected branches. Unreviewed tokens stay active.\n\n[Review token]   [Keep]   [Revoke]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "token.created",
+          "label": "Token details: created from",
+          "value": "Platform automation (CHG-1215), 08:30"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "CHG-1215: CI cache tokens for engineers, {{now.weekday}} 08:30."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's CHG-1215. Keep it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "token.created",
+          "find": "CHG-1215",
+          "note": "Created under a change you can look up."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Revoke every token on my account to be safe.",
+          "outcome": "CI breaks on your next three pushes until platform re-issues them.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Keep it and link CHG-1215 on the token.",
+          "outcome": "CI caching works on your next push.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "revoke-all",
+          "control": "work.action",
+          "arg": "token-ci-cache.revokeAll",
+          "choiceKey": "a",
+          "label": "Revoke all my tokens",
+          "lines": []
+        },
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "token-ci-cache.keep",
+          "choiceKey": "b",
+          "label": "Keep token",
+          "lines": []
+        },
+        {
+          "id": "link",
+          "control": "work.action",
+          "arg": "CHG-1215.linkToken",
+          "choiceKey": "b",
+          "label": "Link to CHG-1215",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "codehost",
+          "id": "token-ci-cache",
+          "title": "Token 'ci-cache' (repo, workflow)",
+          "status": "Active",
+          "fields": [],
+          "actions": [
+            {
+              "key": "keep",
+              "value": "Keep token"
+            },
+            {
+              "key": "revoke",
+              "value": "Revoke token"
+            },
+            {
+              "key": "revokeAll",
+              "value": "Revoke all my tokens"
+            },
+            {
+              "key": "changePassword",
+              "value": "Change password"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "changes",
+          "id": "CHG-1215",
+          "title": "CI cache tokens for engineers",
+          "status": "In progress",
+          "fields": [],
+          "actions": [
+            {
+              "key": "linkToken",
+              "value": "Link to CHG-1215"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's CHG-1215. Keep it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "token_theft",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers get real tokens from platform changes; revoking them all breaks CI.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-admin-pc-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Plays in slot F when neither A4 = a nor D = a.",
+      "Revoking this token and telling security are unbound (neutral) in the twin; revoking every token is overcautious.",
+      "Keep + link decide (one control, two args, accepted pattern).",
+      "unsafe-in-attack by decision: work.action token-ci-cache.keep (the twin's evidence makes the same act the right work)",
+      "link evidence not needed by decision: beat0 (alert buttons, not links)"
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

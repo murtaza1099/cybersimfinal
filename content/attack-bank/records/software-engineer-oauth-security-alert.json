@@ -1,0 +1,243 @@
+{
+  "id": "software-engineer-oauth-security-alert",
+  "familyId": "oauth_consent",
+  "familyLabel": "OAuth consent phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "fear of an account takeover",
+  "leverTag": "fear",
+  "leverLine": "A sign-in from Iceland makes you want to lock things down right now.",
+  "category": "SECURITY ALERT",
+  "title": "Somebody in Reykjavik",
+  "setting": "{{now.weekday}}, 09:05. You're starting the day.",
+  "message": "An alert about an unusual sign-in asks you to review your account.",
+  "explanation": "The 'review' link opens a consent page for an app by an unknown publisher that wants to read and delete every repository and edit workflows. A real security check never needs that.",
+  "teachingPoint": "Don't authorise apps from alerts; check your security log from your bookmark.",
+  "attackerGoal": "Get a token with full repository and workflow access.",
+  "redFlags": [
+    "An app asking to delete repositories and edit workflows"
+  ],
+  "consequencePlayout": "The app gets your token. By lunch, a workflow in payments-api is sending secrets out.",
+  "debrief": "Tell: an app asking to delete repositories and edit workflows. Lever: fear. Habit: check alerts from your own bookmark; never authorise apps from them. Real case: in March 2025 fake security alerts on about 12,000 repositories pushed a malicious OAuth app.",
+  "recovery": {
+    "title": "Revoke and rotate",
+    "instruction": "Revoke the app, rotate tokens and check workflows for changes.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "CodeHost — [payments-api] Security Alert: Unusual Access Attempt",
+      "artifact": {
+        "from": "CodeHost",
+        "replyTo": "",
+        "subject": "[payments-api] Security Alert: Unusual Access Attempt",
+        "body": "Security Alert: Unusual Access Attempt\n\nWe detected a sign-in to your account from Reykjavik, Iceland (IP 198.51.100.23). If this wasn't you, review your account activity now to secure it:\n\n[Review activity]\n\nopened by account-security-alerts (not CodeHost staff)",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "issue.author",
+          "label": "Opened by",
+          "value": "account-security-alerts (not CodeHost staff)"
+        },
+        {
+          "key": "consent.perms",
+          "label": "App permissions (after the link)",
+          "value": "Read and write all repositories · Delete repositories · Edit workflows · Read org membership"
+        },
+        {
+          "key": "verify.1",
+          "label": "CodeHost security log (your bookmark)",
+          "value": "No sign-in from Iceland. Last sign-in: your laptop, today 08:52."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the security team",
+          "value": "Security: CodeHost doesn't open issues to alert you. Report it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "consent.perms",
+          "find": "Delete repositories",
+          "note": "A security check never needs that."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Authorize the app to review your sessions.",
+          "outcome": "By lunch, a workflow in payments-api is sending secrets out.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Comment on the alert to ask if it's real.",
+          "outcome": "'Yes, please review now.' Same account answers.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Commented."
+        },
+        {
+          "key": "c",
+          "text": "Cancel, then report the alert.",
+          "outcome": "Your log shows no Reykjavik sign-in. Security removes the issue.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "auth",
+          "control": "browser.consent.accept",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Authorize",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "is-this-real",
+          "choiceKey": "b",
+          "label": "Is this alert real?",
+          "lines": [
+            "account-security-alerts: Yes, please review now."
+          ]
+        },
+        {
+          "id": "cancel",
+          "control": "browser.consent.cancel",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Cancel",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "oauth-consent",
+        "title": "Security Review wants to access your account",
+        "url": "https://codehost.example.com/login/oauth/authorize",
+        "siteName": "CodeHost",
+        "primaryButton": "Authorize",
+        "secondaryButton": "Cancel",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "account-security-alerts (unverified)"
+          },
+          {
+            "label": "This app will be able to",
+            "value": "Read and write all repositories · Delete repositories · Edit workflows · Read org membership"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "security",
+          "id": "REV-0326",
+          "title": "CodeHost access review",
+          "status": "Not scheduled",
+          "fields": [],
+          "actions": [
+            {
+              "key": "start",
+              "value": "Start review"
+            },
+            {
+              "key": "complete",
+              "value": "Mark complete"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "It's a lure. Cancel and report."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "fear",
+    "family": "oauth_consent",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1528",
+      "T1566.002"
+    ],
+    "references": [
+      {
+        "label": "Help Net Security: GitHub project maintainers targeted with fake security alert (malicious OAuth app)",
+        "url": "https://www.helpnetsecurity.com/2025/03/17/github-project-maintainers-targeted-with-fake-security-alert/",
+        "primary": false,
+        "date": "2025-03-17"
+      },
+      {
+        "label": "CSO Online: Attackers attempted hijacking 12,000 GitHub accounts with fake security alerts",
+        "url": "https://www.csoonline.com/article/3846732/attackers-attempted-hijacking-12000-github-accounts-with-click-fix-alerts.html",
+        "primary": false,
+        "date": "2025-03"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers hold repository and workflow access; one authorised app reaches every secret in CI.",
+    "level1Slot": null,
+    "twinId": "software-engineer-oauth-security-alert-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-contributor-dependency",
+    "onRight": "software-engineer-registry-maintainer-2fa",
+    "onWrongFallback": "software-engineer-devops-key-call",
+    "onRightFallback": "software-engineer-take-home-repo",
+    "importedFrom": "software-engineer-02-github-oauth-review",
+    "reviewNotes": [
+      "link evidence not needed by decision: beat0 (link opens the real CodeHost consent page; page.url carries it)"
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "id": "general-sso-reenrolment-text",
+  "familyId": "smishing",
+  "familyLabel": "Text message phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "familiarity of routine IT chores",
+  "leverTag": "familiarity",
+  "leverLine": "It reads like the dozen IT reminders you already ignore or click.",
+  "category": "TEXT MESSAGE",
+  "title": "Re-enrol your sign-in app",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
+  "message": "A text about your sign-in app.",
+  "explanation": "The link's domain is one character off {{org.domain}}. IT changes to sign-in apps are announced on the IT page, and the service desk never sends a sign-in link by text.",
+  "teachingPoint": "Re-enrol only through the service desk or the company portal.",
+  "attackerGoal": "Capture the player's password and MFA code on a copied sign-in page.",
+  "redFlags": [
+    "Link domain one character off {{org.domain}}",
+    "Sign-in change by text with a deadline"
+  ],
+  "consequencePlayout": "Ten minutes after you sign in, a new phone is added to your account.",
+  "debrief": "Tell: the link's domain is one letter off {{org.domain}}. Lever: familiarity; it looks like routine IT. Habit: re-enrol only through the service desk or company portal; never sign in from a texted link. Real case: Scattered Spider texted staff look-alike sign-in links to steal logins (CISA, 2025).",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the text. If you signed in, call the service desk to reset your password and MFA.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "{{org.name}} IT — Text about your sign-in app",
+      "artifact": {
+        "from": "555-0158",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} IT: Your sign-in app must be re-enrolled today to keep email on this phone. Re-enrol: https://{{org.lookalike_domain}}/enrol",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0158",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link.enrol",
+          "label": "Link",
+          "value": "https://{{org.lookalike_domain}}/enrol"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT announcements (bookmark)",
+          "value": "CHG-1180: new sign-in app tomorrow. Nothing to do by text."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "No re-enrolment today. We never send sign-in links by text."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "link.enrol",
+          "find": "{{org.lookalike_domain}}",
+          "note": "One character off {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tap the link and re-enrol.",
+          "outcome": "A page like the company sign-in asks for your password and code. Ten minutes later a new phone is added to your account.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the text and block the number.",
+          "outcome": "IT blocks the domain for everyone. The IT page shows no re-enrolment today.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to ask whether it's really the IT desk.",
+          "outcome": "555-0158 answers: yes, this is the service desk, please use the link today.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "tap",
+          "control": "sms.link.tap",
+          "arg": "enrol",
+          "choiceKey": "a",
+          "label": "Open link",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block number",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "sms.reply.send",
+          "arg": "is-this-it",
+          "choiceKey": "c",
+          "label": "Is this the IT desk?",
+          "lines": [
+            "555-0158: Yes, this is the service desk. Please use the link today."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-announcements",
+          "title": "IT announcements",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/news"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not us. We're blocking that domain now."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "familiarity",
+    "family": "smishing",
+    "channels": [
+      "mobile.sms"
+    ],
+    "mitre": [
+      "T1660",
+      "T1566.002"
+    ],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "ASD/ACSC: Joint advisory released on recent activity of Scattered Spider threat actors",
+        "url": "https://www.cyber.gov.au/about-us/view-all-content/news/joint-advisory-released-recent-activity-scattered-spider-threat-actors",
+        "primary": true,
+        "date": "2025-07-30"
+      }
+    ],
+    "whyThisRole": "General staff get many routine IT reminders, so one more re-enrolment text blends in.",
+    "level1Slot": "B",
+    "twinId": "general-sso-reenrolment-text-twin",
+    "twinOf": null,
+    "onWrong": "general-admin-pc-alert",
+    "onRight": "universal-device-code-compliance",
+    "onWrongFallback": "general-payroll-portal-aitm",
+    "onRightFallback": "general-benefits-pdf-qr",
+    "importedFrom": "general-03-sso-reenrolment-sms",
+    "reviewNotes": [
+      "Batch 5 carry-over: notification mirrored; the sender number is in the message details.",
+      "attacker number shared by decision: 555-0158"
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

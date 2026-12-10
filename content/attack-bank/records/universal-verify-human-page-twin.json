@@ -1,0 +1,214 @@
+{
+  "id": "universal-verify-human-page-twin",
+  "familyId": "clickfix",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "WEB PAGE",
+  "title": "The hotel that's held for 15 minutes",
+  "setting": "{{now.weekday}}, 10:30. You're booking a hotel for a client visit.",
+  "message": "A booking page asks you to verify you're human.",
+  "explanation": "The address bar is travel.{{org.domain}}, the company's travel site, and after Verify it only shows a tick box. Nothing asks for Run or paste. Verify and confirm TRV-3120.",
+  "teachingPoint": "A real check is a tick box on the real site; then do the booking.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The hotel is confirmed and the itinerary lands in your mail.",
+  "debrief": "Real: travel.{{org.domain}} and a plain tick box, no Run or paste. Habit: check the address and the step, then finish the booking, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell IT it was the company travel site.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:30",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Fernway Travel — Confirm your hotel booking",
+      "artifact": {
+        "from": "Fernway Travel",
+        "replyTo": "",
+        "subject": "Confirm your hotel booking",
+        "body": "Your hotel for {{now.weekday}}'s client visit is held for 15 minutes. Verify you're human to confirm it.\n\n[Verify]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "page.url",
+          "label": "Address bar",
+          "value": "https://travel.{{org.domain}}/confirm"
+        },
+        {
+          "key": "clipboard",
+          "label": "Clipboard (paste into Notepad to see)",
+          "value": "(empty)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Travel booking request TRV-3120",
+          "value": "TRV-3120: hotel held on travel.{{org.domain}}, confirm by 10:45."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the travel desk",
+          "value": "Travel desk: Yes, that's ours. Confirm it before the hold lapses."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.url",
+          "find": "{{org.domain}}",
+          "note": "The company travel site."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the page and close the tab.",
+          "outcome": "The hold lapses; the hotel is full by the time IT replies.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Verify and confirm the booking.",
+          "outcome": "The hotel is confirmed and the itinerary lands in your mail.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report page",
+          "lines": []
+        },
+        {
+          "id": "verify",
+          "control": "browser.page.action",
+          "arg": "verify",
+          "choiceKey": "b",
+          "label": "Verify",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "TRV-3120.confirm",
+          "choiceKey": "b",
+          "label": "Confirm",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "verify-human",
+        "title": "Your booking",
+        "url": "https://travel.{{org.domain}}/confirm",
+        "siteName": "Fernway Travel",
+        "body": "Verify you're human to confirm your booking.",
+        "primaryButton": "Verify",
+        "fields": [
+          {
+            "label": "After you verify",
+            "value": "Tick the box"
+          },
+          {
+            "key": "actionId",
+            "value": "verify"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "travel",
+          "id": "TRV-3120",
+          "title": "Hotel, client visit",
+          "status": "Held",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's our travel site. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "clickfix",
+    "channels": [
+      "pc.browser",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Think before you ClickFix",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique",
+        "primary": true,
+        "date": "2025-08-21"
+      },
+      {
+        "label": "CIS: ClickFix, an adaptive social engineering technique",
+        "url": "https://www.cisecurity.org/insights/blog/clickfix-an-adaptive-social-engineering-technique",
+        "primary": false,
+        "date": "2025-10"
+      },
+      {
+        "label": "Hospitality Net: Phishing campaign impersonates a booking site, delivers credential-stealing malware (Microsoft, Storm-1865 ClickFix)",
+        "url": "https://www.hospitalitynet.org/external/4126363.html",
+        "primary": false,
+        "date": "2025-03"
+      }
+    ],
+    "whyThisRole": "Real booking sites do show human checks; the step and the address tell them apart.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-verify-human-page",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-07-booking-page-verification",
+    "reviewNotes": [
+      "Closing the tab is unbound (neutral) in the twin. Reporting the page is overcautious by decision (report).",
+      "Verify is unbound in the attack: it only shows the next step (page field 'After you verify')."
+    ]
+  }
+}

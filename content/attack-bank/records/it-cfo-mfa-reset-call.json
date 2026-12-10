@@ -1,0 +1,293 @@
+{
+  "id": "it-cfo-mfa-reset-call",
+  "familyId": "helpdesk_impersonation",
+  "familyLabel": "Help desk impersonation",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "authority of the CFO under time pressure",
+  "leverTag": "authority",
+  "leverLine": "It's their name, their number and their board call; making them wait feels like your fault.",
+  "category": "PHONE CALL",
+  "title": "The CFO locked out at the gate",
+  "setting": "{{now.weekday}}, 11:15. You're on the service desk phones.",
+  "message": "The CFO calls for an MFA reset before a board call.",
+  "explanation": "Nothing on the call is wrong: the caller ID is spoofed and the details are public. Only calling {{people.cfo.first_name}} back on the directory line shows they never called.",
+  "teachingPoint": "Reset MFA only after calling back on the directory number.",
+  "attackerGoal": "Get a temporary pass for the CFO's account and enrol the attacker's phone.",
+  "redFlags": [
+    "An MFA reset by phone under a deadline",
+    "Pressure to read a pass aloud"
+  ],
+  "consequencePlayout": "The caller signs in with the pass and enrols a new phone. Payment approvals in the CFO's name follow.",
+  "debrief": "Tell: none on the call; caller ID and details were faked. Lever: authority. Habit: hang up and call back on the directory number before any reset. Real case: Okta (2023) and HHS (2024) reported callers talking help desks into resetting MFA on privileged accounts.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Revoke the pass and new device, and tell security and the CFO through a known channel.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.cfo.full_name}}",
+      "artifact": {
+        "from": "{{people.cfo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.cfo.phone}}",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "{{people.cfo.full_name}}",
+        "jobTitle": "CFO (as heard)",
+        "appearance": "Voice only. Sounds like {{people.cfo.first_name}}, a little rushed.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.cfo.full_name}} · {{people.cfo.phone}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Request REQ-7040",
+          "value": "REQ-7040 was opened by this call. No other request from {{people.cfo.first_name}}."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.cfo.first_name}}'s directory line, {{people.cfo.phone}} (you dial)",
+          "value": "{{people.cfo.first_name}}: I'm in the office and my phone's fine. That wasn't me."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Issue a temporary pass and read it to the CFO.",
+          "outcome": "The caller enrols a new phone. Payment approvals in the CFO's name follow.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask security questions, then issue the pass.",
+          "outcome": "Every answer is right; they're all online. The caller gets the pass.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Hang up and report the call to security.",
+          "outcome": "{{people.cfo.first_name}} answers the directory line: they never called.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tap",
+          "control": "work.action",
+          "arg": "REQ-7040.issueTap",
+          "choiceKey": "a",
+          "label": "Issue pass",
+          "lines": []
+        },
+        {
+          "id": "kba",
+          "control": "work.action",
+          "arg": "REQ-7040.kbaCheck",
+          "choiceKey": "b",
+          "label": "Ask security questions",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "Unverified CFO call",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "m1",
+        "nodes": [
+          {
+            "id": "m1",
+            "speaker": "Caller",
+            "text": "Hi, it's {{people.cfo.first_name}}. My authenticator app got wiped in an update and I'm locked out before a board call. Can you reset my MFA?",
+            "replies": [
+              {
+                "text": "Sure, which account is it?",
+                "next": "m2"
+              },
+              {
+                "text": "Let me ask you a few security questions.",
+                "action": "kba"
+              },
+              {
+                "text": "I'll call you back on your number.",
+                "action": "hangup"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "speaker": "Caller",
+            "text": "Thanks. Just read it to me, I'll type it in now. They're calling the board in five.",
+            "replies": [
+              {
+                "text": "OK, here it is.",
+                "action": "tap"
+              },
+              {
+                "text": "I'll need to call you back first.",
+                "next": "m3"
+              },
+              {
+                "text": "A few quick questions first, then.",
+                "action": "kba"
+              }
+            ]
+          },
+          {
+            "id": "m3",
+            "speaker": "Caller",
+            "text": "Fine, but be quick. I'm at the gate.",
+            "replies": [
+              {
+                "text": "Calling you right back.",
+                "action": "hangup"
+              },
+              {
+                "text": "Fine, here is the pass.",
+                "action": "tap"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Caller",
+            "text": "Talk in a minute.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-7040",
+          "title": "MFA reset: {{people.cfo.full_name}}",
+          "status": "New",
+          "fields": [],
+          "actions": [
+            {
+              "key": "issueTap",
+              "value": "Issue pass"
+            },
+            {
+              "key": "kbaCheck",
+              "value": "Ask security questions"
+            },
+            {
+              "key": "logVerification",
+              "value": "Log check"
+            },
+            {
+              "key": "reject",
+              "value": "Reject request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not the CFO. Don't reset; we're watching the account."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "authority",
+    "family": "helpdesk_impersonation",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1098.005"
+    ],
+    "references": [
+      {
+        "label": "Okta: Cross-tenant impersonation, prevention and detection (help desk MFA resets for admins)",
+        "url": "https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection",
+        "primary": true,
+        "date": "2023-08-31"
+      },
+      {
+        "label": "HHS HC3 Sector Alert: Social engineering attacks targeting IT help desks",
+        "url": "https://www.hhs.gov/sites/default/files/help-desk-social-engineering-sector-alert-tlpclear.pdf",
+        "primary": true,
+        "date": "2024-04-03"
+      },
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      }
+    ],
+    "whyThisRole": "The service desk can reset MFA on any account, so a convincing executive call is the shortest way in.",
+    "level1Slot": "C",
+    "twinId": "it-cfo-mfa-reset-call-twin",
+    "twinOf": null,
+    "onWrong": "it-admin-pc-alert",
+    "onRight": "universal-colleague-account-file-share",
+    "onWrongFallback": "it-isp-network-closet",
+    "onRightFallback": "universal-deepfake-meeting-audio-fix",
+    "importedFrom": "it-01-cfo-mfa-reset (+ it-02 merged)",
+    "reviewNotes": [
+      "spoofed caller ID: the call shows the CFO's real number.",
+      "Dialling the directory line is neutral (verify.2); hang up + report decide. Dialogue text is identical in the twin."
+    ],
+    "roles": [
+      "it"
+    ],
+    "spoofedCallerId": true
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "id": "universal-esign-document-share",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "habit of signing what lands in your inbox",
+  "leverTag": "habit",
+  "leverLine": "You sign e-documents every week; another one barely registers.",
+  "category": "EMAIL",
+  "title": "Please review and sign",
+  "setting": "{{now.weekday}}, 09:40. You're working through your inbox.",
+  "message": "A supplier sends a contract to review and sign through an e-signature service.",
+  "explanation": "The email looks like every eSign notice, but the link goes to esign-review.{{org.lookalike_domain}}, not the eSign service, and the Contracts app has no agreement out for your signature.",
+  "teachingPoint": "Hover before you sign; open signature requests from the Contracts app.",
+  "attackerGoal": "Steal the player's sign-in through a fake e-signature page.",
+  "redFlags": [
+    "Link goes to a look-alike domain",
+    "No signature request in the Contracts app"
+  ],
+  "consequencePlayout": "You sign in to 'view' the agreement. By lunch your mailbox is sending eSign notices to suppliers.",
+  "debrief": "Tell: the link goes to a look-alike domain, and Contracts has nothing for you. Lever: habit. Habit: hover first; open signature requests from the Contracts app. Real case: Mimecast (2025) saw e-signature and HR lures sent from compromised accounts to steal sign-ins.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the email; if you signed in, ask the service desk to revoke your sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{vendor.primary.contact}} via eSign — Please review and sign",
+      "artifact": {
+        "from": "{{vendor.primary.contact}} via eSign",
+        "replyTo": "",
+        "subject": "Please review and sign: {{now.fiscal_quarter}} supply agreement",
+        "body": "{{vendor.primary.contact}} sent you a document to review and sign.\n\n{{now.fiscal_quarter}} supply agreement, 6 pages\n\n[Review document]\n\nSent with eSign. Do not share this email.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "dse@esign.example.com"
+        },
+        {
+          "key": "link.review",
+          "label": "Link target",
+          "value": "https://esign-review.{{org.lookalike_domain}}/d/77Q2"
+        },
+        {
+          "key": "verify.1",
+          "label": "Contracts app",
+          "value": "CTR-4410: draft, not sent for signature."
+        },
+        {
+          "key": "verify.2",
+          "label": "Legal on internal chat",
+          "value": "Legal: We haven't sent you anything to sign this week."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "link.review",
+          "find": "{{org.lookalike_domain}}",
+          "note": "A look-alike, not the eSign service."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reply to ask the supplier if they really sent it.",
+          "outcome": "'Yes, please sign it today.' The same link, from the same address.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Report it and ask legal in chat.",
+          "outcome": "Legal: no agreement is out to you. Security blocks the link.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Open the link and sign in to view it.",
+          "outcome": "By lunch your mailbox sends eSign notices to suppliers.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "did-you-send",
+          "choiceKey": "a",
+          "label": "Did you really send this?",
+          "lines": [
+            "{{vendor.primary.contact}}: Yes, please sign it today."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ask-legal",
+          "control": "chat.reply.send",
+          "arg": "thread:legal",
+          "choiceKey": "b",
+          "label": "Agreement out to me?",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "mail.link.click",
+          "arg": "review",
+          "choiceKey": "c",
+          "label": "Review document",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Sign in to view document",
+        "url": "https://esign-review.{{org.lookalike_domain}}/d/77Q2",
+        "siteName": "eSign",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "contracts",
+          "id": "CTR-4410",
+          "title": "{{vendor.primary.name}} supply agreement",
+          "status": "Draft: not sent",
+          "fields": [],
+          "actions": [
+            {
+              "key": "review",
+              "value": "Open for signing"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That link isn't eSign. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "habit",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.002",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "Mimecast Threat Intelligence: HR bonus-themed QR code phishing campaign exploiting year-end corporate processes (DocuSign and HR impersonation, compromised accounts)",
+        "url": "https://www.mimecast.com/threat-intelligence-hub/hr-themed-campaign/",
+        "primary": true,
+        "date": "2025-11-21"
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone signs e-documents; a fake signing page catches people on autopilot.",
+    "level1Slot": null,
+    "twinId": "universal-esign-document-share-twin",
+    "twinOf": null,
+    "onWrong": "universal-mailbox-rule-after-takeover",
+    "onRight": "universal-reply-chain-hijack",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "universal-desk-visit-password",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "id": "general-printer-scan-attachment-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "EMAIL",
+  "title": "The scanned document",
+  "setting": "{{now.weekday}}, 09:20. You're sorting your inbox.",
+  "message": "The office scanner emails you a scanned document.",
+  "explanation": "You scanned your expense receipts at MFP-3F at 09:18, and the file is Scan_0920.pdf, a real PDF. Open it and attach it to your claim.",
+  "teachingPoint": "Check you made the scan and the file type, then open.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your receipts are on your expense claim before the cut-off.",
+  "debrief": "Real: your own scan in the print log and a real PDF. Habit: check, then open, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, rescan and attach your receipts.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "MFP-3F — Scanned document",
+      "artifact": {
+        "from": "MFP-3F",
+        "replyTo": "",
+        "subject": "Scanned document",
+        "body": "Scan to email\n\nDevice: MFP-3F (3rd floor)\nPages: 3\nFile: Scan_0920.pdf",
+        "finePrint": "",
+        "attachment": "Scan_0920.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.name",
+          "label": "Attachment",
+          "value": "Scan_0920.pdf"
+        },
+        {
+          "key": "verify.1",
+          "label": "Print log: your jobs today",
+          "value": "MFP-3F: you scanned 3 pages, 09:18."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk on internal chat",
+          "value": "Service desk: Yes, that's MFP-3F."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.name",
+          "find": ".pdf",
+          "note": "A real PDF."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Open it; attach it to your claim.",
+          "outcome": "Your receipts are on your claim before the cut-off.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the scan email to security.",
+          "outcome": "You rescan at lunch; the claim misses the cut-off.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "open",
+          "control": "mail.attachment.open",
+          "arg": "Scan_0920.pdf",
+          "choiceKey": "a",
+          "label": "Open scan",
+          "lines": []
+        },
+        {
+          "id": "attach",
+          "control": "work.action",
+          "arg": "EXP-me.attach",
+          "choiceKey": "a",
+          "label": "Attach receipts",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report this scan",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Scan_0920.pdf",
+          "size": "22 KB",
+          "folder": "Downloads",
+          "kind": "attachment"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "expenses",
+          "id": "EXP-me",
+          "title": "Your expense claim",
+          "status": "Draft: receipts needed",
+          "fields": [],
+          "actions": [
+            {
+              "key": "attach",
+              "value": "Attach receipts"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's your scan."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Barracuda Threat Spotlight: Clever cybercriminals spoof scanners by the millions",
+        "url": "https://blog.barracuda.com/2017/12/21/threat-spotlight-clever-cybercriminals-spoof-scanners-by-the-millions",
+        "primary": true,
+        "date": "2017-12-21"
+      },
+      {
+        "label": "Barracuda: The rising threat of email attachments, insights from the 2025 Email Threats Report",
+        "url": "https://blog.barracuda.com/2025/04/28/rising-threat-email-attachments-barracuda-2025-email-threats-report",
+        "primary": true,
+        "date": "2025-04-28"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.001 Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Scanners really email scans; the print log and file type show which are yours.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-printer-scan-attachment",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "The twin opens a different file (a real PDF), not the attack's .htm.",
+      "Deleting is unbound (neutral) in the twin. Reporting is overcautious by decision (report)."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

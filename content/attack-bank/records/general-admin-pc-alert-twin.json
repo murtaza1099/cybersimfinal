@@ -1,0 +1,197 @@
+{
+  "id": "general-admin-pc-alert-twin",
+  "familyId": "credential_reuse",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOLLOW-UP",
+  "title": "The planned sign-in change",
+  "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
+  "message": "A notice arrives just before lunch.",
+  "explanation": "The notice comes from {{org.domain}}, matches CHG-1180 on the IT page, and tells you to approve only a prompt you start yourself tomorrow.",
+  "teachingPoint": "Real changes are announced in advance and match the IT page.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You have the change in your calendar and know what tomorrow's prompt will look like.",
+  "debrief": "Real: the notice came from {{org.domain}}, matched CHG-1180 on the IT page, and asked nothing today. Habit: check the IT page and plan for it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, no harm done; the desk will confirm.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{org.name}} IT Security — Invitation: New sign-in app tomorrow (CHG-1180)",
+      "artifact": {
+        "from": "{{org.name}} IT Security <security@{{org.domain}}>",
+        "replyTo": "",
+        "subject": "Invitation: New sign-in app tomorrow (CHG-1180)",
+        "body": "Hi {{player.first_name}},\n\nTomorrow at 18:00 we move sign-in to the new app (CHG-1180). You'll sign in once and see one prompt you started yourself. Approve only if the number matches your screen. Nothing to do today.\n\n{{org.name}} IT Security",
+        "finePrint": "",
+        "attachment": "invite.ics",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "from.address",
+          "label": "Sender address",
+          "value": "security@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT announcements (bookmark)",
+          "value": "CHG-1180: new sign-in app tomorrow, 18:00."
+        },
+        {
+          "key": "link.chg",
+          "label": "Link target",
+          "value": "https://support.{{org.domain}}/news/CHG-1180"
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "Yes, that's our notice for tomorrow."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "from",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Read CHG-1180 and accept the invite.",
+          "outcome": "Tomorrow's change is in your calendar.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email to IT before anyone acts on the change.",
+          "outcome": "IT confirms it's their own notice.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "read",
+          "control": "mail.link.click",
+          "arg": "chg-1180",
+          "choiceKey": "a",
+          "label": "Read CHG-1180",
+          "lines": []
+        },
+        {
+          "id": "calendar",
+          "control": "calendar.accept",
+          "arg": "CHG-1180",
+          "choiceKey": "a",
+          "label": "Accept",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report this email",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-announcements",
+          "title": "IT announcements",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/news"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "credential_reuse",
+    "channels": [
+      "pc.mail",
+      "pc.calendar"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1621 Multi-Factor Authentication Request Generation",
+        "url": "https://attack.mitre.org/techniques/T1621/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      },
+      {
+        "label": "Dark Reading: Uber breach began with MFA bombing of a contractor",
+        "url": "https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack",
+        "primary": false,
+        "date": "2022-09"
+      }
+    ],
+    "whyThisRole": "General staff get real sign-in changes; they must tell a planned prompt from a stolen one.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-admin-pc-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Plays in slot F when neither A4 nor D was unsafe.",
+      "notification differs by decision (F-slot twin is a different legitimate notice)",
+      "subject differs by decision (F-slot twin is a different legitimate notice)"
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

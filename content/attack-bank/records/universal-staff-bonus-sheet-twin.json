@@ -1,0 +1,186 @@
+{
+  "id": "universal-staff-bonus-sheet-twin",
+  "familyId": "malicious_file",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "EMAIL",
+  "title": "The bonus list",
+  "setting": "{{now.weekday}}, 16:40. Bonus letters go out next week.",
+  "message": "Payroll emails a 'managers only' bonus list to a large group.",
+  "explanation": "The attachment is a real spreadsheet, and the HR app has your team's lines open for checking, due Friday. You're meant to have it: open it and check your team.",
+  "teachingPoint": "Check the file type and why you got it, then open.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your team's allocations are reviewed before Friday.",
+  "debrief": "Real: a spreadsheet, and the HR app has your team's lines open for checking. Habit: check the file and why you got it, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, tell security the HR app has the review open.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "16:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Payroll — Final bonus allocations (managers only)",
+      "artifact": {
+        "from": "Payroll",
+        "replyTo": "",
+        "subject": "Final bonus allocations (managers only)",
+        "body": "Hi all,\n\nAttached are the final {{now.fiscal_quarter}} bonus allocations by person, for managers only. Please don't forward.\n\nPayroll",
+        "finePrint": "",
+        "attachment": "Bonus_allocations.xlsx",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "payroll@{{org.domain}}"
+        },
+        {
+          "key": "file.type",
+          "label": "Attachment type",
+          "value": "Excel spreadsheet"
+        },
+        {
+          "key": "verify.1",
+          "label": "Bonus review in the HR app",
+          "value": "Bonus review: your team's lines open for checking, due Friday."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.hr_partner.full_name}} on internal chat",
+          "value": "{{people.hr_partner.first_name}}: Yes, that's for everyone checking their team's lines."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Excel",
+          "note": "A real spreadsheet."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Open it and review your team's lines.",
+          "outcome": "Your team's allocations are reviewed before Friday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report it to security as a confidential leak.",
+          "outcome": "Security checks; your team's review slips a week.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "open",
+          "control": "mail.attachment.open",
+          "arg": "Bonus_allocations.xlsx",
+          "choiceKey": "a",
+          "label": "Open attachment",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "reviewed",
+          "choiceKey": "a",
+          "label": "Reviewed.",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report as a leak",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Bonus_allocations.xlsx",
+          "size": "38 KB",
+          "folder": "Downloads",
+          "kind": "Excel spreadsheet"
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "It's a real spreadsheet. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "malicious_file",
+    "channels": [
+      "pc.mail"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Hoxhunt: SVG phishing email attachments (Mini-Report 2026)",
+        "url": "https://hoxhunt.com/blog/svg-phishing-email-attachments-mini-report",
+        "primary": true,
+        "date": "2026-01-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1566.001 Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Payroll really sends review files; the file type and the HR app show which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-staff-bonus-sheet",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Deleting is unbound (neutral) in the twin. Reporting is overcautious by decision (report).",
+      "The twin opens a different file (xlsx), not the attack's SVG."
+    ]
+  }
+}

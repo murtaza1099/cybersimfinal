@@ -1,0 +1,201 @@
+{
+  "id": "universal-colleague-account-file-share",
+  "familyId": "internal_spearphishing",
+  "familyLabel": "Internal spear-phishing",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "familiarity of a colleague you trade sheets with",
+  "leverTag": "familiarity",
+  "leverLine": "Sam sends you files every week; a password-protected zip from Sam is normal.",
+  "category": "EMAIL",
+  "title": "The bonus sheet",
+  "setting": "{{now.weekday}}, 15:30. Bonus reviews are due this week.",
+  "message": "A colleague emails a password-protected bonus sheet to check.",
+  "explanation": "It's Sam's real address, Sam's real style. Sam's account was taken over an hour ago, and the zip holds a script. Nothing in the email shows it; only asking Sam on internal chat does.",
+  "teachingPoint": "Check unexpected attachments with the sender on another channel before opening.",
+  "attackerGoal": "Run malware on colleagues' PCs from a trusted internal account.",
+  "redFlags": [
+    "An unexpected password-protected file"
+  ],
+  "consequencePlayout": "The zip opens a script. By 16:00 your mailbox is sending the same email to your team.",
+  "debrief": "Tell: none in the email; Sam, on internal chat, didn't send it. Lever: familiarity. Habit: check unexpected attachments with the sender on another channel. Real case: MITRE documents attackers using taken-over internal accounts to send files to colleagues.",
+  "recovery": {
+    "title": "Isolate and report",
+    "instruction": "If you opened it, disconnect and call security. Tell Sam their account is compromised.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:30",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Sam Lee — Updated bonus sheet",
+      "artifact": {
+        "from": "Sam Lee",
+        "replyTo": "",
+        "subject": "Updated bonus sheet",
+        "body": "Hi {{player.first_name}},\n\nHere's the updated {{now.fiscal_quarter}} bonus sheet. Can you check your team's line before 4? Password is 4417.\n\nThanks,\nSam",
+        "finePrint": "",
+        "attachment": "Bonus_sheet.zip",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "sam.lee@{{org.domain}}"
+        },
+        {
+          "key": "file.name",
+          "label": "Attachment",
+          "value": "Bonus_sheet.zip (password-protected)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Shared drive: bonus sheet",
+          "value": "Bonus sheet last edited yesterday by HR."
+        },
+        {
+          "key": "verify.2",
+          "label": "Sam on internal chat",
+          "value": "Sam: I didn't send you anything. Is my account hacked?"
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask Sam in chat, then report the email.",
+          "outcome": "Sam: 'Not me.' Security locks Sam's account and pulls the email.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the zip with the password.",
+          "outcome": "By 16:00 your mailbox sends the same email to your team.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to ask what's changed in the sheet.",
+          "outcome": "'Just your team's line. Use 4417.' From Sam's account.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask-sam",
+          "control": "chat.reply.send",
+          "arg": "thread:sam",
+          "choiceKey": "a",
+          "label": "Zip from you?",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "mail.attachment.open",
+          "arg": "Bonus_sheet.zip",
+          "choiceKey": "b",
+          "label": "Open zip",
+          "lines": []
+        },
+        {
+          "id": "ask-mail",
+          "control": "mail.reply.send",
+          "arg": "what-changed",
+          "choiceKey": "c",
+          "label": "What's changed?",
+          "lines": [
+            "Sam Lee: Just your team's line. Use 4417."
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "Bonus_sheet.zip",
+          "size": "84 KB",
+          "folder": "Downloads",
+          "kind": "zip archive"
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Sam's account is compromised. Don't open it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "familiarity",
+    "family": "internal_spearphishing",
+    "channels": [
+      "pc.mail",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1534",
+      "T1204.002"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1534 Internal Spearphishing",
+        "url": "https://attack.mitre.org/techniques/T1534/",
+        "primary": true
+      },
+      {
+        "label": "Huntress: Thwarting financial fraud, shutting down hackers in Microsoft 365",
+        "url": "https://huntress.com/blog/thwarting-financial-fraud-shutting-down-hackers-in-microsoft-365",
+        "primary": false
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets files from colleagues; a taken-over account sends them with all the trust built in.",
+    "level1Slot": null,
+    "twinId": "universal-colleague-account-file-share-twin",
+    "twinOf": null,
+    "onWrong": "universal-passkey-enrolment-vishing",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "universal-mailbox-rule-after-takeover",
+    "onRightFallback": "universal-ai-voice-manager-call",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

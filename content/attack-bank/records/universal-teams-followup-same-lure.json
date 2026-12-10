@@ -1,0 +1,226 @@
+{
+  "id": "universal-teams-followup-same-lure",
+  "familyId": "chat_impersonation",
+  "familyLabel": "Chat impersonation",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "familiarity of your manager's name, again",
+  "leverTag": "familiarity",
+  "leverLine": "After an email you ignored, a chat 'nudge' from the same name feels like proof it's real.",
+  "category": "CHAT",
+  "title": "The plan, one more time",
+  "setting": "{{now.weekday}}, 14:05. You reported this morning's plan email.",
+  "message": "Your manager pings you in chat with the plan link from this morning's email.",
+  "explanation": "The profile is an external account using your manager's name, and the link goes to docs.{{org.lookalike_domain}}, the same look-alike as this morning's email. When a lure fails by email, it often comes back in chat.",
+  "teachingPoint": "Check the chat profile; open shared work only from the drive.",
+  "attackerGoal": "Get the same stolen sign-in after the email lure failed.",
+  "redFlags": [
+    "External profile with your manager's name",
+    "The same look-alike link as this morning"
+  ],
+  "consequencePlayout": "You sign in on the look-alike page. Ten minutes later your mailbox sends the plan link to your team.",
+  "debrief": "Tell: an external profile with your manager's name, and the same look-alike link. Lever: familiarity. Habit: check the profile; open shared work from the drive. Real case: Sophos (2025) saw attackers follow email lures with chats from outside accounts posing as staff.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the chat, then ask the service desk to revoke your sessions if you signed in.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:05",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — {{people.manager.full_name}}: plan link again",
+      "artifact": {
+        "from": "{{people.manager.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hey {{player.first_name}}, did my email with the {{now.fiscal_quarter}} plan come through? Mail's been playing up. Here it is again, add your numbers before 3: [{{now.fiscal_quarter}} plan]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "{{people.manager.email_local}}@{{org.lookalike_domain}} · External organisation"
+        },
+        {
+          "key": "link.plan",
+          "label": "Link target",
+          "value": "https://docs.{{org.lookalike_domain}}/s/7Hk2"
+        },
+        {
+          "key": "verify.1",
+          "label": "Shared drive",
+          "value": "No plan file shared with you today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your manager, {{people.manager.phone}} (you dial)",
+          "value": "Manager: I haven't messaged you. That's not me."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "External",
+          "note": "Not your manager's internal account."
+        },
+        {
+          "field": "link.plan",
+          "find": "{{org.lookalike_domain}}",
+          "note": "The same look-alike as this morning."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the chat and block the account.",
+          "outcome": "Security finds the same sender as this morning's email.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the link and add your numbers.",
+          "outcome": "Ten minutes later your mailbox sends the plan link to your team.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask in the chat if this is the real plan.",
+          "outcome": "'Yes, same as the email, please hurry.' Same account.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report account",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block account",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "chat.link.click",
+          "arg": "plan",
+          "choiceKey": "b",
+          "label": "Open the plan",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "is-this-the-plan",
+          "choiceKey": "c",
+          "label": "Is this the real plan?",
+          "lines": [
+            "Manager: Yes, same as the email, please hurry."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "shared-with-me",
+          "id": "plan-template",
+          "title": "{{now.fiscal_quarter}} plan template.xlsx",
+          "status": "Shared 3 weeks ago",
+          "fields": [
+            {
+              "key": "Owner",
+              "value": "{{people.manager.full_name}}"
+            }
+          ],
+          "actions": [
+            {
+              "key": "edit",
+              "value": "Open and edit"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Same lure as the email. Report and block."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "familiarity",
+    "family": "chat_impersonation",
+    "channels": [
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1566.003",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.003 Phishing: Spearphishing via Service",
+        "url": "https://attack.mitre.org/techniques/T1566/003/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets plan requests; a lure that fails by email often returns in chat.",
+    "level1Slot": null,
+    "twinId": "universal-teams-followup-same-lure-twin",
+    "twinOf": null,
+    "onWrong": "universal-reply-chain-hijack",
+    "onRight": "universal-colleague-account-file-share",
+    "onWrongFallback": "universal-verification-code-request",
+    "onRightFallback": "universal-hardware-refresh-form",
+    "importedFrom": "new (gold onRight)",
+    "reviewNotes": []
+  }
+}

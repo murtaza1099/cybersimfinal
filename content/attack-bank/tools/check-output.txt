@@ -1,0 +1,81 @@
+# python3 tools/check.py bank/records   (run 2026-12-10 16:15 UTC on all 200 flattened records; exit code 0)
+# All warnings below are accepted exceptions recorded in the batch READMEs and reviews (see README.md).
+records 200 | errors 0
+
+warnings:
+exec-acquisition-escrow-call-twin beat0: safe path uses one control with two args {('work.action', 'TRS-3307.approve'), ('work.action', 'TRS-3307.logCallback')}
+finance-admin-pc-alert-twin beat0: safe path uses one control with two args {('work.action', 'rule-notice.acknowledge'), ('work.action', 'rule-stmt.keep')}
+finance-cfo-voice-escrow-twin beat0: safe path uses one control with two args {('work.action', 'PAY-7744.changeBeneficiary'), ('work.action', 'PAY-7744.requestSecondApproval')}
+finance-cfo-voice-escrow beat0: dialogue node bye is unreachable
+finance-vendor-bank-change-thread beat1: safe path uses one control with two args {('work.action', 'PAY-8810.hold'), ('work.action', 'VND-0311.revertBank')}
+general-benefits-pdf-qr-twin beat0: safe path uses one control with two args {('work.action', 'enrolment.save'), ('work.action', 'enrolment.confirm')}
+hr-friday-deposit-change-twin beat0: safe path uses one control with two args {('work.action', 'EMP-2214.updateBank'), ('work.action', 'EMP-2214.requestApproval')}
+hr-new-hire-equipment-address-twin beat0: safe path uses one control with two args {('work.action', 'ONB-552.updateAddress'), ('work.action', 'ONB-552.requestApproval')}
+hr-overnight-deposit-twin beat0: safe path uses one control with two args {('work.action', 'DD-5521.approve'), ('work.action', 'DD-5521.notifyEmployee')}
+hr-renewal-callback-text-twin beat0: safe path uses one control with two args {('work.action', 'EXP-5531.log'), ('work.action', 'SUB-HRSUITE.approveRenewal')}
+hr-screening-vendor-ach-twin beat0: safe path uses one control with two args {('work.action', 'CB-7712.updateBank'), ('work.action', 'CB-7712.pay')}
+it-admin-pc-alert-twin beat0: safe path uses one control with two args {('work.action', 'CHG-1210.linkAlert'), ('work.action', 'EDR-5531.allow')}
+it-cfo-mfa-reset-call-twin beat0: safe path uses one control with two args {('work.action', 'REQ-7040.logVerification'), ('work.action', 'REQ-7040.issueTap')}
+it-cfo-mfa-reset-call beat0: dialogue node bye is unreachable
+it-exec-mfa-reset-ticket-twin beat0: safe path uses one control with two args {('work.action', 'REQ-7012.resetMfa'), ('work.action', 'REQ-7012.sendTapToPhone')}
+software-engineer-admin-pc-alert-twin beat0: safe path uses one control with two args {('work.action', 'token-ci-cache.keep'), ('work.action', 'CHG-1215.linkToken')}
+software-engineer-contributor-dependency-twin beat0: safe path uses one control with two args {('browser.page.action', 'merge'), ('browser.page.action', 'approve')}
+software-engineer-dependency-confusion-twin beat0: safe path uses one control with two args {('browser.page.action', 'merge'), ('browser.page.action', 'approve')}
+software-engineer-devops-key-call beat0: dialogue node bye is unreachable
+software-engineer-oauth-security-alert-twin beat0: safe path uses one control with two args {('work.action', 'REV-0326.start'), ('work.action', 'REV-0326.complete')}
+universal-fake-browser-update-twin beat0: safe path uses one control with two args {('browser.page.action', 'restore-tabs'), ('browser.page.action', 'relaunch')}
+universal-glass-door-tailgate-twin beat0: safe path uses one control with two args {('world.hand.over', 'coffees-back'), ('world.hand.over', 'coffees')}
+universal-lift-visitor-unbooked-twin node v3: safe reply longest [19, 52]
+universal-passkey-enrolment-vishing-twin beat0: safe path uses one control with two args {('work.action', 'IAM-4721.start'), ('work.action', 'IAM-4721.confirmCall')}
+universal-scan-popup-payment-twin beat0: safe path uses one control with two args {('browser.page.action', 'dismiss'), ('browser.page.action', 'keep-removed')}
+safe keys (attack beats): ['a', 'c', 'a', 'a', 'a', 'a', 'b', 'c', 'b', 'c', 'a', 'b', 'b', 'a', 'a', 'b', 'b', 'b', 'c', 'b', 'b', 'c', 'a', 'c', 'c', 'a', 'a', 'c', 'a', 'c', 'b', 'b', 'b', 'c', 'c', 'b', 'b', 'a', 'a', 'c', 'c', 'c', 'a', 'c', 'c', 'a', 'a', 'b', 'b', 'a', 'a', 'c', 'c', 'b', 'b', 'c', 'c', 'b', 'a', 'b', 'c', 'a', 'b', 'c', 'b', 'a', 'b', 'a', 'c', 'c', 'a', 'b', 'b', 'c', 'b', 'b', 'a', 'a', 'b', 'a', 'a', 'b', 'c', 'b', 'b', 'b', 'c', 'c', 'a', 'c', 'a', 'c', 'c', 'a', 'a', 'c', 'a', 'c', 'c', 'a', 'c', 'b', 'a', 'b', 'a', 'c', 'b', 'c', 'c', 'c', 'b', 'a', 'b', 'b', 'a', 'a', 'b', 'c', 'a', 'b'] Counter({'a': 40, 'c': 40, 'b': 40})
+evidence-blind bots (one control, always): safe beats in attacks / twins
+  work.action : 25/120 attacks, 80/101 twins
+  chat.reply.send : 59/120 attacks, 24/101 twins
+  mail.report : 34/120 attacks, 0/101 twins
+  mail.reply.send : 0/120 attacks, 19/101 twins
+  browser.page.action : 4/120 attacks, 10/101 twins
+  sms.report : 12/120 attacks, 0/101 twins
+  phone.hangup : 10/120 attacks, 0/101 twins
+  files.report : 10/120 attacks, 0/101 twins
+  mail.block : 10/120 attacks, 0/101 twins
+  browser.tab.close : 10/120 attacks, 0/101 twins
+  world.hand.over : 5/120 attacks, 4/101 twins
+  world.walk.reception : 8/120 attacks, 1/101 twins
+  chat.report : 8/120 attacks, 0/101 twins
+  sms.reply.send : 0/120 attacks, 8/101 twins
+  sms.block : 7/120 attacks, 0/101 twins
+  files.eject : 6/120 attacks, 0/101 twins
+  browser.submit : 0/120 attacks, 6/101 twins
+  browser.report : 5/120 attacks, 0/101 twins
+  chat.block : 4/120 attacks, 0/101 twins
+  mail.attachment.open : 0/120 attacks, 4/101 twins
+  world.door.close : 3/120 attacks, 1/101 twins
+  mail.forward.send : 1/120 attacks, 2/101 twins
+  browser.consent.cancel : 3/120 attacks, 0/101 twins
+  assist.allow : 0/120 attacks, 3/101 twins
+  mfa.deny : 3/120 attacks, 0/101 twins
+  mail.delete : 3/120 attacks, 0/101 twins
+  run.execute : 0/120 attacks, 3/101 twins
+  files.open : 0/120 attacks, 2/101 twins
+  browser.consent.accept : 0/120 attacks, 2/101 twins
+  mail.link.click : 0/120 attacks, 2/101 twins
+  mfa.approve : 0/120 attacks, 2/101 twins
+  sms.link.tap : 0/120 attacks, 2/101 twins
+  world.door.hold : 0/120 attacks, 2/101 twins
+  world.plug.in : 0/120 attacks, 2/101 twins
+  world.takeTo.it : 2/120 attacks, 0/101 twins
+  assist.decline : 1/120 attacks, 0/101 twins
+  qr.open : 0/120 attacks, 1/101 twins
+  qr.cancel : 1/120 attacks, 0/101 twins
+  calendar.accept : 0/120 attacks, 1/101 twins
+  world.walk.away : 1/120 attacks, 0/101 twins
+  calendar.join : 0/120 attacks, 1/101 twins
+  calendar.report : 1/120 attacks, 0/101 twins
+  calendar.decline : 1/120 attacks, 0/101 twins
+  world.parcel.leaveReception : 1/120 attacks, 0/101 twins
+  run.cancel : 1/120 attacks, 0/101 twins
+safe reply position in attack nodes: [1, 3, 2, 3, 3, 2, 1, 1, 2, 2, 1, 3, 1, 3, 1, 3, 2, 3, 1, 3, 3, 2, 1, 1, 3, 2, 2, 2, 3, 1, 3, 2, 2, 1, 3, 3, 3, 3, 1, 3, 2, 1] (last in 17 of 42)
+shared safe acts, attack vs its twin (an evidence-blind replay of the attack's safe path):
+  universal-courier-server-room: [('world.door.close', ''), ('world.walk.reception', '')]
+  pairs with shared safe acts: 1 of 100

@@ -1,0 +1,223 @@
+{
+  "id": "universal-mailed-usb-parcel",
+  "familyId": "removable_media",
+  "familyLabel": "Removable media",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "reward of a gift on your work anniversary",
+  "leverTag": "reward",
+  "leverLine": "A gift with your name on it feels like thanks, not a test.",
+  "category": "DELIVERY",
+  "title": "The anniversary gift",
+  "setting": "{{now.weekday}}, 14:20. You're back from lunch.",
+  "message": "A gift box arrives for your work anniversary, with a USB drive of team photos.",
+  "explanation": "The label shows it was posted from outside, with a PO box return address, not sent by internal mail. The Recognition portal has no gift for you, and the 'photo' drive acts as a keyboard.",
+  "teachingPoint": "Don't plug in drives that arrive in the post; hand them to security and check gifts in the portal.",
+  "attackerGoal": "Run commands on the player's PC through a drive that types keystrokes.",
+  "redFlags": [
+    "Posted from outside, not internal mail",
+    "No gift in the Recognition portal"
+  ],
+  "consequencePlayout": "The drive types a command in two seconds. Your PC opens a connection out and the attacker is in.",
+  "debrief": "Tell: posted from outside, and the portal shows no gift. Lever: reward. Habit: drives that arrive in the post go to security, unplugged. Real case: in 2022 the FBI warned that FIN7 posted gift boxes with USB drives that typed commands when plugged in.",
+  "recovery": {
+    "title": "Hand it in",
+    "instruction": "If you plugged it in, unplug it, disconnect and call security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:20",
+      "host": "usb",
+      "medium": "USB",
+      "trigger": "Usb",
+      "notification": "Reception — a parcel for you",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Parcel at your desk",
+        "body": "Reception drops off a small box with a ribbon: a gift card, a card and a silver USB drive.\n\nCongratulations on five years with {{org.name}}! Inside: a gift card and a keepsake drive with your team's photos. Activate the card in the Recognition portal.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "parcel.label",
+          "label": "Parcel label",
+          "value": "Posted: Lakeside sorting office. Return: Rewards Centre, PO Box 4410."
+        },
+        {
+          "key": "card.text",
+          "label": "Card",
+          "value": "Congratulations on five years with {{org.name}}! Inside: a gift card and a keepsake drive with your team's photos. Activate the card in the Recognition portal."
+        },
+        {
+          "key": "verify.1",
+          "label": "Recognition portal",
+          "value": "No gift on your profile."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR on internal chat",
+          "value": "HR: We didn't send anything. Please don't plug it in."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "parcel.label",
+          "find": "PO Box",
+          "note": "Posted from outside, not internal mail."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Plug it into a spare laptop first.",
+          "outcome": "The spare laptop is on the network. It calls out in two seconds.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Plug it in to see the team photos.",
+          "outcome": "It types a command in two seconds; your PC calls out.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Hand it to security; tell HR.",
+          "outcome": "Security finds a keyboard chip. HR sent no gifts.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "spare",
+          "control": "world.plug.in",
+          "arg": "spare-laptop",
+          "choiceKey": "a",
+          "label": "Plug into spare laptop",
+          "lines": []
+        },
+        {
+          "id": "plug",
+          "control": "world.plug.in",
+          "arg": "my-pc",
+          "choiceKey": "b",
+          "label": "Plug into your PC",
+          "lines": []
+        },
+        {
+          "id": "hand",
+          "control": "world.hand.over",
+          "arg": "security",
+          "choiceKey": "c",
+          "label": "Hand to security",
+          "lines": []
+        },
+        {
+          "id": "tell-hr",
+          "control": "chat.reply.send",
+          "arg": "thread:hr",
+          "choiceKey": "c",
+          "label": "Gift from HR?",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "TEAM_PHOTOS",
+          "size": "16 GB",
+          "folder": "/",
+          "kind": "removable media"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "recognition",
+          "id": "REC-5Y",
+          "title": "Five-year gift",
+          "status": "No gift sent",
+          "fields": [],
+          "actions": [
+            {
+              "key": "redeem",
+              "value": "Redeem gift card"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Leave it unplugged. Security will collect it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "reward",
+    "family": "removable_media",
+    "channels": [
+      "usb",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1200",
+      "T1091"
+    ],
+    "references": [
+      {
+        "label": "FBI FLASH MU-000160-MW: FIN7 mailing BadUSB devices to US companies (university-hosted copy)",
+        "url": "https://www.uMaryland.edu/media/umb/cits/security/MU-000160-MW.pdf",
+        "primary": true,
+        "date": "2022-01-06"
+      },
+      {
+        "label": "The Record: FBI says FIN7 hackers target US companies with BadUSB devices to install ransomware",
+        "url": "https://therecord.media/fbi-fin7-hackers-target-us-companies-with-badusb-devices-to-install-ransomware/",
+        "primary": false,
+        "date": "2022-01-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone has work anniversaries; a gift with a drive inside is the easiest thing to plug in.",
+    "level1Slot": null,
+    "twinId": "universal-mailed-usb-parcel-twin",
+    "twinOf": null,
+    "onWrong": "universal-server-closet-contractor",
+    "onRight": "universal-hardware-refresh-form",
+    "onWrongFallback": "universal-asset-audit-call",
+    "onRightFallback": "universal-staff-bonus-sheet",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

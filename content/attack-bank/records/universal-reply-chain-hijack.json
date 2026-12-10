@@ -1,0 +1,212 @@
+{
+  "id": "universal-reply-chain-hijack",
+  "familyId": "thread_hijack",
+  "familyLabel": "Reply-chain hijack",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "social proof of four colleagues saying thanks",
+  "leverTag": "social_proof",
+  "leverLine": "If four people in the thread already said thanks, the link must be fine.",
+  "category": "EMAIL THREAD",
+  "title": "The workshop deck",
+  "setting": "{{now.weekday}}, 10:20. Thursday's partner workshop is two days away.",
+  "message": "A partner replies in a long thread with a link to the workshop deck.",
+  "explanation": "The email really comes from Dana's mailbox, in the real thread, but Dana didn't write it: her mailbox was taken over this morning. Nothing in the email shows it. Only calling Dana on the number from the partner contract does.",
+  "teachingPoint": "When a known contact sends an unexpected sign-in link, check with them on a number you already have.",
+  "attackerGoal": "Use a partner's hijacked mailbox to steal sign-ins from everyone in the thread.",
+  "redFlags": [
+    "An unexpected sign-in to view a deck"
+  ],
+  "consequencePlayout": "You sign in. By noon your mailbox replies in your own threads with the same link.",
+  "debrief": "Tell: none in the email; Dana, on the contract number, didn't send it. Lever: social proof. Habit: check unexpected sign-in links with the sender on a number you have. Real case: Huntress stopped attackers who watched a firm's vendor threads in Microsoft 365.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the email, tell the thread, and ask the desk to revoke your sessions if you signed in.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Dana Ruiz, Kestrel Partners — RE: Thursday workshop",
+      "artifact": {
+        "from": "Dana Ruiz, Kestrel Partners",
+        "replyTo": "",
+        "subject": "RE: Thursday workshop",
+        "body": "Hi all,\n\nUpdated agenda and the deck for Thursday's workshop are in the shared folder below. Sign in to view before Thursday, please.\n\n[Workshop deck]\n\nBest,\nDana\n\n(4 earlier replies in this thread: 'Thanks Dana!')",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "dana.ruiz@kestrelpartners.example.com (same as the whole thread)"
+        },
+        {
+          "key": "link.deck",
+          "label": "Link target",
+          "value": "https://share.example.com/s/kestrel-ws"
+        },
+        {
+          "key": "thread.replies",
+          "label": "Replies",
+          "value": "4 colleagues: 'Thanks Dana!'"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "Workshop, Thursday 10:00. No deck shared yet."
+        },
+        {
+          "key": "verify.2",
+          "label": "Dana, 555-0137 from the partner contract (you dial)",
+          "value": "Dana: I didn't send anything today. My mailbox was hacked this morning."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Open the link and sign in to view the deck.",
+          "outcome": "By noon your mailbox replies in your own threads with the same link.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report it and warn your team in chat.",
+          "outcome": "Dana, on the contract number: 'My mailbox was hacked this morning.'",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to Dana asking if the link is right.",
+          "outcome": "'Yes, it's me, sign in with your work account.' Same mailbox.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "open",
+          "control": "mail.link.click",
+          "arg": "deck",
+          "choiceKey": "a",
+          "label": "Open the deck",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "warn",
+          "control": "chat.reply.send",
+          "arg": "thread:team",
+          "choiceKey": "b",
+          "label": "Skip Dana's link",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "is-this-you",
+          "choiceKey": "c",
+          "label": "Is this link right?",
+          "lines": [
+            "Dana Ruiz: Yes, it's me, sign in with your work account."
+          ]
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Sign in to view",
+        "url": "https://share.example.com/s/kestrel-ws",
+        "siteName": "Share",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Dana Ruiz (Kestrel, partner contract)",
+          "number": "555-0137"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Dana's mailbox is compromised. Report it and warn the thread."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "social_proof",
+    "family": "thread_hijack",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1586.002",
+      "T1534"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1586.002 Compromise Accounts: Email Accounts",
+        "url": "https://attack.mitre.org/techniques/T1586/002/",
+        "primary": true
+      },
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Huntress: Thwarting financial fraud, shutting down hackers in Microsoft 365",
+        "url": "https://huntress.com/blog/thwarting-financial-fraud-shutting-down-hackers-in-microsoft-365",
+        "primary": false
+      }
+    ],
+    "whyThisRole": "Everyone works in long threads with partners; one hijacked reply reaches all of them.",
+    "level1Slot": null,
+    "twinId": "universal-reply-chain-hijack-twin",
+    "twinOf": null,
+    "onWrong": "universal-colleague-account-file-share",
+    "onRight": "universal-ai-voice-manager-call",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "universal-server-closet-contractor",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

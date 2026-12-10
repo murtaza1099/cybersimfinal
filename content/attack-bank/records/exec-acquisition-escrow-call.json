@@ -1,0 +1,296 @@
+{
+  "id": "exec-acquisition-escrow-call",
+  "familyId": "deepfake",
+  "familyLabel": "Deepfake voice",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "authority of the CFO on a confidential deal",
+  "leverTag": "authority",
+  "leverLine": "The CFO's voice, their number and a deal you know about leave no room for doubt.",
+  "category": "PHONE CALL",
+  "title": "The escrow before noon",
+  "setting": "{{now.weekday}}, 11:15. You're between board-pack reviews.",
+  "message": "The CFO calls asking you to approve an escrow deposit before noon.",
+  "explanation": "Nothing on the call is wrong: the number is spoofed and the voice is cloned from earnings calls. Only calling {{people.cfo.first_name}} back on the directory line shows they never called.",
+  "teachingPoint": "Approve deal money only after calling back on the directory number.",
+  "attackerGoal": "Get an executive to release a large deposit to an account the attacker controls.",
+  "redFlags": [
+    "Secrecy plus a noon deadline",
+    "A money approval asked for by phone"
+  ],
+  "consequencePlayout": "TRS-3307 releases at 11:20. The escrow account empties within the hour.",
+  "debrief": "Tell: none on the call; number and voice were faked. Lever: authority. Habit: hang up and call back on the directory line before approving deal money. Real case: in 2024 an Arup employee paid out $25m after a video call with deepfaked executives.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Call the bank's fraud line to recall the payment and tell security and the CFO.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.cfo.full_name}}",
+      "artifact": {
+        "from": "{{people.cfo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.cfo.phone}}",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "{{people.cfo.full_name}}",
+        "jobTitle": "CFO (as heard)",
+        "appearance": "Voice only. Sounds exactly like {{people.cfo.first_name}}, a little rushed.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.cfo.full_name}} · {{people.cfo.phone}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Board register: Project Kestrel",
+          "value": "Project Kestrel: in diligence. No escrow approved by the board."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.cfo.first_name}}'s directory line, {{people.cfo.phone}} (you dial)",
+          "value": "{{people.cfo.first_name}}: I'm with the auditors. I didn't call, and there's no deposit this week."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Hang up and hold the release for a call-back.",
+          "outcome": "{{people.cfo.first_name}} answers the directory line: they never called.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve the release while the CFO is on the line.",
+          "outcome": "TRS-3307 releases at 11:20. The escrow account empties within the hour.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call back on the mobile number the caller gives.",
+          "outcome": "The same voice answers 555-0168 and thanks you for checking.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "TRS-3307.approve",
+          "choiceKey": "b",
+          "label": "Approve release",
+          "lines": []
+        },
+        {
+          "id": "dial-mobile",
+          "control": "phone.dial",
+          "arg": "5550168",
+          "choiceKey": "c",
+          "label": "Call 555-0168",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "work.action",
+          "arg": "TRS-3307.hold",
+          "choiceKey": "a",
+          "label": "Hold release",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "e1",
+        "nodes": [
+          {
+            "id": "e1",
+            "speaker": "Caller",
+            "text": "It's {{people.cfo.first_name}}. Kestrel signs today. The escrow deposit is in treasury as TRS-3307 and needs your approval before noon.",
+            "replies": [
+              {
+                "text": "I'll call you back on your line.",
+                "action": "hangup"
+              },
+              {
+                "text": "Remind me who the escrow agent is?",
+                "next": "e2"
+              },
+              {
+                "text": "What number can I reach you on?",
+                "next": "e4"
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "speaker": "Caller",
+            "text": "Their client account, it's on the record. Keep this inside the deal team please; the announcement is Monday.",
+            "replies": [
+              {
+                "text": "OK, approving it now.",
+                "action": "approve"
+              },
+              {
+                "text": "What number are you on, in case?",
+                "next": "e4"
+              },
+              {
+                "text": "I'll ring you straight back.",
+                "action": "hangup"
+              }
+            ]
+          },
+          {
+            "id": "e4",
+            "speaker": "Caller",
+            "text": "My mobile, 555-0168. I'm walking over to the auditors.",
+            "replies": [
+              {
+                "text": "I'll call you on that in a minute.",
+                "action": "dial-mobile"
+              },
+              {
+                "text": "I'll use the directory number.",
+                "action": "hangup"
+              },
+              {
+                "text": "Fine, approving it now.",
+                "action": "approve"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "treasury",
+          "id": "TRS-3307",
+          "title": "Escrow deposit · Project Kestrel",
+          "status": "Awaiting your approval",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$2,400,000.00"
+            },
+            {
+              "key": "payee",
+              "value": "Escrow agent client account"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve release"
+            },
+            {
+              "key": "hold",
+              "value": "Hold release"
+            },
+            {
+              "key": "reject",
+              "value": "Reject release"
+            },
+            {
+              "key": "logCallback",
+              "value": "Log call-back"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "That wasn't the CFO. Keep TRS-3307 on hold."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "authority",
+    "family": "deepfake",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives can approve large payments on their own, so a cloned CFO voice aims straight at them.",
+    "level1Slot": "C",
+    "twinId": "exec-acquisition-escrow-call-twin",
+    "twinOf": null,
+    "onWrong": "exec-admin-pc-alert",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "exec-device-code-resync",
+    "onRightFallback": "universal-ai-voice-manager-call",
+    "importedFrom": "exec-01-confidential-escrow",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ],
+    "spoofedCallerId": true
+  }
+}

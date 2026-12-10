@@ -1,0 +1,231 @@
+{
+  "id": "general-benefits-pdf-qr-twin",
+  "familyId": "qr_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "BENEFITS",
+  "title": "Scan to confirm your benefits",
+  "setting": "{{now.weekday}}, 09:55. You're catching up on email.",
+  "message": "A benefits email with a PDF summary to confirm.",
+  "explanation": "The email and the QR code both point to benefits.{{org.domain}}, and your Benefits bookmark shows your selections are still unconfirmed. Opening it from the bookmark keeps the sign-in on your managed PC.",
+  "teachingPoint": "Open HR services from your bookmark, even when the email is real.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your selections are saved. Deleting it would have reset you to the basic plan.",
+  "debrief": "Real: the sender and QR target were benefits.{{org.domain}}, and your Benefits bookmark showed selections still open. Habit: open HR services from your bookmark, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you missed it, ask {{people.hr_partner.full_name}} before Friday.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Benefits Enrolment — Confirm your {{now.fiscal_quarter}} selections by Friday",
+      "artifact": {
+        "from": "Benefits Enrolment",
+        "replyTo": "",
+        "subject": "Confirm your {{now.fiscal_quarter}} selections by Friday",
+        "body": "Hi {{player.first_name}},\n\nYour benefits selections for {{now.fiscal_quarter}} are ready to confirm. Open the attached summary and scan the code with your phone to sign in. Selections that aren't confirmed reset to the basic plan on Friday.\n\nPeople Team",
+        "finePrint": "",
+        "attachment": "Benefits_summary_{{now.fiscal_quarter}}.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "noreply@benefits.{{org.domain}}"
+        },
+        {
+          "key": "qr.target",
+          "label": "QR code target",
+          "value": "https://benefits.{{org.domain}}/confirm"
+        },
+        {
+          "key": "verify.1",
+          "label": "Benefits portal (bookmark)",
+          "value": "{{now.fiscal_quarter}} selections: not yet confirmed. Closes Friday."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.hr_partner.first_name}}",
+          "value": "{{people.hr_partner.first_name}}: Yes, the portal sent those summaries this morning."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "benefits.{{org.domain}}",
+          "note": "The company's benefits portal."
+        },
+        {
+          "field": "qr.target",
+          "find": "benefits.{{org.domain}}",
+          "note": "The real portal."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email to IT.",
+          "outcome": "IT confirms it's a real HR reminder.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Delete it and sort out my benefits later in the week.",
+          "outcome": "Friday passes. Your selections reset to the basic plan.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Open Benefits from my bookmark and confirm.",
+          "outcome": "Your selections are saved for {{now.fiscal_quarter}}.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "mail.delete",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Delete for now",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "enrolment.confirm",
+          "choiceKey": "c",
+          "label": "Confirm",
+          "lines": []
+        },
+        {
+          "id": "save",
+          "control": "work.action",
+          "arg": "enrolment.save",
+          "choiceKey": "c",
+          "label": "Save",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "benefits",
+          "title": "Benefits",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://benefits.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "enrolment",
+          "id": "enrolment",
+          "title": "{{now.fiscal_quarter}} enrolment",
+          "status": "Open",
+          "fields": [
+            {
+              "key": "closes",
+              "value": "Friday"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm"
+            },
+            {
+              "key": "save",
+              "value": "Save"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "qr_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      }
+    ],
+    "whyThisRole": "Everyone gets real benefits deadlines; staff who report them all miss their own selections.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-benefits-pdf-qr",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-04-benefits-pdf-qr",
+    "reviewNotes": [
+      "qr.open is unbound (neutral) so the twin never rewards a phone QR sign-in; confirm + save decide (one control, two args), per P5-2."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

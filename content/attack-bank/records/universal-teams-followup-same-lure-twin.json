@@ -1,0 +1,212 @@
+{
+  "id": "universal-teams-followup-same-lure-twin",
+  "familyId": "chat_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The plan, one more time",
+  "setting": "{{now.weekday}}, 14:05. You reported this morning's plan email.",
+  "message": "Your manager pings you in chat with the plan link from this morning's email.",
+  "explanation": "The profile is your manager's internal account and the link goes to drive.{{org.domain}}, where the plan is shared with you. This morning's email was the look-alike; this is the real share. Open it from the shared drive and reply.",
+  "teachingPoint": "Check the profile and link; open real shares from the drive.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your numbers are in the plan before 3.",
+  "debrief": "Real: your manager's internal account, a drive link, and the plan in your shared drive. Habit: open shared work where it lives, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked your manager, unblock them and add your numbers.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:05",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — {{people.manager.full_name}}: plan link again",
+      "artifact": {
+        "from": "{{people.manager.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hey {{player.first_name}}, did my email with the {{now.fiscal_quarter}} plan come through? Mail's been playing up. Here it is again, add your numbers before 3: [{{now.fiscal_quarter}} plan]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "{{people.manager.email_local}}@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "link.plan",
+          "label": "Link target",
+          "value": "https://drive.{{org.domain}}/plan-q"
+        },
+        {
+          "key": "verify.1",
+          "label": "Shared drive",
+          "value": "{{now.fiscal_quarter}} plan, shared with you by your manager at 13:58."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your manager, {{people.manager.phone}} (you dial)",
+          "value": "Manager: Yes, that's me. The email version wasn't me."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "Your manager's internal account."
+        },
+        {
+          "field": "link.plan",
+          "find": "drive.{{org.domain}}",
+          "note": "The company drive."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the chat and block the account.",
+          "outcome": "Your manager is cut off; the plan misses your numbers.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open it from the drive and reply.",
+          "outcome": "Your numbers are in the plan before 3.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report account",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block account",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "work.action",
+          "arg": "plan-q.edit",
+          "choiceKey": "b",
+          "label": "Open and edit",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "chat.reply.send",
+          "arg": "on-it",
+          "choiceKey": "b",
+          "label": "On it.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "shared-with-me",
+          "id": "plan-q",
+          "title": "{{now.fiscal_quarter}} plan.xlsx",
+          "status": "Shared with you 13:58",
+          "fields": [
+            {
+              "key": "Owner",
+              "value": "{{people.manager.full_name}}"
+            }
+          ],
+          "actions": [
+            {
+              "key": "edit",
+              "value": "Open and edit"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the real share. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "chat_impersonation",
+    "channels": [
+      "pc.chat"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.003 Phishing: Spearphishing via Service",
+        "url": "https://attack.mitre.org/techniques/T1566/003/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Managers really re-share links in chat; the profile and link show which are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-teams-followup-same-lure",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new (gold onRight)",
+    "reviewNotes": [
+      "chat.link.click plan is unbound (neutral) in the twin: the never-lesson holds.",
+      "Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

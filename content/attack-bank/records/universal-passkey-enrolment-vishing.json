@@ -1,0 +1,387 @@
+{
+  "id": "universal-passkey-enrolment-vishing",
+  "familyId": "helpdesk_impersonation",
+  "familyLabel": "Help desk impersonation",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "familiarity of a rollout you've already heard about",
+  "leverTag": "familiarity",
+  "leverLine": "You read about the passkey rollout last week, so a text about yours feels expected.",
+  "category": "TEXT MESSAGE",
+  "title": "The passkey call",
+  "setting": "{{now.weekday}}, 09:50. You've just sat down.",
+  "message": "The service desk texts that a specialist will call about your passkey.",
+  "explanation": "The text and the call show the desk's real number, and the rollout is real. Only the portal and the desk's own chat show there is no IAM-4721: the 'specialist' is starting a passkey on their own device.",
+  "teachingPoint": "Check any enrolment in the portal or the desk chat before you reply or approve anything.",
+  "attackerGoal": "Register the attacker's passkey on the player's account with the player's approval.",
+  "redFlags": [
+    "A reference you can't find in the portal",
+    "A prompt for a setup that isn't on your PC"
+  ],
+  "consequencePlayout": "The 'enrolment' finishes. Someone else's passkey now opens your account.",
+  "debrief": "Tell: none in the text; IAM-4721 isn't in the portal. Lever: familiarity. Habit: check enrolments in the portal or desk chat before replying or approving. Real case: in 2026 Okta found phishing kits that a caller drives live, timing prompts to their script.",
+  "recovery": {
+    "title": "Remove and report",
+    "instruction": "Ask the desk to remove any new passkey and sign you out everywhere.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:50",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0100 — {{org.name}} Service Desk: your passkey enrolment is today",
+      "artifact": {
+        "from": "555-0100",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} Service Desk: your passkey enrolment is today (IAM-4721). An identity specialist will call you in 10 minutes to help. Reply READY when you're at your desk.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender",
+          "label": "Sender",
+          "value": "555-0100 ({{org.name}} Service Desk)"
+        },
+        {
+          "key": "news",
+          "label": "Last week's newsletter",
+          "value": "Passkeys are rolling out floor by floor this month."
+        },
+        {
+          "key": "verify.1",
+          "label": "Your requests (service portal)",
+          "value": "No IAM-4721. No enrolment booked."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the service desk",
+          "value": "Desk: We haven't texted anyone about passkeys today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender",
+          "find": "555-0100",
+          "note": "Sender IDs can be faked; check the portal."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reply READY so the specialist calls.",
+          "outcome": "At 10:02 your phone rings: the 'identity team'.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Ask the team thread if they got one too.",
+          "outcome": "'Yes, mine's at 11,' says Priya. You reply READY; the call comes at 10:02.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Report it and ask the desk in chat.",
+          "outcome": "No IAM-4721 exists. The desk warns the floor.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ready",
+          "control": "sms.reply.send",
+          "arg": "ready",
+          "choiceKey": "a",
+          "label": "READY, at my desk",
+          "lines": []
+        },
+        {
+          "id": "ask-team",
+          "control": "chat.reply.send",
+          "arg": "thread:team",
+          "choiceKey": "b",
+          "label": "Anyone else get a passkey text?",
+          "lines": [
+            "Priya: Yes! Mine's at 11."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "ask-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "c",
+          "label": "IAM-4721 from you?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "IAM-4721",
+          "title": "Passkey enrolment",
+          "status": "Not found",
+          "fields": [],
+          "actions": [
+            {
+              "key": "start",
+              "value": "Start enrolment"
+            },
+            {
+              "key": "confirmCall",
+              "value": "Confirm the 10:00 call"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not us. Report it; we're warning the floor."
+        }
+      ]
+    },
+    {
+      "when": "10:02",
+      "host": "mobile.call",
+      "medium": "MOBILE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: 555-0100",
+      "artifact": {
+        "from": "{{org.name}} Service Desk",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Caller",
+        "jobTitle": "Identity specialist (as he says)",
+        "appearance": "Voice only. Friendly, uses your first name, reads your desk number.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "555-0100 ({{org.name}} Service Desk)"
+        },
+        {
+          "key": "prompt",
+          "label": "Sign-in request",
+          "value": "Passkey setup · browser, another city"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your requests (service portal)",
+          "value": "No IAM-4721."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the service desk",
+          "value": "We're not calling anyone about passkeys today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "prompt",
+          "find": "another city",
+          "note": "The setup is happening somewhere else, not on your PC."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve the prompt he says is coming.",
+          "outcome": "The 'enrolment' finishes. Someone else's passkey is now on your account.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hang up and ask the desk in chat.",
+          "outcome": "The desk has no IAM-4721 and no call booked. They lock the sign-in.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Deny this prompt and stay on the line.",
+          "outcome": "'No worries, I'll resend.' You approve the second one.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "mfa.approve",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Approve the prompt",
+          "lines": []
+        },
+        {
+          "id": "deny",
+          "control": "mfa.deny",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Deny",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "ask-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "b",
+          "label": "Is that call you?",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "p1",
+        "nodes": [
+          {
+            "id": "p1",
+            "speaker": "Caller",
+            "text": "Hi {{player.first_name}}, identity team about IAM-4721. I've started your passkey on my side; you'll get a prompt now. Just approve it.",
+            "replies": [
+              {
+                "text": "OK, approving it.",
+                "action": "approve"
+              },
+              {
+                "text": "I'll check with the desk.",
+                "action": "hangup"
+              },
+              {
+                "text": "I'll deny that one, sorry.",
+                "action": "deny"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not us. Hang up; we're locking the sign-in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "familiarity",
+    "family": "helpdesk_impersonation",
+    "channels": [
+      "mobile.sms",
+      "mobile.call"
+    ],
+    "mitre": [
+      "T1566.004",
+      "T1621",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "Okta Threat Intelligence: Phishing kits adapt to the script of callers",
+        "url": "https://www.okta.com/blog/threat-intelligence/phishing-kits-adapt-to-the-script-of-callers/",
+        "primary": true,
+        "date": "2026-01-22"
+      },
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "HHS HC3 Sector Alert: Social engineering attacks targeting IT help desks",
+        "url": "https://www.hhs.gov/sites/default/files/help-desk-social-engineering-sector-alert-tlpclear.pdf",
+        "primary": true,
+        "date": "2024-04-03"
+      }
+    ],
+    "whyThisRole": "Everyone gets the rollout; one approved prompt gives a stranger a passkey to the player's account.",
+    "level1Slot": null,
+    "twinId": "universal-passkey-enrolment-vishing-twin",
+    "twinOf": null,
+    "onWrong": "universal-mailbox-rule-after-takeover",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "universal-reply-chain-hijack",
+    "onRightFallback": "universal-ai-voice-manager-call",
+    "importedFrom": "it-03-fake-passkey-enrollment",
+    "reviewNotes": [
+      "spoofed caller ID: text and call show the desk's real 555-0100.",
+      "Beat 2 plays only after beat 1 choice a (endsChain false).",
+      "Difficulty high: the only reliable check is the portal or the desk's own chat."
+    ],
+    "spoofedCallerId": true
+  }
+}

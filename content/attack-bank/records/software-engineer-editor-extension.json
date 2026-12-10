@@ -1,0 +1,256 @@
+{
+  "id": "software-engineer-editor-extension",
+  "familyId": "malicious_extension",
+  "familyLabel": "Malicious extension",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "social proof of seven thumbs-up",
+  "leverTag": "social_proof",
+  "leverLine": "If the whole team installed it, it must be fine.",
+  "category": "TEAM CHAT",
+  "title": "The extension everyone loves",
+  "setting": "{{now.weekday}}, 11:20. You're deep in the monorepo.",
+  "message": "Your team recommends a new editor extension in chat.",
+  "explanation": "The publisher, veyra-tools, isn't verified, the extension appeared 9 days ago, and it isn't on the approved extensions list. Install counts are easy to fake; thumbs-up are just your team trusting each other.",
+  "teachingPoint": "Install editor extensions only from the approved list; ask for a review of anything else.",
+  "attackerGoal": "Run code in developers' editors and steal their repository and registry tokens.",
+  "redFlags": [
+    "Unverified publisher",
+    "Published 9 days ago",
+    "Not on the approved list"
+  ],
+  "consequencePlayout": "It installs in a second. That night it reads your PackageHub token and publishes a poisoned version of a team package.",
+  "debrief": "Tell: an unverified publisher, 9 days old, not on the approved list. Lever: social proof. Habit: install only approved extensions. Real case: in October 2025 the GlassWorm worm spread through editor extensions and stole developers' tokens.",
+  "recovery": {
+    "title": "Remove and rotate",
+    "instruction": "Uninstall it, rotate your tokens and tell security which teammates installed it.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:20",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Team thread: CodePath Navigator",
+      "artifact": {
+        "from": "Priya (your team)",
+        "replyTo": "",
+        "subject": "",
+        "body": "Everyone's on CodePath Navigator now, symbol search across the monorepo is unreal. [CodePath Navigator]\n(7 thumbs-up from the team.)",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "ext.publisher",
+          "label": "Publisher",
+          "value": "veyra-tools (not verified)"
+        },
+        {
+          "key": "ext.date",
+          "label": "Published",
+          "value": "9 days ago"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved extensions list",
+          "value": "CodePath Navigator: not on the list."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the platform team",
+          "value": "Platform: Not approved. Don't install it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "ext.publisher",
+          "find": "not verified",
+          "note": "No verified publisher."
+        },
+        {
+          "field": "ext.date",
+          "find": "9 days",
+          "note": "Brand new, yet 41,200 installs."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Skip it and request a review.",
+          "outcome": "Security finds it steals tokens. Three teammates rotate theirs.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Install it; the whole team uses it.",
+          "outcome": "That night it publishes a poisoned version of a team package.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask Priya in the thread if it's vetted.",
+          "outcome": "'Everyone's using it, it's fine!' You install it.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "close",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Close tab",
+          "lines": []
+        },
+        {
+          "id": "request",
+          "control": "work.action",
+          "arg": "EXT-0412.request",
+          "choiceKey": "a",
+          "label": "Request review",
+          "lines": []
+        },
+        {
+          "id": "install",
+          "control": "browser.page.action",
+          "arg": "install",
+          "choiceKey": "b",
+          "label": "Install",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "thread:team-ext",
+          "choiceKey": "c",
+          "label": "Is CodePath vetted?",
+          "lines": [
+            "Priya: Everyone's using it, it's fine!"
+          ]
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "CodePath Navigator",
+        "url": "https://extensions.example.com/codepath-navigator",
+        "siteName": "Extension Gallery",
+        "primaryButton": "Install",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "veyra-tools (not verified)"
+          },
+          {
+            "label": "Published",
+            "value": "9 days ago"
+          },
+          {
+            "label": "Installs",
+            "value": "41,200"
+          },
+          {
+            "key": "actionId",
+            "value": "install"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "software",
+          "id": "EXT-0412",
+          "title": "CodePath Navigator (editor extension)",
+          "status": "Not reviewed",
+          "fields": [],
+          "actions": [
+            {
+              "key": "request",
+              "value": "Request review"
+            },
+            {
+              "key": "confirm",
+              "value": "Confirm installed"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not on the list. Don't install it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "social_proof",
+    "family": "malicious_extension",
+    "channels": [
+      "pc.chat",
+      "pc.browser",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1176.002",
+      "T1195.002"
+    ],
+    "references": [
+      {
+        "label": "Truesec: GlassWorm, a self-propagating VS Code extension worm",
+        "url": "https://www.truesec.com/hub/blog/glassworm-self-propagating-vscode-extension",
+        "primary": true,
+        "date": "2025-10"
+      },
+      {
+        "label": "Veracode: GlassWorm, the first self-propagating VS Code extension worm",
+        "url": "https://www.veracode.com/blog/glassworm-vs-code-extension",
+        "primary": true,
+        "date": "2025-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1176.002 Software Extensions: IDE Extensions",
+        "url": "https://attack.mitre.org/techniques/T1176/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers' editors hold repository and registry tokens; one extension reaches all of them.",
+    "level1Slot": null,
+    "twinId": "software-engineer-editor-extension-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-admin-pc-alert",
+    "onRight": "software-engineer-contributor-dependency",
+    "onWrongFallback": "software-engineer-devops-key-call",
+    "onRightFallback": "software-engineer-registry-maintainer-2fa",
+    "importedFrom": "software-engineer-04-vscode-extension",
+    "reviewNotes": [],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

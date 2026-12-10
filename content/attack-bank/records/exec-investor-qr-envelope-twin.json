@@ -1,0 +1,210 @@
+{
+  "id": "exec-investor-qr-envelope-twin",
+  "familyId": "qr_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "DELIVERY",
+  "title": "The VIP seat",
+  "setting": "{{now.weekday}}, 12:30. You're heading out for lunch.",
+  "message": "Reception hands you an investor dinner invitation with a QR code.",
+  "explanation": "The envelope is from {{org.name}} Investor Relations, the code goes to events.{{org.domain}}, and EVT-1104 is in your calendar. Scan and RSVP.",
+  "teachingPoint": "Check the sender and where the code goes; then RSVP.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your seat is confirmed next to the lead investor.",
+  "debrief": "Real: your own IR team, the company's events site and a calendar entry. Habit: check the sender and destination, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you handed it in, RSVP from your calendar.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "12:30",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Reception — an envelope for you",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Envelope",
+        "body": "Reception hands you a heavy cream envelope. Inside, a printed card:\n\nInvestor Day dinner, Thursday. A seat is reserved in your name. Scan to RSVP. RSVP questions: 555-0134.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Reception",
+        "jobTitle": "Front desk",
+        "appearance": "Hands it over with a smile.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "card.sender",
+          "label": "Sender on the envelope",
+          "value": "{{org.name}} Investor Relations"
+        },
+        {
+          "key": "qr.dest",
+          "label": "QR code (phone preview)",
+          "value": "events.{{org.domain}}/rsvp/EVT-1104"
+        },
+        {
+          "key": "card.phone",
+          "label": "Number on the card",
+          "value": "555-0134 (Investor Relations, in the directory)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "Investor Day dinner, Thursday 19:00 (IR)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your assistant, on internal chat",
+          "value": "Assistant: Yes, IR invited you last week."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "card.sender",
+          "find": "Investor Relations",
+          "note": "Your own IR team."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Scan it and RSVP.",
+          "outcome": "Your seat is confirmed next to the lead investor.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Don't scan; hand it to security.",
+          "outcome": "Security checks it; your seat goes to someone else.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Scan",
+          "lines": []
+        },
+        {
+          "id": "rsvp",
+          "control": "work.action",
+          "arg": "EVT-1104.rsvp",
+          "choiceKey": "a",
+          "label": "RSVP yes",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Unsolicited QR invite",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "events",
+          "id": "EVT-1104",
+          "title": "Investor Day dinner",
+          "status": "Invited",
+          "fields": [],
+          "actions": [
+            {
+              "key": "rsvp",
+              "value": "RSVP yes"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Investor Relations",
+          "number": "555-0134"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's IR's invite. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "qr_phishing",
+    "channels": [
+      "npc.approach"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-073125: Unsolicited packages containing QR codes used to initiate fraud schemes",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250731",
+        "primary": true,
+        "date": "2025-07-31"
+      },
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "ESET WeLiveSecurity: How QR code phishing can slip past corporate security measures",
+        "url": "https://www.welivesecurity.com/en/business-security/qr-code-phishing-slip-past-corporate-security-measures/",
+        "primary": false,
+        "date": "2026"
+      }
+    ],
+    "whyThisRole": "Executives really get printed invitations; the sender and destination show which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-investor-qr-envelope",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-06-investor-qr-envelope",
+    "reviewNotes": [
+      "never-lesson qualified by decision: qr.open (the lesson is codes from unsolicited mail; this one is from IR)",
+      "unsafe-in-attack by decision: qr.open (sender is IR, destination is events.{{org.domain}}, calendar entry)",
+      "Not scanning is unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security).",
+      "Card text differs: the card is the evidence."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

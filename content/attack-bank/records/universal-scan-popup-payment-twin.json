@@ -1,0 +1,202 @@
+{
+  "id": "universal-scan-popup-payment-twin",
+  "familyId": "tech_support_scam",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PC POPUP",
+  "title": "Item removed, nothing to do",
+  "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
+  "message": "A protection notice pops up about items on your PC.",
+  "explanation": "The notice comes from the installed {{org.name}} protection app, asks for no payment or call, and its history matches the file.",
+  "teachingPoint": "Real protection notices ask for nothing; check the history and carry on.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "You carry on. Restoring the file would have put it back on your PC.",
+  "debrief": "Real: the notice came from the installed company protection app and asked for no payment, number or call. Habit: check protection history, then carry on.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you restored the file, call the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:10",
+      "host": "pc.popup",
+      "medium": "PC_POPUP",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — Scan complete: items found",
+      "artifact": {
+        "from": "{{org.name}} Endpoint Protection",
+        "replyTo": "",
+        "subject": "1 item removed",
+        "body": "A file in Downloads was removed: invoice_tmp.js.\n\nNo action is needed. Details are in your protection history.\n\n[Open history]   [Keep removed]   [Restore]   [Dismiss]",
+        "finePrint": "Managed by {{org.name}} IT",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "popup.source",
+          "label": "Window",
+          "value": "{{org.name}} Endpoint Protection (installed app)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Protection history",
+          "value": "10:09 invoice_tmp.js removed from Downloads. No action needed."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "That's our protection app. The file is gone."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "popup.source",
+          "find": "installed app",
+          "note": "Not a web page."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Restore the file so the invoice opens.",
+          "outcome": "The file runs. The protection app removes it again and IT calls you.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the window to IT as a fake alert.",
+          "outcome": "IT confirms it's their own protection and that the file is gone.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Keep it removed and dismiss the notice.",
+          "outcome": "The file stays removed. You carry on.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "restore",
+          "control": "browser.page.action",
+          "arg": "restore",
+          "choiceKey": "a",
+          "label": "Restore",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report window",
+          "lines": []
+        },
+        {
+          "id": "keep",
+          "control": "browser.page.action",
+          "arg": "keep-removed",
+          "choiceKey": "c",
+          "label": "Keep removed",
+          "lines": []
+        },
+        {
+          "id": "dismiss",
+          "control": "browser.page.action",
+          "arg": "dismiss",
+          "choiceKey": "c",
+          "label": "Dismiss",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "protection-history",
+          "title": "Protection history",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://protect.{{org.domain}}/history"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "tech_support_scam",
+    "channels": [
+      "pc.popup"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC consumer alert: Seemingly urgent security messages could lead to tech support scams",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2025/04/seemingly-urgent-security-messages-could-lead-tech-support-scams",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "FTC: How to spot, avoid and report tech support scams",
+        "url": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone sees real protection notices; staff need to tell them from paid pop-ups.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-scan-popup-payment",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 fake_defender",
+    "reviewNotes": [
+      "pc.popup is Level 1 only; the Level 2 build excludes this record.",
+      "Level 1 matchAction must map browser.page.action, browser.report and browser.tab.close on the pc.popup host.",
+      "browser.tab.close is neutral here (P5-2); keep-removed + dismiss decide (one control, two args).",
+      "Batch 5 re-check: notification mirrored between attack and twin.",
+      "subject differs by decision (the pop-up's own headline is the evidence)"
+    ]
+  }
+}

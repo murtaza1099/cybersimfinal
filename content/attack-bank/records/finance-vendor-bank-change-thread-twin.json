@@ -1,0 +1,237 @@
+{
+  "id": "finance-vendor-bank-change-thread-twin",
+  "familyId": "payment_redirection",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PAYMENT RUN",
+  "title": "The amendment before noon",
+  "setting": "{{now.weekday}}, 10:40. Today's supplier run closes at 12:00.",
+  "message": "A long-standing vendor replies in the payment thread with new bank details.",
+  "explanation": "The vendor master already shows the new account, changed yesterday by the AP lead after a call-back to 555-0128, logged as CB-1207. Release PAY-8810 and let {{vendor.primary.contact}} know.",
+  "teachingPoint": "Pay to changed details only when the call-back is logged.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "NB-7841 is paid on time to the account the vendor confirmed.",
+  "debrief": "Real: the change was already made after a logged call-back to the vendor master number. Habit: check the call-back log, then pay, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held it, release PAY-8810 in the afternoon run.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "10:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{vendor.primary.contact}} — RE: NB-7841 in today's run",
+      "artifact": {
+        "from": "{{vendor.primary.contact}}",
+        "replyTo": "",
+        "subject": "RE: NB-7841 in today's run",
+        "body": "Hi {{player.first_name}},\n\nThanks for confirming NB-7841 is in today's run. Our treasury team moved receivables to a new account this month; the signed letter is attached. Please use it for NB-7841 so it isn't returned.\n\nKind regards,\n{{vendor.primary.contact}}\n{{vendor.primary.name}}",
+        "finePrint": "",
+        "attachment": "Bank_change_letter.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "{{vendor.primary.contact}} at northbridge.example.com (same as the last 40 emails)"
+        },
+        {
+          "key": "letter",
+          "label": "Letter (attachment)",
+          "value": "Signed, on letterhead: new account ending 8843"
+        },
+        {
+          "key": "verify.1",
+          "label": "Vendor master call-back log",
+          "value": "CB-1207: AP lead called 555-0128 yesterday, change confirmed."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{vendor.primary.name}}, 555-0128 from the vendor master (you dial)",
+          "value": "{{vendor.primary.name}}: Yes, new bank. Your AP lead called us yesterday."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "The vendor's mail goes to junk; NB-7841 misses the run.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Release PAY-8810 and reply to confirm.",
+          "outcome": "NB-7841 is paid on time to the account the vendor confirmed.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "release",
+          "control": "work.action",
+          "arg": "PAY-8810.release",
+          "choiceKey": "b",
+          "label": "Release",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "mail.reply.send",
+          "arg": "paid",
+          "choiceKey": "b",
+          "label": "Paid.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "vendors",
+          "id": "VND-0311",
+          "title": "{{vendor.primary.name}}",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "bank on file",
+              "value": "Account ending 8843 (changed yesterday, CB-1207)"
+            },
+            {
+              "key": "phone (vendor master)",
+              "value": "555-0128"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "revertBank",
+              "value": "Revert bank details"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "PAY-8810",
+          "title": "NB-7841 · $46,200.00 · today's run",
+          "status": "In today's run, closes 12:00",
+          "fields": [],
+          "actions": [
+            {
+              "key": "release",
+              "value": "Release"
+            },
+            {
+              "key": "hold",
+              "value": "Hold payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{vendor.primary.name}} (vendor master)",
+          "number": "555-0128"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Call-back is logged. Release it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "payment_redirection",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1586.002 Compromise Accounts: Email Accounts",
+        "url": "https://attack.mitre.org/techniques/T1586/002/",
+        "primary": true
+      },
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      }
+    ],
+    "whyThisRole": "Vendors really change banks; the logged call-back is what makes paying safe.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-vendor-bank-change-thread",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-01-vendor-bank-change",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action PAY-8810.release (the twin's evidence makes the same act the right work)",
+      "Holding the payment is unbound (neutral) in the twin. Report + block is overcautious by decision.",
+      "The twin's vendor record shows the new account already on file (status Active, call-back logged)."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

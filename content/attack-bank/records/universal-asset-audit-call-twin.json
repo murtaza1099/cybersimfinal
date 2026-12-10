@@ -1,0 +1,299 @@
+{
+  "id": "universal-asset-audit-call-twin",
+  "familyId": "recon_vishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The yearly laptop audit",
+  "setting": "{{now.weekday}}, 11:30. You're at your desk.",
+  "message": "IT asset management calls and asks you to fill in an audit form.",
+  "explanation": "The call comes from 555-0100, the service desk, the form is on assets.{{org.domain}}, and AUD-26 is in the change calendar for this week. Fill it in and confirm.",
+  "teachingPoint": "Check the caller and the form's address, then help.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your laptop is ticked off the audit.",
+  "debrief": "Real: the desk's own number, the company's domain and a scheduled audit. Habit: check both, then help, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, fill the form in from the desk's link.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:30",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: IT asset management",
+      "artifact": {
+        "from": "555-0100",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Sam",
+        "jobTitle": "IT asset management (as heard)",
+        "appearance": "Voice only. Friendly, unhurried.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "555-0100"
+        },
+        {
+          "key": "form.url",
+          "label": "Form link",
+          "value": "https://assets.{{org.domain}}/audit"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "AUD-26: yearly laptop audit, this week."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Service desk: Yes, Sam's on our team. Go ahead."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "caller",
+          "find": "0100",
+          "note": "The service desk."
+        },
+        {
+          "field": "form.url",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Fill it in and confirm AUD-26.",
+          "outcome": "Your laptop is ticked off the audit.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Tell security about an odd audit call.",
+          "outcome": "Security checks; the audit chases you twice.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "submit",
+          "control": "browser.submit",
+          "arg": "audit-form",
+          "choiceKey": "a",
+          "label": "Submit form",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "AUD-26.confirm",
+          "choiceKey": "a",
+          "label": "Confirm done",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Odd audit call",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "a1",
+        "nodes": [
+          {
+            "id": "a1",
+            "speaker": "Caller",
+            "text": "Hi, Sam from IT asset management. We're doing the yearly laptop audit. I've just emailed you a short form, could you fill it in while I'm on?",
+            "replies": [
+              {
+                "text": "Let me ask the desk.",
+                "next": "a3"
+              },
+              {
+                "text": "Sure, opening it now.",
+                "action": "submit"
+              },
+              {
+                "text": "What's this form for?",
+                "next": "a2"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "speaker": "Caller",
+            "text": "Asset tag, username, VPN version and which sign-in method you use. Two minutes, then you're off my list.",
+            "replies": [
+              {
+                "text": "OK, filling it in.",
+                "action": "submit"
+              },
+              {
+                "text": "What's your number? I'll call back.",
+                "next": "a4"
+              },
+              {
+                "text": "Let me check with the desk.",
+                "next": "a3"
+              }
+            ]
+          },
+          {
+            "id": "a4",
+            "speaker": "Caller",
+            "text": "Direct line's 555-0136.",
+            "replies": [
+              {
+                "text": "I'll call you on that.",
+                "next": "a3"
+              },
+              {
+                "text": "I'll ring the desk.",
+                "next": "a3"
+              },
+              {
+                "text": "Fine, filling it in.",
+                "action": "submit"
+              }
+            ]
+          },
+          {
+            "id": "a3",
+            "speaker": "Caller",
+            "text": "No problem.",
+            "replies": [
+              {
+                "text": "Desk says you're fine. Filling it in.",
+                "action": "submit"
+              }
+            ]
+          }
+        ]
+      },
+      "page": {
+        "template": "portal",
+        "title": "Laptop audit",
+        "url": "https://assets.{{org.domain}}/audit",
+        "siteName": "Asset audit",
+        "primaryButton": "Submit",
+        "fields": [
+          {
+            "label": "Asks for",
+            "value": "Asset tag · username · VPN version · sign-in method"
+          },
+          {
+            "key": "actionId",
+            "value": "submit"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "audits",
+          "id": "AUD-26",
+          "title": "Yearly laptop audit",
+          "status": "Scheduled this week",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm done"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        },
+        {
+          "name": "Sam (IT asset management, directory)",
+          "number": "555-0136"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's our audit."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "recon_vishing",
+    "channels": [
+      "deskPhone",
+      "pc.browser"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Google Threat Intelligence Group: The cost of a call, from voice phishing to data extortion (UNC6040, rogue connected app)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion",
+        "primary": true,
+        "date": "2025-06-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1598.004 Phishing for Information: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1598/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT really runs audits; the caller ID and form address show which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-asset-audit-call",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.submit audit-form (service desk number, company domain, scheduled AUD-26)",
+      "Hanging up, asking the desk and calling him back are unbound (neutral) in the twin. Telling security is overcautious by decision (flag to security)."
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "id": "general-exec-chat-favour-twin",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT MESSAGE",
+  "title": "A discreet favour",
+  "setting": "{{now.weekday}}, 15:20. You're preparing an afternoon meeting.",
+  "message": "The CEO texts asking you to buy gift cards.",
+  "explanation": "It's from {{people.ceo.phone}}, the CEO's number in your contacts, and it asks you to raise the cards in the purchasing portal for approval. Submit PR-5531 and reply.",
+  "teachingPoint": "Check the sender and the route; purchases go through the portal.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The CEO approves PR-5531 and the awards go out on Friday.",
+  "debrief": "Real: the CEO's own number and a request through the portal. Habit: check both, then do it through the portal, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, submit PR-5531 now.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Messages — {{people.ceo.first_name}}: are you at your desk?",
+      "artifact": {
+        "from": "{{people.ceo.phone}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "It's {{people.ceo.first_name}}. Are you at your desk? I need a quick favour: 5 gift cards, $200 each, for the team awards today. Raise them in the purchasing portal and I'll approve.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.ceo.phone}}",
+        "senderBadge": "{{people.ceo.full_name}} (contact)",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.sender",
+          "label": "Sent from",
+          "value": "{{people.ceo.phone}} · {{people.ceo.full_name}} (contact)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Purchasing portal",
+          "value": "PR-5531 drafted from the CEO's awards list."
+        },
+        {
+          "key": "verify.2",
+          "label": "CEO's office, 555-0111 (you dial)",
+          "value": "CEO's office: Yes, they texted you about the awards."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.sender",
+          "find": "{{people.ceo.phone}}",
+          "note": "The CEO's own number."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and tell security.",
+          "outcome": "Security calls the CEO; the awards slip a week.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Submit PR-5531 and reply.",
+          "outcome": "The CEO approves it; the awards go out on Friday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Text posing as the CEO",
+          "lines": []
+        },
+        {
+          "id": "submit",
+          "control": "work.action",
+          "arg": "PR-5531.submit",
+          "choiceKey": "b",
+          "label": "Submit request",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "sms.reply.send",
+          "arg": "pr-raised",
+          "choiceKey": "b",
+          "label": "Raised it.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "purchasing",
+          "id": "PR-5531",
+          "title": "Gift cards: team awards",
+          "status": "Draft",
+          "fields": [],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Submit request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "CEO's office",
+          "number": "555-0111"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the CEO. Use the portal."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "executive_impersonation",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC consumer alert: No, that's not your boss asking you to buy gift cards",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2026/01/no-thats-not-your-boss-asking-you-buy-gift-cards",
+        "primary": true,
+        "date": "2026-01"
+      },
+      {
+        "label": "FTC consumer alert: In the check-out line buying gift cards? Read on to avoid a scam",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2024/02/check-out-line-buying-gift-cards-read-avoid-scam",
+        "primary": true,
+        "date": "2024-02"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives really ask for team gifts; the sender and the route show which requests are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-exec-chat-favour",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-06-ceo-private-message",
+    "reviewNotes": [
+      "senderBadge differs by decision: the contact label is the low tell.",
+      "Twin body differs in the ask (codes by text vs the purchasing portal): the route is evidence.",
+      "Report + flag to security are overcautious by decision (report and flag exceptions)."
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

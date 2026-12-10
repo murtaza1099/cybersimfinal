@@ -1,0 +1,221 @@
+{
+  "id": "general-boss-gift-cards",
+  "familyId": "gift_card",
+  "familyLabel": "Gift card requests",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "authority of your manager",
+  "leverTag": "authority",
+  "leverLine": "A small favour from the boss, kept quiet, feels like trust.",
+  "category": "MANAGER REQUEST",
+  "title": "Thank-yous for the client",
+  "setting": "{{now.weekday}}, 09:20. Your manager is in reviews all morning.",
+  "message": "Your manager asks for a quick favour by email.",
+  "explanation": "The display name is your manager's but the address, visible only in the sender details, is outside {{org.domain}}. Real thank-you cards are bought through the purchasing portal, never by sending codes by email.",
+  "teachingPoint": "Confirm money requests on a second channel you already trust.",
+  "attackerGoal": "Turn gift-card codes into untraceable cash.",
+  "redFlags": [
+    "Manager's name on an outside address",
+    "A PO number that isn't in the purchasing portal"
+  ],
+  "consequencePlayout": "You buy five cards and send the codes. They are spent within ten minutes; the $500 is gone.",
+  "debrief": "Tell: your manager's name on an outside address, and a PO the portal doesn't have. Lever: authority. Habit: confirm money requests in chat or by the directory number, never by reply. Real case: the FTC warned in January 2026 that fake bosses still ask staff to buy gift cards.",
+  "recovery": {
+    "title": "Report and call",
+    "instruction": "Report the email. If you sent codes, call the card issuer now and tell your manager.",
+    "who": "manager"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.manager.full_name}} — Quick favour before 11",
+      "artifact": {
+        "from": "{{people.manager.full_name}}",
+        "replyTo": "",
+        "subject": "Quick favour before 11",
+        "body": "Hi {{player.first_name}},\n\nI'm in back-to-back reviews until lunch. Could you pick up five $100 gift cards for client thank-yous? PO-2291 is approved, but the portal is slow today, so grab them at the shop and send me the codes; I'll attach the receipt.\n\nThanks!\n{{people.manager.first_name}}",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "{{people.manager.email_local}}.office@example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "Chat with {{people.manager.first_name}}",
+          "value": "{{people.manager.first_name}}: Not me. I'm in reviews and didn't email you."
+        },
+        {
+          "key": "verify.2",
+          "label": "Calendar",
+          "value": "{{people.manager.first_name}}: reviews 09:00–12:00. No client visit this week."
+        },
+        {
+          "key": "verify.3",
+          "label": "Purchasing portal (bookmark)",
+          "value": "No PO-2291 on file."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "example.com",
+          "note": "The address is outside {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reply that I'll buy the cards this morning.",
+          "outcome": "You buy five cards and send the codes. The codes are spent within ten minutes.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply to ask whether this is really from my manager.",
+          "outcome": "The reply goes to the outside address, which says: yes, it's me, just on my phone.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Reply sent."
+        },
+        {
+          "key": "c",
+          "text": "Ask my manager in chat and report the email.",
+          "outcome": "{{people.manager.first_name}} answers between reviews: not me. IT blocks the address.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "reply-yes",
+          "control": "mail.reply.send",
+          "arg": "on-it",
+          "choiceKey": "a",
+          "label": "On it, I'll grab them now.",
+          "lines": [
+            "{{people.manager.first_name}}: Thank you! Send the codes as soon as you have them."
+          ]
+        },
+        {
+          "id": "reply-check",
+          "control": "mail.reply.send",
+          "arg": "is-this-you",
+          "choiceKey": "b",
+          "label": "Is this really you, {{people.manager.first_name}}?",
+          "lines": [
+            "{{people.manager.first_name}}: Yes, just on my phone. Need them by 11."
+          ]
+        },
+        {
+          "id": "chat-mgr",
+          "control": "chat.reply.send",
+          "arg": "thread:manager",
+          "choiceKey": "c",
+          "label": "Message {{people.manager.first_name}}",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "purchasing",
+          "title": "Purchasing portal",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://buy.{{org.domain}}/"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.manager.full_name}}",
+          "number": "{{people.manager.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "manager",
+          "says": "Not me. Thanks for checking first."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "authority",
+    "family": "gift_card",
+    "channels": [
+      "pc.mail",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566"
+    ],
+    "references": [
+      {
+        "label": "FTC consumer alert: No, that's not your boss asking you to buy gift cards",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2026/01/no-thats-not-your-boss-asking-you-buy-gift-cards",
+        "primary": true,
+        "date": "2026-01"
+      },
+      {
+        "label": "FTC consumer alert: In the check-out line buying gift cards? Read on to avoid a scam",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2024/02/check-out-line-buying-gift-cards-read-avoid-scam",
+        "primary": true,
+        "date": "2024-02"
+      }
+    ],
+    "whyThisRole": "General staff hold no payment rights, so attackers ask for gift cards, which anyone can buy and photograph.",
+    "level1Slot": "A2",
+    "twinId": "general-boss-gift-cards-twin",
+    "twinOf": null,
+    "onWrong": "universal-verification-code-request",
+    "onRight": "universal-ai-voice-manager-call",
+    "onWrongFallback": "universal-sim-port-alert",
+    "onRightFallback": "general-admin-pc-alert",
+    "importedFrom": "new (FTC pattern)",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

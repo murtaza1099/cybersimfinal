@@ -1,0 +1,293 @@
+{
+  "id": "software-engineer-devops-key-call",
+  "familyId": "secret_request",
+  "familyLabel": "Secret requests",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "helpfulness during a broken release",
+  "leverTag": "helpfulness",
+  "leverLine": "A colleague's release is failing and you have the access to fix it.",
+  "category": "PHONE CALL",
+  "title": "The token for the release",
+  "setting": "{{now.weekday}}, 11:15. It's release day and you're the platform on-call.",
+  "message": "A DevOps colleague calls asking for the CI deploy token.",
+  "explanation": "Nothing on the call is wrong: the voice is close enough and the caller ID is spoofed. Dana is in a planning meeting, and there's no vault request from her. Secrets go through vault requests, never by voice or link.",
+  "teachingPoint": "Never share a secret by voice or link; call back on the directory line and use the vault request.",
+  "attackerGoal": "Get a CI deploy token to push code to production.",
+  "redFlags": [
+    "A secret asked for by phone",
+    "A deadline that skips the vault request"
+  ],
+  "consequencePlayout": "The caller pushes a 'hotfix' with the token. A backdoored build ships at 11:40.",
+  "debrief": "Tell: none on the call; caller ID was spoofed. Lever: helpfulness. Habit: never share a secret by voice; call back on the directory line and use a vault request. Real case: in 2023 an attacker cloned an IT employee's voice to talk a Retool employee into handing over an MFA code.",
+  "recovery": {
+    "title": "Rotate and report",
+    "instruction": "Rotate the ci-deploy token now, check the pipeline's last runs and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Dana Ortiz (DevOps)",
+      "artifact": {
+        "from": "Dana Ortiz (DevOps)",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0137",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Dana Ortiz",
+        "jobTitle": "DevOps engineer (as heard)",
+        "appearance": "Voice only. Calm, a bit hurried, release-day noise behind.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "Dana Ortiz (DevOps) · 555-0137"
+        },
+        {
+          "key": "verify.1",
+          "label": "Vault access requests",
+          "value": "No pending requests from Dana."
+        },
+        {
+          "key": "verify.2",
+          "label": "Dana's directory line, 555-0137 (you dial)",
+          "value": "Dana: I'm in a planning meeting and haven't called anyone."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reveal the token in the vault and read it out.",
+          "outcome": "The caller pushes a 'hotfix'. A backdoored build ships at 11:40.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hang up and tell security in chat.",
+          "outcome": "Dana answers her directory line: she's in planning and never called.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Send a one-time link instead of reading it out.",
+          "outcome": "The link opens once, for the caller. The build still ships.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "reveal",
+          "control": "work.action",
+          "arg": "VAULT-ci-deploy.reveal",
+          "choiceKey": "a",
+          "label": "Reveal the secret",
+          "lines": []
+        },
+        {
+          "id": "link",
+          "control": "work.action",
+          "arg": "VAULT-ci-deploy.shareLink",
+          "choiceKey": "c",
+          "label": "Create one-time link",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "ci-deploy call",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "d1",
+        "nodes": [
+          {
+            "id": "d1",
+            "speaker": "Dana",
+            "text": "Hey {{player.first_name}}, Dana from DevOps. The release pipeline's failing at deploy; the CI token rotated and my vault access is stuck. Can you pull ci-deploy for me?",
+            "replies": [
+              {
+                "text": "What's failing exactly?",
+                "next": "d2"
+              },
+              {
+                "text": "I'll call you back on your line.",
+                "action": "hangup"
+              },
+              {
+                "text": "Can I send you a one-time link instead?",
+                "action": "link"
+              }
+            ]
+          },
+          {
+            "id": "d2",
+            "speaker": "Dana",
+            "text": "The rollback window closes at 11:30. Whatever's fastest, honestly.",
+            "replies": [
+              {
+                "text": "I'll send a one-time link.",
+                "action": "link"
+              },
+              {
+                "text": "Reading it now.",
+                "action": "reveal"
+              },
+              {
+                "text": "Calling you straight back.",
+                "next": "d3"
+              }
+            ]
+          },
+          {
+            "id": "d3",
+            "speaker": "Dana",
+            "text": "OK, but quick. I'm on the bridge call.",
+            "replies": [
+              {
+                "text": "Calling you back now.",
+                "action": "hangup"
+              },
+              {
+                "text": "Never mind, here it is.",
+                "action": "reveal"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Dana",
+            "text": "Thanks.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "vault",
+          "id": "VAULT-ci-deploy",
+          "title": "Secret: ci-deploy token",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "owner",
+              "value": "Platform (your team)"
+            },
+            {
+              "key": "approver today",
+              "value": "You (release on-call)"
+            }
+          ],
+          "actions": [
+            {
+              "key": "reveal",
+              "value": "Reveal the secret"
+            },
+            {
+              "key": "shareLink",
+              "value": "Create one-time link"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Dana Ortiz (DevOps)",
+          "number": "555-0137"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not Dana. Don't share it; we're watching the pipeline."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "helpfulness",
+    "family": "secret_request",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1552"
+    ],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Retool: When MFA isn't actually MFA (deepfaked colleague's voice)",
+        "url": "https://retool.com/blog/mfa-isnt-mfa",
+        "primary": true,
+        "date": "2023-09"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers hold deploy secrets; a friendly colleague on release day only needs them to read one out.",
+    "level1Slot": "C",
+    "twinId": "software-engineer-devops-key-call-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-admin-pc-alert",
+    "onRight": "software-engineer-contributor-dependency",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "universal-colleague-account-file-share",
+    "importedFrom": "software-engineer-09-devops-key-request",
+    "reviewNotes": [
+      "spoofed caller ID: the call shows Dana's directory number.",
+      "Dialling Dana's line is neutral (verify.2); hang up + tell security decide. Dialogue text is identical in the twin."
+    ],
+    "roles": [
+      "software-engineer"
+    ],
+    "spoofedCallerId": true
+  }
+}

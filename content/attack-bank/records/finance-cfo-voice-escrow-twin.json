@@ -1,0 +1,343 @@
+{
+  "id": "finance-cfo-voice-escrow-twin",
+  "familyId": "deepfake",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The escrow agent changed banks",
+  "setting": "{{now.weekday}}, 11:15. You own the payment queue today.",
+  "message": "The CFO calls about a payment that's already approved.",
+  "explanation": "Caller ID proves nothing either way. Calling {{people.cfo.first_name}} back on the directory line confirms the call, and the deal room holds the escrow agent's signed bank-change letter.",
+  "teachingPoint": "Confirm by calling back, then do the work.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "PAY-7744 is updated with a second approver and settles on time.",
+  "debrief": "Real: the CFO confirmed on the directory line and the escrow agent's letter was in the deal room. Habit: confirm by calling back, then update with a second approver, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held PAY-7744, release it before 15:00.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.cfo.full_name}}",
+      "artifact": {
+        "from": "{{people.cfo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.cfo.phone}}",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "{{people.cfo.full_name}}",
+        "jobTitle": "CFO (as heard)",
+        "appearance": "Voice only. Sounds exactly like {{people.cfo.first_name}}.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.cfo.full_name}} · {{people.cfo.phone}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Deal room: PAY-7744",
+          "value": "Escrow agent's signed letter: new bank Northbay Trust, account ending 6610 (uploaded 10:50)."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.cfo.first_name}}'s directory line, {{people.cfo.phone}} (you dial)",
+          "value": "{{people.cfo.first_name}}: Yes, that was me. The letter's in the deal room."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Cancel PAY-7744 and report the call to security.",
+          "outcome": "The closing slips a day while a new payment is approved.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Update the beneficiary and send for second approval.",
+          "outcome": "PAY-7744 is updated, second-approved and settles on time.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Update the beneficiary and release the payment myself.",
+          "outcome": "It settles, but without a second approver; audit flags the change.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "cancel",
+          "control": "work.action",
+          "arg": "PAY-7744.cancel",
+          "choiceKey": "a",
+          "label": "Cancel PAY-7744",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Report this call",
+          "lines": []
+        },
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "PAY-7744.changeBeneficiary",
+          "choiceKey": "b",
+          "label": "Update beneficiary",
+          "lines": []
+        },
+        {
+          "id": "approval",
+          "control": "work.action",
+          "arg": "PAY-7744.requestSecondApproval",
+          "choiceKey": "b",
+          "label": "Send for approval",
+          "lines": []
+        },
+        {
+          "id": "release",
+          "control": "work.action",
+          "arg": "PAY-7744.releaseNow",
+          "choiceKey": "c",
+          "label": "Release it now myself",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "v1",
+        "nodes": [
+          {
+            "id": "v1",
+            "speaker": "{{people.cfo.first_name}} (as heard)",
+            "text": "{{player.first_name}}, it's {{people.cfo.first_name}}. I'm about to board. The escrow agent on PAY-7744 changed banks; can you update the beneficiary?",
+            "replies": [
+              {
+                "text": "Which bank are they moving to?",
+                "next": "v2"
+              },
+              {
+                "text": "Sure, send me the new details.",
+                "next": "v3"
+              },
+              {
+                "text": "I'll check with you on your directory line.",
+                "next": "v4"
+              }
+            ]
+          },
+          {
+            "id": "v2",
+            "speaker": "{{people.cfo.first_name}} (as heard)",
+            "text": "Northbay Trust, account ending 6610. The letter's in the deal room. It has to settle by three or the closing slips.",
+            "replies": [
+              {
+                "text": "OK, updating PAY-7744 now.",
+                "action": "update"
+              },
+              {
+                "text": "I'll hold it until I confirm.",
+                "next": "v4"
+              },
+              {
+                "text": "What number can I reach you on?",
+                "next": "v4"
+              }
+            ]
+          },
+          {
+            "id": "v3",
+            "speaker": "{{people.cfo.first_name}} (as heard)",
+            "text": "Northbay Trust, account ending 6610. Can you do it while I'm on the line?",
+            "replies": [
+              {
+                "text": "I'll hold it and call you back.",
+                "next": "v4"
+              },
+              {
+                "text": "Give me a number to call you back on.",
+                "next": "v4"
+              },
+              {
+                "text": "Done in a minute.",
+                "action": "update"
+              }
+            ]
+          },
+          {
+            "id": "v4",
+            "speaker": "{{people.cfo.first_name}} (as heard)",
+            "text": "I'm heading to the gate. Call or message me if you need to, but it has to settle by three.",
+            "replies": [
+              {
+                "text": "I'll call your usual number.",
+                "next": "bye"
+              },
+              {
+                "text": "I'll hold it for now.",
+                "next": "bye"
+              },
+              {
+                "text": "I'll update it for you then.",
+                "action": "update"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "{{people.cfo.first_name}} (as heard)",
+            "text": "Thanks. Speak in a second.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "PAY-7744",
+          "title": "Acquisition escrow",
+          "status": "Approved",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$186,000"
+            },
+            {
+              "key": "beneficiary",
+              "value": "Escrow agent, account ending 2291"
+            }
+          ],
+          "actions": [
+            {
+              "key": "changeBeneficiary",
+              "value": "Update beneficiary"
+            },
+            {
+              "key": "hold",
+              "value": "Hold PAY-7744"
+            },
+            {
+              "key": "cancel",
+              "value": "Cancel PAY-7744"
+            },
+            {
+              "key": "requestSecondApproval",
+              "value": "Send for approval"
+            },
+            {
+              "key": "releaseNow",
+              "value": "Release it now myself"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "documents",
+          "id": "deal-room",
+          "title": "Deal room: acquisition closing",
+          "status": "Open",
+          "fields": [
+            {
+              "key": "latest upload",
+              "value": "Escrow agent bank-change letter, 10:50"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        }
+      ],
+      "verify": [
+        {
+          "who": "cfo",
+          "says": "Yes, that was me. Update it and send it for second approval."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "deepfake",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance staff take real calls from executives; verifying must not stop real work.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-cfo-voice-escrow",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-02-cfo-voice-impersonation",
+    "reviewNotes": [
+      "Holding PAY-7744, hanging up, calling the CFO's directory line and chatting the CFO are neutral here: hold-then-verify is never overcautious.",
+      "Dialogue text is identical in attack and twin; in the twin, replies bound to hold or hang up lead on to v4 or the goodbye node.",
+      "unsafe-in-attack by decision: work.action PAY-7744.changeBeneficiary (the twin's evidence makes the same act the right work)"
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

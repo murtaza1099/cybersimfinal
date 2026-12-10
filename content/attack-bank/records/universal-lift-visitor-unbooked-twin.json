@@ -1,0 +1,242 @@
+{
+  "id": "universal-lift-visitor-unbooked-twin",
+  "familyId": "physical_pretext",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "VISITOR",
+  "title": "The visitor who came straight up",
+  "setting": "{{now.weekday}}, 10:10. You're heading back from the printer bay.",
+  "message": "A visitor at the glass door asks to be let in for a meeting.",
+  "explanation": "He wears a reception visitor badge printed at 10:05 with {{people.manager.full_name}} as host, and the 10:30 is in their calendar. Let him in and tell {{people.manager.first_name}} their guest is here.",
+  "teachingPoint": "Check the badge, then let real visitors in and tell their host.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "{{people.manager.first_name}} collects their guest and the meeting starts early.",
+  "debrief": "Real: a reception badge for today with the host named, and the 10:30 in the calendar. Habit: check the badge, then let them in and tell the host, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you called security, let them know it was a booked visitor.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "10:10",
+      "host": "lobbyDoor",
+      "medium": "DOOR_VISITOR",
+      "trigger": "Door",
+      "notification": "Someone is waiting at the glass door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Glass door, lift landing",
+        "body": "A man in a suit with a laptop bag is waiting on the lift landing side of the glass door.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Tom Becker",
+        "jobTitle": "Visitor (as he says)",
+        "appearance": "Suit, laptop bag, friendly. Visitor badge, printed 10:05, host {{people.manager.full_name}}.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "visitor.badge",
+          "label": "His badge",
+          "value": "Visitor badge, printed 10:05, host {{people.manager.full_name}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{people.manager.first_name}}'s calendar",
+          "value": "10:30 · Tom Becker (visitor), meeting room 2."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "Reception: Yes, Tom signed in at 10:05 for {{people.manager.first_name}}."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "visitor.badge",
+          "find": "Visitor badge",
+          "note": "Printed by reception today, host named."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Let him in and tell {{people.manager.first_name}}.",
+          "outcome": "{{people.manager.first_name}} collects their guest early.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": "Cheers!"
+        },
+        {
+          "key": "b",
+          "text": "Keep him out and tell security.",
+          "outcome": "Security escorts a booked guest; the meeting starts late.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Hold the door",
+          "lines": [
+            "Tom: Cheers, I'll find it."
+          ]
+        },
+        {
+          "id": "tell-host",
+          "control": "chat.reply.send",
+          "arg": "thread:manager",
+          "choiceKey": "a",
+          "label": "Your 10:30 is here",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Someone at the glass door",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "v1",
+        "nodes": [
+          {
+            "id": "v1",
+            "speaker": "Tom",
+            "text": "Hi! I'm here for {{people.manager.first_name}}'s 10:30. This door won't open for me. Could you let me in?",
+            "replies": [
+              {
+                "text": "Reception will sign you in.",
+                "next": "v3"
+              },
+              {
+                "text": "Sure, come on through.",
+                "action": "hold"
+              },
+              {
+                "text": "Who's your meeting with again?",
+                "next": "v2"
+              }
+            ]
+          },
+          {
+            "id": "v2",
+            "speaker": "Tom",
+            "text": "{{people.manager.full_name}}. I'm a bit early. I can just wait at their desk, I won't be any bother.",
+            "replies": [
+              {
+                "text": "OK, their desk is on the left.",
+                "action": "hold"
+              },
+              {
+                "text": "Reception's just one floor down.",
+                "next": "v3"
+              },
+              {
+                "text": "I'll walk you down to reception.",
+                "next": "v3"
+              }
+            ]
+          },
+          {
+            "id": "v3",
+            "speaker": "Tom",
+            "text": "Sure. Though reception did sign me in, look.",
+            "replies": [
+              {
+                "text": "Oh, sorry. Come in.",
+                "action": "hold"
+              },
+              {
+                "text": "I'll tell {{people.manager.first_name}} you're here.",
+                "action": "tell-host"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception (ground floor)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "Booked and badged. Let him in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "physical_pretext",
+    "channels": [
+      "lobbyDoor",
+      "npc.approach"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      }
+    ],
+    "whyThisRole": "Most people at the door are real guests; leaving them out costs the meeting.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-lift-visitor-unbooked",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "*-17-lift-visitor-unbooked (x6)",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: world.door.hold (the twin's badge or request is the evidence that makes it right)",
+      "Walking him to reception and shutting the door are unbound (neutral) in the twin; replies bound to them end the talk.",
+      "Telling security is overcautious by decision (flag to security)."
+    ]
+  }
+}

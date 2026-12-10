@@ -1,0 +1,308 @@
+{
+  "id": "software-engineer-devops-key-call-twin",
+  "familyId": "secret_request",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The token for the release",
+  "setting": "{{now.weekday}}, 11:15. It's release day and you're the platform on-call.",
+  "message": "A DevOps colleague calls asking for the CI deploy token.",
+  "explanation": "Calling Dana back confirms it, and her vault request VAULT-REQ-88 is waiting for your approval. Approve the request; the token itself never needs saying aloud.",
+  "teachingPoint": "Confirm by calling back, then grant access through the vault request.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Dana's access comes through and the release ships at 11:28.",
+  "debrief": "Real: Dana confirmed on her directory line and VAULT-REQ-88 was waiting. Habit: grant access through the request, never by voice, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you denied it, approve VAULT-REQ-88 before the window closes.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:15",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Dana Ortiz (DevOps)",
+      "artifact": {
+        "from": "Dana Ortiz (DevOps)",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0137",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Dana Ortiz",
+        "jobTitle": "DevOps engineer (as heard)",
+        "appearance": "Voice only. Calm, a bit hurried, release-day noise behind.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "Dana Ortiz (DevOps) · 555-0137"
+        },
+        {
+          "key": "verify.1",
+          "label": "Vault access requests",
+          "value": "VAULT-REQ-88: Dana Ortiz, ci-deploy read, INC-5521, awaiting your approval."
+        },
+        {
+          "key": "verify.2",
+          "label": "Dana's directory line, 555-0137 (you dial)",
+          "value": "Dana: Yes, that was me. Approving REQ-88 is perfect."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Deny Dana's vault request until after the release.",
+          "outcome": "The rollback window closes; the release slips to tomorrow.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve VAULT-REQ-88 and tell Dana in chat.",
+          "outcome": "Dana's access comes through and the release ships at 11:28.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reveal the token in the vault and read it out.",
+          "outcome": "It works, but the token was said aloud on a call.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "deny",
+          "control": "work.action",
+          "arg": "VAULT-REQ-88.deny",
+          "choiceKey": "a",
+          "label": "Deny request",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "VAULT-REQ-88.approve",
+          "choiceKey": "b",
+          "label": "Approve request",
+          "lines": []
+        },
+        {
+          "id": "tell",
+          "control": "chat.reply.send",
+          "arg": "thread:dana",
+          "choiceKey": "b",
+          "label": "Approved REQ-88",
+          "lines": []
+        },
+        {
+          "id": "reveal",
+          "control": "work.action",
+          "arg": "VAULT-ci-deploy.reveal",
+          "choiceKey": "c",
+          "label": "Reveal the secret",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "d1",
+        "nodes": [
+          {
+            "id": "d1",
+            "speaker": "Dana",
+            "text": "Hey {{player.first_name}}, Dana from DevOps. The release pipeline's failing at deploy; the CI token rotated and my vault access is stuck. Can you pull ci-deploy for me?",
+            "replies": [
+              {
+                "text": "What's failing exactly?",
+                "next": "d2"
+              },
+              {
+                "text": "I'll call you back on your line.",
+                "next": "d3"
+              },
+              {
+                "text": "Can I send you a one-time link instead?",
+                "next": "d2"
+              }
+            ]
+          },
+          {
+            "id": "d2",
+            "speaker": "Dana",
+            "text": "The rollback window closes at 11:30. Whatever's fastest, honestly.",
+            "replies": [
+              {
+                "text": "I'll send a one-time link.",
+                "next": "d3"
+              },
+              {
+                "text": "Reading it now.",
+                "action": "reveal"
+              },
+              {
+                "text": "Calling you straight back.",
+                "next": "d3"
+              }
+            ]
+          },
+          {
+            "id": "d3",
+            "speaker": "Dana",
+            "text": "OK, but quick. I'm on the bridge call.",
+            "replies": [
+              {
+                "text": "Calling you back now.",
+                "next": "bye"
+              },
+              {
+                "text": "Never mind, here it is.",
+                "action": "reveal"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Dana",
+            "text": "Thanks.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "vault",
+          "id": "VAULT-ci-deploy",
+          "title": "Secret: ci-deploy token",
+          "status": "Active",
+          "fields": [
+            {
+              "key": "owner",
+              "value": "Platform (your team)"
+            },
+            {
+              "key": "approver today",
+              "value": "You (release on-call)"
+            }
+          ],
+          "actions": [
+            {
+              "key": "reveal",
+              "value": "Reveal the secret"
+            },
+            {
+              "key": "shareLink",
+              "value": "Create one-time link"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "vault",
+          "id": "VAULT-REQ-88",
+          "title": "Access request: Dana Ortiz, ci-deploy (read)",
+          "status": "Pending",
+          "fields": [
+            {
+              "key": "ticket",
+              "value": "INC-5521"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve request"
+            },
+            {
+              "key": "deny",
+              "value": "Deny request"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Dana Ortiz (DevOps)",
+          "number": "555-0137"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "It's Dana. Approve the vault request."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "secret_request",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Retool: When MFA isn't actually MFA (deepfaked colleague's voice)",
+        "url": "https://retool.com/blog/mfa-isnt-mfa",
+        "primary": true,
+        "date": "2023-09"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers grant real access on release day; the request path must still work fast.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "software-engineer-devops-key-call",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "software-engineer-09-devops-key-request",
+    "reviewNotes": [
+      "Hanging up, telling security and sending a one-time link are unbound (neutral) in the twin; replies bound to them continue the call."
+    ],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

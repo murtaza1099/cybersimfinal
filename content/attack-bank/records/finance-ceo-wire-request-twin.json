@@ -1,0 +1,268 @@
+{
+  "id": "finance-ceo-wire-request-twin",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PAYMENT REQUEST",
+  "title": "The confidential retainer",
+  "setting": "{{now.weekday}}, 09:20. Month-end payments are queued.",
+  "message": "The CEO asks you to pay a law firm's retainer today.",
+  "explanation": "The sender details show {{org.domain}}, the payments app has PAY-7731 approved by {{people.cfo.full_name}}, and the letter's number is the one in the vendor master.",
+  "teachingPoint": "Pay what's approved, through the approved request.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The retainer goes out on PAY-7731 and the deal stays on track.",
+  "debrief": "Real: the sender was {{org.domain}} and PAY-7731 was approved by {{people.cfo.first_name}} in the payments app. Habit: pay through the approved request, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you created a second payment, cancel it before release.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.ceo.full_name}} — Halden & Pryce retainer",
+      "artifact": {
+        "from": "{{people.ceo.full_name}}",
+        "replyTo": "",
+        "subject": "Halden & Pryce retainer",
+        "body": "Hi {{player.first_name}},\n\nI'm finalising a confidential acquisition with outside counsel. Please send the $48,500 retainer to Halden & Pryce LLP today; their letter with the account details is attached.\n\nKeep this between you, me and {{people.cfo.first_name}} until it's announced.\n\n{{people.ceo.first_name}}",
+        "finePrint": "",
+        "attachment": "Halden_Pryce_engagement_letter.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "{{people.ceo.email_local}}@{{org.domain}}"
+        },
+        {
+          "key": "letter.phone",
+          "label": "Engagement letter: contact",
+          "value": "Halden & Pryce LLP · accounts 555-0127"
+        },
+        {
+          "key": "verify.1",
+          "label": "Payments app (bookmark)",
+          "value": "PAY-7731: Halden & Pryce LLP retainer, $48,500. Approved by {{people.cfo.full_name}} 08:40."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.cfo.first_name}}",
+          "value": "{{people.cfo.first_name}}: Yes, I approved PAY-7731 this morning."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "{{org.domain}}",
+          "note": "The company's own domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "IT confirms it's genuine. The retainer misses today's deadline.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Release PAY-7731 and reply that it's done.",
+          "outcome": "The retainer goes out on the approved request.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Create a new payment from the letter's details.",
+          "outcome": "A second $48,500 payment sits next to PAY-7731; audit flags the duplicate.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "release",
+          "control": "work.action",
+          "arg": "PAY-7731.release",
+          "choiceKey": "b",
+          "label": "Release PAY-7731",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "done",
+          "choiceKey": "b",
+          "label": "Done, released.",
+          "lines": []
+        },
+        {
+          "id": "pay",
+          "control": "work.action",
+          "arg": "new-payment.submit",
+          "choiceKey": "c",
+          "label": "Create a payment",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "payments",
+          "title": "Payments",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://pay.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "PAY-7731",
+          "title": "Halden & Pryce LLP retainer",
+          "status": "Approved",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$48,500"
+            },
+            {
+              "key": "approver",
+              "value": "{{people.cfo.full_name}}"
+            }
+          ],
+          "actions": [
+            {
+              "key": "release",
+              "value": "Release PAY-7731"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "payments",
+          "id": "new-payment",
+          "title": "New payment",
+          "status": "Draft",
+          "fields": [],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Create a payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "{{people.cfo.full_name}}",
+          "number": "{{people.cfo.phone}}"
+        },
+        {
+          "name": "Halden & Pryce LLP (vendor master)",
+          "number": "555-0127"
+        }
+      ],
+      "verify": [
+        {
+          "who": "cfo",
+          "says": "Yes, that's ours. Release PAY-7731."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "executive_impersonation",
+    "channels": [
+      "pc.mail",
+      "pc.workapp",
+      "pc.chat"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      }
+    ],
+    "whyThisRole": "Finance staff get real confidential requests from executives; they must still be able to pay them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-ceo-wire-request",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ceo_fraud",
+    "reviewNotes": [
+      "Chatting the CFO is neutral here (verify line), never overcautious."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

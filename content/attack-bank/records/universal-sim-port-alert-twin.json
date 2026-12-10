@@ -1,0 +1,215 @@
+{
+  "id": "universal-sim-port-alert-twin",
+  "familyId": "sim_swap",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT",
+  "title": "The number transfer",
+  "setting": "{{now.weekday}}, 17:20. You're about to leave.",
+  "message": "Your mobile carrier texts that your number is being moved to a new SIM.",
+  "explanation": "The text gives 555-0149, Brightline's line in your company mobile record, and the record shows IT moving your line to an eSIM today, as you asked. Confirm it.",
+  "teachingPoint": "Check the number and your records, then confirm.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your new eSIM is live before you leave.",
+  "debrief": "Real: the carrier's line from your records and an eSIM change you asked for. Habit: check your records, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, confirm the eSIM change in your mobile record.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "17:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Brightline — number transfer request",
+      "artifact": {
+        "from": "Brightline",
+        "replyTo": "",
+        "subject": "",
+        "body": "Brightline: We've received a request to move your number to a new SIM. If this wasn't you, call 555-0149 within 30 minutes to stop it.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "Brightline",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.number",
+          "label": "Number in the text",
+          "value": "555-0149"
+        },
+        {
+          "key": "carrier.line",
+          "label": "Brightline support (company mobile record)",
+          "value": "555-0149"
+        },
+        {
+          "key": "verify.1",
+          "label": "Company mobile record",
+          "value": "eSIM change: requested by you, today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Brightline, 555-0149 (you dial)",
+          "value": "Brightline: Yes, that's your eSIM change from IT."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.number",
+          "find": "0149",
+          "note": "The carrier line in your records."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and tell IT about it.",
+          "outcome": "IT pauses the change; your eSIM waits until Monday.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Confirm the change in your record.",
+          "outcome": "Your new eSIM is live before you leave.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-it",
+          "control": "chat.reply.send",
+          "arg": "thread:it-mobile",
+          "choiceKey": "a",
+          "label": "Odd port request text",
+          "lines": []
+        },
+        {
+          "id": "confirm",
+          "control": "work.action",
+          "arg": "MOB-me.confirm",
+          "choiceKey": "b",
+          "label": "Confirm SIM change",
+          "lines": []
+        },
+        {
+          "id": "thanks",
+          "control": "chat.reply.send",
+          "arg": "thread:it-esim",
+          "choiceKey": "b",
+          "label": "Confirmed it",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mobile",
+          "id": "MOB-me",
+          "title": "Your work mobile",
+          "status": "eSIM change: today",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm SIM change"
+            },
+            {
+              "key": "lock",
+              "value": "Add port lock"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Brightline support (company mobile record)",
+          "number": "555-0149"
+        },
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's your eSIM. Confirm it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "sim_swap",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-020822: Criminals increasing SIM swap schemes to steal millions of dollars from US public",
+        "url": "https://www.ic3.gov/PSA/2022/PSA220208",
+        "primary": true,
+        "date": "2022-02-08"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1451 SIM Card Swap",
+        "url": "https://attack.mitre.org/techniques/T1451/",
+        "primary": true
+      },
+      {
+        "label": "FTC Consumer Advice: What's a verification code and why would someone ask me for it?",
+        "url": "https://consumer.ftc.gov/node/84809",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Carriers really text about SIM changes; the number and your records show which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-sim-port-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "The text's number differs: it is the evidence. Report + telling IT are overcautious by decision (report, flag to IT).",
+      "Adding a port lock is unbound (neutral) in the twin."
+    ]
+  }
+}

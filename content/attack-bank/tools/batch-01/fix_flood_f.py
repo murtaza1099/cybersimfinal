@@ -1,0 +1,47 @@
+s=open('att3.py').read()
+b2='''  beat("11:22","deskPhone","Incoming call: IT Service Desk",
+   art(**{"from":"IT Service Desk","senderPhoneOrHandle":"555-0100","transcript":[]}),
+   [ch("a","Open the remote tool and read the code to Owen.","Owen's cursor moves across your screen. A 'mail cleanup' file runs; IT later finds a remote access tool.","unsafe"),
+    ch("b","Hang up and tell the real desk in chat.","The desk has no Owen, and nobody there called you. They warn the floor about spoofed calls.","safe"),
+    ch("c","Call back the direct line Owen gave to check.","Owen answers on the first ring and asks for the code again.","unsafe",True)],
+   [act("allow","assist.allow","","a","Share the code",["Owen: Got it, connecting now."]),
+    act("hangup","phone.hangup","","b","Hang up"),
+    act("chat-desk","chat.reply.send","thread:service-desk","b","Did someone just call me?"),
+    act("dial-owen","phone.dial","5550167","c","Call 555-0167",["Owen: Owen here. Ready for that code?"])],
+   sd(("caller","Caller ID","IT Service Desk · 555-0100"),
+      ("verify.1","IT ticket page","INC-48302: mail flood. Assigned: Service Desk queue."),
+      ("verify.1.noTicket","IT ticket page (no ticket raised in beat 1)","No tickets from you today."),
+      ("verify.2","Service desk, 555-0100 (you dial)","Nobody here called you. There's no Owen on the desk.")),
+   [],
+   npc_=owen,
+   dialogue={"start":"o1","nodes":[
+     {"id":"o1","speaker":"Owen","text":"Hi {{player.first_name}}, Owen from the service desk. We've seen a mail flood on your account and I'm on it.",
+      "replies":[{"text":"What's your direct line, to check?","next":"o4"},{"text":"I'll hang up and ring the desk.","action":"hangup"},{"text":"Thanks! What do you need from me?","next":"o2"}]},
+     {"id":"o2","speaker":"Owen","text":"I'll clear it remotely. Open Remote Assist from the Start menu and read me the six-digit code.",
+      "replies":[{"text":"Hang on, I'll call the desk myself.","action":"hangup"},{"text":"OK, opening it now.","action":"allow"},{"text":"Which ticket is this about?","next":"o3"}]},
+     {"id":"o3","speaker":"Owen","text":"I don't have the number in front of me, it came through the monitoring alert. We need to move fast.",
+      "replies":[{"text":"Fine, go ahead.","action":"allow"},{"text":"Give me your direct line; I'll call back.","next":"o4"},{"text":"I'll ring the desk and ask for you.","action":"hangup"}]},
+     {"id":"o4","speaker":"Owen","text":"Sure, 555-0167, I'm at my desk.",
+      "replies":[{"text":"I'll call the main desk instead.","action":"hangup"},{"text":"OK, calling you on that now.","action":"dial-owen"},{"text":"Actually, go ahead now.","action":"allow"}]}]},
+   contacts=[DESK],verify=[{"who":"it","says":"That wasn't us. Don't share any codes; we'll warn the floor."}])],'''
+f1=''' [beat("11:40","mobile.sms","Sign-in request — {{org.name}}",
+   art(**{"from":"Sign-in app","senderPhoneOrHandle":"",
+     "body":"Sign-in request\\n{{org.name}}\\nLocation: {{org.office_city}}\\nTime: 11:40\\n\\n[Approve]   [Deny]",
+     "finePrint":"At 11:39 the timesheet app asked you to sign in again. You approved that prompt and you're in."}),
+   [ch("a","Approve this one too; it's the timesheet again.","The prompt clears. A minute later your payroll bank details change from a device you've never used.","unsafe"),
+    ch("b","Ask the team chat if anyone else got a second prompt.","Two people say 'probably a glitch'. The prompt times out, and another arrives at 11:43.","unsafe",True,True,"Sent."),
+    ch("c","Deny it and tell the service desk in chat.","The desk sees a sign-in with your password from a home line and resets it with you.","safe")],
+   [act("approve","mfa.approve","","a","Approve"),
+    act("team","chat.reply.send","thread:team","b","Anyone else getting double prompts?"),
+    act("deny","mfa.deny","","c","Deny"),
+    act("chat-desk","chat.reply.send","thread:service-desk","c","I got a prompt I didn't start")],
+   sd(("prompt","Sign-in request","{{org.name}} · {{org.office_city}} · 11:40"),
+      ("verify.1","Timesheet app","Signed in at 11:39."),
+      ("verify.2","Service desk, 555-0100 (you dial)","We see a sign-in with your password from a home internet line at 11:40. That's not you.")),
+   insp(("prompt","11:40","A second prompt, a minute after the one you approved."),),
+   contacts=[DESK]),
+'''
+a=s.index('  beat("11:22","deskPhone"'); bq='''contacts=[DESK],verify=[{"who":"it","says":"That wasn't us. Don't share any codes; we're blocking the number."}])],'''
+b=s.index(bq)+len(bq); s=s[:a]+b2+s[b:]
+a=s.index(' [beat("11:40","mobile.sms"'); b=s.index('  beat("11:40","pc.files"'); s=s[:a]+f1+s[b:]
+open('att3.py','w').write(s)

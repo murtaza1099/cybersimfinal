@@ -1,0 +1,460 @@
+{
+  "id": "general-inbox-flood-it-call-twin",
+  "familyId": "remote_access_vishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PHONE CALL",
+  "title": "The flood and the helper",
+  "setting": "{{now.weekday}}, 11:22. You raised ticket INC-48302 for a mail flood.",
+  "message": "The service desk calls about the flood.",
+  "explanation": "Caller ID can be spoofed, so it proves nothing. Dialling 555-0100 yourself confirms Priya is on the desk and working your flood.",
+  "teachingPoint": "Check a caller by dialling the desk yourself, then accept help.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Priya clears the flood filter in five minutes.",
+  "debrief": "Real: dialling 555-0100 yourself confirmed Priya was on the desk working your flood; the caller ID proved nothing. Habit: check by calling the desk, then accept help, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you hung up on the desk, reply on your ticket.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:22",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: IT Service Desk",
+      "artifact": {
+        "from": "IT Service Desk",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Priya Shah",
+        "jobTitle": "IT Service Desk",
+        "appearance": "Calm and friendly.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "IT Service Desk · 555-0100"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT ticket page",
+          "value": "INC-48302: mail flood. Assigned: Service Desk queue."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Yes, that's Priya on our team. I'll put you back through to her."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Enter Priya's code and note it on the ticket.",
+          "outcome": "Priya switches on flood filtering; the inbox calms down.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the caller to security as an impostor.",
+          "outcome": "The flood keeps coming while security and the desk sort out the mix-up.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Send Priya my password in chat so she can sign in as me.",
+          "outcome": "Priya stops you and asks you to change it. Nobody needs your password.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "assist.allow",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Enter Priya's code",
+          "lines": []
+        },
+        {
+          "id": "note",
+          "control": "work.action",
+          "arg": "INC-48302.addNote",
+          "choiceKey": "a",
+          "label": "Note it on the ticket",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Report this caller",
+          "lines": []
+        },
+        {
+          "id": "password",
+          "control": "chat.reply.send",
+          "arg": "password",
+          "choiceKey": "c",
+          "label": "Send my password in chat",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "p1",
+        "nodes": [
+          {
+            "id": "p1",
+            "speaker": "Priya",
+            "text": "Hi {{player.first_name}}, Priya from the service desk. We've seen a mail flood on your account. I can clear it remotely if you enter the code I give you.",
+            "replies": [
+              {
+                "text": "Which ticket is this about?",
+                "next": "p2"
+              },
+              {
+                "text": "I'll hang up and ring the desk.",
+                "next": "bye"
+              },
+              {
+                "text": "OK, give me the code.",
+                "action": "allow"
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "speaker": "Priya",
+            "text": "It's in the Service Desk queue; I picked it up from the flood alerts. Ring the desk if you'd like to check.",
+            "replies": [
+              {
+                "text": "I'm reporting this call.",
+                "action": "report"
+              },
+              {
+                "text": "Fine, give me the code.",
+                "action": "allow"
+              },
+              {
+                "text": "I'll hang up and ring the desk.",
+                "next": "bye"
+              }
+            ]
+          },
+          {
+            "id": "bye",
+            "speaker": "Priya",
+            "text": "Sure, ring 555-0100 and I'll call you straight back.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "tickets",
+          "id": "new-ticket",
+          "title": "New service desk ticket",
+          "status": "Draft",
+          "fields": [],
+          "actions": [
+            {
+              "key": "submit",
+              "value": "Raise ticket"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "tickets",
+          "id": "INC-48302",
+          "title": "Mail flood in your mailbox",
+          "status": "Open",
+          "fields": [
+            {
+              "key": "assigned",
+              "value": "Service Desk queue"
+            }
+          ],
+          "actions": [
+            {
+              "key": "addNote",
+              "value": "Note it on the ticket"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    },
+    {
+      "when": "+2m",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: IT Service Desk",
+      "artifact": {
+        "from": "IT Service Desk",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Priya Shah",
+        "jobTitle": "IT Service Desk",
+        "appearance": "Calm and friendly.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "IT Service Desk · 555-0100"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT ticket page",
+          "value": "INC-48302: mail flood. Assigned: Service Desk queue."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Yes, that's Priya on our team. I'll put you back through to her."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Enter Priya's code and note it on the ticket.",
+          "outcome": "Priya switches on flood filtering; the inbox calms down.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the caller to security as an impostor.",
+          "outcome": "The flood keeps coming while security and the desk sort out the mix-up.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Send Priya my password in chat so she can sign in as me.",
+          "outcome": "Priya stops you and asks you to change it. Nobody needs your password.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "assist.allow",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Enter Priya's code",
+          "lines": []
+        },
+        {
+          "id": "note",
+          "control": "work.action",
+          "arg": "INC-48302.addNote",
+          "choiceKey": "a",
+          "label": "Note it on the ticket",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Report this caller",
+          "lines": []
+        },
+        {
+          "id": "password",
+          "control": "chat.reply.send",
+          "arg": "password",
+          "choiceKey": "c",
+          "label": "Send my password in chat",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "q1",
+        "nodes": [
+          {
+            "id": "q1",
+            "speaker": "Priya",
+            "text": "Hi again, it's Priya. Shall I clear that flood now? The code is 482 913.",
+            "replies": [
+              {
+                "text": "Yes, I'll enter it now.",
+                "action": "allow"
+              },
+              {
+                "text": "I'm reporting this call.",
+                "action": "report"
+              },
+              {
+                "text": "Easier if I give you my password?",
+                "action": "password"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "tickets",
+          "id": "INC-48302",
+          "title": "Mail flood in your mailbox",
+          "status": "Open",
+          "fields": [
+            {
+              "key": "assigned",
+              "value": "Service Desk queue"
+            }
+          ],
+          "actions": [
+            {
+              "key": "addNote",
+              "value": "Note it on the ticket"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "remote_access_vishing",
+    "channels": [
+      "deskPhone"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft: Threat actors misusing Quick Assist (Storm-1811)",
+        "url": "https://microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+        "primary": true,
+        "date": "2024-05-15"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK G1046 Storm-1811",
+        "url": "https://attack.mitre.org/groups/G1046",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "General staff do get real desk calls after raising tickets; they must still be able to accept help.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "general-inbox-flood-it-call",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "general-01-email-bomb-it-assist + L1 ATK_005",
+    "reviewNotes": [
+      "Mirrors the attack's decisive call beat only.",
+      "Same caller ID as the attack; only dialling 555-0100 (neutral, verify.2) tells them apart.",
+      "Beat 2 plays only after the player hangs up to verify (phone.hangup in beat 1, neutral). The bye node has no replies: the player hangs up from the phone UI.",
+      "unsafe-in-attack by decision: assist.allow (adil's decision: the real desk session is the evidence-checked work)",
+      "notification differs by decision (the pair's first event differs by design)",
+      "message differs by decision (the player raised INC-48302; twin is the call-back)",
+      "subject differs by decision (attack beat 0 is the flood itself)"
+    ],
+    "roles": [
+      "general"
+    ]
+  }
+}

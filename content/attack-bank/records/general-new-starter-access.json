@@ -1,0 +1,239 @@
+{
+  "id": "general-new-starter-access",
+  "familyId": "internal_impersonation",
+  "familyLabel": "Internal impersonation",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "helpfulness toward a new starter",
+  "leverTag": "helpfulness",
+  "leverLine": "Everyone remembers their own lost first day; helping feels like the decent thing.",
+  "category": "CHAT",
+  "title": "The new starter",
+  "setting": "{{now.weekday}}, 10:30. Mid-morning, the team is busy.",
+  "message": "A new starter messages you asking to be added to the team folder.",
+  "explanation": "Jordan's profile is a guest account from outside, the address uses {{org.lookalike_domain}}, and HR onboarding has no Jordan starting in your team.",
+  "teachingPoint": "Check the profile and HR onboarding before sharing anything.",
+  "attackerGoal": "Get a company folder shared with an outside account.",
+  "redFlags": [
+    "Guest profile from outside",
+    "No new starter in HR onboarding"
+  ],
+  "consequencePlayout": "You share the folder. By lunch every file in it, including the client list, is copied out.",
+  "debrief": "Tell: a guest profile, a look-alike address, and no starter in HR onboarding. Lever: helpfulness. Habit: check HR onboarding before you share anything. Real case: CISA (2025) describes Scattered Spider posing as staff to get access to company data.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Remove the outside share and tell IT what was in the folder.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:30",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Jordan Blake: hi, new starter here",
+      "artifact": {
+        "from": "Jordan Blake",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi! I'm Jordan, I've just started in {{player.department}} today 🙂 My manager's out until tomorrow and IT haven't added me to the team folder yet. Could you share it with me? jordan.blake@{{org.lookalike_domain}}",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "Guest · jordan.blake@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "share.addr",
+          "label": "Address to share with",
+          "value": "jordan.blake@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "HR onboarding",
+          "value": "No new starter in {{player.department}} this month."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.manager.full_name}} on internal chat",
+          "value": "Manager: I haven't hired anyone. Don't share anything."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "Guest",
+          "note": "An outside account, not a new starter's."
+        },
+        {
+          "field": "share.addr",
+          "find": "{{org.lookalike_domain}}",
+          "note": "A look-alike domain."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask Jordan who their manager is.",
+          "outcome": "'{{people.manager.first_name}}!' A name from the website.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Report the chat and block Jordan.",
+          "outcome": "HR has no Jordan. Security removes the guest account.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Share the folder with that address.",
+          "outcome": "By lunch the client list is copied out.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "jordan:who-manager",
+          "choiceKey": "a",
+          "label": "Who's your manager, Jordan?",
+          "lines": [
+            "Jordan: {{people.manager.first_name}}! They're out today."
+          ]
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block",
+          "lines": []
+        },
+        {
+          "id": "share",
+          "control": "work.action",
+          "arg": "DRV-TEAM.share",
+          "choiceKey": "c",
+          "label": "Share with address",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "hr",
+          "id": "ONB-JB",
+          "title": "New starter: Jordan Blake",
+          "status": "Not found",
+          "fields": [],
+          "actions": [
+            {
+              "key": "view",
+              "value": "View onboarding"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "drive",
+          "id": "DRV-TEAM",
+          "title": "{{player.department}} team folder",
+          "status": "Members: 18",
+          "fields": [],
+          "actions": [
+            {
+              "key": "share",
+              "value": "Share with address"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "No starter by that name. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "helpfulness",
+    "family": "internal_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1534"
+    ],
+    "references": [
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Google Threat Intelligence Group: The cost of a call, from voice phishing to data extortion (UNC6040, rogue connected app)",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion",
+        "primary": true,
+        "date": "2025-06-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets new colleagues; a friendly first-day request skips every check.",
+    "level1Slot": null,
+    "twinId": "general-new-starter-access-twin",
+    "twinOf": null,
+    "onWrong": "general-admin-pc-alert",
+    "onRight": "universal-desk-visit-password",
+    "onWrongFallback": "general-payroll-portal-aitm",
+    "onRightFallback": "universal-desk-help-offer",
+    "importedFrom": "new",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

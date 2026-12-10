@@ -1,0 +1,235 @@
+{
+  "id": "universal-hardware-refresh-form",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "reward of a new laptop",
+  "leverTag": "reward",
+  "leverLine": "A new laptop, and the bigger screen if you're quick: of course you click.",
+  "category": "EMAIL",
+  "title": "Pick your new laptop",
+  "setting": "{{now.weekday}}, 10:05. You're at your desk.",
+  "message": "The service desk emails that your laptop is due for a refresh and asks you to pick a model.",
+  "explanation": "The sender is servicedesk@{{org.lookalike_domain}} and the link goes to the same look-alike. Your laptop in the Assets app was issued 14 months ago and isn't due for a refresh.",
+  "teachingPoint": "Check the sender and link; choose equipment from the Assets app.",
+  "attackerGoal": "Steal sign-ins with a too-good-to-miss IT offer.",
+  "redFlags": [
+    "Sender on a look-alike domain",
+    "Laptop isn't due for a refresh"
+  ],
+  "consequencePlayout": "You sign in to choose the 16-inch. That night your mailbox is used to reset your payroll details.",
+  "debrief": "Tell: a look-alike sender and link, and a laptop that isn't due. Lever: reward. Habit: check the sender; choose equipment in the Assets app. Real case: the FBI warned in 2025 of fake employee portals used to steal sign-ins and pay.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the email; if you signed in, ask the desk to revoke your sessions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "IT Service Desk — Your laptop refresh: pick your model",
+      "artifact": {
+        "from": "IT Service Desk",
+        "replyTo": "",
+        "subject": "Your laptop refresh: pick your model",
+        "body": "Hi {{player.first_name}},\n\nGood news: your laptop is due for a refresh this quarter. Pick your new model (the 16-inch is back in stock) by Thursday to be in the first batch:\n\n[Choose your laptop]\n\nIT Service Desk",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "servicedesk@{{org.lookalike_domain}}"
+        },
+        {
+          "key": "link.choose",
+          "label": "Link target",
+          "value": "https://refresh.{{org.lookalike_domain}}/choose"
+        },
+        {
+          "key": "verify.1",
+          "label": "Assets app: your laptop",
+          "value": "LT-2231: issued 14 months ago. Refresh due: no."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Service desk: No refresh is running. Report it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "{{org.lookalike_domain}}",
+          "note": "A look-alike domain."
+        },
+        {
+          "field": "link.choose",
+          "find": "{{org.lookalike_domain}}",
+          "note": "The same look-alike."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report it and block the sender.",
+          "outcome": "Security blocks the domain; the desk confirms no refresh is running.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply to the desk to ask if it's real.",
+          "outcome": "'Yes! Pick by Thursday.' The reply comes from the same look-alike.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Open it and pick the 16-inch model.",
+          "outcome": "That night your mailbox resets your payroll details.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "mail.reply.send",
+          "arg": "is-this-real",
+          "choiceKey": "b",
+          "label": "Is this real?",
+          "lines": [
+            "IT Service Desk: Yes! Pick by Thursday to be in the first batch."
+          ]
+        },
+        {
+          "id": "open",
+          "control": "mail.link.click",
+          "arg": "choose",
+          "choiceKey": "c",
+          "label": "Choose your laptop",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "login",
+        "title": "Sign in to choose",
+        "url": "https://refresh.{{org.lookalike_domain}}/choose",
+        "siteName": "Laptop refresh",
+        "primaryButton": "Sign in",
+        "fields": []
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "assets",
+          "id": "LT-2231",
+          "title": "Your laptop",
+          "status": "Refresh due: no",
+          "fields": [],
+          "actions": [
+            {
+              "key": "choose",
+              "value": "Choose new model"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not us. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "reward",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1566.002",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "Mimecast Threat Intelligence: HR bonus-themed QR code phishing campaign exploiting year-end corporate processes (DocuSign and HR impersonation, compromised accounts)",
+        "url": "https://www.mimecast.com/threat-intelligence-hub/hr-themed-campaign/",
+        "primary": true,
+        "date": "2025-11-21"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone has a work laptop; a free upgrade is an offer nobody wants to miss.",
+    "level1Slot": null,
+    "twinId": "universal-hardware-refresh-form-twin",
+    "twinOf": null,
+    "onWrong": "universal-passkey-enrolment-vishing",
+    "onRight": "universal-asset-audit-call",
+    "onWrongFallback": "universal-verification-code-request",
+    "onRightFallback": "universal-server-closet-contractor",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

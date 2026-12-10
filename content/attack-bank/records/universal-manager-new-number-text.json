@@ -1,0 +1,201 @@
+{
+  "id": "universal-manager-new-number-text",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Executive impersonation",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "familiarity of your manager's name and style",
+  "leverTag": "familiarity",
+  "leverLine": "It sounds like them, it's their client day, and they need it now.",
+  "category": "TEXT",
+  "title": "The client list",
+  "setting": "{{now.weekday}}, 13:10. Your manager is at a client all afternoon.",
+  "message": "Your manager texts from a new number asking you to email the client list.",
+  "explanation": "The text asks you to send the client list to a personal address, {{people.manager.first_name}}.work@example.net, not their work email. Your manager, on internal chat, still has the old phone.",
+  "teachingPoint": "Send company data only to work addresses, and check new numbers on internal chat.",
+  "attackerGoal": "Steal the client list by posing as the manager from a new number.",
+  "redFlags": [
+    "Asks for company data at a personal address"
+  ],
+  "consequencePlayout": "You send the list. A week later clients get invoices 'from {{org.name}}' with new bank details.",
+  "debrief": "Tell: company data to a personal address. Lever: familiarity. Habit: send work data only to work addresses; check new numbers on internal chat. Real case: the FTC warns of scammers texting as your boss from new numbers to get gift cards and data.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "If you sent it, tell security and your manager so clients can be warned.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:10",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Text from 555-0185",
+      "artifact": {
+        "from": "555-0185",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, it's {{people.manager.first_name}}. New number, old phone died. I'm at the client and my laptop won't start. Can you email me the {{now.fiscal_quarter}} client contact list at {{people.manager.first_name}}.work@example.net? Need it in 10 mins.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0185",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.from",
+          "label": "Sender",
+          "value": "555-0185 (not in your contacts)"
+        },
+        {
+          "key": "send.addr",
+          "label": "Address to send to",
+          "value": "{{people.manager.first_name}}.work@example.net"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your manager's calendar",
+          "value": "Client visit, 12:00–17:00."
+        },
+        {
+          "key": "verify.2",
+          "label": "{{people.manager.full_name}} on internal chat",
+          "value": "Manager: Same phone, same number. That's not me."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "send.addr",
+          "find": "example.net",
+          "note": "A personal address, not work email."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reply asking them to call you first.",
+          "outcome": "'Can't talk, in the meeting. Just send it please.'",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Email the list to that address.",
+          "outcome": "A week later clients get invoices with new bank details.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Report it; check in chat.",
+          "outcome": "Your manager, in chat: 'Same phone. Not me.'",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask",
+          "control": "sms.reply.send",
+          "arg": "call-me",
+          "choiceKey": "a",
+          "label": "Can you call me first?",
+          "lines": [
+            "555-0185: Can't talk, in the meeting. Just send it please."
+          ]
+        },
+        {
+          "id": "send",
+          "control": "mail.forward.send",
+          "arg": "personal-address",
+          "choiceKey": "b",
+          "label": "Email the list",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ask-mgr",
+          "control": "chat.reply.send",
+          "arg": "thread:manager",
+          "choiceKey": "c",
+          "label": "New number?",
+          "lines": []
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not your manager. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "familiarity",
+    "family": "executive_impersonation",
+    "channels": [
+      "mobile.sms",
+      "pc.mail"
+    ],
+    "mitre": [
+      "T1656",
+      "T1534"
+    ],
+    "references": [
+      {
+        "label": "FTC consumer alert: No, that's not your boss asking you to buy gift cards",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2026/01/no-thats-not-your-boss-asking-you-buy-gift-cards",
+        "primary": true,
+        "date": "2026-01"
+      },
+      {
+        "label": "FBI PSA I-091124: Business email compromise, the $55 billion scam",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+        "primary": true,
+        "date": "2024-09-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone has a manager who texts; a new number and a rush skip the checks.",
+    "level1Slot": null,
+    "twinId": "universal-manager-new-number-text-twin",
+    "twinOf": null,
+    "onWrong": "universal-verification-code-request",
+    "onRight": "universal-sim-port-alert",
+    "onWrongFallback": "universal-bank-fraud-callback",
+    "onRightFallback": "universal-task-job-offer-text",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

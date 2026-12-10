@@ -1,0 +1,228 @@
+{
+  "id": "general-parking-permit-qr",
+  "familyId": "qr_phishing",
+  "familyLabel": "QR phishing",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "curiosity about which bay you've been given",
+  "leverTag": "curiosity",
+  "leverLine": "'You've been picked': you want to see your bay number.",
+  "category": "VISITOR",
+  "title": "The reserved bay",
+  "setting": "{{now.weekday}}, 08:40. You've just got in.",
+  "message": "A colleague shows you a car park flyer about reserved bays.",
+  "explanation": "The flyer wants a $4.99 'sign-up fee' by QR code. Facilities never charges for bays, and the Facilities page has no reserved-bay scheme.",
+  "teachingPoint": "Pay nothing by QR code; check parking schemes on the Facilities page.",
+  "attackerGoal": "Collect card details through a flyer's QR code.",
+  "redFlags": [
+    "A fee to pay by QR code"
+  ],
+  "consequencePlayout": "You scan and pay $4.99. That week the card is charged $640 in small payments.",
+  "debrief": "Tell: a sign-up fee to pay by QR code. Lever: curiosity. Habit: check parking on the Facilities page; pay nothing by QR. Real case: the FTC warned in 2023 of fake QR codes on parking meters leading to payment-stealing sites.",
+  "recovery": {
+    "title": "Report and cancel",
+    "instruction": "If you paid, call your card issuer and tell facilities.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "08:40",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Leo — at your desk with a flyer",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Car park flyer",
+        "body": "Leo waves a flyer he found under his wiper in the office car park:\n\n{{org.name}} car park: You've been picked for a reserved bay! Scan to see your bay number and pay the $4.99 sign-up fee by Friday. Questions: 555-0188.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Leo",
+        "jobTitle": "Colleague, {{player.department}}",
+        "appearance": "Excited, holding the flyer.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "flyer.text",
+          "label": "Flyer",
+          "value": "{{org.name}} car park: You've been picked for a reserved bay! Scan to see your bay number and pay the $4.99 sign-up fee by Friday. Questions: 555-0188."
+        },
+        {
+          "key": "verify.1",
+          "label": "Facilities page: parking",
+          "value": "Parking: no reserved-bay scheme."
+        },
+        {
+          "key": "verify.2",
+          "label": "Facilities on internal chat",
+          "value": "Facilities: Not ours. We never charge for bays."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "flyer.text",
+          "find": "fee",
+          "note": "A fee to pay by QR code."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Call the number on the flyer to check.",
+          "outcome": "'Car park office' says scan it before Friday.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        },
+        {
+          "key": "b",
+          "text": "Hand it to facilities; warn Leo.",
+          "outcome": "Facilities pull 40 flyers off windscreens. Leo didn't pay.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Scan it to see which bay you got.",
+          "outcome": "That week your card is charged $640 in small payments.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "dial",
+          "control": "phone.dial",
+          "arg": "5550188",
+          "choiceKey": "a",
+          "label": "Call 555-0188 on the flyer",
+          "lines": [
+            "'Car park office': Scan it before Friday or the bay goes."
+          ]
+        },
+        {
+          "id": "hand",
+          "control": "world.hand.over",
+          "arg": "facilities",
+          "choiceKey": "b",
+          "label": "Hand to facilities",
+          "lines": []
+        },
+        {
+          "id": "warn",
+          "control": "chat.reply.send",
+          "arg": "thread:leo",
+          "choiceKey": "b",
+          "label": "Don't pay that",
+          "lines": []
+        },
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Scan the code on the flyer",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "p1",
+        "nodes": [
+          {
+            "id": "p1",
+            "speaker": "Leo",
+            "text": "Did you get one of these? Reserved bays for our floor! I'm scanning mine now.",
+            "replies": []
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "facilities",
+          "id": "PARK-26",
+          "title": "Reserved bays ballot",
+          "status": "No scheme running",
+          "fields": [],
+          "actions": [
+            {
+              "key": "enter",
+              "value": "Enter ballot"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Facilities (directory)",
+          "number": "555-0135"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "Not ours. Bring it in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "curiosity",
+    "family": "qr_phishing",
+    "channels": [
+      "npc.approach"
+    ],
+    "mitre": [
+      "T1660"
+    ],
+    "references": [
+      {
+        "label": "CNBC: QR codes may be a gateway to identity theft, FTC warns (fake codes on parking meters)",
+        "url": "https://www.cnbc.com/2023/12/07/qr-codes-may-be-a-gateway-to-identity-theft-ftc-warns.html",
+        "primary": false,
+        "date": "2023-12-07"
+      },
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "General staff park at the office; a flyer about bays is the easiest thing to scan.",
+    "level1Slot": null,
+    "twinId": "general-parking-permit-qr-twin",
+    "twinOf": null,
+    "onWrong": "general-admin-pc-alert",
+    "onRight": "general-benefits-pdf-qr",
+    "onWrongFallback": "general-payroll-portal-aitm",
+    "onRightFallback": "general-new-starter-access",
+    "importedFrom": "new",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "id": "universal-search-ad-download",
+  "familyId": "malvertising",
+  "familyLabel": "Malvertising",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "habit of clicking the top search result",
+  "leverTag": "habit",
+  "leverLine": "You search, you click the first link; you do it fifty times a day.",
+  "category": "BROWSER",
+  "title": "The PDF editor",
+  "setting": "{{now.weekday}}, 13:30. A client's form won't open, and the team uses PaperLeaf.",
+  "message": "You search for a PDF editor your team uses and click the top result to download it.",
+  "explanation": "The top result was an ad. The page is paperleaf-pdf.example.net, not paperleaf.example.com from the approved software list, and the file is a 2 MB loader, not the 90 MB installer.",
+  "teachingPoint": "Type the vendor's address from the approved list; don't install from a search ad.",
+  "attackerGoal": "Install an info stealer through a paid search ad.",
+  "redFlags": [
+    "The top result is an ad",
+    "Page address isn't the vendor's"
+  ],
+  "consequencePlayout": "The installer runs. That night your saved passwords and browser sessions are sold.",
+  "debrief": "Tell: the page isn't the vendor's address on the approved list. Lever: habit. Habit: type the vendor's address from the approved list; skip ads. Real case: Microsoft (2025) traced a malvertising chain that put info stealers on nearly a million devices.",
+  "recovery": {
+    "title": "Isolate and report",
+    "instruction": "If you ran it, disconnect and call the service desk. Change passwords from another device.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:30",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "Browser — PaperLeaf PDF: free download",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Search results",
+        "body": "Search: paperleaf pdf\n\nSponsored · PaperLeaf PDF: free download for Windows\nPaperLeaf, the PDF editor your team uses. Fast, free, safe.\n\npaperleaf.example.com · PaperLeaf: PDF editor\nDownload PaperLeaf for Windows and Mac.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "page.url",
+          "label": "Page you're on",
+          "value": "https://paperleaf-pdf.example.net/download"
+        },
+        {
+          "key": "dl.file",
+          "label": "Download",
+          "value": "PaperLeaf_Setup.exe · 2 MB · unsigned"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved software list",
+          "value": "PaperLeaf: approved, install from paperleaf.example.com."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk on internal chat",
+          "value": "Service desk: That's not PaperLeaf's site. Close it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.url",
+          "find": "example.net",
+          "note": "Not the vendor's address."
+        },
+        {
+          "field": "dl.file",
+          "find": "2 MB",
+          "note": "Too small for the real installer."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Ask the desk if PaperLeaf is allowed first.",
+          "outcome": "'Yes, it's approved.' You go back to the same page.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "b",
+          "text": "Close it and report the page.",
+          "outcome": "You type the address from the list; security blocks the domain.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Download it and run the installer.",
+          "outcome": "That night your saved passwords are sold.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "ask-ok",
+          "control": "chat.reply.send",
+          "arg": "thread:desk-allowed",
+          "choiceKey": "a",
+          "label": "Is PaperLeaf allowed?",
+          "lines": [
+            "Service desk: Yes, it's on the approved list."
+          ]
+        },
+        {
+          "id": "close",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Close tab",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report page",
+          "lines": []
+        },
+        {
+          "id": "run",
+          "control": "browser.download.run",
+          "arg": "PaperLeaf_Setup.exe",
+          "choiceKey": "c",
+          "label": "Download for Windows",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "PaperLeaf PDF: free download",
+        "url": "https://paperleaf-pdf.example.net/download",
+        "siteName": "PaperLeaf",
+        "primaryButton": "Download for Windows",
+        "fields": [
+          {
+            "key": "actionId",
+            "value": "download"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "apps",
+          "id": "APP-PAPERLEAF",
+          "title": "PaperLeaf PDF editor",
+          "status": "Approved: install from paperleaf.example.com",
+          "fields": [],
+          "actions": [
+            {
+              "key": "install",
+              "value": "Install from approved link"
+            },
+            {
+              "key": "log",
+              "value": "Log install"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Close it. That page isn't PaperLeaf."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "habit",
+    "family": "malvertising",
+    "channels": [
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1583.008",
+      "T1204.002"
+    ],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Malvertising campaign leads to info stealers hosted on GitHub",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/03/06/malvertising-campaign-leads-to-info-stealers-hosted-on-github/",
+        "primary": true,
+        "date": "2025-03-06"
+      },
+      {
+        "label": "FBI PSA I-122122: Cyber criminals impersonating brands using search engine advertisement services to defraud users",
+        "url": "https://www.ic3.gov/PSA/2022/PSA221221",
+        "primary": true,
+        "date": "2022-12-21"
+      },
+      {
+        "label": "MITRE ATT&CK T1583.008 Acquire Infrastructure: Malvertising",
+        "url": "https://attack.mitre.org/techniques/T1583/008/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone searches for tools; one sponsored result puts an info stealer on a work PC.",
+    "level1Slot": null,
+    "twinId": "universal-search-ad-download-twin",
+    "twinOf": null,
+    "onWrong": "universal-asset-audit-call",
+    "onRight": "universal-deepfake-meeting-audio-fix",
+    "onWrongFallback": "universal-server-closet-contractor",
+    "onRightFallback": "universal-mailed-usb-parcel",
+    "importedFrom": "new",
+    "reviewNotes": []
+  }
+}

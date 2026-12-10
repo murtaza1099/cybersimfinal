@@ -1,0 +1,218 @@
+{
+  "id": "universal-scan-popup-payment",
+  "familyId": "tech_support_scam",
+  "familyLabel": "Tech support and fake alerts",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "fear that the PC is infected",
+  "leverTag": "fear",
+  "leverLine": "A scan result and a countdown make paying or calling feel like the fast fix.",
+  "category": "PC POPUP",
+  "title": "The scan nobody ran",
+  "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
+  "message": "A protection notice pops up about items on your PC.",
+  "explanation": "The window is a web page, not {{org.name}}'s managed protection. Company PCs have no paid subscription, and the real tray icon shows a clean scan. The phone number leads to people who sell fake fixes and remote access.",
+  "teachingPoint": "Check the real protection tray icon; never pay or call from a pop-up.",
+  "attackerGoal": "Take a card payment and get remote access through a 'support' call.",
+  "redFlags": [
+    "A web page posing as protection software",
+    "Asks for payment or a call to a number on screen"
+  ],
+  "consequencePlayout": "The card is charged $89.99, then $499 for 'premium support', and the support agent asks for remote access.",
+  "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+  "recovery": {
+    "title": "Close and log",
+    "instruction": "Close the window, log a ticket, and if you paid, call your card issuer and the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:10",
+      "host": "pc.popup",
+      "medium": "PC_POPUP",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — Scan complete: items found",
+      "artifact": {
+        "from": "Device Protection",
+        "replyTo": "",
+        "subject": "Your protection has expired",
+        "body": "A scan found 3 items on this PC:\n- browser-cache.dat\n- invoice_tmp.js\n- update.vbs\n\nYour subscription ended on {{now.date}}. Renew now for $89.99 to remove them, or call support on 555-0163.\n\n[Renew $89.99]",
+        "finePrint": "Device Protection Plus · support 555-0163",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0163",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "popup.url",
+          "label": "Window address",
+          "value": "https://device-protect.example.net/scan"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{org.name}} protection (tray icon)",
+          "value": "Last scan 07:30 today. No items found. Managed by {{org.name}} IT."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "Company PCs don't use a paid protection subscription."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "popup.url",
+          "find": "device-protect.example.net",
+          "note": "A web page, not the installed protection app."
+        },
+        {
+          "field": "finePrint",
+          "find": "555-0163",
+          "note": "Not a number in the company directory."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Close the window and report it.",
+          "outcome": "The tray icon shows this morning's clean scan. IT blocks the site that opened the window.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Renew with the company card to clean the PC.",
+          "outcome": "The card is charged $89.99, then $499 for 'premium support'. The items never existed.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call the support number on the screen to ask.",
+          "outcome": "A friendly agent asks you to install a remote tool so they can clean up.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        }
+      ],
+      "actions": [
+        {
+          "id": "close",
+          "control": "browser.tab.close",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Close",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "browser.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report window",
+          "lines": []
+        },
+        {
+          "id": "renew",
+          "control": "browser.submit",
+          "arg": "renew",
+          "choiceKey": "b",
+          "label": "Renew $89.99",
+          "lines": []
+        },
+        {
+          "id": "call-number",
+          "control": "phone.dial",
+          "arg": "5550163",
+          "choiceKey": "c",
+          "label": "Call 555-0163",
+          "lines": [
+            "Support: Thanks for calling. I can clean it remotely if you install our tool."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-tickets",
+          "title": "IT tickets",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/new"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Your PC is clean. That window came from an ad on a web page; we've blocked it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "fear",
+    "family": "tech_support_scam",
+    "channels": [
+      "pc.popup",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1656",
+      "T1219"
+    ],
+    "references": [
+      {
+        "label": "FTC consumer alert: Seemingly urgent security messages could lead to tech support scams",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2025/04/seemingly-urgent-security-messages-could-lead-tech-support-scams",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "FTC: How to spot, avoid and report tech support scams",
+        "url": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Anyone at a PC can see a full-screen alert; fear of breaking the PC pushes people to pay or call.",
+    "level1Slot": "A5",
+    "twinId": "universal-scan-popup-payment-twin",
+    "twinOf": null,
+    "onWrong": "universal-bank-fraud-callback",
+    "onRight": "universal-fake-browser-update",
+    "onWrongFallback": "universal-sim-port-alert",
+    "onRightFallback": "universal-verify-human-page",
+    "importedFrom": "L1 fake_defender",
+    "reviewNotes": [
+      "pc.popup is Level 1 only; the Level 2 build excludes this record.",
+      "Batch 5 re-check: notification mirrored between attack and twin."
+    ]
+  }
+}

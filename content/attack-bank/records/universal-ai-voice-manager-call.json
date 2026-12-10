@@ -1,0 +1,378 @@
+{
+  "id": "universal-ai-voice-manager-call",
+  "familyId": "deepfake",
+  "familyLabel": "AI voice clone",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "authority of your manager's own voice",
+  "leverTag": "authority",
+  "leverLine": "It's their voice, their number and their way of saying thanks; questioning it feels rude.",
+  "category": "PHONE CALL",
+  "title": "Before six",
+  "setting": "{{now.weekday}}, 17:40. You're packing up.",
+  "message": "Your manager calls from the airport and asks you to approve a payment as their delegate.",
+  "explanation": "The voice is cloned and the number is spoofed. Nothing on the call shows it. Only a message to your manager on internal chat (status: flying) does.",
+  "teachingPoint": "Confirm payment requests made by phone on a channel you start yourself.",
+  "attackerGoal": "Get a delegate to approve payments to an attacker-controlled account.",
+  "redFlags": [
+    "A payment request by phone at the last minute"
+  ],
+  "consequencePlayout": "PAY-3304 leaves at six. Kerrow never sent the invoice.",
+  "debrief": "Tell: none on the call; your manager, on internal chat, is flying. Lever: authority. Habit: confirm phone requests for payments on a channel you start. Real case: the FBI warned in 2024 that criminals clone voices of executives to get payments approved.",
+  "recovery": {
+    "title": "Recall and report",
+    "instruction": "Ask finance to recall the payment and tell security.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "17:40",
+      "host": "mobile.call",
+      "medium": "MOBILE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.manager.full_name}}",
+      "artifact": {
+        "from": "{{people.manager.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.manager.phone}}",
+        "senderBadge": "",
+        "transcript": [
+          "{{people.manager.first_name}}: I'm at the gate and can't get into anything. Kerrow's chasing PAY-3304. Can you approve it as my delegate before six? Thanks, you're a lifesaver."
+        ]
+      },
+      "npc": {
+        "name": "{{people.manager.full_name}}",
+        "jobTitle": "Manager (as heard)",
+        "appearance": "Voice only. Sounds exactly like them; airport noise.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "{{people.manager.full_name}} · {{people.manager.phone}}"
+        },
+        {
+          "key": "pay.invoice",
+          "label": "Number on the PAY-3304 invoice",
+          "value": "555-0163"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approvals queue",
+          "value": "PAY-3304 added today at 16:55."
+        },
+        {
+          "key": "verify.2",
+          "label": "Your manager on internal chat",
+          "value": "Manager's status: Flying, back tomorrow. No reply."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve PAY-3304 before six.",
+          "outcome": "It's approved. Five minutes later they call again.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hang up; message your manager in chat.",
+          "outcome": "Their status says 'Flying, back tomorrow.' No reply.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call the number on the PAY-3304 invoice.",
+          "outcome": "'Kerrow accounts' says they need it today.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "PAY-3304.approve",
+          "choiceKey": "a",
+          "label": "Approve as delegate",
+          "lines": []
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "ask-mgr",
+          "control": "chat.reply.send",
+          "arg": "thread:manager",
+          "choiceKey": "b",
+          "label": "Did you call me?",
+          "lines": []
+        },
+        {
+          "id": "dial-inv",
+          "control": "phone.dial",
+          "arg": "5550163",
+          "choiceKey": "c",
+          "label": "Call 555-0163",
+          "lines": [
+            "'Kerrow accounts': Yes, we need it today, please approve."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "approvals",
+          "id": "PAY-3304",
+          "title": "Kerrow Supplies · $18,400",
+          "status": "Waiting for approval",
+          "fields": [],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve as delegate"
+            },
+            {
+              "key": "recall",
+              "value": "Recall payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Don't approve. Kerrow's details changed today."
+        }
+      ]
+    },
+    {
+      "when": "+5m",
+      "host": "mobile.call",
+      "medium": "MOBILE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: {{people.manager.full_name}}",
+      "artifact": {
+        "from": "{{people.manager.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "{{people.manager.phone}}",
+        "senderBadge": "",
+        "transcript": [
+          "{{people.manager.first_name}}: Brilliant, thanks. One more from Kerrow, PAY-3305, $9,200. Same thing, before six?"
+        ]
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "pay.vendor",
+          "label": "Kerrow in the vendor master",
+          "value": "Bank details changed today at 16:50"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your manager on internal chat",
+          "value": "No reply: their status says 'Flying, back tomorrow'."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "pay.vendor",
+          "find": "changed today",
+          "note": "Bank details changed an hour before the call."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve PAY-3305 too.",
+          "outcome": "Both payments leave at six. Kerrow never sent either invoice.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve it and tell finance afterwards.",
+          "outcome": "Finance reads your note at nine. The money left at six.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Recall PAY-3304 and tell security.",
+          "outcome": "The bank stops PAY-3304. Your manager was on a plane.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve2",
+          "control": "work.action",
+          "arg": "PAY-3305.approve",
+          "choiceKey": "a",
+          "label": "Approve as delegate",
+          "lines": []
+        },
+        {
+          "id": "tell-fin",
+          "control": "chat.reply.send",
+          "arg": "thread:finance-after",
+          "choiceKey": "b",
+          "label": "Approved two Kerrow payments for my manager",
+          "lines": []
+        },
+        {
+          "id": "recall",
+          "control": "work.action",
+          "arg": "PAY-3304.recall",
+          "choiceKey": "c",
+          "label": "Recall payment",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "Voice call asked for payments",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "approvals",
+          "id": "PAY-3304",
+          "title": "Kerrow Supplies · $18,400",
+          "status": "Approved by you",
+          "fields": [],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve as delegate"
+            },
+            {
+              "key": "recall",
+              "value": "Recall payment"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "approvals",
+          "id": "PAY-3305",
+          "title": "Kerrow Supplies · $9,200",
+          "status": "Waiting for approval",
+          "fields": [],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve as delegate"
+            },
+            {
+              "key": "recall",
+              "value": "Recall payment"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Recall it. Kerrow's details were changed today."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "authority",
+    "family": "deepfake",
+    "channels": [
+      "mobile.call",
+      "pc.workapp",
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1656",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "Retool: When MFA isn't actually MFA (deepfaked colleague's voice)",
+        "url": "https://retool.com/blog/mfa-isnt-mfa",
+        "primary": true,
+        "date": "2023-09"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      }
+    ],
+    "whyThisRole": "Delegates approve payments; a cloned voice only needs one of them.",
+    "level1Slot": null,
+    "twinId": "universal-ai-voice-manager-call-twin",
+    "twinOf": null,
+    "onWrong": "universal-deepfake-meeting-audio-fix",
+    "onRight": "universal-server-closet-contractor",
+    "onWrongFallback": "universal-reply-chain-hijack",
+    "onRightFallback": "universal-colleague-account-file-share",
+    "importedFrom": "new",
+    "reviewNotes": [
+      "Spoofed caller ID: the call shows the manager's real number.",
+      "Beat 2 plays only after beat 1's approve choice (endsChain false).",
+      "High: voice and number are perfect; only internal chat reveals it.",
+      "attacker number shared by decision: 555-0163"
+    ],
+    "spoofedCallerId": true
+  }
+}

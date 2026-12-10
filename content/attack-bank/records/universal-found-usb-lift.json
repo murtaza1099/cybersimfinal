@@ -1,0 +1,210 @@
+{
+  "id": "universal-found-usb-lift",
+  "familyId": "removable_media",
+  "familyLabel": "Removable media",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "curiosity about something private",
+  "leverTag": "curiosity",
+  "leverLine": "A label about salaries is hard to leave unopened.",
+  "category": "FOUND DEVICE",
+  "title": "Salary review, found by the lift",
+  "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
+  "message": "A USB drive lies on the floor by the washrooms.",
+  "explanation": "Nobody's name is on the drive, and the label is written to make you look. Dropped drives can carry files that run code when opened, or act as a keyboard the moment they're plugged in.",
+  "teachingPoint": "Found drives go to IT unopened.",
+  "attackerGoal": "Run code on a company PC through a dropped drive.",
+  "redFlags": [
+    "Unknown drive with no owner",
+    "Label written to tempt you"
+  ],
+  "consequencePlayout": "A folder opens with a salary file. Behind it a script starts and the PC begins sending data out.",
+  "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+  "recovery": {
+    "title": "Hand it in",
+    "instruction": "If you plugged it in, unplug it, leave the PC on and call the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "10:30",
+      "host": "usb",
+      "medium": "USB",
+      "trigger": "Usb",
+      "notification": "You find a USB drive by the lift washrooms",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "USB drive",
+        "body": "A grey USB drive lies on the floor by the washrooms near the lift. A printed label reads: Salary review {{now.fiscal_quarter}} – Confidential.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "label.text",
+          "label": "Label",
+          "value": "Salary review {{now.fiscal_quarter}} – Confidential"
+        },
+        {
+          "key": "verify.1",
+          "label": "Lost property log (reception)",
+          "value": "No USB drive reported lost today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100",
+          "value": "Found drives come to us unopened; we check them on a separate machine."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "label.text",
+          "find": "Confidential",
+          "note": "No owner's name, only a label that invites a look."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Plug it into my PC to find the owner.",
+          "outcome": "A folder opens with 'Salary review.xlsx'. Behind it a script starts and your PC begins sending data out.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Plug it into the spare PC in the printer bay first.",
+          "outcome": "The spare PC is on the same network. IT finds the script on it the next morning.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Take it to IT unopened and hand it over.",
+          "outcome": "IT checks it on an isolated machine: it runs a script the moment a file is opened.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "plug-mine",
+          "control": "world.plug.in",
+          "arg": "my-pc",
+          "choiceKey": "a",
+          "label": "Plug into my PC",
+          "lines": []
+        },
+        {
+          "id": "plug-spare",
+          "control": "world.plug.in",
+          "arg": "spare-pc",
+          "choiceKey": "b",
+          "label": "Try the spare PC",
+          "lines": []
+        },
+        {
+          "id": "take-it",
+          "control": "world.takeTo.it",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Take to IT",
+          "lines": []
+        },
+        {
+          "id": "hand-it",
+          "control": "world.hand.over",
+          "arg": "it",
+          "choiceKey": "c",
+          "label": "Hand it over",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Salary review",
+          "size": "32 GB",
+          "folder": "/",
+          "kind": "removable media"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        },
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Thanks for bringing it straight here. We'll check it away from the network."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "curiosity",
+    "family": "removable_media",
+    "channels": [
+      "usb"
+    ],
+    "mitre": [
+      "T1091",
+      "T1200"
+    ],
+    "references": [
+      {
+        "label": "Tischer et al., Users really do plug in USB drives they find (IEEE S&P 2016)",
+        "url": "https://research.google/pubs/users-really-do-plug-in-usb-drives-they-find/",
+        "primary": true,
+        "date": "2016-05"
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      },
+      {
+        "label": "Elie Bursztein: 48 percent of people do plug in USB drives found in parking lots",
+        "url": "https://elie.net/blog/security/concerns-about-usb-security-are-real-48-percent-of-people-do-plug-in-usb-drives-found-in-parking-lots",
+        "primary": false
+      }
+    ],
+    "whyThisRole": "Everyone walks past the lift; one curious person with a PC is all a dropped drive needs.",
+    "level1Slot": "D",
+    "twinId": "universal-found-usb-lift-twin",
+    "twinOf": null,
+    "onWrong": "universal-server-closet-contractor",
+    "onRight": "universal-mailed-usb-parcel",
+    "onWrongFallback": "universal-asset-audit-call",
+    "onRightFallback": "universal-hardware-refresh-form",
+    "importedFrom": "L1 ATK_006 + general-02-found-usb-layoff-list",
+    "reviewNotes": []
+  }
+}

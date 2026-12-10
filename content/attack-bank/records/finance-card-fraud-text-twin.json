@@ -1,0 +1,244 @@
+{
+  "id": "finance-card-fraud-text-twin",
+  "familyId": "callback_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT MESSAGE",
+  "title": "The charge you did make",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
+  "message": "A card-fraud text about a large purchase.",
+  "explanation": "You paid the Hall & Hearth offsite deposit at 09:10; the expense app shows it. The text asks only YES or NO and points to the back of the card, not a number of its own.",
+  "teachingPoint": "Confirm real charges in your own records, then answer.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The charge is confirmed and the receipt filed.",
+  "debrief": "Real: the expense app showed your 09:10 venue deposit, and the text pointed to the number on your card. Habit: check your own records, then answer, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you froze the card, unfreeze it in the expense app.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0118 — {{org.name}} Corporate Card: Did you make a $2,480.00 purchase?",
+      "artifact": {
+        "from": "555-0118",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} Corporate Card: Did you make a $2,480.00 purchase at HALL & HEARTH VENUES with card ending 8820? Reply YES or NO. If not, call the number on the back of your card.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0118",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "verify.1",
+          "label": "Expense app",
+          "value": "EXP-5520: Hall & Hearth Venues, $2,480.00, {{now.weekday}} 09:10 (offsite deposit)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Card issuer, number on the back of your card",
+          "value": "Yes, we sent that alert; reply YES if it was you."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "body",
+          "find": "back of your card",
+          "note": "No number of its own to call."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and block the number.",
+          "outcome": "Your card issuer can't reach you; the next real alert goes nowhere.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reply NO and freeze the card.",
+          "outcome": "The card freezes mid-booking. The venue deposit bounces.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply YES and attach the receipt.",
+          "outcome": "The charge is confirmed and the receipt filed.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block number",
+          "lines": []
+        },
+        {
+          "id": "reply-no",
+          "control": "sms.reply.send",
+          "arg": "NO",
+          "choiceKey": "b",
+          "label": "NO",
+          "lines": []
+        },
+        {
+          "id": "freeze",
+          "control": "work.action",
+          "arg": "card-8820.freeze",
+          "choiceKey": "b",
+          "label": "Freeze card",
+          "lines": []
+        },
+        {
+          "id": "reply-yes",
+          "control": "sms.reply.send",
+          "arg": "YES",
+          "choiceKey": "c",
+          "label": "YES",
+          "lines": []
+        },
+        {
+          "id": "receipt",
+          "control": "work.action",
+          "arg": "EXP-5520.attachReceipt",
+          "choiceKey": "c",
+          "label": "Add receipt",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "expenses",
+          "id": "EXP-5520",
+          "title": "Hall & Hearth Venues",
+          "status": "Pending receipt",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$2,480.00"
+            }
+          ],
+          "actions": [
+            {
+              "key": "attachReceipt",
+              "value": "Add receipt"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "cards",
+          "id": "card-8820",
+          "title": "Corporate card ending 8820",
+          "status": "Active",
+          "fields": [],
+          "actions": [
+            {
+              "key": "freeze",
+              "value": "Freeze card"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Card issuer (back of card)",
+          "number": "555-0118"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "That's your offsite deposit. Attach the receipt."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "callback_phishing",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake fraud alerts)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "FTC Data Spotlight: IYKYK, the top text scams of 2022 (bank impersonation first)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/texts-spotlight-final.pdf",
+        "primary": true,
+        "date": "2023-06"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance staff get real card alerts; freezing every card stops real work.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-card-fraud-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "exec-08-corporate-card-fraud + L1 ATK_004",
+    "reviewNotes": [
+      "Calling the number on the back of the card (555-0118) is a neutral check in both records."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

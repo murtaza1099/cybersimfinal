@@ -1,0 +1,245 @@
+{
+  "id": "hr-renewal-callback-text-twin",
+  "familyId": "callback_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT MESSAGE",
+  "title": "The renewal you approved",
+  "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
+  "message": "A text about a subscription renewal.",
+  "explanation": "The contract record shows HR Suite renews today with you as owner, and the text points to the admin portal, not a number of its own.",
+  "teachingPoint": "Check the contract, then approve or manage it in the portal.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The renewal goes through and HR Suite keeps working.",
+  "debrief": "Real: the contract showed today's renewal with you as owner, and the text pointed to the admin portal. Habit: manage subscriptions in their portal, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked the number, unblock it in your phone settings.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "10:20",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0146 — HR Suite: {{org.name}}'s annual subscription renews today",
+      "artifact": {
+        "from": "555-0146",
+        "replyTo": "",
+        "subject": "",
+        "body": "HR Suite: {{org.name}}'s annual subscription renews today. $1,249.99 will be charged to the HR team card. Manage or cancel in the HR Suite admin portal.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0146",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "verify.1",
+          "label": "Purchasing portal: contracts (bookmark)",
+          "value": "HR Suite: contract renews today. Owner: you."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR Suite admin portal (bookmark)",
+          "value": "Billing: renewal due today, $1,249.99. Approve in the portal."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "body",
+          "find": "admin portal",
+          "note": "Points to the portal you already use."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Approve the renewal and log it.",
+          "outcome": "The renewal goes through and HR Suite keeps working.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the text and block the number.",
+          "outcome": "Billing can't reach you; HR Suite suspends on Friday.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "SUB-HRSUITE.approveRenewal",
+          "choiceKey": "a",
+          "label": "Approve it",
+          "lines": []
+        },
+        {
+          "id": "log",
+          "control": "work.action",
+          "arg": "EXP-5531.log",
+          "choiceKey": "a",
+          "label": "Log charge",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block number",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "contracts",
+          "title": "Contracts",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://buy.{{org.domain}}/contracts"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "subscriptions",
+          "id": "SUB-HRSUITE",
+          "title": "HR Suite annual subscription",
+          "status": "Renews today",
+          "fields": [
+            {
+              "key": "amount",
+              "value": "$1,249.99"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approveRenewal",
+              "value": "Approve it"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "expenses",
+          "id": "EXP-5531",
+          "title": "HR Suite renewal",
+          "status": "To log",
+          "fields": [],
+          "actions": [
+            {
+              "key": "log",
+              "value": "Log charge"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "hrsuite-admin",
+          "title": "HR Suite admin portal",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://hrsuite.example.com/admin"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "HR Suite billing (contract)",
+          "number": "555-0146"
+        }
+      ],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Yes, that's ours. Approve it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "callback_phishing",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PIN 20250523-001: Silent Ransom Group targeting law firms (callback phishing)",
+        "url": "https://ic3.gov/CSA/2025/250523.pdf",
+        "primary": true,
+        "date": "2025-05-23"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.004 Phishing: Spearphishing Voice",
+        "url": "https://attack.mitre.org/techniques/T1566/004/",
+        "primary": true
+      },
+      {
+        "label": "Security Affairs: Silent Ransom Group targeting law firms, the FBI warns (callback phishing)",
+        "url": "https://securityaffairs.com/178239/uncategorized/silent-ransom-group-targeting-law-firms-the-fbi-warns.html",
+        "primary": false,
+        "date": "2025-05-24"
+      }
+    ],
+    "whyThisRole": "HR owns real subscriptions; reporting every renewal text breaks them.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-renewal-callback-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-06-renewal-callback-support",
+    "reviewNotes": [
+      "555-0146 is the HR Suite billing line listed in the contract record."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

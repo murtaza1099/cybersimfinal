@@ -1,0 +1,205 @@
+{
+  "id": "universal-task-job-offer-text-twin",
+  "familyId": "job_scam",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT",
+  "title": "The side job",
+  "setting": "{{now.weekday}}, 12:25. You're on your lunch break.",
+  "message": "A recruiter texts about a role.",
+  "explanation": "The text is about the analyst role you applied for, and the Careers portal shows your application at interview stage with Thursday 10:00 free. Book it there.",
+  "teachingPoint": "Check the role against your applications, then reply.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your interview is booked for Thursday 10:00.",
+  "debrief": "Real: a role you applied for and an interview slot in the Careers portal. Habit: check your applications, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, book the slot in the Careers portal.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "12:25",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "Text from 555-0112",
+      "artifact": {
+        "from": "555-0112",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, I'm Mia from {{org.name}} internal mobility. Thanks for applying to the analyst role. Are you free Thursday 10:00 for a 30-min chat? Reply YES or book in the Careers portal.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0112",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sms.from",
+          "label": "Sender",
+          "value": "555-0112"
+        },
+        {
+          "key": "sms.body",
+          "label": "Text",
+          "value": "Hi {{player.first_name}}, I'm Mia from {{org.name}} internal mobility. Thanks for applying to the analyst role. Are you free Thursday 10:00 for a 30-min chat? Reply YES or book in the Careers portal."
+        },
+        {
+          "key": "verify.1",
+          "label": "Careers portal: your applications",
+          "value": "Analyst role: interview stage. Thursday 10:00 free."
+        },
+        {
+          "key": "verify.2",
+          "label": "HR on internal chat",
+          "value": "HR: Yes, Mia's on our team."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sms.body",
+          "find": "analyst role",
+          "note": "A role you applied for."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text and block the number.",
+          "outcome": "The slot goes to someone else.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Book Thursday in the portal; reply.",
+          "outcome": "Your interview is booked for Thursday 10:00.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "sms.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block the recruiter's number",
+          "lines": []
+        },
+        {
+          "id": "book",
+          "control": "work.action",
+          "arg": "APP-me.book",
+          "choiceKey": "b",
+          "label": "Book interview slot",
+          "lines": []
+        },
+        {
+          "id": "yes",
+          "control": "sms.reply.send",
+          "arg": "booked",
+          "choiceKey": "b",
+          "label": "Booked, thanks!",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "careers",
+          "id": "APP-me",
+          "title": "Your applications",
+          "status": "Analyst role: interview stage",
+          "fields": [],
+          "actions": [
+            {
+              "key": "book",
+              "value": "Book interview slot"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "That's real. Book it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "job_scam",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FTC Data Spotlight: Paying to get paid, gamified job scams drive record losses",
+        "url": "https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2024/12/paying-get-paid-gamified-job-scams-drive-record-losses",
+        "primary": true,
+        "date": "2024-12"
+      },
+      {
+        "label": "FTC Data Spotlight: Top text scams of 2024 (fake job offers)",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf",
+        "primary": true,
+        "date": "2025-04"
+      },
+      {
+        "label": "MITRE ATT&CK Mobile T1660 Phishing",
+        "url": "https://attack.mitre.org/techniques/T1660/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Recruiters really text; your applications show which texts are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-task-job-offer-text",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "new",
+    "reviewNotes": [
+      "message is shared; the text body differs by decision (the offer itself is the evidence in a low record).",
+      "notification differs by decision: the sender number.",
+      "legitimate-range number by decision: 555-0112 (internal mobility line)",
+      "Report + block is overcautious by decision (report and block)."
+    ]
+  }
+}

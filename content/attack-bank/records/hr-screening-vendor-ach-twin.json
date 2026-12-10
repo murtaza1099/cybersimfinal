@@ -1,0 +1,220 @@
+{
+  "id": "hr-screening-vendor-ach-twin",
+  "familyId": "payment_redirection",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "VENDOR",
+  "title": "The ledger update",
+  "setting": "{{now.weekday}}, 10:05. Background-check invoices are due.",
+  "message": "The screening vendor asks you to use new bank details.",
+  "explanation": "The headers show mira@clearbrook.example.com, the same as the rest of the thread, and the call-back log has CB-1290: finance called Clearbrook on the vendor master number and confirmed the new account. Update it and pay.",
+  "teachingPoint": "Check the address and the call-back log, then update.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "CB-7712 is paid on time to Clearbrook's confirmed account.",
+  "debrief": "Real: the thread's own address and a logged call-back. Habit: check both, then update, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held it, update and pay CB-7712 this week.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "10:05",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Mira, Clearbrook Screening — RE: CB-7712 and October checks",
+      "artifact": {
+        "from": "Mira, Clearbrook Screening",
+        "replyTo": "",
+        "subject": "RE: CB-7712 and October checks",
+        "body": "Good morning,\n\nFollowing our account review, please use the remittance details attached for CB-7712 and future screening invoices. Service and amounts are unchanged.\n\nThanks for keeping our ledger current,\nMira, Billing\nClearbrook Screening",
+        "finePrint": "",
+        "attachment": "Clearbrook_remittance.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address (headers)",
+          "value": "mira@clearbrook.example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "Vendor master call-back log",
+          "value": "CB-1290: finance called 555-0126 yesterday; new account confirmed."
+        },
+        {
+          "key": "verify.2",
+          "label": "Clearbrook, 555-0126 from the vendor master (you dial)",
+          "value": "Clearbrook: Yes, new bank. Your finance team called us."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "clearbrook.example.com",
+          "note": "The same address as the rest of the thread."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Update the details and pay CB-7712.",
+          "outcome": "CB-7712 is paid on time to the confirmed account.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report the email and block the sender.",
+          "outcome": "Clearbrook's invoices go to junk; checks pause for late payment.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "update",
+          "control": "work.action",
+          "arg": "CB-7712.updateBank",
+          "choiceKey": "a",
+          "label": "Update bank details",
+          "lines": []
+        },
+        {
+          "id": "pay",
+          "control": "work.action",
+          "arg": "CB-7712.pay",
+          "choiceKey": "a",
+          "label": "Pay",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block this sender's mail",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "invoices",
+          "id": "CB-7712",
+          "title": "Clearbrook Screening · $3,840.00",
+          "status": "Scheduled",
+          "fields": [
+            {
+              "key": "bank on file",
+              "value": "Account ending 2290"
+            }
+          ],
+          "actions": [
+            {
+              "key": "updateBank",
+              "value": "Update bank details"
+            },
+            {
+              "key": "pay",
+              "value": "Pay"
+            },
+            {
+              "key": "hold",
+              "value": "Hold"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Clearbrook (vendor master)",
+          "number": "555-0126"
+        }
+      ],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "Call-back is logged. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "payment_redirection",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Proofpoint: Email attacks drive record cybercrime losses in 2024",
+        "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/email-attacks-drive-record-cybercrime-losses-2024",
+        "primary": false,
+        "date": "2025-04"
+      },
+      {
+        "label": "Nacha: FBI IC3 finds almost $8.5 billion lost to business email compromise in three years",
+        "url": "https://www.nacha.org/news/fbis-ic3-finds-almost-85-billion-lost-business-email-compromise-last-three-years",
+        "primary": false,
+        "date": "2025-04-24"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Vendors really change banks; the address and the call-back log show which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-screening-vendor-ach",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-05-screening-vendor-ach-change",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action CB-7712.updateBank (same sender address and a logged call-back)",
+      "Holding is unbound (neutral) in the twin. Report + block is overcautious by decision.",
+      "Update + pay decide (one control, two args, accepted pattern)."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

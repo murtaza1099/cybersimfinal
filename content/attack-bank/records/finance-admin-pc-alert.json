@@ -1,0 +1,402 @@
+{
+  "id": "finance-admin-pc-alert",
+  "familyId": "account_takeover",
+  "familyLabel": "Account takeover follow-up",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "habit of dismissing system notices",
+  "leverTag": "habit",
+  "leverLine": "Mail notices come and go; keeping the default is a reflex.",
+  "category": "FOLLOW-UP",
+  "title": "The rule you didn't make",
+  "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "Earlier slips gave the attacker your session or a foothold. A rule that hides supplier mail lets them swap bank details without the supplier's replies reaching you. Only the service desk can see who made it.",
+  "teachingPoint": "Turn off what you didn't set up, and report it to the service desk.",
+  "attackerGoal": "Hide the real supplier's replies while sending fake bank-change emails, or run a second-stage file.",
+  "redFlags": [
+    "A rule you didn't create, moving supplier mail",
+    "A shortcut file posing as a PDF"
+  ],
+  "consequencePlayout": "Supplier replies vanish into the rule's folder. On Friday a 'new bank details' email from the supplier is paid.",
+  "debrief": "Tell: a mail rule or a file you didn't create, after an earlier slip. Lever: habit. Habit: turn off what you didn't set up and tell the service desk. Real case: attackers hide replies with inbox rules (MITRE T1564.008); Huntress found such rules behind vendor invoice fraud.",
+  "recovery": {
+    "title": "Turn off and report",
+    "instruction": "Turn off the rule, tell the service desk and change your password with them.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Mail — A new inbox rule was added to your mailbox",
+      "artifact": {
+        "from": "{{org.name}} Mail",
+        "replyTo": "",
+        "subject": "A new inbox rule was added to your mailbox",
+        "body": "A rule named \"Statements\" was added to your mailbox.\n\nIt moves messages from *@vendor-primary.example.com to Statements.\n\n[View rule]   [Keep rule]   [Turn off rule]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "rule.created",
+          "label": "Rule details: created by",
+          "value": "You, 10:02, from a mobile browser"
+        },
+        {
+          "key": "verify.1",
+          "label": "IT announcements (bookmark)",
+          "value": "No mailbox changes announced this week."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We see a sign-in with your password from a home line at 10:01. That rule isn't ours."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "rule.created",
+          "find": "You, 10:02",
+          "note": "You didn't make it; you were matching payments at 10:02."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Keep the rule; IT probably set it up for you.",
+          "outcome": "Supplier replies vanish into a folder you never open. On Friday a fake bank-change email is paid.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Turn it off and tell the service desk.",
+          "outcome": "The desk sees a sign-in from a home line at 10:01 and resets you.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the rule and carry on with the payments.",
+          "outcome": "The rule is gone, and so is the clue. The session it came from is still live.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "rule-stmt.keep",
+          "choiceKey": "a",
+          "label": "Keep the rule on",
+          "lines": []
+        },
+        {
+          "id": "off",
+          "control": "work.action",
+          "arg": "rule-stmt.turnOff",
+          "choiceKey": "b",
+          "label": "Turn off the rule",
+          "lines": []
+        },
+        {
+          "id": "tell-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "b",
+          "label": "Tell service desk",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "work.action",
+          "arg": "rule-stmt.delete",
+          "choiceKey": "c",
+          "label": "Delete rule myself",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "mail_rules",
+          "id": "rule-stmt",
+          "title": "Statements",
+          "status": "On",
+          "fields": [
+            {
+              "key": "moves",
+              "value": "*@vendor-primary.example.com to Statements"
+            }
+          ],
+          "actions": [
+            {
+              "key": "keep",
+              "value": "Keep the rule on"
+            },
+            {
+              "key": "turnOff",
+              "value": "Turn off the rule"
+            },
+            {
+              "key": "delete",
+              "value": "Delete rule myself"
+            }
+          ]
+        },
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "it-announcements",
+          "title": "IT announcements",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://support.{{org.domain}}/news"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "notices",
+          "id": "rule-notice",
+          "title": "New inbox rule notice",
+          "status": "Unread",
+          "fields": [],
+          "actions": [
+            {
+              "key": "acknowledge",
+              "value": "Acknowledge"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not ours. Leave it off; we're resetting your sessions."
+        }
+      ]
+    },
+    {
+      "when": "11:40",
+      "host": "pc.files",
+      "medium": "PC_FILES",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Drive E: (Salary review)",
+        "body": "The drive you plugged in earlier is still connected. A new file has appeared next to the salary sheet.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.type",
+          "label": "Type",
+          "value": "Shortcut (.lnk), 2 KB"
+        },
+        {
+          "key": "file.target",
+          "label": "Target",
+          "value": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden …"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{org.name}} protection history",
+          "value": "Quarantined: update.vbs from E:, 10:31. One process still active."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We see your PC calling out since 10:31. Leave it on; we're isolating it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Shortcut",
+          "note": "Not a PDF: a shortcut that runs a program."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Eject the drive and report the file.",
+          "outcome": "The desk isolates your PC and finds the script from the morning still running.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the 'safe copy' to see the salary file.",
+          "outcome": "Nothing seems to open. The script now runs every time you sign in.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the new file and carry on.",
+          "outcome": "The file is gone, along with the clue IT needed. The script keeps running.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "eject",
+          "control": "files.eject",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Eject drive",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "a",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "b",
+          "label": "Open safe copy",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "files.delete",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "c",
+          "label": "Delete file",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Salary review.xlsx",
+          "size": "18 KB",
+          "folder": "E:/",
+          "kind": "file"
+        },
+        {
+          "name": "Salary review (safe copy).pdf.lnk",
+          "size": "2 KB",
+          "folder": "E:/",
+          "kind": "shortcut"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "habit",
+    "family": "account_takeover",
+    "channels": [
+      "pc.mail",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1564.008",
+      "T1114.003",
+      "T1091",
+      "T1204.002"
+    ],
+    "references": [
+      {
+        "label": "MITRE ATT&CK T1564.008 Hide Artifacts: Email Hiding Rules",
+        "url": "https://attack.mitre.org/techniques/T1564/008",
+        "primary": true
+      },
+      {
+        "label": "Huntress: Thwarting financial fraud, shutting down hackers in Microsoft 365",
+        "url": "https://huntress.com/blog/thwarting-financial-fraud-shutting-down-hackers-in-microsoft-365",
+        "primary": false
+      },
+      {
+        "label": "MITRE ATT&CK T1091 Replication Through Removable Media",
+        "url": "https://attack.mitre.org/techniques/T1091/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Finance staff talk to suppliers about money; a hidden rule lets an attacker take over that conversation.",
+    "level1Slot": "F",
+    "twinId": "finance-admin-pc-alert-twin",
+    "twinOf": null,
+    "onWrong": "finance-vendor-bank-change-thread",
+    "onRight": "universal-colleague-account-file-share",
+    "onWrongFallback": "finance-cfo-voice-escrow",
+    "onRightFallback": "universal-deepfake-meeting-audio-fix",
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Beat 1 plays only if A4 was a (signed in through the remittance QR code); beat 2 only if D was a (plugged into your own PC); if both, beat 1 only; otherwise the twin plays.",
+      "Beat 1 mirrors the twin's notice exactly; only 'created by' and the destination folder differ, and the service desk call confirms.",
+      "Difficulty high kept by decision (as general F): the rule's 'created by: You' is the only in-band clue.",
+      "link evidence not needed by decision: beat0 (alert buttons, not links)"
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

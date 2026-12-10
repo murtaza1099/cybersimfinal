@@ -1,0 +1,205 @@
+{
+  "id": "hr-tax-batch-login-twin",
+  "familyId": "credential_phishing",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PAYROLL",
+  "title": "The batch due at five",
+  "setting": "{{now.weekday}}, 15:40. Year-end payroll is in full swing.",
+  "message": "Payroll Services asks you to sign in and approve a wage batch.",
+  "explanation": "The sender is payroll@{{org.domain}}, the link goes to payroll.{{org.domain}}, and BATCH-2026-14 is waiting for your sign-off in the portal. Sign it off there.",
+  "teachingPoint": "Check the sender and the portal; do the work in the portal.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Batch 2026-14 is signed off before the window closes.",
+  "debrief": "Real: {{org.domain}} sender, and the batch waiting in your own portal. Habit: do payroll work in the portal, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, sign the batch off in the portal before 17:00.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "15:40",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Payroll Services — Batch 2026-14: sign-off due 17:00",
+      "artifact": {
+        "from": "Payroll Services",
+        "replyTo": "",
+        "subject": "Batch 2026-14: sign-off due 17:00",
+        "body": "Hello,\n\nYear-end wage batch 2026-14 needs your sign-off before the compliance window closes at 17:00. Sign in to review the totals:\nhttps://payroll.{{org.domain}}/batches/2026-14\n\nPayroll Services",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "payroll@{{org.domain}}"
+        },
+        {
+          "key": "link.review",
+          "label": "Link target",
+          "value": "https://payroll.{{org.domain}}/batches/2026-14"
+        },
+        {
+          "key": "verify.1",
+          "label": "Payroll portal (your bookmark)",
+          "value": "Batch 2026-14: waiting for your sign-off."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the payroll lead",
+          "value": "Payroll lead: Yes, please sign it off today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "link.review",
+          "find": "{{org.domain}}",
+          "note": "The company's own payroll portal."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "Payroll's mail goes to junk; the batch misses the window.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Sign off in the portal and reply.",
+          "outcome": "Batch 2026-14 is signed off before the window closes.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "signoff",
+          "control": "work.action",
+          "arg": "BATCH-2026-14.signOff",
+          "choiceKey": "b",
+          "label": "Sign off",
+          "lines": []
+        },
+        {
+          "id": "done",
+          "control": "mail.reply.send",
+          "arg": "signed-off",
+          "choiceKey": "b",
+          "label": "Done.",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payroll",
+          "id": "BATCH-2026-14",
+          "title": "Year-end wage batch 2026-14",
+          "status": "Waiting for your sign-off",
+          "fields": [],
+          "actions": [
+            {
+              "key": "signOff",
+              "value": "Sign off"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's our payroll. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "The Register: Microsoft warns of 'payroll pirate' attacks against US universities (Storm-2657)",
+        "url": "https://www.theregister.com/2025/10/10/microsoft_payroll_pirate/",
+        "primary": false,
+        "date": "2025-10-10"
+      },
+      {
+        "label": "Microsoft Threat Intelligence: Inside Tycoon2FA",
+        "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale",
+        "primary": true,
+        "date": "2026-03-04"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Payroll really does chase sign-offs; the portal shows which are due.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-tax-batch-login",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-08-tax-batch-login",
+    "reviewNotes": [
+      "The email link is unbound (neutral) in the twin: the work is done in the portal. Report + block is overcautious by decision."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

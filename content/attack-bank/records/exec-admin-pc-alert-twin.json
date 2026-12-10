@@ -1,0 +1,248 @@
+{
+  "id": "exec-admin-pc-alert-twin",
+  "familyId": "session_theft",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "FOLLOW-UP",
+  "title": "The alert before the board",
+  "setting": "{{now.weekday}}, 11:40. The board portal opens at 13:00.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The new sign-in at 11:38 is you, signing in on the boardroom tablet when IT handed it over (REQ-7110), with your password and an approval. Confirm it was you and keep the device.",
+  "teachingPoint": "Check how and where a sign-in happened, then confirm the real one.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The tablet is ready for the board at 13:00.",
+  "debrief": "Real: your own sign-in on the boardroom tablet at handover, password plus approval. Habit: check how and where, then confirm what's yours, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you removed the tablet, ask the desk to add it back before 13:00.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "My account — New sign-in to your mailbox",
+      "artifact": {
+        "from": "{{org.name}} My account",
+        "replyTo": "",
+        "subject": "New sign-in to your mailbox",
+        "body": "New sign-in to your mailbox at 11:38.\n\nIf this wasn't you, lock it now. Locking signs you out everywhere, including the board portal.\n\n[This was me]   [Not me, lock it]   [Change password]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "signin.device",
+          "label": "Details: device",
+          "value": "Boardroom tablet (REQ-7110), {{org.office_city}}"
+        },
+        {
+          "key": "signin.how",
+          "label": "Details: how it signed in",
+          "value": "Password + approval on your phone"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "11:30 · IT: hand over boardroom tablet (REQ-7110). You sign in on it."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's the tablet you signed in on at handover. Nothing to do."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "signin.how",
+          "find": "Password",
+          "note": "How the sign-in happened tells you who it was."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Remove the device and tell security.",
+          "outcome": "The tablet drops off; IT re-does the setup and the board starts late.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Confirm 'This was me' and keep it.",
+          "outcome": "The tablet is ready for the board at 13:00.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "remove",
+          "control": "work.action",
+          "arg": "DEV-2207.remove",
+          "choiceKey": "a",
+          "label": "Remove device",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Is this new sign-in someone else?",
+          "lines": []
+        },
+        {
+          "id": "was-me",
+          "control": "browser.page.action",
+          "arg": "this-was-me",
+          "choiceKey": "b",
+          "label": "This was me",
+          "lines": []
+        },
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "DEV-2207.keep",
+          "choiceKey": "b",
+          "label": "Keep and trust this device",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "My account · Sign-in alert",
+        "url": "https://myaccount.{{org.domain}}/alerts",
+        "siteName": "My account",
+        "primaryButton": "This was me",
+        "secondaryButton": "Not me, lock it",
+        "fields": [
+          {
+            "label": "New sign-in",
+            "value": "Boardroom tablet (REQ-7110), {{org.office_city}}"
+          },
+          {
+            "key": "actionId",
+            "value": "this-was-me"
+          },
+          {
+            "key": "actionId",
+            "value": "lock-it"
+          },
+          {
+            "key": "actionId",
+            "value": "change-password"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "devices",
+          "id": "DEV-2207",
+          "title": "Boardroom tablet",
+          "status": "New",
+          "fields": [],
+          "actions": [
+            {
+              "key": "keep",
+              "value": "Keep and trust this device"
+            },
+            {
+              "key": "remove",
+              "value": "Remove device"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's the tablet. Confirm it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "session_theft",
+    "channels": [
+      "pc.browser",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Lumma Stealer, breaking down the delivery techniques and capabilities of a prolific infostealer",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/05/21/lumma-stealer-breaking-down-the-delivery-techniques-and-capabilities-of-a-prolific-infostealer/",
+        "primary": true,
+        "date": "2025-05-21"
+      },
+      {
+        "label": "Microsoft On the Issues: Microsoft leads global action against favored cybercrime tool (Lumma, 394,000 infected PCs)",
+        "url": "https://blogs.microsoft.com/on-the-issues/2025/05/21/microsoft-leads-global-action-against-favored-cybercrime-tool/",
+        "primary": true,
+        "date": "2025-05-21"
+      },
+      {
+        "label": "MITRE ATT&CK T1539 Steal Web Session Cookie",
+        "url": "https://attack.mitre.org/techniques/T1539/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives get real new-device alerts; locking the account before the board costs real time.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "exec-admin-pc-alert",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: browser.page.action this-was-me",
+      "unsafe-in-attack by decision: work.action DEV-2207.keep",
+      "Plays in slot F when neither A4 nor D was unsafe.",
+      "Locking the account is unbound (neutral) in the twin; telling security is overcautious by decision (flag to security)."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

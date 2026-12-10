@@ -1,0 +1,268 @@
+{
+  "id": "software-engineer-registry-maintainer-2fa",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "fear of losing your packages",
+  "leverTag": "fear",
+  "leverLine": "A lockout that freezes packages you maintain feels like an emergency.",
+  "category": "REGISTRY NOTICE",
+  "title": "Update your 2FA or be locked",
+  "setting": "{{now.weekday}}, 09:20. You maintain two of the team's public packages.",
+  "message": "The package registry asks you to update two-factor authentication.",
+  "explanation": "The sender details show packagehub-help.example.net and the link goes there too, not to packagehub.example.com. Your settings page, opened from the bookmark, shows 2FA is up to date.",
+  "teachingPoint": "Open the registry from your bookmark; never sign in from an emailed link.",
+  "attackerGoal": "Steal a maintainer's password and one-time code, then publish a poisoned package version.",
+  "redFlags": [
+    "Sender and link on a look-alike domain",
+    "A lockout threat with a deadline"
+  ],
+  "consequencePlayout": "You sign in and enter your code. Within the hour a new version of your package ships with a credential stealer.",
+  "debrief": "Tell: the sender and link use packagehub-help.example.net. Lever: fear of a lockout. Habit: open the registry from your bookmark. Real case: in September 2025 maintainers got 'update your 2FA' emails from a look-alike npm domain, and packages with 2 billion weekly downloads were hijacked.",
+  "recovery": {
+    "title": "Revoke and rotate",
+    "instruction": "If you signed in, change the password, reset 2FA, revoke tokens and check recent package versions.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "PackageHub Support — Update your two-factor authentication",
+      "artifact": {
+        "from": "PackageHub Support",
+        "replyTo": "",
+        "subject": "Update your two-factor authentication",
+        "body": "Hi {{player.first_name}},\n\nAs part of a registry-wide security review, maintainer accounts must update their two-factor authentication. Accounts that are not updated within 48 hours will be locked and their packages frozen.\n\n[Update two-factor authentication]\n\nPackageHub Support",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "support@packagehub-help.example.net"
+        },
+        {
+          "key": "link.update",
+          "label": "Link target",
+          "value": "https://packagehub-help.example.net/2fa/update"
+        },
+        {
+          "key": "verify.1",
+          "label": "PackageHub settings (bookmark)",
+          "value": "Two-factor: security key, up to date. No notices on your account."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the platform team",
+          "value": "Platform: PackageHub hasn't announced anything. Two of us got that one; it's not them."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "packagehub-help.example.net",
+          "note": "Not the registry's domain."
+        },
+        {
+          "field": "link.update",
+          "find": "packagehub-help.example.net",
+          "note": "Goes to the same look-alike."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "Security pulls it from every engineer's inbox. Your 2FA was fine.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Follow the link and update 2FA before the lockout.",
+          "outcome": "A perfect sign-in page takes your password and code. A poisoned version ships within the hour.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask the platform team chat if theirs came too.",
+          "outcome": "'Got it too, already did mine,' says one. You follow the link.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "click",
+          "control": "mail.link.click",
+          "arg": "update",
+          "choiceKey": "b",
+          "label": "Update two-factor authentication",
+          "lines": []
+        },
+        {
+          "id": "ask-team",
+          "control": "chat.reply.send",
+          "arg": "thread:platform",
+          "choiceKey": "c",
+          "label": "Anyone else get the PackageHub 2FA email?",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "PackageHub · Two-factor authentication",
+        "url": "https://packagehub.example.com/settings/2fa",
+        "siteName": "PackageHub",
+        "primaryButton": "Add security key",
+        "secondaryButton": "Save recovery codes",
+        "fields": [
+          {
+            "label": "Two-factor",
+            "value": "Security key, up to date"
+          },
+          {
+            "label": "Last change",
+            "value": "3 months ago"
+          },
+          {
+            "key": "actionId",
+            "value": "add-security-key"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "packagehub",
+          "title": "PackageHub settings",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://packagehub.example.com/settings/2fa"
+            }
+          ]
+        },
+        {
+          "app": "work",
+          "table": "packages",
+          "id": "PKG-maintainers",
+          "title": "Team public packages: maintainer security",
+          "status": "Review due",
+          "fields": [
+            {
+              "key": "packages",
+              "value": "2 public packages"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirmKey",
+              "value": "Confirm key added"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Look-alike domain. Report it; your 2FA is fine."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "fear",
+    "family": "credential_phishing",
+    "channels": [
+      "pc.mail"
+    ],
+    "mitre": [
+      "T1566.002",
+      "T1195.002"
+    ],
+    "references": [
+      {
+        "label": "Aikido: We got lucky, the supply chain disaster that almost happened (npm 2FA-update phishing, Sept 2025)",
+        "url": "https://www.aikido.dev/blog/we-got-lucky-the-supply-chain-disaster-that-almost-happened",
+        "primary": true,
+        "date": "2025-09"
+      },
+      {
+        "label": "CISA: Widespread supply chain compromise impacting npm ecosystem",
+        "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem",
+        "primary": true,
+        "date": "2025-09-23"
+      },
+      {
+        "label": "BleepingComputer: Hackers hijack npm packages with 2 billion weekly downloads in supply chain attack",
+        "url": "https://bleepingcomputer.com/news/security/hackers-hijack-npm-packages-with-2-billion-weekly-downloads-in-supply-chain-attack",
+        "primary": false,
+        "date": "2025-09-08"
+      },
+      {
+        "label": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Engineers publish packages others install; one stolen maintainer login poisons everyone downstream.",
+    "level1Slot": "A2",
+    "twinId": "software-engineer-registry-maintainer-2fa-twin",
+    "twinOf": null,
+    "onWrong": "software-engineer-contributor-dependency",
+    "onRight": "software-engineer-devops-key-call",
+    "onWrongFallback": "software-engineer-admin-pc-alert",
+    "onRightFallback": "software-engineer-editor-extension",
+    "importedFrom": "software-engineer-01-npm-maintainer-2fa",
+    "reviewNotes": [],
+    "roles": [
+      "software-engineer"
+    ]
+  }
+}

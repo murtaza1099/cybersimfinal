@@ -1,0 +1,217 @@
+{
+  "id": "general-benefits-pdf-qr",
+  "familyId": "qr_phishing",
+  "familyLabel": "QR code phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "urgency of a deadline",
+  "leverTag": "urgency",
+  "leverLine": "A Friday reset makes confirming now feel sensible.",
+  "category": "BENEFITS",
+  "title": "Scan to confirm your benefits",
+  "setting": "{{now.weekday}}, 09:55. You're catching up on email.",
+  "message": "A benefits email with a PDF summary to confirm.",
+  "explanation": "The sender is outside {{org.domain}} and the QR code sends your phone to benefits.example.net, not the company portal. A QR code moves the sign-in to a phone the company filters can't see.",
+  "teachingPoint": "Open HR services from your own bookmark.",
+  "attackerGoal": "Steal the player's password and code, then reuse them on payroll.",
+  "redFlags": [
+    "Sender outside {{org.domain}}",
+    "QR code target is not the benefits portal"
+  ],
+  "consequencePlayout": "Your phone shows a perfect copy of the sign-in page. Later that morning your password is tried on other company systems.",
+  "debrief": "Tell: a benefits email from an outside domain, asking you to sign in through a QR code on your phone. Lever: urgency of a Friday reset. Habit: open HR services from your bookmark. Real case: the FBI warned in 2025 about fake employee self-service sites that steal logins and pay.",
+  "recovery": {
+    "title": "Report and reset",
+    "instruction": "Report the email. If you signed in, change your password and call the service desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:55",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Benefits Enrolment — Confirm your {{now.fiscal_quarter}} selections by Friday",
+      "artifact": {
+        "from": "Benefits Enrolment",
+        "replyTo": "",
+        "subject": "Confirm your {{now.fiscal_quarter}} selections by Friday",
+        "body": "Hi {{player.first_name}},\n\nYour benefits selections for {{now.fiscal_quarter}} are ready to confirm. Open the attached summary and scan the code with your phone to sign in. Selections that aren't confirmed reset to the basic plan on Friday.\n\nPeople Team",
+        "finePrint": "",
+        "attachment": "Benefits_summary_{{now.fiscal_quarter}}.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "noreply@benefits-portal.example.net"
+        },
+        {
+          "key": "qr.target",
+          "label": "QR code target",
+          "value": "https://benefits.example.net/confirm"
+        },
+        {
+          "key": "verify.1",
+          "label": "Benefits portal (bookmark)",
+          "value": "{{now.fiscal_quarter}} selections confirmed on enrolment. Nothing to do."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.hr_partner.first_name}}",
+          "value": "{{people.hr_partner.first_name}}: Enrolment closed last month; nothing is due Friday."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "benefits-portal.example.net",
+          "note": "Not {{org.domain}}."
+        },
+        {
+          "field": "qr.target",
+          "find": "benefits.example.net",
+          "note": "The real portal is benefits.{{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the email and block the sender.",
+          "outcome": "IT removes the email. Your Benefits bookmark shows your selections were confirmed last month.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Scan the code with my phone and sign in.",
+          "outcome": "Your phone shows a perfect copy of the sign-in page. Your password is now someone else's.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply to ask HR whether I need to do this before Friday.",
+          "outcome": "An instant reply from the same address: yes, please confirm before Friday.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Reply sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "mail.block",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Block sender",
+          "lines": []
+        },
+        {
+          "id": "scan",
+          "control": "qr.open",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Scan the code",
+          "lines": []
+        },
+        {
+          "id": "reply",
+          "control": "mail.reply.send",
+          "arg": "need-to",
+          "choiceKey": "c",
+          "label": "Do I need to do this today?",
+          "lines": [
+            "People Team: Yes, please confirm before Friday."
+          ]
+        }
+      ],
+      "records": [
+        {
+          "app": "browser",
+          "table": "bookmarks",
+          "id": "benefits",
+          "title": "Benefits",
+          "status": "Company",
+          "fields": [
+            {
+              "key": "url",
+              "value": "https://benefits.{{org.domain}}/"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "That isn't from us. Your selections are fine."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "urgency",
+    "family": "qr_phishing",
+    "channels": [
+      "pc.mail"
+    ],
+    "mitre": [
+      "T1566.001"
+    ],
+    "references": [
+      {
+        "label": "Sophos X-Ops: From QR to compromise, the growing quishing threat",
+        "url": "https://www.sophos.com/en-gb/blog/quishing",
+        "primary": true,
+        "date": "2024-11"
+      },
+      {
+        "label": "FBI PSA I-042425: fake employee self-service portals",
+        "url": "https://www.ic3.gov/PSA/2025/PSA250424",
+        "primary": true,
+        "date": "2025-04-24"
+      }
+    ],
+    "whyThisRole": "Everyone has benefits and payroll; a QR code moves the login to a phone company filters can't see.",
+    "level1Slot": "A4",
+    "twinId": "general-benefits-pdf-qr-twin",
+    "twinOf": null,
+    "onWrong": "general-admin-pc-alert",
+    "onRight": "general-payroll-portal-aitm",
+    "onWrongFallback": "general-inbox-flood-it-call",
+    "onRightFallback": "general-boss-gift-cards",
+    "importedFrom": "general-04-benefits-pdf-qr",
+    "reviewNotes": [],
+    "roles": [
+      "general"
+    ]
+  }
+}

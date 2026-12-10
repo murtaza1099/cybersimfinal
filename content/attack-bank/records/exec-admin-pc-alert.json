@@ -1,0 +1,418 @@
+{
+  "id": "exec-admin-pc-alert",
+  "familyId": "session_theft",
+  "familyLabel": "Session theft",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "fear of being locked out before the board",
+  "leverTag": "fear",
+  "leverLine": "Locking your account an hour before the board feels worse than one odd sign-in.",
+  "category": "FOLLOW-UP",
+  "title": "The alert before the board",
+  "setting": "{{now.weekday}}, 11:40. The board portal opens at 13:00.",
+  "message": "A notice pops up on your PC.",
+  "explanation": "The new sign-in used a saved session, not a password, from a device you don't own. The portfolio you opened at 09:55 copied your browser sessions. Only the details and security show it.",
+  "teachingPoint": "If a sign-in isn't yours, lock it and tell security what you opened; don't let the fear of losing access decide.",
+  "attackerGoal": "Keep using a stolen executive session before anyone notices.",
+  "redFlags": [
+    "A sign-in that used a saved session, not a password",
+    "A device you don't own"
+  ],
+  "consequencePlayout": "The session stays live. That afternoon the board pack is downloaded from your mailbox.",
+  "debrief": "Tell: the sign-in reused a saved session from a device you don't own. Lever: fear. Habit: if it isn't you, lock it and tell security what you opened. Real case: Microsoft (2025) found Lumma Stealer infected 394,000 PCs, stealing browser sessions.",
+  "recovery": {
+    "title": "Lock and report",
+    "instruction": "Lock the account, leave the PC on and tell security about the portfolio.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:40",
+      "host": "pc.browser",
+      "medium": "PC_BROWSER",
+      "trigger": "Computer",
+      "notification": "My account — New sign-in to your mailbox",
+      "artifact": {
+        "from": "{{org.name}} My account",
+        "replyTo": "",
+        "subject": "New sign-in to your mailbox",
+        "body": "New sign-in to your mailbox at 11:38.\n\nIf this wasn't you, lock it now. Locking signs you out everywhere, including the board portal.\n\n[This was me]   [Not me, lock it]   [Change password]",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "signin.device",
+          "label": "Details: device",
+          "value": "Unknown Windows PC"
+        },
+        {
+          "key": "signin.how",
+          "label": "Details: how it signed in",
+          "value": "Saved session (no password, no prompt)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your calendar",
+          "value": "No new device set up today."
+        },
+        {
+          "key": "verify.2",
+          "label": "Security on-call, 555-0105 (you dial)",
+          "value": "Security: That's a stolen session. Lock it; we're coming for the PC."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "signin.how",
+          "find": "Saved",
+          "note": "How the sign-in happened tells you who it was."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Click 'This was me' and keep the device.",
+          "outcome": "The session stays live. That afternoon the board pack leaves your mailbox.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Change your password and remove the device.",
+          "outcome": "Gone for an hour. The stealer on your PC copies the new session too.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Lock it, then tell security about the zip.",
+          "outcome": "Security finds the portfolio's stealer and cleans your PC before the board.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "was-me",
+          "control": "browser.page.action",
+          "arg": "this-was-me",
+          "choiceKey": "a",
+          "label": "This was me",
+          "lines": []
+        },
+        {
+          "id": "keep",
+          "control": "work.action",
+          "arg": "DEV-2207.keep",
+          "choiceKey": "a",
+          "label": "Keep and trust this device",
+          "lines": []
+        },
+        {
+          "id": "change",
+          "control": "browser.page.action",
+          "arg": "change-password",
+          "choiceKey": "b",
+          "label": "Change password",
+          "lines": []
+        },
+        {
+          "id": "remove",
+          "control": "work.action",
+          "arg": "DEV-2207.remove",
+          "choiceKey": "b",
+          "label": "Remove device",
+          "lines": []
+        },
+        {
+          "id": "lock",
+          "control": "browser.page.action",
+          "arg": "lock-it",
+          "choiceKey": "c",
+          "label": "Not me, lock it",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "Opened a zip earlier",
+          "lines": []
+        }
+      ],
+      "page": {
+        "template": "portal",
+        "title": "My account · Sign-in alert",
+        "url": "https://myaccount.{{org.domain}}/alerts",
+        "siteName": "My account",
+        "primaryButton": "This was me",
+        "secondaryButton": "Not me, lock it",
+        "fields": [
+          {
+            "label": "New sign-in",
+            "value": "Unknown Windows PC"
+          },
+          {
+            "key": "actionId",
+            "value": "this-was-me"
+          },
+          {
+            "key": "actionId",
+            "value": "lock-it"
+          },
+          {
+            "key": "actionId",
+            "value": "change-password"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "devices",
+          "id": "DEV-2207",
+          "title": "Unknown Windows PC",
+          "status": "New",
+          "fields": [],
+          "actions": [
+            {
+              "key": "keep",
+              "value": "Keep and trust this device"
+            },
+            {
+              "key": "remove",
+              "value": "Remove device"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Security on-call",
+          "number": "555-0105"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Stolen session. Lock it and leave the PC on."
+        }
+      ]
+    },
+    {
+      "when": "11:40",
+      "host": "pc.files",
+      "medium": "PC_FILES",
+      "trigger": "Computer",
+      "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Drive E: (Salary review)",
+        "body": "The drive you plugged in earlier is still connected. A new file has appeared next to the salary sheet.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "file.type",
+          "label": "Type",
+          "value": "Shortcut (.lnk), 2 KB"
+        },
+        {
+          "key": "file.target",
+          "label": "Target",
+          "value": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden …"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{org.name}} protection history",
+          "value": "Quarantined: update.vbs from E:, 10:31. One process still active."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "We see your PC calling out since 10:31. Leave it on; we're isolating it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "file.type",
+          "find": "Shortcut",
+          "note": "Not a PDF: a shortcut that runs a program."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Eject the drive and report the file.",
+          "outcome": "The desk isolates your PC and finds the script from the morning still running.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Open the 'safe copy' to see the salary file.",
+          "outcome": "Nothing seems to open. The script now runs every time you sign in.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Delete the new file and carry on.",
+          "outcome": "The file is gone, along with the clue IT needed. The script keeps running.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "eject",
+          "control": "files.eject",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Eject drive",
+          "lines": []
+        },
+        {
+          "id": "report-file",
+          "control": "files.report",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "a",
+          "label": "Report file",
+          "lines": []
+        },
+        {
+          "id": "open",
+          "control": "files.open",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "b",
+          "label": "Open safe copy",
+          "lines": []
+        },
+        {
+          "id": "delete",
+          "control": "files.delete",
+          "arg": "Salary review (safe copy).pdf.lnk",
+          "choiceKey": "c",
+          "label": "Delete file",
+          "lines": []
+        }
+      ],
+      "files": [
+        {
+          "name": "Salary review.xlsx",
+          "size": "18 KB",
+          "folder": "E:/",
+          "kind": "file"
+        },
+        {
+          "name": "Salary review (safe copy).pdf.lnk",
+          "size": "2 KB",
+          "folder": "E:/",
+          "kind": "shortcut"
+        }
+      ],
+      "records": [],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": []
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "fear",
+    "family": "session_theft",
+    "channels": [
+      "pc.browser",
+      "pc.files"
+    ],
+    "mitre": [
+      "T1539",
+      "T1204.002",
+      "T1091"
+    ],
+    "references": [
+      {
+        "label": "Microsoft Threat Intelligence: Lumma Stealer, breaking down the delivery techniques and capabilities of a prolific infostealer",
+        "url": "https://www.microsoft.com/en-us/security/blog/2025/05/21/lumma-stealer-breaking-down-the-delivery-techniques-and-capabilities-of-a-prolific-infostealer/",
+        "primary": true,
+        "date": "2025-05-21"
+      },
+      {
+        "label": "Microsoft On the Issues: Microsoft leads global action against favored cybercrime tool (Lumma, 394,000 infected PCs)",
+        "url": "https://blogs.microsoft.com/on-the-issues/2025/05/21/microsoft-leads-global-action-against-favored-cybercrime-tool/",
+        "primary": true,
+        "date": "2025-05-21"
+      },
+      {
+        "label": "MITRE ATT&CK T1539 Steal Web Session Cookie",
+        "url": "https://attack.mitre.org/techniques/T1539/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1204.002 User Execution: Malicious File",
+        "url": "https://attack.mitre.org/techniques/T1204/002/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executive sessions open the board pack and deal mail, so a stolen one is worth keeping alive.",
+    "level1Slot": "F",
+    "twinId": "exec-admin-pc-alert-twin",
+    "twinOf": null,
+    "onWrong": "exec-device-code-resync",
+    "onRight": "exec-acquisition-escrow-call",
+    "onWrongFallback": "universal-ai-voice-manager-call",
+    "onRightFallback": "universal-deepfake-meeting-audio-fix",
+    "importedFrom": "L1 ATK_008 (F template)",
+    "reviewNotes": [
+      "Beat 1 plays only if A4 was the unsafe 'open' choice; beat 2 only if D was the plug-in choice; if both, beat 1 only; otherwise the twin plays.",
+      "Beat 1 mirrors the twin's alert exactly; only the sign-in details differ.",
+      "Difficulty high kept by decision (as other F slots): the details are the only in-band clue."
+    ],
+    "roles": [
+      "exec"
+    ]
+  }
+}

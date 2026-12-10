@@ -1,0 +1,229 @@
+{
+  "id": "it-vendor-swag-usb",
+  "familyId": "removable_media",
+  "familyLabel": "Removable media",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "reward of a free gift card",
+  "leverTag": "reward",
+  "leverLine": "A thank-you box and a gift card feel like a perk, not a risk.",
+  "category": "DELIVERY",
+  "title": "The thank-you box",
+  "setting": "{{now.weekday}}, 11:35. You're at your desk.",
+  "message": "A vendor's box arrives at your desk with a USB drive inside.",
+  "explanation": "The card asks you to plug the drive in to claim a gift card. No Northkeel order is open, and the vendor master number says they sent nothing.",
+  "teachingPoint": "Don't plug in drives that arrive unasked; hand them to security.",
+  "attackerGoal": "Run keystrokes on an IT PC through a drive that acts as a keyboard.",
+  "redFlags": [
+    "Plug in to claim a gift card"
+  ],
+  "consequencePlayout": "The drive types a command in two seconds. The lab station opens a connection out, and it's on the admin network.",
+  "debrief": "Tell: plug in to claim a gift card, with no order behind it. Lever: reward. Habit: unasked drives go to security, unplugged. Real case: in 2022 the FBI warned that FIN7 mailed gift boxes with USB drives that typed commands when plugged in.",
+  "recovery": {
+    "title": "Hand it in",
+    "instruction": "If you plugged it in, unplug it, isolate the PC and call security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "11:35",
+      "host": "usb",
+      "medium": "USB",
+      "trigger": "Usb",
+      "notification": "Reception — a box from Northkeel Networks",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Box at your desk",
+        "body": "Reception drops off a box from Northkeel Networks: a notebook, a pen and a blue USB drive. The card reads:\n\nThanks for a great year with Northkeel! Plug in the drive to open our reference library and claim your $50 gift card. Questions? Call 555-0169.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "card.text",
+          "label": "Card",
+          "value": "Thanks for a great year with Northkeel! Plug in the drive to open our reference library and claim your $50 gift card. Questions? Call 555-0169."
+        },
+        {
+          "key": "verify.1",
+          "label": "Purchase orders (Northkeel)",
+          "value": "No open order with Northkeel."
+        },
+        {
+          "key": "verify.2",
+          "label": "Northkeel, 555-0132 from the vendor master (you dial)",
+          "value": "Northkeel: We didn't send any gifts. Please don't plug it in."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "card.text",
+          "find": "gift card",
+          "note": "A gift for plugging in, and no order behind it."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Plug it into the lab station to check it.",
+          "outcome": "It types a command in two seconds; the lab station calls out.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Hand it to security, unplugged.",
+          "outcome": "Security finds the drive acts as a keyboard. Northkeel sent nothing.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Call the number on the card to check it.",
+          "outcome": "'Northkeel marketing' thanks you warmly and says plug it in.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        }
+      ],
+      "actions": [
+        {
+          "id": "plug",
+          "control": "world.plug.in",
+          "arg": "lab-station",
+          "choiceKey": "a",
+          "label": "Plug into lab station",
+          "lines": []
+        },
+        {
+          "id": "hand",
+          "control": "world.hand.over",
+          "arg": "security",
+          "choiceKey": "b",
+          "label": "Hand to security",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "b",
+          "label": "Northkeel gift USB",
+          "lines": []
+        },
+        {
+          "id": "dial-card",
+          "control": "phone.dial",
+          "arg": "5550169",
+          "choiceKey": "c",
+          "label": "Call 555-0169",
+          "lines": [
+            "Northkeel marketing: Yes, it's from us! Enjoy."
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "NK_Library",
+          "size": "8 GB",
+          "folder": "/",
+          "kind": "removable media"
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "purchasing",
+          "id": "PO-5512",
+          "title": "Northkeel switch refresh",
+          "status": "No open order",
+          "fields": [],
+          "actions": [
+            {
+              "key": "receive",
+              "value": "Mark received"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Northkeel (vendor master)",
+          "number": "555-0132"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Leave it unplugged. Security will take it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "reward",
+    "family": "removable_media",
+    "channels": [
+      "usb",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1200",
+      "T1091"
+    ],
+    "references": [
+      {
+        "label": "FBI FLASH MU-000160-MW: FIN7 mailing BadUSB devices to US companies (university-hosted copy)",
+        "url": "https://www.uMaryland.edu/media/umb/cits/security/MU-000160-MW.pdf",
+        "primary": true,
+        "date": "2022-01-06"
+      },
+      {
+        "label": "The Record: FBI says FIN7 hackers target US companies with BadUSB devices to install ransomware",
+        "url": "https://therecord.media/fbi-fin7-hackers-target-us-companies-with-badusb-devices-to-install-ransomware/",
+        "primary": false,
+        "date": "2022-01-07"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT staff have admin PCs and get vendor swag; one plugged-in drive runs with their rights.",
+    "level1Slot": null,
+    "twinId": "it-vendor-swag-usb-twin",
+    "twinOf": null,
+    "onWrong": "it-admin-pc-alert",
+    "onRight": "universal-mailed-usb-parcel",
+    "onWrongFallback": "it-isp-network-closet",
+    "onRightFallback": "universal-hardware-refresh-form",
+    "importedFrom": "it-08-vendor-swag-usb",
+    "reviewNotes": [
+      "attacker number shared by decision: 555-0169"
+    ],
+    "roles": [
+      "it"
+    ]
+  }
+}

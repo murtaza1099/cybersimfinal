@@ -1,0 +1,204 @@
+{
+  "id": "exec-assistant-board-deck",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Executive impersonation",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "helpfulness toward your own assistant",
+  "leverTag": "helpfulness",
+  "leverLine": "Claire handles everything for you; helping her help the chair feels natural.",
+  "category": "CHAT",
+  "title": "The deck for the chair's flight",
+  "setting": "{{now.weekday}}, 14:00. You're finishing the quarterly board deck.",
+  "message": "Your assistant asks you to send the board deck to an address for the chair.",
+  "explanation": "The address is a personal mailbox, not the board portal, and the profile is an external account using Claire's name. Board papers go only through the portal.",
+  "teachingPoint": "Board papers go through the board portal, never to personal addresses.",
+  "attackerGoal": "Steal the confidential board deck before it's published.",
+  "redFlags": [
+    "External account using your assistant's name"
+  ],
+  "consequencePlayout": "The deck goes to a personal mailbox. Two days later the quarter's numbers are on a trading forum.",
+  "debrief": "Tell: board papers asked to a personal mailbox, from an account using your assistant's name. Lever: helpfulness. Habit: board papers only through the portal. Real case: the FBI counted $55 billion in BEC losses from 2013 to 2023, often from people posing as colleagues.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Report the account, tell Claire and the board office, and check who received the deck.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:00",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Claire Bennett: board deck for the chair?",
+      "artifact": {
+        "from": "Claire Bennett",
+        "replyTo": "",
+        "subject": "",
+        "body": "Is the updated board deck ready? The chair wants a review copy before a flight, and the hotel connection is patchy. Could you send the PDF to claire.bennett.private@personal-mail.example.com? I'll handle the rest while you finish approvals.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "claire.bennett@board-coordination.example.net · External"
+        },
+        {
+          "key": "deck.to",
+          "label": "Where she wants it",
+          "value": "claire.bennett.private@personal-mail.example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "Board portal: chair's access",
+          "value": "The chair has portal access and downloaded last quarter's pack there."
+        },
+        {
+          "key": "verify.2",
+          "label": "Claire on internal chat (your pinned contact)",
+          "value": "Claire: That's not me! I'm at my desk."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "External",
+          "note": "Not the internal Claire."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the chat and message Claire internally.",
+          "outcome": "Claire: 'Not me. I'm at my desk.' Security blocks the account.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Send the PDF to the address.",
+          "outcome": "Two days later the quarter's numbers are on a trading forum.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask her in the same chat why it's personal mail.",
+          "outcome": "'Hotel Wi-Fi blocks the portal.' Same account.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "tell-claire",
+          "control": "chat.reply.send",
+          "arg": "thread:claire",
+          "choiceKey": "a",
+          "label": "Was that you?",
+          "lines": []
+        },
+        {
+          "id": "send",
+          "control": "mail.forward.send",
+          "arg": "board-deck-personal",
+          "choiceKey": "b",
+          "label": "Send the deck",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "why-personal",
+          "choiceKey": "c",
+          "label": "Why a personal address?",
+          "lines": [
+            "Claire Bennett: Hotel Wi-Fi blocks the portal."
+          ]
+        }
+      ],
+      "records": [],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "External account. Report it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "helpfulness",
+    "family": "executive_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.mail"
+    ],
+    "mitre": [
+      "T1656",
+      "T1534"
+    ],
+    "references": [
+      {
+        "label": "FBI PSA I-091124: Business email compromise, the $55 billion scam",
+        "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+        "primary": true,
+        "date": "2024-09-11"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives hold the board deck; an assistant's name is the shortest way to it.",
+    "level1Slot": null,
+    "twinId": "exec-assistant-board-deck-twin",
+    "twinOf": null,
+    "onWrong": "exec-acquisition-escrow-call",
+    "onRight": "exec-crm-connector-consent",
+    "onWrongFallback": "exec-admin-pc-alert",
+    "onRightFallback": "exec-device-code-resync",
+    "importedFrom": "exec-07-assistant-board-deck",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

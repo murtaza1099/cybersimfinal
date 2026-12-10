@@ -1,0 +1,213 @@
+{
+  "id": "universal-passkey-enrolment-vishing-twin",
+  "familyId": "helpdesk_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "TEXT MESSAGE",
+  "title": "The passkey call",
+  "setting": "{{now.weekday}}, 09:50. You've just sat down.",
+  "message": "The service desk texts that a specialist will call about your passkey.",
+  "explanation": "IAM-4721 is in your portal requests, booked for today with a desk call at 10:00, and the desk chat confirms it. Start the enrolment yourself from the portal.",
+  "teachingPoint": "Check the enrolment in the portal, then start it there yourself.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Your passkey is set up on your own PC by 10:05.",
+  "debrief": "Real: IAM-4721 in the portal and confirmed in the desk chat. Habit: check the portal, then enrol from there, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you reported it, book a new slot from IAM-4721.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:50",
+      "host": "mobile.sms",
+      "medium": "SMS",
+      "trigger": "Phone",
+      "notification": "555-0100 — {{org.name}} Service Desk: your passkey enrolment is today",
+      "artifact": {
+        "from": "555-0100",
+        "replyTo": "",
+        "subject": "",
+        "body": "{{org.name}} Service Desk: your passkey enrolment is today (IAM-4721). An identity specialist will call you in 10 minutes to help. Reply READY when you're at your desk.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0100",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender",
+          "label": "Sender",
+          "value": "555-0100 ({{org.name}} Service Desk)"
+        },
+        {
+          "key": "news",
+          "label": "Last week's newsletter",
+          "value": "Passkeys are rolling out floor by floor this month."
+        },
+        {
+          "key": "verify.1",
+          "label": "Your requests (service portal)",
+          "value": "IAM-4721: passkey enrolment, today, desk call at 10:00."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the service desk",
+          "value": "Desk: Yes, that's us. Start it from IAM-4721 and we'll call to check."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender",
+          "find": "555-0100",
+          "note": "Sender IDs can be faked; the portal confirms this one."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report the text to security.",
+          "outcome": "Your slot lapses; you're moved to next month.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Start it from the portal.",
+          "outcome": "Your passkey is set up on your own PC by 10:05.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "control": "sms.report",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Report text",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd passkey text from the desk",
+          "lines": []
+        },
+        {
+          "id": "start",
+          "control": "work.action",
+          "arg": "IAM-4721.start",
+          "choiceKey": "b",
+          "label": "Start enrolment",
+          "lines": []
+        },
+        {
+          "id": "book",
+          "control": "work.action",
+          "arg": "IAM-4721.confirmCall",
+          "choiceKey": "b",
+          "label": "Confirm the 10:00 call",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "IAM-4721",
+          "title": "Passkey enrolment",
+          "status": "Booked",
+          "fields": [],
+          "actions": [
+            {
+              "key": "start",
+              "value": "Start enrolment"
+            },
+            {
+              "key": "confirmCall",
+              "value": "Confirm the 10:00 call"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's us. Start it from the portal."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "high",
+    "lever": "none",
+    "family": "helpdesk_impersonation",
+    "channels": [
+      "mobile.sms",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Okta Threat Intelligence: Phishing kits adapt to the script of callers",
+        "url": "https://www.okta.com/blog/threat-intelligence/phishing-kits-adapt-to-the-script-of-callers/",
+        "primary": true,
+        "date": "2026-01-22"
+      },
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "HHS HC3 Sector Alert: Social engineering attacks targeting IT help desks",
+        "url": "https://www.hhs.gov/sites/default/files/help-desk-social-engineering-sector-alert-tlpclear.pdf",
+        "primary": true,
+        "date": "2024-04-03"
+      }
+    ],
+    "whyThisRole": "Rollouts really do send texts; the portal is where you check and enrol.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "universal-passkey-enrolment-vishing",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "it-03-fake-passkey-enrollment",
+    "reviewNotes": [
+      "Replying READY and asking the desk are unbound (neutral) in the twin. Report and flag to security are overcautious by decision.",
+      "Start + confirm call decide (one control, two args, accepted pattern). Asking the team thread is unbound (neutral) in the twin."
+    ]
+  }
+}

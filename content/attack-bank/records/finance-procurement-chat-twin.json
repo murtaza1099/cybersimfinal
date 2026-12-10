@@ -1,0 +1,210 @@
+{
+  "id": "finance-procurement-chat-twin",
+  "familyId": "chat_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "CHAT",
+  "title": "The payee before the cut-off",
+  "setting": "{{now.weekday}}, 14:20. You're reviewing supplier onboarding.",
+  "message": "Procurement asks in chat for a new payee and a deposit.",
+  "explanation": "The profile is the internal Aisha on {{org.domain}}, PR-4826 is approved, and its banking sheet matches the vendor onboarding call-back. Create the payee and tell Aisha.",
+  "teachingPoint": "Check the profile and the PR, then set up the payee.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Alderwick is set up before the cut-off and the deposit goes in the 15:00 run.",
+  "debrief": "Real: the internal Aisha, an approved PR-4826 and a logged call-back. Habit: check the profile and the PR, then do the work, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you blocked Aisha, unblock her and create the payee.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "14:20",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Aisha Malik: Alderwick payee today?",
+      "artifact": {
+        "from": "Aisha Malik",
+        "replyTo": "",
+        "subject": "",
+        "body": "Hi {{player.first_name}}, can you set up Alderwick Equipment as a payee today? PR-4826 is the onboarding deposit, $31,900. Banking sheet attached, procurement cut-off is 3.",
+        "finePrint": "",
+        "attachment": "Alderwick_banking.pdf",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "aisha.malik@{{org.domain}} · {{org.name}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Purchase request PR-4826",
+          "value": "PR-4826: approved. Banking sheet matches the onboarding call-back (CB-1311)."
+        },
+        {
+          "key": "verify.2",
+          "label": "Aisha in the staff directory (internal chat)",
+          "value": "Aisha (internal): Yes, that's me. Thanks!"
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "{{org.domain}}",
+          "note": "The internal Aisha."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Create the payee and tell Aisha.",
+          "outcome": "Alderwick is set up before the cut-off.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Report and block the chat account.",
+          "outcome": "Aisha is cut off mid-onboarding; the deposit misses the run.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "create",
+          "control": "work.action",
+          "arg": "PAYEE-NEW.create",
+          "choiceKey": "a",
+          "label": "Create payee",
+          "lines": []
+        },
+        {
+          "id": "done",
+          "control": "chat.reply.send",
+          "arg": "payee-done",
+          "choiceKey": "a",
+          "label": "All set.",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report account",
+          "lines": []
+        },
+        {
+          "id": "block",
+          "control": "chat.block",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Block account",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payees",
+          "id": "PAYEE-NEW",
+          "title": "Alderwick Equipment (new payee)",
+          "status": "Draft",
+          "fields": [
+            {
+              "key": "PR",
+              "value": "PR-4826"
+            }
+          ],
+          "actions": [
+            {
+              "key": "create",
+              "value": "Create payee"
+            },
+            {
+              "key": "hold",
+              "value": "Hold request"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "finance",
+          "says": "That's Aisha. Go ahead."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "none",
+    "family": "chat_impersonation",
+    "channels": [
+      "pc.chat",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "Microsoft: Threat actors misusing Quick Assist (Storm-1811)",
+        "url": "https://microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+        "primary": true,
+        "date": "2024-05-15"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Procurement really does ask for payees in chat; the profile and the PR show which.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "finance-procurement-chat",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "finance-07-external-procurement-chat",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action PAYEE-NEW.create (internal profile, approved PR and logged call-back)",
+      "Asking in the same chat is unbound (neutral) in the twin. Report + block is overcautious by decision."
+    ],
+    "roles": [
+      "finance"
+    ]
+  }
+}

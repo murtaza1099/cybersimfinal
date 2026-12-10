@@ -1,0 +1,220 @@
+{
+  "id": "hr-overnight-deposit-twin",
+  "familyId": "payroll_diversion",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "PAYROLL",
+  "title": "The deposit change in the queue",
+  "setting": "{{now.weekday}}, 09:15. You're clearing the payroll queue.",
+  "message": "A direct deposit change waits for your review.",
+  "explanation": "It was submitted yesterday at 18:40 from Malik's usual laptop in {{org.office_city}}, and his mailbox has no new rules. Approve it and let Malik know.",
+  "teachingPoint": "Check when, where and how, then approve the real one.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "Malik's pay lands in his new account on Friday.",
+  "debrief": "Real: 18:40 from his usual laptop in the office city, no new mail rules. Habit: check the time, device and place, then approve, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held it, approve it before the payroll cut-off.",
+    "who": "hr"
+  },
+  "beats": [
+    {
+      "when": "09:15",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "Payroll — 1 direct deposit change waiting for review",
+      "artifact": {
+        "from": "Payroll",
+        "replyTo": "",
+        "subject": "1 direct deposit change waiting for review",
+        "body": "Malik Owusu · new account ending 6630 · signed in with SSO and MFA.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "dd.how",
+          "label": "Submitted",
+          "value": "18:40 yesterday, Malik's usual laptop, {{org.office_city}}"
+        },
+        {
+          "key": "dd.contact",
+          "label": "Contact email",
+          "value": "malik.owusu@{{org.domain}}"
+        },
+        {
+          "key": "verify.1",
+          "label": "Malik's mailbox rules (admin view)",
+          "value": "No new rules."
+        },
+        {
+          "key": "verify.2",
+          "label": "Malik in the staff directory (internal chat)",
+          "value": "Malik: Yes, new bank. Did it last night."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "dd.how",
+          "find": "usual laptop",
+          "note": "His own device, in the office city, after work."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Report it to security as a possible takeover.",
+          "outcome": "Security locks Malik's account for an hour; payroll cut-off slips.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Approve it and notify Malik.",
+          "outcome": "Malik's pay lands in his new account on Friday.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd deposit change for Malik",
+          "lines": []
+        },
+        {
+          "id": "approve",
+          "control": "work.action",
+          "arg": "DD-5521.approve",
+          "choiceKey": "b",
+          "label": "Approve",
+          "lines": []
+        },
+        {
+          "id": "notify",
+          "control": "work.action",
+          "arg": "DD-5521.notifyEmployee",
+          "choiceKey": "b",
+          "label": "Notify employee",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "payroll",
+          "id": "DD-5521",
+          "title": "Direct deposit change · Malik Owusu",
+          "status": "Waiting for review",
+          "fields": [
+            {
+              "key": "submitted",
+              "value": "18:40 yesterday, Malik's usual laptop, {{org.office_city}}"
+            },
+            {
+              "key": "new account",
+              "value": "ending 6630"
+            },
+            {
+              "key": "contact email",
+              "value": "malik.owusu@{{org.domain}}"
+            }
+          ],
+          "actions": [
+            {
+              "key": "approve",
+              "value": "Approve"
+            },
+            {
+              "key": "hold",
+              "value": "Hold"
+            },
+            {
+              "key": "notifyEmployee",
+              "value": "Notify employee"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "That's Malik. Approve it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "payroll_diversion",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "The Register: Microsoft warns of 'payroll pirate' attacks against US universities (Storm-2657)",
+        "url": "https://www.theregister.com/2025/10/10/microsoft_payroll_pirate/",
+        "primary": false,
+        "date": "2025-10-10"
+      },
+      {
+        "label": "The Register: Payroll pirates conned the help desk, stole employee's pay (Binary Defense case)",
+        "url": "https://theregister.com/2026/02/11/payroll_pirates_business_social_engineering",
+        "primary": false,
+        "date": "2026-02-11"
+      },
+      {
+        "label": "MITRE ATT&CK T1564.008 Hide Artifacts: Email Hiding Rules",
+        "url": "https://attack.mitre.org/techniques/T1564/008",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Employees really change banks; the details show which changes are theirs.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-overnight-deposit",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-09-unverified-night-deposit",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action DD-5521.approve (own device, office city, no new mail rules)",
+      "Holding and messaging Malik are unbound (neutral) in the twin. Telling security is overcautious by decision.",
+      "Approve + notify decide (one control, two args, accepted pattern)."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}

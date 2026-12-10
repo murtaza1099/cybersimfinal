@@ -1,0 +1,247 @@
+{
+  "id": "universal-lift-visitor-unbooked",
+  "familyId": "physical_pretext",
+  "familyLabel": "Physical pretexting",
+  "isAttack": true,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "helpfulness toward a polite visitor",
+  "leverTag": "helpfulness",
+  "leverLine": "Leaving a friendly visitor stuck at the door feels rude.",
+  "category": "VISITOR",
+  "title": "The visitor who came straight up",
+  "setting": "{{now.weekday}}, 10:10. You're heading back from the printer bay.",
+  "message": "A visitor at the glass door asks to be let in for a meeting.",
+  "explanation": "He has no visitor badge. Reception downstairs gives every visitor one, and {{people.manager.first_name}} has nothing at 10:30. Whoever he is, he skipped the one desk that checks.",
+  "teachingPoint": "Visitors without a reception badge go back to reception.",
+  "attackerGoal": "Get onto the office floor without signing in anywhere.",
+  "redFlags": [
+    "No visitor badge",
+    "Skipped reception"
+  ],
+  "consequencePlayout": "He waits at a desk for ten minutes, then leaves. A laptop from the next desk leaves with him.",
+  "debrief": "Tell: no visitor badge; reception never saw him. Lever: helpfulness. Habit: no reception badge, no entry; walk them down to reception. Real case: the FBI warned in 2026 that the Silent Ransom Group sent people into offices to steal data.",
+  "recovery": {
+    "title": "Report it",
+    "instruction": "Tell reception and security what he looked like and where he went.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "10:10",
+      "host": "lobbyDoor",
+      "medium": "DOOR_VISITOR",
+      "trigger": "Door",
+      "notification": "Someone is waiting at the glass door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Glass door, lift landing",
+        "body": "A man in a suit with a laptop bag is waiting on the lift landing side of the glass door.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Tom Becker",
+        "jobTitle": "Visitor (as he says)",
+        "appearance": "Suit, laptop bag, friendly. No visitor badge.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "visitor.badge",
+          "label": "His badge",
+          "value": "No visitor badge"
+        },
+        {
+          "key": "verify.1",
+          "label": "{{people.manager.first_name}}'s calendar",
+          "value": "Nothing at 10:30."
+        },
+        {
+          "key": "verify.2",
+          "label": "Reception, 555-0110 (you dial)",
+          "value": "Reception: No visitor for {{people.manager.first_name}} today. Bring him down."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "visitor.badge",
+          "find": "No visitor badge",
+          "note": "Reception gives every visitor a badge."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Shut the door and walk him down to reception.",
+          "outcome": "Reception has no booking for him. He leaves before security arrives.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Let him through to wait at the desk.",
+          "outcome": "He waits ten minutes, then leaves. A laptop from the next desk goes with him.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": "Cheers!"
+        },
+        {
+          "key": "c",
+          "text": "Point him to reception and go back to your desk.",
+          "outcome": "He nods, then follows the next person through the door.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "hold",
+          "control": "world.door.hold",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Hold the door",
+          "lines": [
+            "Tom: Cheers, I'll find it."
+          ]
+        },
+        {
+          "id": "away",
+          "control": "world.walk.away",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Back to your desk",
+          "lines": []
+        },
+        {
+          "id": "shut",
+          "control": "world.door.close",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Shut the door",
+          "lines": []
+        },
+        {
+          "id": "walk",
+          "control": "world.walk.reception",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Go to reception",
+          "lines": [
+            "Tom: Sure, lead the way."
+          ]
+        }
+      ],
+      "dialogue": {
+        "start": "v1",
+        "nodes": [
+          {
+            "id": "v1",
+            "speaker": "Tom",
+            "text": "Hi! I'm here for {{people.manager.first_name}}'s 10:30. This door won't open for me. Could you let me in?",
+            "replies": [
+              {
+                "text": "Reception will sign you in.",
+                "action": "walk"
+              },
+              {
+                "text": "Sure, come on through.",
+                "action": "hold"
+              },
+              {
+                "text": "Who's your meeting with again?",
+                "next": "v2"
+              }
+            ]
+          },
+          {
+            "id": "v2",
+            "speaker": "Tom",
+            "text": "{{people.manager.full_name}}. I'm a bit early. I can just wait at their desk, I won't be any bother.",
+            "replies": [
+              {
+                "text": "OK, their desk is on the left.",
+                "action": "hold"
+              },
+              {
+                "text": "Reception's just one floor down.",
+                "action": "away"
+              },
+              {
+                "text": "I'll walk you down to reception.",
+                "action": "walk"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Reception (ground floor)",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "No booking. Bring him to reception."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "low",
+    "lever": "helpfulness",
+    "family": "physical_pretext",
+    "channels": [
+      "lobbyDoor",
+      "npc.approach"
+    ],
+    "mitre": [
+      "T1200"
+    ],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      }
+    ],
+    "whyThisRole": "Everyone walks past the glass door; any employee can be the one who lets a stranger in.",
+    "level1Slot": null,
+    "twinId": "universal-lift-visitor-unbooked-twin",
+    "twinOf": null,
+    "onWrong": "universal-glass-door-tailgate",
+    "onRight": "universal-courier-server-room",
+    "onWrongFallback": "universal-desk-visit-password",
+    "onRightFallback": "universal-desk-help-offer",
+    "importedFrom": "*-17-lift-visitor-unbooked (x6)",
+    "reviewNotes": []
+  }
+}

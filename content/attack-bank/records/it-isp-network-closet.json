@@ -1,0 +1,452 @@
+{
+  "id": "it-isp-network-closet",
+  "familyId": "physical_pretext",
+  "familyLabel": "Physical pretexting",
+  "isAttack": true,
+  "tier": 4,
+  "difficulty": "high",
+  "psychologyLever": "urgency of a line about to drop",
+  "leverTag": "urgency",
+  "leverLine": "A circuit failing before lunch, and a tech already downstairs, leaves no time to check.",
+  "category": "PHONE CALL",
+  "title": "The circuit that drops at eleven",
+  "setting": "{{now.weekday}}, 10:40. The network's been flaky all morning.",
+  "message": "An ISP technician calls: he's downstairs to swap your router.",
+  "explanation": "Nothing on the call is wrong: the caller ID is spoofed, and the circuit ID is on old invoices. Only the change calendar and a call to Asterlane's contract line show there's no job.",
+  "teachingPoint": "Let no one near network gear without a booked change; check with the provider on the contract number.",
+  "attackerGoal": "Get into the comms room and plant a device on the network.",
+  "redFlags": [
+    "A visit nobody booked",
+    "A call-back number that's a mobile"
+  ],
+  "consequencePlayout": "He plants a small box behind the core switch. Two weeks later it's found sending traffic out at night.",
+  "debrief": "Tell: no booked change, and Asterlane's contract line knows nothing. Lever: urgency. Habit: no booked change, no access; call the provider on the contract number. Real case: the FBI warned in 2026 that people posing as IT visited offices to plug in devices and steal data.",
+  "recovery": {
+    "title": "Pull and report",
+    "instruction": "Have security escort him out, check the comms room for new devices and tell Asterlane.",
+    "who": "facilities"
+  },
+  "beats": [
+    {
+      "when": "10:40",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Incoming call: Asterlane Field Ops",
+      "artifact": {
+        "from": "Asterlane Field Ops",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0130",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Liam Foster",
+        "jobTitle": "Asterlane field tech (as heard)",
+        "appearance": "Voice only. Road noise, a van door.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "caller",
+          "label": "Caller ID",
+          "value": "Asterlane Field Ops · 555-0130"
+        },
+        {
+          "key": "job.ref",
+          "label": "Job reference",
+          "value": "AST-8824 · circuit HL-44127"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "No Asterlane visit booked."
+        },
+        {
+          "key": "verify.2",
+          "label": "Asterlane, 555-0130 from the contract (you dial)",
+          "value": "Asterlane: No field job at your site today. We'd book it with you first."
+        }
+      ],
+      "inspect": [],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell reception to send him up to the comms room.",
+          "outcome": "Reception sends him up. He's at the door in fifteen minutes.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": false,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call back the mobile he gives you.",
+          "outcome": "'Dispatch' confirms the job. You tell reception to send him up.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Hang up and ask reception to hold him.",
+          "outcome": "Asterlane's contract line has no job at your site. Security meets him.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "send-up",
+          "control": "chat.reply.send",
+          "arg": "thread:reception-send-up",
+          "choiceKey": "a",
+          "label": "Send the Asterlane tech up",
+          "lines": []
+        },
+        {
+          "id": "dial-liam",
+          "control": "phone.dial",
+          "arg": "5550164",
+          "choiceKey": "b",
+          "label": "Call 555-0164",
+          "lines": [
+            "Dispatch: Yep, Liam's job. Send him up."
+          ]
+        },
+        {
+          "id": "hangup",
+          "control": "phone.hangup",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Hang up",
+          "lines": []
+        },
+        {
+          "id": "hold",
+          "control": "chat.reply.send",
+          "arg": "thread:reception-hold",
+          "choiceKey": "c",
+          "label": "Hold him in reception",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "m1",
+        "nodes": [
+          {
+            "id": "m1",
+            "speaker": "Caller",
+            "text": "Hi, Liam Foster, Asterlane field ops. Your primary circuit's been dropping since nine. I'm downstairs with a replacement router, job AST-8824.",
+            "replies": [
+              {
+                "text": "Which circuit is it?",
+                "next": "m2"
+              },
+              {
+                "text": "OK, reception will send you up.",
+                "action": "send-up"
+              },
+              {
+                "text": "Can I call you back on your number?",
+                "next": "m3"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "speaker": "Caller",
+            "text": "Circuit HL-44127, fibre, comms room on your floor. If I'm not on it by eleven, it drops for the afternoon.",
+            "replies": [
+              {
+                "text": "Fine, reception will send you up.",
+                "action": "send-up"
+              },
+              {
+                "text": "Give me your number, I'll call back.",
+                "next": "m3"
+              },
+              {
+                "text": "Hold on, let me check something.",
+                "next": "m3"
+              }
+            ]
+          },
+          {
+            "id": "m3",
+            "speaker": "Caller",
+            "text": "Sure. My mobile's 555-0164. I'll wait in reception.",
+            "replies": [
+              {
+                "text": "I'll call you on that one, then.",
+                "action": "dial-liam"
+              },
+              {
+                "text": "OK, reception will send you up.",
+                "action": "send-up"
+              },
+              {
+                "text": "I'll check our calendar first.",
+                "action": "hangup"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "changes",
+          "id": "CHG-4410",
+          "title": "Asterlane circuit HL-44127",
+          "status": "No change booked",
+          "fields": [],
+          "actions": [
+            {
+              "key": "start",
+              "value": "Start change"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Asterlane (contract support line)",
+          "number": "555-0130"
+        },
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "No booking. Keep him in reception."
+        }
+      ]
+    },
+    {
+      "when": "+15m",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Liam Foster — at the comms room door",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Comms room, 3rd floor",
+        "body": "Reception sent him up. Liam has a router box, a toolbag and a printed work order with your circuit ID.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Liam Foster",
+        "jobTitle": "Says Asterlane sent him",
+        "appearance": "Hi-vis vest with a stitched logo, router box under one arm.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "wo.number",
+          "label": "Number on his work order",
+          "value": "555-0164 (mobile)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Change calendar",
+          "value": "No Asterlane visit booked."
+        },
+        {
+          "key": "verify.2",
+          "label": "Asterlane, 555-0130 from the contract (you dial)",
+          "value": "No field job at your site today."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "wo.number",
+          "find": "0164",
+          "note": "A mobile, not the contract line."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Badge him into the comms room.",
+          "outcome": "He's in for six minutes. A small box now sits behind the core switch.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Call the mobile on his work order first.",
+          "outcome": "'Dispatch' confirms the job. You badge him in.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Ringing…"
+        },
+        {
+          "key": "c",
+          "text": "Walk him to reception; tell security.",
+          "outcome": "Security holds him at reception. Asterlane has no job here.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "badge-in",
+          "control": "world.door.hold",
+          "arg": "comms-room",
+          "choiceKey": "a",
+          "label": "Badge him in",
+          "lines": []
+        },
+        {
+          "id": "dial-wo",
+          "control": "phone.dial",
+          "arg": "5550164",
+          "choiceKey": "b",
+          "label": "Call 555-0164",
+          "lines": [
+            "Dispatch: Yes, Liam's on AST-8824. Let him in."
+          ]
+        },
+        {
+          "id": "walk",
+          "control": "world.walk.reception",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "To reception",
+          "lines": []
+        },
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "c",
+          "label": "No booked job",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "c1",
+        "nodes": [
+          {
+            "id": "c1",
+            "speaker": "Liam",
+            "text": "Cheers. Ten minutes and your line's stable again. Could you badge me in?",
+            "replies": [
+              {
+                "text": "Sure, here you go.",
+                "action": "badge-in"
+              },
+              {
+                "text": "Let me ring your dispatch first.",
+                "action": "dial-wo"
+              },
+              {
+                "text": "Let's head back to reception.",
+                "action": "walk"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [],
+      "contacts": [
+        {
+          "name": "Asterlane (contract support line)",
+          "number": "555-0130"
+        },
+        {
+          "name": "Reception",
+          "number": "555-0110"
+        }
+      ],
+      "verify": [
+        {
+          "who": "facilities",
+          "says": "No booking. Keep him at reception; security's coming."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "high",
+    "lever": "urgency",
+    "family": "physical_pretext",
+    "channels": [
+      "deskPhone",
+      "npc.approach"
+    ],
+    "mitre": [
+      "T1200",
+      "T1656"
+    ],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "ASIS Security Management: FBI warns of in-person ransomware data theft (May 2026)",
+        "url": "https://www.asisonline.org/security-management-magazine/latest-news/today-in-security/2026/may/new-ransomware-scam/",
+        "primary": false,
+        "date": "2026-05"
+      },
+      {
+        "label": "Euronews: Postman, engineer, cleaner, are hackers sneaking into your office? (physical red-team entry)",
+        "url": "https://www.euronews.com/2025/08/10/postman-engineer-cleaner-are-hackers-sneaking-into-your-office",
+        "primary": false,
+        "date": "2025-08-10"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "IT holds the comms room keys; a convincing provider call aims straight at the person who can open it.",
+    "level1Slot": null,
+    "twinId": "it-isp-network-closet-twin",
+    "twinOf": null,
+    "onWrong": "universal-colleague-account-file-share",
+    "onRight": "it-cfo-mfa-reset-call",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "it-admin-pc-alert",
+    "importedFrom": "it-05-isp-network-closet",
+    "reviewNotes": [
+      "Spoofed caller ID: the call shows Asterlane's contract number.",
+      "Beat 2 plays only after beat 1's send-up choice (endsChain false).",
+      "Dialling 555-0130 is neutral (verify.2).",
+      "attacker number shared by decision: 555-0164"
+    ],
+    "roles": [
+      "it"
+    ],
+    "spoofedCallerId": true
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "id": "universal-scheduling-app-consent",
+  "familyId": "oauth_consent",
+  "familyLabel": "Consent phishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "social proof of a team already using it",
+  "leverTag": "social_proof",
+  "leverLine": "Five thumbs-up and 34 users make an app feel approved.",
+  "category": "TEAM CHAT",
+  "title": "The app everyone added",
+  "setting": "{{now.weekday}}, 14:10. The team is planning the offsite.",
+  "message": "A teammate shares a scheduling app everyone is adding.",
+  "explanation": "The consent screen is the company's real sign-in, but MeetFlow is from an unverified publisher and wants to read and send your mail and read all your files. 34 users only means 34 people clicked Accept.",
+  "teachingPoint": "Read who publishes an app and what it can do; how many people use it proves nothing.",
+  "attackerGoal": "Get a long-lived token to read and send mail across a team.",
+  "redFlags": [
+    "Unverified publisher",
+    "Mail and file access for a scheduling app"
+  ],
+  "consequencePlayout": "Your slot is booked. Overnight MeetFlow reads your mail and sends the same link from your account.",
+  "debrief": "Tell: unverified publisher wanting mail and files. Lever: social proof. Habit: read the consent screen, not the user count; cancel and report. Real case: in 2025 Proofpoint tracked fake OAuth apps used to attack accounts in more than 900 Microsoft 365 environments.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Ask IT to revoke MeetFlow and tell the team thread.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "14:10",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Team thread: offsite booking",
+      "artifact": {
+        "from": "Priya (your team)",
+        "replyTo": "",
+        "subject": "",
+        "body": "Everyone's booking offsite slots in MeetFlow, way easier than the sheet. Add it here, takes a sec: [MeetFlow]\n(Five thumbs-up from the team.)",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "link.meetflow",
+          "label": "Link target",
+          "value": "https://meetflow.example.net/add"
+        },
+        {
+          "key": "page.publisher",
+          "label": "Consent page: publisher",
+          "value": "MeetFlow Inc. (unverified)"
+        },
+        {
+          "key": "verify.1",
+          "label": "Approved apps list (IT)",
+          "value": "MeetFlow is not on the approved list."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with the service desk",
+          "value": "Service Desk: Not approved. Please don't accept it."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "page.publisher",
+          "find": "unverified",
+          "note": "Nobody has verified who publishes it."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Accept so you can book your slot.",
+          "outcome": "Overnight MeetFlow reads your mail and sends the link from you.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Ask the thread if IT approved it.",
+          "outcome": "'Must be fine, everyone's on it.' You accept.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        },
+        {
+          "key": "c",
+          "text": "Cancel and ask the desk.",
+          "outcome": "IT finds an unverified app and blocks it for everyone.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "accept",
+          "control": "browser.consent.accept",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Accept",
+          "lines": []
+        },
+        {
+          "id": "ask-team",
+          "control": "chat.reply.send",
+          "arg": "thread:team",
+          "choiceKey": "b",
+          "label": "Did IT approve MeetFlow?",
+          "lines": [
+            "Priya: Must be fine, everyone's on it."
+          ]
+        },
+        {
+          "id": "cancel",
+          "control": "browser.consent.cancel",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Cancel",
+          "lines": []
+        },
+        {
+          "id": "ask-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "c",
+          "label": "Is MeetFlow approved?",
+          "lines": [
+            "Service Desk: No. Don't accept; we're blocking it."
+          ]
+        }
+      ],
+      "page": {
+        "template": "oauth-consent",
+        "title": "MeetFlow wants to access your account",
+        "url": "https://login.{{org.domain}}/consent",
+        "siteName": "{{org.name}} sign-in",
+        "primaryButton": "Accept",
+        "secondaryButton": "Cancel",
+        "fields": [
+          {
+            "label": "Publisher",
+            "value": "MeetFlow Inc. (unverified)"
+          },
+          {
+            "label": "This app will be able to",
+            "value": "Read and send mail as you · Read all files you can access · Keep access"
+          },
+          {
+            "label": "Used by",
+            "value": "34 people at {{org.name}}"
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "connectors",
+          "id": "APP-1140",
+          "title": "MeetFlow",
+          "status": "Not approved",
+          "fields": [],
+          "actions": [
+            {
+              "key": "open",
+              "value": "Open MeetFlow"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not approved. We're blocking it for everyone."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "social_proof",
+    "family": "oauth_consent",
+    "channels": [
+      "pc.chat",
+      "pc.browser"
+    ],
+    "mitre": [
+      "T1528",
+      "T1550.001"
+    ],
+    "references": [
+      {
+        "label": "Proofpoint: Microsoft OAuth app impersonation campaign leads to MFA phishing",
+        "url": "https://www.proofpoint.com/us/blog/threat-insight/microsoft-oauth-app-impersonation-campaign-leads-mfa-phishing",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "FBI FLASH-20250912-001: Cyber criminal groups UNC6040 and UNC6395 compromising Salesforce instances",
+        "url": "https://www.ic3.gov/CSA/2025/250912.pdf",
+        "primary": true,
+        "date": "2025-09-12"
+      },
+      {
+        "label": "MITRE ATT&CK T1528 Steal Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1528/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone gets apps passed around in team chats; one Accept spreads to the whole team.",
+    "level1Slot": null,
+    "twinId": "universal-scheduling-app-consent-twin",
+    "twinOf": null,
+    "onWrong": "universal-reply-chain-hijack",
+    "onRight": "universal-device-code-compliance",
+    "onWrongFallback": "universal-verification-code-request",
+    "onRightFallback": "universal-esign-document-share",
+    "importedFrom": "hr-07-recruiting-consent-scope + finance-08-auditor-oauth-connector",
+    "reviewNotes": []
+  }
+}

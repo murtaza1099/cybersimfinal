@@ -1,0 +1,265 @@
+{
+  "id": "exec-external-helpdesk-teams",
+  "familyId": "remote_access_vishing",
+  "familyLabel": "Remote-access vishing",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "fear of a mailbox leaking data",
+  "leverTag": "fear",
+  "leverLine": "Being told your account is leaking right now makes any fix feel urgent.",
+  "category": "CHAT CALL",
+  "title": "The flood and the call",
+  "setting": "{{now.weekday}}, 16:10. Your inbox has filled with sign-up emails.",
+  "message": "After an email flood, the help desk calls you in chat and asks for a remote session.",
+  "explanation": "The caller's profile is external, helpdesk@it-support-desk.example.net, and you have no ticket. The flood is the setup; the call is the attack.",
+  "teachingPoint": "Check a caller's chat profile; allow remote sessions only on a ticket you raised.",
+  "attackerGoal": "Get remote control of an executive's laptop.",
+  "redFlags": [
+    "External caller using the help desk's name",
+    "No ticket"
+  ],
+  "consequencePlayout": "You allow the session. In two minutes they have a tool installed and your mail exported.",
+  "debrief": "Tell: an external account calling as the help desk, with no ticket. Lever: fear. Habit: check the profile; allow remote help only on your own ticket. Real case: Microsoft (2024) and Sophos (2025) saw email floods followed by fake help-desk calls that led to ransomware.",
+  "recovery": {
+    "title": "Disconnect and report",
+    "instruction": "End any session, disconnect from the network and call the service desk on 555-0100.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "16:10",
+      "host": "pc.chat",
+      "medium": "PC_CHAT",
+      "trigger": "Computer",
+      "notification": "{{org.chat_app}} — Incoming call: IT Help Desk",
+      "artifact": {
+        "from": "IT Help Desk",
+        "replyTo": "",
+        "subject": "",
+        "body": "Incoming call. Your inbox has had 400 sign-up emails in the last hour.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "IT Help Desk",
+        "jobTitle": "Caller (as named)",
+        "appearance": "Voice only. Calm, fast.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "chat.profile",
+          "label": "Profile",
+          "value": "helpdesk@it-support-desk.example.net · External organisation"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your tickets",
+          "value": "No tickets."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Service desk: We didn't call you. Don't allow anything."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "chat.profile",
+          "find": "External",
+          "note": "Not the company's help desk."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Allow the remote session to stop it.",
+          "outcome": "In two minutes they install a tool and export your mail.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Decline the session and report the call.",
+          "outcome": "The desk never called. Security blocks the outside account.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Ask for a ticket number before allowing it.",
+          "outcome": "'INC-0099.' It doesn't exist, but you allow it.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "allow",
+          "control": "assist.allow",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Allow",
+          "lines": []
+        },
+        {
+          "id": "decline",
+          "control": "assist.decline",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Decline",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "chat.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ask",
+          "control": "chat.reply.send",
+          "arg": "ticket-number",
+          "choiceKey": "c",
+          "label": "What's the ticket number?",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "h1",
+        "nodes": [
+          {
+            "id": "h1",
+            "speaker": "Help desk",
+            "text": "Hi, IT help desk. Your mailbox is being used to send data out; that's the flood you're seeing. I need a remote session now to stop it.",
+            "replies": [
+              {
+                "text": "OK, what do I need to do?",
+                "next": "h2"
+              },
+              {
+                "text": "What's the ticket number?",
+                "action": "ask"
+              },
+              {
+                "text": "I'll ring the desk back.",
+                "action": "decline"
+              }
+            ]
+          },
+          {
+            "id": "h2",
+            "speaker": "Help desk",
+            "text": "Open Quick Help and allow my request. Two minutes and it's contained.",
+            "replies": [
+              {
+                "text": "Allowing it now.",
+                "action": "allow"
+              },
+              {
+                "text": "Give me a ticket number first.",
+                "action": "ask"
+              },
+              {
+                "text": "I'll call the desk directly.",
+                "action": "decline"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "tickets",
+          "id": "INC-0099",
+          "title": "Mailbox flood",
+          "status": "Not found",
+          "fields": [],
+          "actions": [
+            {
+              "key": "confirmSession",
+              "value": "Confirm session"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not us. Decline and report."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "fear",
+    "family": "remote_access_vishing",
+    "channels": [
+      "pc.chat"
+    ],
+    "mitre": [
+      "T1219",
+      "T1566.004"
+    ],
+    "references": [
+      {
+        "label": "Microsoft: Threat actors misusing Quick Assist (Storm-1811)",
+        "url": "https://microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware",
+        "primary": true,
+        "date": "2024-05-15"
+      },
+      {
+        "label": "Sophos MDR: email bombing and Teams vishing campaigns",
+        "url": "https://www.sophos.com/en-us/blog/sophos-mdr-tracks-two-ransomware-campaigns-using-email-bombing-microsoft-teams-vishing",
+        "primary": true,
+        "date": "2025-01"
+      },
+      {
+        "label": "MITRE ATT&CK G1046 Storm-1811",
+        "url": "https://attack.mitre.org/groups/G1046",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1219 Remote Access Tools",
+        "url": "https://attack.mitre.org/techniques/T1219/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives are worth the effort of a flood and a call; one remote session reaches everything.",
+    "level1Slot": null,
+    "twinId": "exec-external-helpdesk-teams-twin",
+    "twinOf": null,
+    "onWrong": "exec-admin-pc-alert",
+    "onRight": "exec-device-code-resync",
+    "onWrongFallback": "exec-acquisition-escrow-call",
+    "onRightFallback": "exec-candidate-portfolio",
+    "importedFrom": "exec-05-external-helpdesk-teams",
+    "reviewNotes": [],
+    "roles": [
+      "exec"
+    ]
+  }
+}

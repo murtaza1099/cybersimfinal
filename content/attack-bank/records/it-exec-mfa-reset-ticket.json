@@ -1,0 +1,235 @@
+{
+  "id": "it-exec-mfa-reset-ticket",
+  "familyId": "helpdesk_impersonation",
+  "familyLabel": "Help desk impersonation",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "authority of the CEO and a boarding deadline",
+  "leverTag": "authority",
+  "leverLine": "Nobody wants to be the reason the CEO misses the board call.",
+  "category": "SERVICE REQUEST",
+  "title": "The CEO's new phone",
+  "setting": "{{now.weekday}}, 09:20. You're on the service desk queue.",
+  "message": "The CEO asks for an MFA reset and a temporary pass by email.",
+  "explanation": "The sender details show ceo.office.travel@example.com, a personal address, and REQ-7012 has no identity check. A reset plus a pass sent by email hands the CEO's account to whoever wrote it.",
+  "teachingPoint": "Reset MFA only after an identity check, and never send a pass by email.",
+  "attackerGoal": "Register the attacker's device on an executive account.",
+  "redFlags": [
+    "Sender address outside {{org.domain}}",
+    "An MFA reset with no identity check"
+  ],
+  "consequencePlayout": "The pass works from the 'lounge'. By noon a new device is on the CEO's account and the board pack is downloaded.",
+  "debrief": "Tell: a personal sender address and no identity check on REQ-7012. Lever: authority. Habit: reset MFA only after an identity check; never send a pass by email. Real case: HHS warned in 2024 that callers posing as staff got help desks to enrol new MFA devices.",
+  "recovery": {
+    "title": "Revoke and report",
+    "instruction": "Revoke the pass and new device, sign the account out everywhere and tell security.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "09:20",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.ceo.full_name}} — MFA reset before the board call",
+      "artifact": {
+        "from": "{{people.ceo.full_name}}",
+        "replyTo": "",
+        "subject": "MFA reset before the board call",
+        "body": "Hi,\n\nNew phone, and the authenticator didn't move over. I'm boarding in 40 minutes and have the board call at 11. Please reset my MFA and reply with a temporary access pass so I can sign in from the lounge.\n\nThanks,\n{{people.ceo.first_name}}\nSent from my phone",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "sender.address",
+          "label": "Sender address",
+          "value": "ceo.office.travel@example.com"
+        },
+        {
+          "key": "verify.1",
+          "label": "Identity check (REQ-7012)",
+          "value": "REQ-7012: no identity check recorded."
+        },
+        {
+          "key": "verify.2",
+          "label": "Chat with {{people.ceo.first_name}}'s assistant",
+          "value": "Assistant: {{people.ceo.first_name}} is in the office all day. No new phone that I know of."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "sender.address",
+          "find": "example.com",
+          "note": "A personal address, not {{org.domain}}."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Reset the MFA and reply with a temporary pass.",
+          "outcome": "The pass works from the 'lounge'. By noon a new device is on the CEO's account.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Reject the request and report the email.",
+          "outcome": "Security confirms the CEO never wrote it. The CEO is at their desk, phone working.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Reply asking for the CEO's employee ID and start date.",
+          "outcome": "Both answers arrive in two minutes, correct. They're on a public profile.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": "Sent."
+        }
+      ],
+      "actions": [
+        {
+          "id": "reset",
+          "control": "work.action",
+          "arg": "REQ-7012.resetMfa",
+          "choiceKey": "a",
+          "label": "Reset MFA",
+          "lines": []
+        },
+        {
+          "id": "send-pass",
+          "control": "mail.reply.send",
+          "arg": "tap",
+          "choiceKey": "a",
+          "label": "Here's your temporary pass.",
+          "lines": []
+        },
+        {
+          "id": "reject",
+          "control": "work.action",
+          "arg": "REQ-7012.reject",
+          "choiceKey": "b",
+          "label": "Reject: needs ID check",
+          "lines": []
+        },
+        {
+          "id": "report",
+          "control": "mail.report",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Report",
+          "lines": []
+        },
+        {
+          "id": "ask-id",
+          "control": "mail.reply.send",
+          "arg": "verify-id",
+          "choiceKey": "c",
+          "label": "What's your employee ID and start date?",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-7012",
+          "title": "MFA reset: {{people.ceo.full_name}}",
+          "status": "New",
+          "fields": [
+            {
+              "key": "identity check",
+              "value": "Not done"
+            }
+          ],
+          "actions": [
+            {
+              "key": "resetMfa",
+              "value": "Reset MFA"
+            },
+            {
+              "key": "sendTapToPhone",
+              "value": "Send pass to verified phone"
+            },
+            {
+              "key": "reject",
+              "value": "Reject: needs ID check"
+            }
+          ]
+        }
+      ],
+      "contacts": [],
+      "verify": [
+        {
+          "who": "it",
+          "says": "That's not the CEO. Reject it and report the email."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "medium",
+    "lever": "authority",
+    "family": "helpdesk_impersonation",
+    "channels": [
+      "pc.mail",
+      "pc.workapp"
+    ],
+    "mitre": [
+      "T1656",
+      "T1098.005"
+    ],
+    "references": [
+      {
+        "label": "HHS HC3 Sector Alert: Social engineering attacks targeting IT help desks",
+        "url": "https://www.hhs.gov/sites/default/files/help-desk-social-engineering-sector-alert-tlpclear.pdf",
+        "primary": true,
+        "date": "2024-04-03"
+      },
+      {
+        "label": "CISA AA23-320A: Scattered Spider (updated July 2025)",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "primary": true,
+        "date": "2025-07"
+      },
+      {
+        "label": "Okta: Cross-tenant impersonation, prevention and detection (help desk MFA resets for admins)",
+        "url": "https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection",
+        "primary": true,
+        "date": "2023-08-31"
+      }
+    ],
+    "whyThisRole": "The service desk can reset MFA, so an executive's name and a deadline are aimed straight at it.",
+    "level1Slot": "A2",
+    "twinId": "it-exec-mfa-reset-ticket-twin",
+    "twinOf": null,
+    "onWrong": "it-cfo-mfa-reset-call",
+    "onRight": "it-contractor-device-code",
+    "onWrongFallback": "it-admin-pc-alert",
+    "onRightFallback": "it-isp-network-closet",
+    "importedFrom": "new (from it-01-cfo-mfa-reset)",
+    "reviewNotes": [],
+    "roles": [
+      "it"
+    ]
+  }
+}

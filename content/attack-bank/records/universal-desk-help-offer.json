@@ -1,0 +1,262 @@
+{
+  "id": "universal-desk-help-offer",
+  "familyId": "quid_pro_quo",
+  "familyLabel": "Quid pro quo",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "reward of skipping the queue for a free screen",
+  "leverTag": "reward",
+  "leverLine": "A free screen today beats three weeks in the queue.",
+  "category": "DESK VISIT",
+  "title": "The spare screen",
+  "setting": "{{now.weekday}}, 13:20. You're back from lunch.",
+  "message": "A hardware tech offers a free screen if you let him install a driver.",
+  "explanation": "The stick is a plain unlabelled drive, you have no screen request, and the desk runs no refresh on your floor. A driver from a stranger's stick gives them your PC.",
+  "teachingPoint": "Take hardware and software only through the service desk, never from a stick at your desk.",
+  "attackerGoal": "Install remote access on office PCs in return for a small favour.",
+  "redFlags": [
+    "An unlabelled USB stick for the 'driver'",
+    "No request in your name"
+  ],
+  "consequencePlayout": "The screen works. So does the remote access tool that came with the 'driver'.",
+  "debrief": "Tell: an unlabelled stick and no request in your name. Lever: reward. Habit: hardware and software only through the desk. Real case: the FBI warned in 2026 that people posing as IT came to offices and plugged in devices to steal data.",
+  "recovery": {
+    "title": "Isolate and report",
+    "instruction": "If he plugged in, unplug the network, leave the PC on and call the desk.",
+    "who": "it"
+  },
+  "beats": [
+    {
+      "when": "13:20",
+      "host": "npc.approach",
+      "medium": "NPC_DIALOGUE",
+      "trigger": "Meeting",
+      "notification": "Theo Marsh, with a trolley of screens",
+      "artifact": {
+        "from": "",
+        "replyTo": "",
+        "subject": "Theo's trolley",
+        "body": "Three boxed screens and a USB stick taped to the top box.",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": {
+        "name": "Theo Marsh",
+        "jobTitle": "Hardware refresh (as he says)",
+        "appearance": "Hi-vis vest over a hoodie, cheerful.",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "stick.label",
+          "label": "Label on the stick",
+          "value": "No label"
+        },
+        {
+          "key": "verify.1",
+          "label": "Your requests (service portal)",
+          "value": "No requests open."
+        },
+        {
+          "key": "verify.2",
+          "label": "Service desk, 555-0100 (you dial)",
+          "value": "Desk: No refresh on your floor. Don't plug anything in; we're coming up."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "stick.label",
+          "find": "No label",
+          "note": "IT's sticks carry an asset label."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Take the screen and let him plug in the stick.",
+          "outcome": "The screen works. So does the remote tool that came with it.",
+          "grade": "unsafe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Say no thanks and let him try the next desk.",
+          "outcome": "He sets up three screens down the row before anyone asks.",
+          "grade": "unsafe",
+          "halfRight": true,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "c",
+          "text": "Take the stick to the desk and ask about him.",
+          "outcome": "No refresh is booked. The desk sends security to the floor.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "plug",
+          "control": "world.plug.in",
+          "arg": "",
+          "choiceKey": "a",
+          "label": "Let him plug the stick in",
+          "lines": []
+        },
+        {
+          "id": "away",
+          "control": "world.walk.away",
+          "arg": "",
+          "choiceKey": "b",
+          "label": "Say no thanks",
+          "lines": []
+        },
+        {
+          "id": "take",
+          "control": "world.takeTo.it",
+          "arg": "",
+          "choiceKey": "c",
+          "label": "Take stick to IT",
+          "lines": []
+        },
+        {
+          "id": "ask-desk",
+          "control": "chat.reply.send",
+          "arg": "thread:service-desk",
+          "choiceKey": "c",
+          "label": "Screen giveaway on 3?",
+          "lines": []
+        }
+      ],
+      "dialogue": {
+        "start": "h1",
+        "nodes": [
+          {
+            "id": "h1",
+            "speaker": "Theo",
+            "text": "Hi! Hardware refresh. I've got a few spare 27-inch screens. Want one? I just need to put the display driver on from this stick.",
+            "replies": [
+              {
+                "text": "Yes please, go ahead.",
+                "action": "plug"
+              },
+              {
+                "text": "Is there a ticket for this?",
+                "next": "h2"
+              },
+              {
+                "text": "No thanks, I'm fine.",
+                "action": "away"
+              }
+            ]
+          },
+          {
+            "id": "h2",
+            "speaker": "Theo",
+            "text": "It's the refresh, the queue for screens is three weeks. These are spares, first come first served.",
+            "replies": [
+              {
+                "text": "Great, plug it in.",
+                "action": "plug"
+              },
+              {
+                "text": "I'll ask the desk.",
+                "action": "take"
+              },
+              {
+                "text": "I'll pass, thanks.",
+                "action": "away"
+              }
+            ]
+          }
+        ]
+      },
+      "records": [
+        {
+          "app": "work",
+          "table": "requests",
+          "id": "REQ-7204",
+          "title": "Second screen for your desk",
+          "status": "Not found",
+          "fields": [
+            {
+              "key": "requested by you",
+              "value": "No"
+            }
+          ],
+          "actions": [
+            {
+              "key": "confirm",
+              "value": "Confirm it's set up"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Service Desk",
+          "number": "555-0100"
+        }
+      ],
+      "verify": [
+        {
+          "who": "it",
+          "says": "Not ours. Don't plug anything in."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "reward",
+    "family": "quid_pro_quo",
+    "channels": [
+      "npc.approach",
+      "usb"
+    ],
+    "mitre": [
+      "T1200",
+      "T1219"
+    ],
+    "references": [
+      {
+        "label": "FBI flash: Silent Ransom Group in-person data theft",
+        "url": "https://www.ic3.gov/CSA/2026/260526.pdf",
+        "primary": true,
+        "date": "2026-05"
+      },
+      {
+        "label": "MITRE ATT&CK T1200 Hardware Additions",
+        "url": "https://attack.mitre.org/techniques/T1200/",
+        "primary": true
+      },
+      {
+        "label": "MITRE ATT&CK T1219 Remote Access Tools",
+        "url": "https://attack.mitre.org/techniques/T1219/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Everyone wants a better desk setup, and every PC has a USB port.",
+    "level1Slot": null,
+    "twinId": "universal-desk-help-offer-twin",
+    "twinOf": null,
+    "onWrong": "universal-server-closet-contractor",
+    "onRight": "universal-asset-audit-call",
+    "onWrongFallback": "universal-passkey-enrolment-vishing",
+    "onRightFallback": "universal-fake-browser-update",
+    "importedFrom": "*-15-desk-help-offer (x6)",
+    "reviewNotes": []
+  }
+}

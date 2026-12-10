@@ -1,0 +1,221 @@
+{
+  "id": "hr-ceo-event-voicemail-twin",
+  "familyId": "executive_impersonation",
+  "familyLabel": "Legitimate look-alike",
+  "isAttack": false,
+  "tier": 1,
+  "difficulty": "low",
+  "psychologyLever": "none",
+  "leverTag": "none",
+  "leverLine": "",
+  "category": "VOICEMAIL",
+  "title": "The venue we'll lose today",
+  "setting": "{{now.weekday}}, 11:20. You're organising the leadership offsite.",
+  "message": "The CEO leaves a voicemail asking for the venue deposit today.",
+  "explanation": "EVT-0918 shows the deposit due today under the contract, to the account already on file, and the call-back number is the CEO's office line. Request the payment and tell finance.",
+  "teachingPoint": "Check the record, then request payment to the contract's account.",
+  "attackerGoal": "",
+  "redFlags": [],
+  "consequencePlayout": "The venue is secured for the offsite.",
+  "debrief": "Real: the deposit due today to the contract's account, and the CEO's office line. Habit: check the record, then act, as you did.",
+  "recovery": {
+    "title": "Nothing to fix",
+    "instruction": "If you held it, request the payment before the venue's deadline.",
+    "who": "finance"
+  },
+  "beats": [
+    {
+      "when": "11:20",
+      "host": "deskPhone",
+      "medium": "PHONE_CALL",
+      "trigger": "Phone",
+      "notification": "Voicemail from {{people.ceo.full_name}}",
+      "artifact": {
+        "from": "{{people.ceo.full_name}}",
+        "replyTo": "",
+        "subject": "",
+        "body": "",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "555-0111",
+        "senderBadge": "",
+        "transcript": [
+          "{{people.ceo.first_name}}: Hi, it's {{people.ceo.first_name}}. I signed off the leadership offsite budget this morning.",
+          "{{people.ceo.first_name}}: Westmere Events need the deposit today or we lose the venue. Can you get finance to send it? Their details are in the email they sent you.",
+          "{{people.ceo.first_name}}: I'm in back-to-backs. Call me on 555-0111 if you're stuck."
+        ]
+      },
+      "npc": {
+        "name": "",
+        "jobTitle": "",
+        "appearance": "",
+        "dialogue": [],
+        "participants": []
+      },
+      "supportingData": [
+        {
+          "key": "vm.number",
+          "label": "Call-back number in the message",
+          "value": "555-0111"
+        },
+        {
+          "key": "evt.deposit",
+          "label": "EVT-0918 deposit",
+          "value": "Due today ($12,000), contract account on file"
+        },
+        {
+          "key": "venue.email",
+          "label": "Westmere's email",
+          "value": "Invoice EVT-0918, account ending as on the contract."
+        },
+        {
+          "key": "verify.1",
+          "label": "Executive office calendar",
+          "value": "CEO: offsite budget sign-off, 08:30."
+        },
+        {
+          "key": "verify.2",
+          "label": "CEO's office, 555-0111 (you dial)",
+          "value": "CEO's office: Yes, they left you a message. Go ahead."
+        }
+      ],
+      "inspect": [
+        {
+          "field": "evt.deposit",
+          "find": "Due today",
+          "note": "Due under the contract, to the account on file."
+        }
+      ],
+      "choices": [
+        {
+          "key": "a",
+          "text": "Tell security about the voicemail.",
+          "outcome": "Security checks it; the venue releases the date.",
+          "grade": "overcautious",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        },
+        {
+          "key": "b",
+          "text": "Request payment and tell finance.",
+          "outcome": "The venue is secured for the offsite.",
+          "grade": "safe",
+          "halfRight": false,
+          "endsChain": true,
+          "reaction": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "tell-sec",
+          "control": "chat.reply.send",
+          "arg": "thread:security",
+          "choiceKey": "a",
+          "label": "Odd CEO voicemail about a deposit",
+          "lines": []
+        },
+        {
+          "id": "request",
+          "control": "work.action",
+          "arg": "EVT-0918.requestPayment",
+          "choiceKey": "b",
+          "label": "Request payment",
+          "lines": []
+        },
+        {
+          "id": "tell-fin",
+          "control": "chat.reply.send",
+          "arg": "thread:finance",
+          "choiceKey": "b",
+          "label": "EVT-0918 deposit due today",
+          "lines": []
+        }
+      ],
+      "records": [
+        {
+          "app": "work",
+          "table": "events",
+          "id": "EVT-0918",
+          "title": "Leadership offsite · Westmere Events",
+          "status": "Deposit due",
+          "fields": [
+            {
+              "key": "deposit",
+              "value": "Due today ($12,000), contract account on file"
+            }
+          ],
+          "actions": [
+            {
+              "key": "requestPayment",
+              "value": "Request payment"
+            },
+            {
+              "key": "hold",
+              "value": "Hold"
+            }
+          ]
+        }
+      ],
+      "contacts": [
+        {
+          "name": "CEO's office",
+          "number": "555-0111"
+        }
+      ],
+      "verify": [
+        {
+          "who": "hr",
+          "says": "Due today. Request it."
+        }
+      ]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "role",
+    "difficulty": "low",
+    "lever": "none",
+    "family": "executive_impersonation",
+    "channels": [
+      "deskPhone",
+      "pc.workapp"
+    ],
+    "mitre": [],
+    "references": [
+      {
+        "label": "FBI PSA I-120324: Criminals use generative AI to facilitate financial fraud",
+        "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+        "primary": true,
+        "date": "2024-12-03"
+      },
+      {
+        "label": "CNN: Arup revealed as victim of $25 million deepfake scam",
+        "url": "https://edition.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+        "primary": false,
+        "date": "2024-05-16"
+      },
+      {
+        "label": "MITRE ATT&CK T1656 Impersonation",
+        "url": "https://attack.mitre.org/techniques/T1656/",
+        "primary": true
+      }
+    ],
+    "whyThisRole": "Executives really leave voicemails about deadlines; the record shows which are real.",
+    "level1Slot": null,
+    "twinId": null,
+    "twinOf": "hr-ceo-event-voicemail",
+    "onWrong": null,
+    "onRight": null,
+    "onWrongFallback": null,
+    "onRightFallback": null,
+    "importedFrom": "hr-04-ceo-event-wire-voicemail",
+    "reviewNotes": [
+      "unsafe-in-attack by decision: work.action EVT-0918.requestPayment (deposit due under contract, to the account on file)",
+      "Holding and asking the CEO's office are unbound (neutral) in the twin. Telling security is overcautious by decision."
+    ],
+    "roles": [
+      "hr"
+    ]
+  }
+}
