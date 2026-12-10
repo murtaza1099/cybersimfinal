@@ -95,7 +95,7 @@ export function scoreEvent(d: DecisionRecord): EventScore
 export function scoreSession(ds: DecisionRecord[]): { score: number; band: Band; events: EventScore[] }
 export function bandFor(score: number): Band
 ```
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
 ```ts
 it('high safe attack, 4 tells capped: 2.0*50+15', () => expect(scoreEvent(d({difficulty:'high',grade:'safe',tellsInspected:4})).points).toBe(115))
 it('no tell bonus on legit', () => expect(scoreEvent(d({isAttack:false,grade:'safe',tellsInspected:3})).points).toBe(50))
@@ -109,8 +109,8 @@ it('floor at 0', () => expect(scoreSession([d({grade:'unsafe',decidedAtMs:1})]).
 it('perfect = 1000 Advanced', () => expect(scoreSession(perfect10)).toMatchObject({score:1000,band:'Advanced'}))
 it('bands', () => { expect(bandFor(399)).toBe('Beginner'); expect(bandFor(400)).toBe('Developing'); expect(bandFor(600)).toBe('Proficient'); expect(bandFor(800)).toBe('Advanced') })
 ```
-- [ ] **Step 2–4:** `npx vitest run supabase/functions/_shared/scoring.test.ts` → FAIL → implement (pure, no imports) → PASS.
-- [ ] **Step 5: Commit** `feat(scoring): server scoring with verification and time factors`
+- [x] **Step 2–4:** `npx vitest run supabase/functions/_shared/scoring.test.ts` → FAIL → implement (pure, no imports) → PASS.
+- [x] **Step 5: Commit** `feat(scoring): server scoring with verification and time factors`
 
 ### Task A3: Harden access-key login
 
