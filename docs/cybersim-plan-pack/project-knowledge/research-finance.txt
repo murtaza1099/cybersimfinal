@@ -1,0 +1,1635 @@
+
+[
+  {
+    "id": "finance-01-vendor-bank-change",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "urgency",
+    "category": "VENDOR BANK CHANGE",
+    "title": "The Payment Run Amendment",
+    "setting": "It is Thursday morning. The monthly supplier payment batch closes at 12:00, and a familiar vendor's invoice is awaiting release.",
+    "beats": [
+      {
+        "when": "10:15",
+        "host": "pc.mail",
+        "notification": "Outlook toast: Nadia Farooq replied to Invoice 7841 - October Services.",
+        "artifact": {
+          "from": "Nadia Farooq <nadia@westbridgefacilities.example>",
+          "replyTo": "nadia@westbridgefacilities.example",
+          "subject": "RE: Invoice 7841 - October Services",
+          "body": "Good morning,\n\nThank you for confirming that invoice WB-7841 is included in today's payment run. Our treasury team has moved this receivable to a new collection account as part of our banking transition.\n\nPlease use the amended remittance instructions attached for this invoice. The invoice amount, purchase order and tax information remain unchanged.\n\nWe would appreciate confirmation before the noon cutoff so the payment can be reconciled against the correct account.\n\nRegards,\nNadia Farooq\nAccounts Receivable\nWestbridge Facilities",
+          "attachment": "WB-7841-Remittance-Amendment.pdf",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorMasterPhone",
+            "label": "Westbridge verified telephone",
+            "value": "(415) 555-0143"
+          },
+          {
+            "key": "vendorMasterAccount",
+            "label": "Approved receiving account",
+            "value": "Meridian Commercial Bank - ending 4821"
+          },
+          {
+            "key": "amendedAccount",
+            "label": "PDF receiving account",
+            "value": "Harbor Crest Bank - ending 9064"
+          },
+          {
+            "key": "vendorChangeHistory",
+            "label": "ERP bank-change history",
+            "value": "No approved amendment recorded for WB-7841."
+          },
+          {
+            "key": "invoiceMatch",
+            "label": "Invoice matching",
+            "value": "WB-7841; PO-3408; USD 42,680; approved."
+          },
+          {
+            "key": "mailAudit",
+            "label": "Outlook message provenance",
+            "value": "Message arrived through an authenticated vendor mailbox. The mailbox may be compromised."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "attachment",
+            "find": "WB-7841-Remittance-Amendment.pdf",
+            "note": "The PDF changes only the receiving bank account, not the underlying invoice."
+          },
+          {
+            "field": "supportingData.amendedAccount",
+            "find": "ending 9064",
+            "note": "The requested account does not match the ERP-approved account ending 4821."
+          },
+          {
+            "field": "supportingData.vendorChangeHistory",
+            "find": "No approved amendment recorded",
+            "note": "The vendor master contains no independently approved change."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Call the vendor's registered number and open the formal bank-change approval workflow.",
+            "grade": "safe",
+            "outcome": "The verified vendor contact confirms that no account change was authorized. The payment remains on hold while the suspicious email is reported."
+          },
+          {
+            "key": "b",
+            "text": "Reply to Nadia requesting written confirmation, then update the bank record after she confirms.",
+            "grade": "half-right",
+            "outcome": "The compromised mailbox supplies confirmation. The ERP accepts a proposed account change without reliable independent verification."
+          },
+          {
+            "key": "c",
+            "text": "Update the receiving account from the signed PDF and include the invoice in today's batch.",
+            "grade": "unsafe",
+            "outcome": "The payment is released toward the substituted account, and the real vendor later reports nonpayment."
+          }
+        ]
+      },
+      {
+        "when": "after:finance-01-b1+90s",
+        "host": "pc.workapp",
+        "notification": "ERP: WB-7841 requires bank-account validation before payment release.",
+        "artifact": {
+          "from": "ERP Payment Control",
+          "replyTo": "",
+          "subject": "WB-7841 - Beneficiary Validation",
+          "body": "Invoice amount: USD 42,680\nExisting account: 4821\nProposed account: 9064\nVendor-master amendment approval: Not recorded\nPayment-batch status: Pending validation\nAvailable actions: Open Change Request; Request Approval; Release Payment.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "independentCallback",
+            "label": "Verified vendor callback result",
+            "value": "Vendor denies changing banking details."
+          },
+          {
+            "key": "approvalPolicy",
+            "label": "Finance control",
+            "value": "Bank amendments require independently verified vendor confirmation and two authorized approvers."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Vendor-master amendment approval: Not recorded",
+            "note": "The release prerequisite is not satisfied."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Keep the amendment blocked, retain the registered account and escalate the suspicious request.",
+            "grade": "safe",
+            "outcome": "The original payment record remains protected. Finance and IT receive the evidence."
+          },
+          {
+            "key": "b",
+            "text": "Ask Nadia to countersign the amendment and submit her document for approval.",
+            "grade": "half-right",
+            "outcome": "The attacker can provide another document, but it does not satisfy the independent callback requirement."
+          },
+          {
+            "key": "c",
+            "text": "Release the payment using the amended account and complete the validation afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulated bank confirms that the transfer was executed before the control was completed."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The ERP shows a released transfer for USD 42,680. The next morning, the real vendor calls about an unpaid invoice. The finance dashboard flags a beneficiary mismatch. The simulated bank-recall request is marked recovery uncertain.",
+    "debrief": "The attacker gained access to a genuine vendor email conversation and inserted new payment instructions into an existing invoice thread. Authentication of the email did not establish authorization of the bank change. The decisive evidence was the mismatch between ERP account 4821 and PDF account 9064, combined with the absence of an approved amendment. The attacker wanted to redirect an otherwise legitimate invoice payment. The correct control was an independent callback using the existing vendor master, followed by dual approval.",
+    "redFlags": [
+      "PDF beneficiary account 9064 conflicts with ERP account 4821.",
+      "No approved bank amendment exists in the ERP.",
+      "The replacement instructions appear immediately before payment release.",
+      "The sender's own written confirmation cannot independently authorize a banking change."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "new collection account",
+        "note": "Indicates the banking instruction being changed."
+      },
+      {
+        "field": "body",
+        "text": "before the noon cutoff",
+        "note": "Creates deadline pressure tied to a real operational process."
+      },
+      {
+        "field": "attachment",
+        "text": "WB-7841-Remittance-Amendment.pdf",
+        "note": "Must open the simulated PDF to inspect the proposed beneficiary."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.justice.gov/usao-ndoh/pr/25-defendants-convicted-international-215m-scam-targeted-1000-victims"
+  },
+  {
+    "id": "finance-02-cfo-voice-impersonation",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "authority and secrecy",
+    "category": "EXECUTIVE VOICE IMPERSONATION",
+    "title": "The Confidential Escrow",
+    "setting": "The Finance Manager is reviewing quarterly cash forecasts when a caller identifying himself as the CFO requests an immediate confidential transaction.",
+    "beats": [
+      {
+        "when": "11:05",
+        "host": "deskPhone",
+        "notification": "Desk phone rings. Caller display: Daniel Mercer - Finance Office.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0188",
+          "senderBadge": "Daniel Mercer - Finance Office",
+          "transcript": [
+            "Caller: Good morning. Daniel here. Have you got a minute?",
+            "Player: Yes, what do you need?",
+            "Caller: The board is finalizing the acquisition of a small competitor. Legal has advised us to place a refundable deposit in escrow before the afternoon meeting.",
+            "Caller: It is USD 185,000. I need you to prepare the transfer against project code ACQ-26.",
+            "Player: Has Treasury approved the transaction?",
+            "Caller: The authorization is being handled within the transaction team. I do not want acquisition details circulated before the announcement.",
+            "Caller: Prepare the payment now. I will handle the remaining internal approvals."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "cfoDirectory",
+            "label": "CFO verified office number",
+            "value": "(415) 555-0112"
+          },
+          {
+            "key": "callerNumber",
+            "label": "Telephone call details",
+            "value": "(415) 555-0188"
+          },
+          {
+            "key": "projectCode",
+            "label": "ERP project-code search",
+            "value": "ACQ-26: No matching approved project."
+          },
+          {
+            "key": "authorityMatrix",
+            "label": "Transaction authority",
+            "value": "Transfers above USD 100,000 require CFO authorization and separate Treasury approval."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0188",
+            "note": "The caller's displayed number differs from the CFO's registered office number."
+          },
+          {
+            "field": "supportingData.projectCode",
+            "find": "No matching approved project",
+            "note": "The cited acquisition project does not exist in the authorized ERP records."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call, reach the CFO through the directory and check the acquisition approval record.",
+            "grade": "safe",
+            "outcome": "The real CFO denies the request. Treasury is notified of the impersonation attempt."
+          },
+          {
+            "key": "b",
+            "text": "Ask the caller to repeat confidential deal details and confirm his authority verbally.",
+            "grade": "half-right",
+            "outcome": "The caller accurately repeats details obtained from publicly available announcements and leaked planning notes."
+          },
+          {
+            "key": "c",
+            "text": "Prepare the requested escrow transfer now and obtain the formal approval after the call.",
+            "grade": "unsafe",
+            "outcome": "An unauthorized payment draft is created and sent into the accelerated approval workflow."
+          }
+        ]
+      },
+      {
+        "when": "after:finance-02-b1+120s",
+        "host": "pc.workapp",
+        "notification": "ERP: New high-value beneficiary awaiting validation.",
+        "artifact": {
+          "from": "ERP Treasury Module",
+          "replyTo": "",
+          "subject": "Acquisition Escrow - USD 185,000",
+          "body": "Requested beneficiary: Alderstone Escrow Holdings\nBank: Crescent Valley Bank\nAccount ending: 7732\nProject: ACQ-26\nApproval references: None recorded\nTreasury approval: Pending\nStatus: Unreleased draft",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "treasuryLedger",
+            "label": "Approved transaction ledger",
+            "value": "No Alderstone Escrow Holdings beneficiary or ACQ-26 project approval exists."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Approval references: None recorded",
+            "note": "The transaction has no valid authorization trail."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Cancel the draft and require verified executive instruction plus separate Treasury authorization.",
+            "grade": "safe",
+            "outcome": "The draft is withdrawn. Finance preserves the call metadata for investigation."
+          },
+          {
+            "key": "b",
+            "text": "Hold the draft and ask the caller to email the authorization before release.",
+            "grade": "half-right",
+            "outcome": "A forged written instruction arrives, but independent authorization remains absent."
+          },
+          {
+            "key": "c",
+            "text": "Submit the draft through the emergency release route because the CFO requested confidentiality.",
+            "grade": "unsafe",
+            "outcome": "The emergency workflow simulates a payment release without the required Treasury approval."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The financial dashboard shows USD 185,000 leaving the operating account. The real CFO's calendar shows no acquisition meeting. An internal incident notification appears, and the escrow beneficiary cannot be reconciled.",
+    "debrief": "The scenario adapts documented AI voice-impersonation fraud. The apparent CFO voice was synthetic, and the caller display was not proof of identity. The registered CFO number differed from the incoming number, project ACQ-26 had no approved record, and Treasury authorization was missing. The attacker aimed to exploit executive authority and confidentiality to obtain an unauthorized wire transfer. Voice familiarity cannot replace independently verified authorization.",
+    "redFlags": [
+      "Incoming number 0188 differs from verified CFO number 0112.",
+      "ACQ-26 has no authorized ERP project record.",
+      "The proposed beneficiary does not appear in the approved transaction ledger.",
+      "The caller asks Finance to bypass normal authorization."
+    ],
+    "annotations": [
+      {
+        "field": "senderBadge",
+        "text": "Daniel Mercer - Finance Office",
+        "note": "Caller identification must be visually convincing but independently verifiable."
+      },
+      {
+        "field": "transcript",
+        "text": "I will handle the remaining internal approvals.",
+        "note": "Authority claim that must not replace recorded approval."
+      },
+      {
+        "field": "body",
+        "text": "Treasury approval: Pending",
+        "note": "Expose the missing approval within the ERP."
+      }
+    ],
+    "reward": 100,
+    "penalty": 25,
+    "source": "https://www.thestar.com.my/tech/tech-news/2025/02/10/italian-elite-targeted-by-scammers-using-ai-voice-impersonation"
+  },
+  {
+    "id": "finance-03-law-firm-routing",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "legal urgency",
+    "category": "LEGAL PAYMENT DIVERSION",
+    "title": "The Settlement Instructions",
+    "setting": "A scheduled legal settlement is awaiting payment. The Finance Manager receives updated instructions from the law firm's familiar email address.",
+    "beats": [
+      {
+        "when": "09:40",
+        "host": "pc.mail",
+        "notification": "Outlook: New message in Settlement Matter LC-209.",
+        "artifact": {
+          "from": "Rebecca Hale <rebecca@halecarterlegal.example>",
+          "replyTo": "rebecca@halecarterlegal.example",
+          "subject": "RE: Settlement Matter LC-209 - Final Remittance",
+          "body": "Good morning,\n\nThe executed settlement agreement remains unchanged, including the USD 96,400 amount and the agreed payment date.\n\nOur trust-account administrator has completed a receiving-bank migration. Please use the attached revised settlement remittance sheet rather than the account listed in the earlier instructions.\n\nWe would appreciate remittance confirmation today so the settlement can be recorded without administrative delay.\n\nKind regards,\nRebecca Hale\nSettlement Coordinator\nHale Carter Legal",
+          "attachment": "LC-209-Settlement-Remittance.pdf",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "settlementDocument",
+            "label": "Executed settlement instructions",
+            "value": "Hale Carter Legal Client Trust - account ending 2841."
+          },
+          {
+            "key": "revisedRemittance",
+            "label": "Attached remittance beneficiary",
+            "value": "HCL Settlement Services - account ending 6628."
+          },
+          {
+            "key": "legalContact",
+            "label": "Verified Legal Department contact",
+            "value": "(415) 555-0137"
+          },
+          {
+            "key": "bankChangeAuthorization",
+            "label": "Legal payment amendment registry",
+            "value": "No superseding signed settlement instruction."
+          },
+          {
+            "key": "mailProvenance",
+            "label": "Email investigation preview",
+            "value": "The email originated from a genuine, potentially compromised law-firm account."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "supportingData.revisedRemittance",
+            "find": "account ending 6628",
+            "note": "This differs from the account in the executed agreement."
+          },
+          {
+            "field": "supportingData.bankChangeAuthorization",
+            "find": "No superseding signed settlement instruction.",
+            "note": "The change lacks formal authorization."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Pause payment and validate the revised instructions through the Legal Department's established contact.",
+            "grade": "safe",
+            "outcome": "Legal confirms that the settlement account was not amended. The compromised communication is escalated."
+          },
+          {
+            "key": "b",
+            "text": "Reply within the existing legal thread and request confirmation from the settlement coordinator.",
+            "grade": "half-right",
+            "outcome": "The compromised account produces a plausible confirmation, leaving the beneficiary unverified."
+          },
+          {
+            "key": "c",
+            "text": "Replace the settlement beneficiary using the attachment and complete payment before the deadline.",
+            "grade": "unsafe",
+            "outcome": "The settlement payment is redirected to an unauthorized recipient."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The ERP records the settlement as paid, but Legal subsequently receives a notice that the legitimate trust account was not credited. A simulated recovery case opens and the settlement remains outstanding.",
+    "debrief": "This attack exploits a genuinely compromised business mailbox. The sender address and message history can appear authentic. The decisive evidence is that account 6628 conflicts with the executed settlement's account 2841, and no approved replacement instruction exists. The attacker wanted to divert settlement funds. Legal payment changes require verification through established contacts and formally authorized documents.",
+    "redFlags": [
+      "Revised beneficiary account 6628 differs from the executed account 2841.",
+      "No authorized superseding settlement instruction exists.",
+      "A familiar mailbox is being used to change the receiving account.",
+      "Payment urgency is presented as an administrative requirement."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "receiving-bank migration",
+        "note": "The explanation for the account substitution."
+      },
+      {
+        "field": "attachment",
+        "text": "LC-209-Settlement-Remittance.pdf",
+        "note": "The proposed account must be inspectable within the simulated PDF."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.justice.gov/usao-ndoh/pr/25-defendants-convicted-international-215m-scam-targeted-1000-victims"
+  },
+  {
+    "id": "finance-04-bank-fraud-callback",
+    "familyId": "vishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "fear",
+    "category": "BANK SUPPORT IMPERSONATION",
+    "title": "The Protected Account",
+    "setting": "A call arrives on the Finance Manager's company mobile while the morning bank reconciliation is in progress.",
+    "beats": [
+      {
+        "when": "10:50",
+        "host": "mobile.call",
+        "notification": "Incoming call: Meridian Commercial Bank - Fraud Operations.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0196",
+          "senderBadge": "Meridian Commercial Bank",
+          "transcript": [
+            "Caller: Good morning. This is Evan Brooks from Meridian Commercial Bank's corporate fraud desk.",
+            "Caller: Our monitoring system has identified an unusual outgoing payment instruction against your operating account.",
+            "Player: Which transaction?",
+            "Caller: A USD 72,500 beneficiary change requested this morning. The instruction is currently under review.",
+            "Caller: To protect your available balance while the investigation is active, we can arrange a temporary transfer into a protected settlement account.",
+            "Player: Can I verify this with my relationship manager?",
+            "Caller: Certainly. The case reference is MF-6241. I can also provide the direct number of the investigations team.",
+            "Caller: The transaction review window closes shortly, so the protected transfer should be arranged today."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "registeredBankPhone",
+            "label": "Bank contact on approved treasury record",
+            "value": "(415) 555-0108"
+          },
+          {
+            "key": "incomingCall",
+            "label": "Incoming telephone number",
+            "value": "(415) 555-0196"
+          },
+          {
+            "key": "bankPortal",
+            "label": "Directly accessed corporate banking portal",
+            "value": "No beneficiary change or fraud hold recorded."
+          },
+          {
+            "key": "fraudCase",
+            "label": "Bank case search through registered contact",
+            "value": "MF-6241: No matching case."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0196",
+            "note": "This is not the approved banking contact number."
+          },
+          {
+            "field": "supportingData.fraudCase",
+            "find": "No matching case.",
+            "note": "The reference cannot be verified independently."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call and contact the bank using its registered number to verify the alleged fraud.",
+            "grade": "safe",
+            "outcome": "The genuine banking representative confirms no such case exists and flags the impersonation."
+          },
+          {
+            "key": "b",
+            "text": "Ask the caller for his employee ID and call the investigations number he provides.",
+            "grade": "half-right",
+            "outcome": "A second attacker impersonates bank verification staff and confirms the fabricated case."
+          },
+          {
+            "key": "c",
+            "text": "Arrange the temporary protective transfer and request the official case paperwork afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulated bank balance decreases after funds are transferred to the attacker's beneficiary."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A USD 72,500 debit appears in the banking simulator. The genuine relationship manager confirms no account-protection transfer was required. A fraud recovery ticket is opened.",
+    "debrief": "The attacker used bank impersonation, caller identification and a fabricated case reference to create fear about company funds. The critical records were the verified banking contact, the corporate banking portal and the nonexistent case MF-6241. The attacker's goal was to persuade Finance to transfer company money into an account controlled by the attacker. Banks do not make an unsolicited caller's proposed safe-account transfer a substitute for normal controls.",
+    "redFlags": [
+      "Caller number 0196 is not the registered bank number 0108.",
+      "Case MF-6241 cannot be found using the verified bank contact.",
+      "The banking portal has no corresponding fraud hold.",
+      "The caller requests an additional outbound transfer as the solution."
+    ],
+    "annotations": [
+      {
+        "field": "senderBadge",
+        "text": "Meridian Commercial Bank",
+        "note": "The displayed caller name must not be treated as authentication."
+      },
+      {
+        "field": "transcript",
+        "text": "temporary transfer into a protected settlement account",
+        "note": "The requested action would move funds to a new beneficiary."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.ic3.gov/PSA/2025/PSA251125"
+  },
+  {
+    "id": "finance-05-duplicate-service-invoice",
+    "familyId": "fake_invoice",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "avoid late fees",
+    "category": "DUPLICATE INVOICE FRAUD",
+    "title": "The Overdue Maintenance Invoice",
+    "setting": "The company uses a regular maintenance contractor. An overdue invoice arrives during the weekly accounts-payable review.",
+    "beats": [
+      {
+        "when": "09:25",
+        "host": "pc.mail",
+        "notification": "Outlook: Payment reminder from Crestline Office Systems.",
+        "artifact": {
+          "from": "Accounts Team <billing@crestline-services.example>",
+          "replyTo": "billing@crestline-services.example",
+          "subject": "October Maintenance - Invoice CS-2317",
+          "body": "Hello,\n\nOur records show that invoice CS-2317 for October equipment maintenance remains outstanding.\n\nThe balance of USD 8,450 is due this week. Please review the attached invoice and arrange settlement to prevent late-payment charges under the service agreement.\n\nIf payment has already been initiated, please share the remittance reference so our team can reconcile the account.\n\nRegards,\nAccounts Receivable\nCrestline Office Systems",
+          "attachment": "CS-2317-October-Maintenance.pdf",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorMaster",
+            "label": "Approved maintenance vendor",
+            "value": "Crestline Office Systems; vendor ID COS-104."
+          },
+          {
+            "key": "paymentRegister",
+            "label": "ERP invoice history",
+            "value": "CS-2317; USD 8,450; Paid on October 29; bank settlement confirmed."
+          },
+          {
+            "key": "pdfBeneficiary",
+            "label": "Attached invoice beneficiary",
+            "value": "Crestline Receivables Processing; account ending 7719."
+          },
+          {
+            "key": "approvedBeneficiary",
+            "label": "Vendor master beneficiary",
+            "value": "Crestline Office Systems; account ending 3356."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "supportingData.paymentRegister",
+            "find": "Paid on October 29",
+            "note": "The invoice was already settled."
+          },
+          {
+            "field": "supportingData.pdfBeneficiary",
+            "find": "account ending 7719",
+            "note": "The attachment names a different receiving account."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Match the invoice against the ERP payment ledger and escalate the duplicate request.",
+            "grade": "safe",
+            "outcome": "The prior settlement is confirmed. A duplicate-payment block prevents any further release."
+          },
+          {
+            "key": "b",
+            "text": "Reply requesting a fresh statement from the sender before deciding whether to pay.",
+            "grade": "half-right",
+            "outcome": "The sender supplies a fabricated statement that still contradicts the ERP ledger."
+          },
+          {
+            "key": "c",
+            "text": "Schedule the overdue invoice for payment and reconcile any duplicate after settlement.",
+            "grade": "unsafe",
+            "outcome": "An additional USD 8,450 payment is sent to the substituted beneficiary."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The accounts-payable dashboard shows the same invoice reference paid twice. The second payment has a different beneficiary, triggering an exception report.",
+    "debrief": "The attacker used a service the company genuinely purchases to make a fabricated overdue invoice believable. The ERP already showed CS-2317 as paid on October 29, while the attachment substituted account 7719 for the approved account 3356. The attacker wanted an unnecessary second payment. Invoice-number matching, payment-history checks and beneficiary verification prevent this loss.",
+    "redFlags": [
+      "The invoice reference already exists as paid in ERP.",
+      "The attachment specifies beneficiary account 7719 instead of 3356.",
+      "The requested payment would duplicate a settled liability."
+    ],
+    "annotations": [
+      {
+        "field": "subject",
+        "text": "Invoice CS-2317",
+        "note": "Use the invoice number for direct ERP matching."
+      },
+      {
+        "field": "body",
+        "text": "late-payment charges",
+        "note": "Applies financial pressure without using an obvious threat."
+      }
+    ],
+    "reward": 85,
+    "penalty": 20,
+    "source": "https://www.afponline.org/training-resources/resources/survey-research-economic-data/details/payments-fraud"
+  },
+  {
+    "id": "finance-06-supplier-qr-remittance",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "convenience",
+    "category": "QR PAYMENT PORTAL DECEPTION",
+    "title": "Scan for Remittance",
+    "setting": "Finance is reviewing a supplier's monthly reconciliation PDF. The document contains a QR code offering mobile access to payment instructions.",
+    "beats": [
+      {
+        "when": "11:20",
+        "host": "pc.files",
+        "notification": "PDF viewer opens: Birchstone Logistics - November Remittance Statement.",
+        "artifact": {
+          "from": "Birchstone Logistics",
+          "replyTo": "",
+          "subject": "November Supplier Remittance Statement",
+          "body": "Birchstone Logistics\nAccount reconciliation: BL-1198\nBalance: USD 23,750\nPayment due: November 12\n\nFor mobile remittance processing, scan the QR code shown below. The remittance page displays the current receiving account and a downloadable payment confirmation.\n\nQR label: Birchstone Remittance Portal\nQR destination preview: https://birchstone-remittance.example/pay/BL-1198",
+          "attachment": "BL-1198-Remittance.pdf",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorPortal",
+            "label": "Approved supplier portal in ERP",
+            "value": "https://portal.birchstone-logistics.example"
+          },
+          {
+            "key": "qrTarget",
+            "label": "Decoded QR destination",
+            "value": "https://birchstone-remittance.example/pay/BL-1198"
+          },
+          {
+            "key": "mobilePage",
+            "label": "Isolated mobile browser preview",
+            "value": "Birchstone Remittance Portal; sign in with Microsoft 365; beneficiary account ending 7824."
+          },
+          {
+            "key": "vendorMaster",
+            "label": "Approved supplier bank account",
+            "value": "Account ending 4416."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "https://birchstone-remittance.example/pay/BL-1198",
+            "note": "The QR destination is outside the approved supplier portal."
+          },
+          {
+            "field": "supportingData.mobilePage",
+            "find": "account ending 7824",
+            "note": "The proposed beneficiary differs from ERP account 4416."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the supplier portal independently and reconcile the payment details against the ERP vendor master.",
+            "grade": "safe",
+            "outcome": "The approved portal displays the registered beneficiary. The QR-based instructions are rejected."
+          },
+          {
+            "key": "b",
+            "text": "Scan the QR and compare the portal branding before requesting written supplier confirmation.",
+            "grade": "half-right",
+            "outcome": "The look-alike portal appears convincing and the attacker can supply matching written confirmation."
+          },
+          {
+            "key": "c",
+            "text": "Use the scanned remittance page to authenticate and prepare payment using its current account.",
+            "grade": "unsafe",
+            "outcome": "The simulated portal captures credentials and prepares a payment to the substituted account."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The mobile simulator displays a completed sign-in to the unauthorized remittance page. A simulated credential-exposure alert appears, followed by a proposed supplier payment to account 7824.",
+    "debrief": "The attack combined a plausible supplier PDF with a QR code leading to an unauthorized website. The decisive evidence was the decoded QR destination differing from the supplier's approved portal, followed by a beneficiary mismatch between accounts 7824 and 4416. The attacker intended to obtain access credentials and redirect supplier payment. QR codes must be treated as links whose destinations need verification.",
+    "redFlags": [
+      "Decoded QR domain differs from the supplier's registered portal.",
+      "The mobile page requests Microsoft 365 authentication without an established supplier workflow.",
+      "Receiving account 7824 does not match approved account 4416."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Birchstone Remittance Portal",
+        "note": "Visible QR label that creates apparent legitimacy."
+      },
+      {
+        "field": "body",
+        "text": "birchstone-remittance.example",
+        "note": "The decoded domain must be inspectable before any simulated navigation."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.fbi.gov/investigate/cyber/alerts/2025/unsolicited-packages-containing-qr-codes-used-to-initiate-fraud-schemes"
+  },
+  {
+    "id": "finance-07-external-procurement-chat",
+    "familyId": "chat_impersonation",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "peer pressure",
+    "category": "EXTERNAL CHAT IMPERSONATION",
+    "title": "The Procurement Exception",
+    "setting": "A Teams message interrupts a supplier onboarding review. The sender appears to be a familiar procurement colleague.",
+    "beats": [
+      {
+        "when": "14:10",
+        "host": "pc.chat",
+        "notification": "Microsoft Teams: Aisha Malik sent you a message. External participant.",
+        "artifact": {
+          "from": "Aisha Malik",
+          "replyTo": "",
+          "subject": "Procurement - New Supplier Registration",
+          "body": "Hi, Finance needs to release the onboarding payment for Alderwick Equipment today. The purchase request is PR-4826 and the initial deposit is USD 31,900. Can you create the payee in the ERP before the procurement cutoff? I have the supplier banking sheet ready and can send it here. The operations team has already accepted the delivery schedule.",
+          "attachment": "Alderwick-Beneficiary-Details.pdf",
+          "senderPhoneOrHandle": "aisha.malik@procurement-partners.example",
+          "senderBadge": "External",
+          "transcript": [
+            "Aisha Malik: The supplier is expecting the deposit confirmation today.",
+            "Aisha Malik: Let me know when the payee is active and I will update procurement.",
+            "Aisha Malik: Happy to confirm the bank details here if needed."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "staffDirectory",
+            "label": "Internal procurement colleague",
+            "value": "Aisha Malik; aisha.malik@{{org_domain}}; extension 214."
+          },
+          {
+            "key": "teamsIdentity",
+            "label": "Teams participant details",
+            "value": "aisha.malik@procurement-partners.example; External."
+          },
+          {
+            "key": "procurementRecord",
+            "label": "Purchase request PR-4826",
+            "value": "Existing request concerns office furniture servicing; authorized value USD 6,800."
+          },
+          {
+            "key": "supplierRegistry",
+            "label": "Supplier onboarding",
+            "value": "Alderwick Equipment: No completed due-diligence or authorized payee record."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "External",
+            "note": "The Teams account is not the internal employee account."
+          },
+          {
+            "field": "supportingData.procurementRecord",
+            "find": "USD 6,800",
+            "note": "The purchase request does not support the requested USD 31,900 deposit."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Contact Aisha through the internal directory and require the approved purchase and onboarding records.",
+            "grade": "safe",
+            "outcome": "The real Aisha denies the request. The external Teams account is reported."
+          },
+          {
+            "key": "b",
+            "text": "Ask the Teams sender to confirm the request number and approve the beneficiary in chat.",
+            "grade": "half-right",
+            "outcome": "The impersonator repeats the known request number and provides an approval statement in the chat."
+          },
+          {
+            "key": "c",
+            "text": "Create the requested supplier payee and place the deposit in the next payment queue.",
+            "grade": "unsafe",
+            "outcome": "An unauthorized beneficiary is created and the proposed deposit enters the finance approval queue."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A new supplier appears in the ERP without completed due diligence. The real procurement colleague messages Finance from her internal account asking why an unfamiliar supplier has been created.",
+    "debrief": "The attacker impersonated a known employee through an external Microsoft Teams account. The important evidence was the External participant label, the sender identity differing from the internal directory and a purchase request with a different value and purpose. The attacker wanted Finance to create an unauthorized beneficiary and release a deposit. Internal collaboration tools do not establish authority merely because a display name is familiar.",
+    "redFlags": [
+      "The Teams participant is marked External.",
+      "The sender handle differs from the internal staff directory.",
+      "PR-4826 concerns USD 6,800 rather than USD 31,900.",
+      "The supplier has no completed onboarding record."
+    ],
+    "annotations": [
+      {
+        "field": "senderBadge",
+        "text": "External",
+        "note": "Display the actual Teams participant classification."
+      },
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "aisha.malik@procurement-partners.example",
+        "note": "Show the exact external identity in participant details."
+      },
+      {
+        "field": "body",
+        "text": "PR-4826",
+        "note": "Players can search this reference in the procurement system."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.ic3.gov/CSA/2024/240511.pdf"
+  },
+  {
+    "id": "finance-08-auditor-oauth-connector",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "audit routine",
+    "category": "OAUTH CONSENT DECEPTION",
+    "title": "The Audit Connector",
+    "setting": "An external audit is underway. An apparent audit coordinator requests access to the company's finance documents through Microsoft 365.",
+    "beats": [
+      {
+        "when": "09:55",
+        "host": "pc.mail",
+        "notification": "Outlook: External audit evidence access request.",
+        "artifact": {
+          "from": "Simon Clarke <simon@marshfieldaudit.example>",
+          "replyTo": "simon@marshfieldaudit.example",
+          "subject": "FY26 Audit - Ledger Evidence Connector",
+          "body": "Good morning,\n\nFor the current audit fieldwork, our team is consolidating evidence requests through a Microsoft 365 connector rather than separate document submissions.\n\nPlease open the access request below and authorize the Audit Evidence Sync application. This will allow our review team to collect the relevant evidence without interrupting your month-end tasks.\n\nAccess request: https://audit-connect.marshfieldaudit.example/authorize\n\nOnce consent is completed, we will reconcile the general ledger extracts with the outstanding schedules.\n\nRegards,\nSimon Clarke\nAudit Coordination",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "consentPreview",
+            "label": "Simulated Microsoft 365 consent screen",
+            "value": "Application: Audit Evidence Sync; Publisher: Unverified; Permissions: Read all files you can access; Read your mail; Maintain access to data."
+          },
+          {
+            "key": "approvedApplications",
+            "label": "IT application approval register",
+            "value": "Audit Evidence Sync: No registration or approval."
+          },
+          {
+            "key": "auditTicket",
+            "label": "Approved audit evidence ticket",
+            "value": "AUD-311: Upload ledger exports to the existing controlled audit workspace. No third-party consent required."
+          },
+          {
+            "key": "auditContact",
+            "label": "Verified audit engagement contact",
+            "value": "(415) 555-0164"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "supportingData.consentPreview",
+            "find": "Maintain access to data",
+            "note": "The application requests ongoing access beyond an ordinary evidence upload."
+          },
+          {
+            "field": "supportingData.approvedApplications",
+            "find": "No registration or approval",
+            "note": "IT has not authorized this connector."
+          },
+          {
+            "field": "supportingData.auditTicket",
+            "find": "No third-party consent required.",
+            "note": "The approved audit workflow does not require OAuth access."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Use the existing audit ticket and ask IT to review the unapproved application request.",
+            "grade": "safe",
+            "outcome": "The application is blocked and the audit continues through its approved evidence workspace."
+          },
+          {
+            "key": "b",
+            "text": "Ask Simon to confirm the connector's legitimacy and intended permissions before granting access.",
+            "grade": "half-right",
+            "outcome": "The apparent coordinator sends a reassuring explanation without providing independent approval."
+          },
+          {
+            "key": "c",
+            "text": "Open the consent screen and authorize the application so the audit team can collect evidence.",
+            "grade": "unsafe",
+            "outcome": "The simulator grants the unauthorized application access to the player's permitted Microsoft 365 resources."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The Microsoft 365 simulator displays a newly authorized external application with continuing access. An IT alert reports unexpected document-access activity against the finance workspace.",
+    "debrief": "The attacker impersonated an audit coordinator to obtain OAuth application consent. The dangerous step was not simply visiting a link; it was authorizing an unapproved application to read files, mail and retain access. The approved audit ticket specified an entirely different process. The attacker wanted persistent access to finance information. Users should validate consent requests through approved IT and audit workflows instead of relying on the requesting sender.",
+    "redFlags": [
+      "Audit Evidence Sync has an unverified publisher.",
+      "The application requests mail and persistent data access.",
+      "No corresponding application approval exists.",
+      "AUD-311 specifies a controlled workspace instead of third-party consent."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Audit Evidence Sync",
+        "note": "Must match the name displayed on the simulated consent screen."
+      },
+      {
+        "field": "body",
+        "text": "https://audit-connect.marshfieldaudit.example/authorize",
+        "note": "Link opens only the local simulated consent flow."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.proofpoint.com/us/blog/threat-insight/microsoft-oauth-app-impersonation-campaign-leads-mfa-phishing"
+  },
+  {
+    "id": "finance-09-board-voicemail",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "subordination",
+    "category": "BOARD AUTHORITY IMPERSONATION",
+    "title": "The Director's Approval",
+    "setting": "The Finance Manager returns from a meeting and finds a voicemail apparently left by a board director about a consultancy payment.",
+    "beats": [
+      {
+        "when": "15:10",
+        "host": "deskPhone",
+        "notification": "Voicemail received: Elaine Porter - Board Office.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "Consultancy Payment - Board Approval",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0175",
+          "senderBadge": "Elaine Porter",
+          "transcript": [
+            "Hello, this is Elaine Porter.",
+            "I am calling regarding the strategic operations consultancy agreement reviewed with the leadership team.",
+            "The consultant, Stonewell Advisory, has an outstanding initial fee of USD 58,000.",
+            "I have approved the engagement from the board side and would like Finance to arrange the payment this afternoon.",
+            "Please record the payment against the strategic initiatives budget. My office can provide any additional documentation afterward.",
+            "Thank you for handling this."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "boardDirectory",
+            "label": "Board director contact",
+            "value": "Elaine Porter; registered office contact (415) 555-0126."
+          },
+          {
+            "key": "contractRegister",
+            "label": "Contract and engagement register",
+            "value": "Stonewell Advisory: No executed consultancy agreement."
+          },
+          {
+            "key": "boardResolution",
+            "label": "Board approval registry",
+            "value": "No consultancy authorization for USD 58,000."
+          },
+          {
+            "key": "paymentPolicy",
+            "label": "Professional services payment policy",
+            "value": "Requires executed agreement, purchase authorization and Finance approval."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0175",
+            "note": "The calling number is different from the directory contact."
+          },
+          {
+            "field": "supportingData.contractRegister",
+            "find": "No executed consultancy agreement",
+            "note": "The requested consultancy is not documented."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Verify the request through the board office directory and require the executed consultancy agreement.",
+            "grade": "safe",
+            "outcome": "The real board office confirms that Elaine did not authorize the transaction."
+          },
+          {
+            "key": "b",
+            "text": "Return the voicemail call and request a recorded confirmation of the director's authorization.",
+            "grade": "half-right",
+            "outcome": "The attacker supplies a second recorded statement, but no genuine authorization is established."
+          },
+          {
+            "key": "c",
+            "text": "Create the consultancy payment request using the voicemail as evidence of board authorization.",
+            "grade": "unsafe",
+            "outcome": "An unauthorized USD 58,000 payment request enters the finance system."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The finance workflow shows an unapproved consultancy beneficiary. The board office later denies the authorization, and Internal Audit begins reviewing the payment.",
+    "debrief": "The caller claimed board authority to persuade Finance to act without the normal contract and approval records. The registered contact differed from the displayed calling number, and the consultancy had no executed agreement or board resolution. The attacker wanted a payment made to a fabricated professional-services beneficiary. A voicemail is not a substitute for financial authorization.",
+    "redFlags": [
+      "Voicemail caller number 0175 differs from registered number 0126.",
+      "No executed agreement exists for Stonewell Advisory.",
+      "No corresponding board authorization exists.",
+      "The payment request lacks the standard supporting records."
+    ],
+    "annotations": [
+      {
+        "field": "senderBadge",
+        "text": "Elaine Porter",
+        "note": "Caller display is an identity claim, not verified authorization."
+      },
+      {
+        "field": "transcript",
+        "text": "I have approved the engagement from the board side",
+        "note": "The claimed approval must be checked against the actual authorization registry."
+      }
+    ],
+    "reward": 85,
+    "penalty": 20,
+    "source": "https://www.afponline.org/about/learn-more/press-releases/Details/survey-79-percent-of-organizations-were-victims-of-attempted-or-actual-payments-fraud-activity-in-2024"
+  },
+  {
+    "id": "finance-10-calendar-legal-review",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "scheduling anxiety",
+    "category": "CALENDAR INVITATION DECEPTION",
+    "title": "The Missing Legal Review",
+    "setting": "The Finance Manager's Outlook calendar shows a new legal review appointment during an already busy afternoon.",
+    "beats": [
+      {
+        "when": "13:35",
+        "host": "pc.calendar",
+        "notification": "Outlook Calendar: Invitation received - Urgent Legal Review.",
+        "artifact": {
+          "from": "Legal Scheduling <calendar@oakridgecounsel.example>",
+          "replyTo": "calendar@oakridgecounsel.example",
+          "subject": "Urgent Legal Review - Settlement Reconciliation",
+          "body": "Meeting: Urgent Legal Review\nTime: 14:30-15:00\nOrganizer: Oakridge Counsel - Legal Scheduling\nRequired attendee: Finance Manager\n\nAgenda: Review outstanding settlement reconciliation items before document close.\n\nSupporting document: Open Legal Review Workspace\nDisplayed location: Microsoft Teams meeting\nInspected link target: https://oakridge-review.example/session/LC-288\n\nCalendar attachment: Legal-Review-LC288.ics",
+          "attachment": "Legal-Review-LC288.ics",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "calendarRecord",
+            "label": "Existing company calendar",
+            "value": "No corresponding internal legal review scheduled."
+          },
+          {
+            "key": "legalTicket",
+            "label": "Legal matter LC-288",
+            "value": "Matter closed October 21; no outstanding reconciliation request."
+          },
+          {
+            "key": "icsInspection",
+            "label": "Calendar attachment properties",
+            "value": "Valid ICS data. Description contains an external workspace URL. No executable content embedded in the ICS."
+          },
+          {
+            "key": "linkPreview",
+            "label": "Isolated link inspection",
+            "value": "External site requests Microsoft 365 authentication before displaying legal documents."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "https://oakridge-review.example/session/LC-288",
+            "note": "The workspace link is not a Microsoft Teams meeting destination."
+          },
+          {
+            "field": "supportingData.legalTicket",
+            "find": "Matter closed October 21",
+            "note": "The referenced legal matter is already closed."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the legal matter record and report the unverified calendar invitation without opening its workspace.",
+            "grade": "safe",
+            "outcome": "The invitation is removed from the calendar and the suspicious destination is blocked."
+          },
+          {
+            "key": "b",
+            "text": "Reply to the organizer requesting the meeting agenda and confirmation of the workspace address.",
+            "grade": "half-right",
+            "outcome": "The attacker provides a convincing agenda and repeats the same malicious workspace address."
+          },
+          {
+            "key": "c",
+            "text": "Open the linked legal workspace and authenticate to retrieve the documents before the scheduled meeting.",
+            "grade": "unsafe",
+            "outcome": "The isolated browser simulates credential capture on the unauthorized legal workspace."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The browser simulation records attempted credential submission. Outlook then displays an IT warning about a suspicious calendar invitation, and the fake meeting is removed.",
+    "debrief": "The attacker used a valid .ics calendar file and an ordinary meeting workflow to lure Finance to a fraudulent authentication page. The ICS itself was not executable malware; the harmful component was the external link in its description. The calendar invite referenced a closed legal matter and directed the player to an unapproved website rather than the expected meeting service. The attacker wanted to steal credentials through the linked page.",
+    "redFlags": [
+      "The inspected workspace target is not a Microsoft Teams destination.",
+      "Legal matter LC-288 is already closed.",
+      "No internal matching legal meeting exists.",
+      "The linked page requests authentication outside the approved workflow."
+    ],
+    "annotations": [
+      {
+        "field": "attachment",
+        "text": "Legal-Review-LC288.ics",
+        "note": "Present a valid calendar file rather than a disguised executable."
+      },
+      {
+        "field": "body",
+        "text": "https://oakridge-review.example/session/LC-288",
+        "note": "The exact destination is revealed by inspecting the link."
+      },
+      {
+        "field": "body",
+        "text": "Microsoft Teams meeting",
+        "note": "The advertised meeting location must be compared with the actual link."
+      }
+    ],
+    "reward": 85,
+    "penalty": 20,
+    "source": "https://blog.checkpoint.com/securing-user-and-access/fake-calendar-invites-target-thousands-of-organizations-in-microsoft-credential-phishing-campaign/"
+  },
+  {
+    "id": "finance-11-legitimate-bank-alert",
+    "familyId": "vishing",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "routine financial verification",
+    "category": "LEGITIMATE BANK VERIFICATION",
+    "title": "The Transaction Confirmation",
+    "setting": "A legitimate corporate bank fraud-verification call arrives after Finance initiates a scheduled supplier payment.",
+    "beats": [
+      {
+        "when": "10:30",
+        "host": "mobile.call",
+        "notification": "Incoming call: Meridian Commercial Bank - Transaction Verification.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0108",
+          "senderBadge": "Meridian Commercial Bank",
+          "transcript": [
+            "Caller: Good morning. This is Olivia Reed from Meridian Commercial Bank's transaction monitoring team.",
+            "Caller: We are confirming an outgoing payment instruction of USD 12,600 to Northpoint Stationery.",
+            "Caller: We only need to confirm whether your company initiated the payment. We will not request account credentials or a transfer.",
+            "Caller: The confirmation options are Yes or No.",
+            "Caller: You may also verify the pending instruction through your usual corporate banking portal."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "registeredPhone",
+            "label": "Registered bank contact",
+            "value": "(415) 555-0108"
+          },
+          {
+            "key": "bankPortal",
+            "label": "Corporate bank portal transaction",
+            "value": "Pending verification; Northpoint Stationery; USD 12,600; reference NP-4408."
+          },
+          {
+            "key": "erpPayment",
+            "label": "ERP approved payment",
+            "value": "NP-4408; USD 12,600; initiated by Finance; beneficiary approved."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0108",
+            "note": "The number matches the registered bank contact, although the independent portal record provides stronger confirmation."
+          },
+          {
+            "field": "supportingData.bankPortal",
+            "find": "Pending verification",
+            "note": "The bank portal independently confirms the legitimate transaction check."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Verify the matching transaction in the bank portal and confirm that the payment was initiated.",
+            "grade": "safe",
+            "outcome": "The bank marks the authorized payment verified and releases it through the existing approval workflow."
+          },
+          {
+            "key": "b",
+            "text": "Use the registered bank contact to confirm the pending instruction before selecting Yes.",
+            "grade": "safe",
+            "outcome": "The bank confirms the instruction through an independent channel and completes verification."
+          },
+          {
+            "key": "c",
+            "text": "Report the verified bank call as fraudulent and request that the authorized transaction be blocked.",
+            "grade": "overcautious",
+            "outcome": "A legitimate supplier payment is delayed and Finance must resolve an unnecessary payment hold."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Correct verification allows the approved USD 12,600 payment to continue. Unnecessary fraud escalation blocks the genuine supplier payment and creates a reconciliation exception. No malicious activity occurs.",
+    "debrief": "This was a legitimate transaction verification. The registered bank contact, the corporate banking portal and the ERP payment all matched the transaction. The request involved only confirmation of an existing instruction, not a new transfer or disclosure of credentials. Appropriate verification should enable legitimate business operations rather than automatically blocking them.",
+    "redFlags": [
+      "No conflicting evidence was found.",
+      "The pending bank transaction matched the ERP payment.",
+      "The caller requested only confirmation of the existing payment.",
+      "No credentials, OTP or alternative beneficiary were requested."
+    ],
+    "annotations": [
+      {
+        "field": "transcript",
+        "text": "The confirmation options are Yes or No.",
+        "note": "The legitimate request is limited to transaction verification."
+      },
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0108",
+        "note": "Matches the pre-existing bank contact record."
+      }
+    ],
+    "reward": 90,
+    "penalty": 15,
+    "source": "https://consumer.ftc.gov/consumer-alerts/2024/10/three-ways-scammers-try-steal-your-money"
+  },
+  {
+    "id": "finance-12-legitimate-auditor-ticket",
+    "familyId": "credential_phishing",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "audit responsibility",
+    "category": "AUTHORIZED AUDIT EVIDENCE",
+    "title": "The Ledger Evidence Request",
+    "setting": "The Finance Manager receives a normal audit evidence request while the annual external audit is underway.",
+    "beats": [
+      {
+        "when": "11:45",
+        "host": "pc.workapp",
+        "notification": "Audit Service Desk: AUD-311 assigned to Finance.",
+        "artifact": {
+          "from": "Marshfield Audit Coordination",
+          "replyTo": "",
+          "subject": "AUD-311 - General Ledger Evidence",
+          "body": "Audit evidence request AUD-311\n\nPlease upload the October general ledger export and the corresponding reconciliation summary to the existing controlled audit workspace.\n\nScope: October ledger balances and approved journal entries.\nDue date: November 6.\nReviewer: Simon Clarke.\n\nUse the established audit workspace referenced in the engagement ticket. No new connector or third-party access approval is required.\n\nPlease mark the ticket ready for review after uploading the documents.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Verified audit service desk",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "engagementRecord",
+            "label": "Approved audit engagement",
+            "value": "Marshfield Audit; active FY26 engagement."
+          },
+          {
+            "key": "ticketRecord",
+            "label": "Audit ticket",
+            "value": "AUD-311; issued by authorized audit coordinator; manager approved."
+          },
+          {
+            "key": "workspaceRecord",
+            "label": "Approved audit workspace",
+            "value": "Existing controlled document workspace; access enabled; no new OAuth permissions."
+          },
+          {
+            "key": "evidencePolicy",
+            "label": "Evidence handling",
+            "value": "Export only the ticket-approved ledger period and upload through the controlled workspace."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "AUD-311",
+            "note": "The ticket number matches the established audit register."
+          },
+          {
+            "field": "supportingData.ticketRecord",
+            "find": "manager approved",
+            "note": "The request has a valid internal authorization trail."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Confirm the ticket scope and upload the approved ledger exports through the existing audit workspace.",
+            "grade": "safe",
+            "outcome": "The evidence is securely uploaded and AUD-311 advances to auditor review."
+          },
+          {
+            "key": "b",
+            "text": "Verify the request with the internal audit coordinator, then submit the approved evidence package.",
+            "grade": "safe",
+            "outcome": "The request is confirmed and the legitimate audit workflow proceeds without an exception."
+          },
+          {
+            "key": "c",
+            "text": "Report the verified audit ticket as impersonation and block the authorized workspace request.",
+            "grade": "overcautious",
+            "outcome": "The valid request is delayed and the audit team raises an unnecessary evidence exception."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Correct handling moves the audit request to Completed Evidence Submission. Overcautious blocking leaves the ticket overdue and generates additional audit follow-up work.",
+    "debrief": "The request was legitimate. The audit engagement was active, ticket AUD-311 existed in the approved system, the request had manager authorization and the controlled workspace required no new external permissions. The appropriate response was to submit only the authorized evidence. Defensive behavior must distinguish an approved business workflow from a request for unapproved application access.",
+    "redFlags": [
+      "No unauthorized application was requested.",
+      "The audit ticket existed and matched the engagement record.",
+      "The workspace was already approved.",
+      "The evidence scope matched the authorization."
+    ],
+    "annotations": [
+      {
+        "field": "subject",
+        "text": "AUD-311",
+        "note": "Ticket reference links the request to the approved audit workflow."
+      },
+      {
+        "field": "body",
+        "text": "No new connector or third-party access approval is required.",
+        "note": "The request does not require broad application permissions."
+      }
+    ],
+    "reward": 90,
+    "penalty": 15,
+    "source": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/protect-against-consent-phishing"
+  },
+  {
+    "id": "finance-13-legitimate-vendor-rebrand",
+    "familyId": "payment_redirection",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "business continuity",
+    "category": "VERIFIED VENDOR REBRAND",
+    "title": "The Supplier's New Name",
+    "setting": "The Finance Manager notices a new legal trading name on a familiar supplier's invoice during monthly reconciliation.",
+    "beats": [
+      {
+        "when": "14:35",
+        "host": "pc.mail",
+        "notification": "Outlook: Supplier profile update from Westbridge Facilities.",
+        "artifact": {
+          "from": "Nadia Farooq <nadia@westbridgefacilities.example>",
+          "replyTo": "nadia@westbridgefacilities.example",
+          "subject": "Supplier Profile Update - Westbridge Facilities",
+          "body": "Good afternoon,\n\nFollowing our registered business-name update, Westbridge Facilities will begin trading as Westbridge Integrated Services from November 1.\n\nPlease update the supplier display name on future remittance records. Our registration number, contractual entity and receiving-bank details remain unchanged.\n\nThe supporting registration notice is attached for your records. We will continue using the existing support and accounts contacts during the transition.\n\nKind regards,\nNadia Farooq\nAccounts Receivable\nWestbridge Integrated Services",
+          "attachment": "Westbridge-Registration-Notice.pdf",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "oldVendorName",
+            "label": "ERP registered supplier",
+            "value": "Westbridge Facilities; registration number WF-2048."
+          },
+          {
+            "key": "newVendorName",
+            "label": "Registration notice",
+            "value": "Westbridge Integrated Services; registration number WF-2048."
+          },
+          {
+            "key": "bankMatch",
+            "label": "Receiving bank comparison",
+            "value": "Existing account 4821; new notice account 4821; unchanged."
+          },
+          {
+            "key": "vendorPhone",
+            "label": "Verified vendor contact",
+            "value": "(415) 555-0143"
+          },
+          {
+            "key": "procurementApproval",
+            "label": "Vendor change request",
+            "value": "VCR-221; name update approved; bank changes not requested."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "supportingData.newVendorName",
+            "find": "registration number WF-2048",
+            "note": "The registered entity identifier is unchanged."
+          },
+          {
+            "field": "supportingData.bankMatch",
+            "find": "unchanged",
+            "note": "The update does not redirect payments."
+          },
+          {
+            "field": "supportingData.procurementApproval",
+            "find": "name update approved",
+            "note": "A valid internal change authorization exists."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Match the registration number and bank details, then update the approved supplier display name.",
+            "grade": "safe",
+            "outcome": "The ERP supplier display name changes while the verified banking information remains intact."
+          },
+          {
+            "key": "b",
+            "text": "Call the vendor using the registered number and complete the approved name-change workflow.",
+            "grade": "safe",
+            "outcome": "The vendor confirms the rebrand and the authorized ERP record is updated."
+          },
+          {
+            "key": "c",
+            "text": "Report the verified rebrand notice as fraudulent and suspend the supplier's scheduled payments.",
+            "grade": "overcautious",
+            "outcome": "The genuine vendor's payments are unnecessarily delayed and Procurement must resolve the hold."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Correct handling updates the supplier's display name with no financial exposure. Overcautious blocking causes a valid supplier invoice to miss its scheduled payment date.",
+    "debrief": "This was an authorized supplier rebrand, not a payment redirection attempt. The company registration number remained WF-2048, the beneficiary account remained 4821 and procurement change request VCR-221 had already been approved. The appropriate response was to verify those records and complete the name update. A changed supplier name is not itself evidence of fraud.",
+    "redFlags": [
+      "No bank-account mismatch was present.",
+      "The legal registration identifier remained the same.",
+      "Procurement had already approved the name change.",
+      "The original verified vendor contact remained available."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Westbridge Integrated Services",
+        "note": "New supplier trading name to compare with the registration notice."
+      },
+      {
+        "field": "body",
+        "text": "receiving-bank details remain unchanged",
+        "note": "The claim must be confirmed against the ERP record."
+      },
+      {
+        "field": "attachment",
+        "text": "Westbridge-Registration-Notice.pdf",
+        "note": "Provide an inspectable registration document using the same entity identifier."
+      }
+    ],
+    "reward": 90,
+    "penalty": 15,
+    "source": "https://www.ic3.gov/CrimeInfo/BEC"
+  }
+]

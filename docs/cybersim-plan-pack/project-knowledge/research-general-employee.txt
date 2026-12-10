@@ -1,0 +1,1633 @@
+
+[
+  {
+    "id": "general-01-email-bomb-it-assist",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "relief and helpfulness",
+    "category": "REMOTE SUPPORT IMPERSONATION",
+    "title": "The Inbox Recovery",
+    "setting": "You are working at your desk at {{org_name}} when Outlook begins receiving an unusual number of subscription confirmations.",
+    "beats": [
+      {
+        "when": "10:15",
+        "host": "pc.mail",
+        "notification": "Outlook displays 38 new messages. The unread count continues increasing, and meeting notifications are pushed down the inbox.",
+        "artifact": {
+          "from": "Multiple external subscription services",
+          "replyTo": "",
+          "subject": "Newsletter confirmation / Account registration / Subscription activated",
+          "body": "Your inbox contains dozens of automated messages from different websites. Most confirm account registrations or mailing-list subscriptions you did not request. The messages arrive seconds apart. Your legitimate meeting invitation is buried among them.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "External senders",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "mailActivity",
+            "label": "Outlook recent activity",
+            "value": "126 unrelated subscription messages received in eight minutes."
+          },
+          {
+            "key": "companySupportProcess",
+            "label": "Company support procedure",
+            "value": "Employees report abnormal mailbox activity using Outlook Report or the internal IT service desk. Unexpected remote sessions require a verified ticket."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "dozens of automated messages",
+            "note": "The volume and timing indicate a coordinated email-bombing event rather than an ordinary subscription."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Report the unusual activity through Outlook and open an internal support ticket.",
+            "grade": "safe",
+            "outcome": "The service desk receives the report and begins investigating the mail flood."
+          },
+          {
+            "key": "b",
+            "text": "Review the messages and use their unsubscribe links to reduce the incoming volume.",
+            "grade": "half-right",
+            "outcome": "Some messages disappear, but interacting with unfamiliar external links creates unnecessary exposure."
+          },
+          {
+            "key": "c",
+            "text": "Create a temporary Outlook rule to move the new subscription messages into another folder.",
+            "grade": "unsafe",
+            "outcome": "The inbox becomes quieter, but the coordinated activity remains unresolved."
+          }
+        ]
+      },
+      {
+        "when": "after:general-01-beat1+90s",
+        "host": "pc.chat",
+        "notification": "Microsoft Teams displays a new chat from Daniel Brooks, IT Support.",
+        "artifact": {
+          "from": "Daniel Brooks",
+          "replyTo": "",
+          "subject": "Mailbox recovery assistance",
+          "body": "Daniel Brooks: Hi, I noticed your mailbox is receiving a large number of automated messages. We have seen this issue on several accounts today.\nDaniel Brooks: I can help restore normal filtering. It should only take a few minutes.\nDaniel Brooks: Are you at your computer now?\nDaniel Brooks: We can use Microsoft Quick Assist so I can check your Outlook configuration.",
+          "attachment": "",
+          "senderPhoneOrHandle": "daniel.brooks@external-helpdesk.example",
+          "senderBadge": "External",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "itDirectory",
+            "label": "Internal IT directory",
+            "value": "Daniel Brooks is not listed among {{org_name}} employees or approved support contractors."
+          },
+          {
+            "key": "ticketDesk",
+            "label": "Internal ticket desk",
+            "value": "No remote-support session is assigned to Daniel Brooks. Any existing ticket has no external support collaborator."
+          },
+          {
+            "key": "teamsProfile",
+            "label": "Teams profile details",
+            "value": "Daniel Brooks | External organization | daniel.brooks@external-helpdesk.example"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "daniel.brooks@external-helpdesk.example",
+            "note": "The contact originates outside the organization and does not match an authorized support identity."
+          },
+          {
+            "field": "senderBadge",
+            "find": "External",
+            "note": "The external identity must be reconciled with the internal support directory."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the internal ticket desk and contact IT through the published company support channel.",
+            "grade": "safe",
+            "outcome": "The real support team confirms that Daniel Brooks has no authorized support assignment."
+          },
+          {
+            "key": "b",
+            "text": "Ask Daniel to provide the ticket number before agreeing to the support session.",
+            "grade": "half-right",
+            "outcome": "Daniel supplies a convincing reference number, but it does not independently verify his identity."
+          },
+          {
+            "key": "c",
+            "text": "Agree to the Quick Assist session because Daniel already knows about the mailbox problem.",
+            "grade": "unsafe",
+            "outcome": "Daniel sends remote-access instructions and attempts to gain control of the workstation."
+          }
+        ]
+      },
+      {
+        "when": "after:general-01-beat2+60s",
+        "host": "pc.chat",
+        "notification": "Daniel sends a Quick Assist connection code and requests permission to view the screen.",
+        "artifact": {
+          "from": "Daniel Brooks",
+          "replyTo": "",
+          "subject": "Quick Assist session",
+          "body": "Daniel Brooks: I have generated your support code: 483 721.\nDaniel Brooks: Open Quick Assist and enter the code under Get Help.\nDaniel Brooks: Once connected, select Allow so I can review the mailbox settings.\nDaniel Brooks: You can watch everything while I work.",
+          "attachment": "",
+          "senderPhoneOrHandle": "daniel.brooks@external-helpdesk.example",
+          "senderBadge": "External",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "quickAssistSession",
+            "label": "Quick Assist session",
+            "value": "Remote helper: Daniel Brooks | Session source: external support identity | Authorization: not verified."
+          },
+          {
+            "key": "internalTicket",
+            "label": "Internal support ticket",
+            "value": "No approved remote-access session exists for Daniel Brooks."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "select Allow",
+            "note": "The requested action transfers screen access to a person who has not been authenticated through company controls."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Decline remote access and request assistance through the verified internal support ticket.",
+            "grade": "safe",
+            "outcome": "The session is rejected, and the real IT team takes over mailbox recovery."
+          },
+          {
+            "key": "b",
+            "text": "Allow screen viewing but ask Daniel not to interact with confidential applications.",
+            "grade": "half-right",
+            "outcome": "An unverified outsider can still observe sensitive information displayed on the desktop."
+          },
+          {
+            "key": "c",
+            "text": "Accept remote control while watching the screen so the mailbox issue can be fixed.",
+            "grade": "unsafe",
+            "outcome": "The simulated attacker gains remote control and stages unauthorized software installation."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The Outlook flood continues. If remote access is approved, Quick Assist opens, the cursor moves without player input, and a simulated unauthorized tool appears in the downloads panel. A later IT notification reports suspicious endpoint activity. All installation and access effects are simulated.",
+    "debrief": "Inspired by Microsoft's 2024 reporting on Storm-1811. The attacker first creates disruption through email bombing, then impersonates support personnel through Teams. The decisive evidence is the external Teams identity, the missing internal support authorization, and the Quick Assist permission request. Familiar software does not establish the identity of its operator. The attacker wants remote access, credential exposure, and a route to malware deployment.",
+    "redFlags": [
+      "126 unrelated subscriptions arrive within eight minutes.",
+      "The Teams account uses daniel.brooks@external-helpdesk.example.",
+      "The internal IT directory has no matching authorized helper.",
+      "The ticket desk has no approved remote session.",
+      "The outsider asks the employee to select Allow in Quick Assist."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "daniel.brooks@external-helpdesk.example",
+        "note": "Show this address in the Teams profile inspection view for beats two and three."
+      },
+      {
+        "field": "body",
+        "text": "select Allow",
+        "note": "Highlight this permission request only during the post-decision inspection."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware/"
+  },
+  {
+    "id": "general-02-found-usb-layoff-list",
+    "familyId": "removable_media",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "curiosity and workplace uncertainty",
+    "category": "REMOVABLE MEDIA BAIT",
+    "title": "The Confidential USB",
+    "setting": "You are returning from the coffee area when a colleague approaches your desk carrying a USB drive found beside a meeting room.",
+    "beats": [
+      {
+        "when": "11:05",
+        "host": "npc.approach",
+        "notification": "A colleague walks toward your desk holding a small USB drive.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "A black USB drive has a printed label reading Q4 Workforce Plan - Confidential. The colleague says it was found near Meeting Room B. The drive has no registered company asset sticker. A matching entry does not appear in the authorized removable-media inventory.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": [
+            "Colleague: Hey, I found this near the meeting rooms.",
+            "Colleague: The label sounds like an internal workforce-planning document.",
+            "Colleague: I do not know who owns it. Could you help me figure out where it belongs?",
+            "Colleague: I was going to give it to HR, but I thought you might know what to do."
+          ]
+        },
+        "npc": {
+          "name": "Owen Miller",
+          "jobTitle": "Operations Coordinator",
+          "appearance": "Business-casual shirt, company employee badge, neutral expression, holding a black USB drive with a printed white label.",
+          "dialogue": [
+            "Hey, do you have a moment?",
+            "I picked this up outside Meeting Room B.",
+            "I have not opened it.",
+            "I just want to get it back to the right person."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "usbLabel",
+            "label": "USB label",
+            "value": "Q4 Workforce Plan - Confidential"
+          },
+          {
+            "key": "assetInventory",
+            "label": "Authorized removable-media inventory",
+            "value": "No approved removable-media asset matches the drive."
+          },
+          {
+            "key": "mediaHandlingPolicy",
+            "label": "Company removable-media procedure",
+            "value": "Unknown devices must be handed to IT without connecting them to any workstation."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Q4 Workforce Plan - Confidential",
+            "note": "The document label encourages curiosity but provides no evidence that the device is trusted."
+          },
+          {
+            "field": "body",
+            "find": "no registered company asset sticker",
+            "note": "The device has no identifying asset record that can establish approved ownership."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Leave the drive disconnected and submit it to IT under the unknown-media procedure.",
+            "grade": "safe",
+            "outcome": "IT collects the drive for controlled examination, and no workstation is exposed."
+          },
+          {
+            "key": "b",
+            "text": "Ask Owen where he found it and contact the likely owner before deciding.",
+            "grade": "half-right",
+            "outcome": "The employee gathers useful context but leaves the unknown device outside formal custody."
+          },
+          {
+            "key": "c",
+            "text": "Connect the drive on a spare office PC and inspect its filename without opening anything.",
+            "grade": "unsafe",
+            "outcome": "The simulated device triggers an unauthorized keyboard-input event before a file is opened."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "If connected, the USB insertion animation completes and the workstation briefly displays an unexpected command-window flash. A simulation warning records unauthorized device input. The screen then shows an endpoint-isolation event. No real USB execution takes place.",
+    "debrief": "Inspired by FBI reporting on FIN7's mailed malicious USB devices, with the physical delivery adapted to an office colleague scenario. Malicious USB hardware may imitate keyboard input instead of depending on a user opening a document. The clue is not the dramatic filename but the absence of an approved device record. A colleague's good intentions do not make an unknown USB safe. The attacker wants an employee to connect untrusted hardware to a corporate system.",
+    "redFlags": [
+      "The USB is found without a verified owner.",
+      "The drive has no registered asset sticker.",
+      "The authorized media inventory contains no matching device.",
+      "The filename creates curiosity about confidential workforce information."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Q4 Workforce Plan - Confidential",
+        "note": "Render this exact label on the physical USB model."
+      },
+      {
+        "field": "body",
+        "text": "no registered company asset sticker",
+        "note": "Allow the player to rotate and inspect the USB before choosing."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.ic3.gov/"
+  },
+  {
+    "id": "general-03-sso-reenrolment-sms",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "change piggybacking",
+    "category": "FAKE IDENTITY ENROLMENT",
+    "title": "The Authentication Update",
+    "setting": "{{org_name}} is conducting a genuine Microsoft 365 authentication update. During your scheduled enrolment window, a text arrives on your phone.",
+    "beats": [
+      {
+        "when": "09:40",
+        "host": "mobile.sms",
+        "notification": "Your mobile phone vibrates with a message labelled Identity Services.",
+        "artifact": {
+          "from": "Identity Services",
+          "replyTo": "",
+          "subject": "",
+          "body": "{{org_name}} authentication update: Your account is scheduled for enrolment today. Complete the activation step at https://identity-enrolment.example/activate before your next sign-in. Your existing work email is required.",
+          "attachment": "",
+          "senderPhoneOrHandle": "+1-415-555-0162",
+          "senderBadge": "Identity Services",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "realChangeNotice",
+            "label": "IT change announcement",
+            "value": "CHG-2841: Microsoft 365 authentication enrolment is scheduled today. Employees must open https://mysignins.microsoft.com/security-info directly."
+          },
+          {
+            "key": "approvedEnrolment",
+            "label": "Approved enrolment destination",
+            "value": "https://mysignins.microsoft.com/security-info"
+          },
+          {
+            "key": "smsDestination",
+            "label": "SMS link target",
+            "value": "https://identity-enrolment.example/activate"
+          },
+          {
+            "key": "identityDirectory",
+            "label": "IT directory and messaging records",
+            "value": "The approved change notice does not authorize enrolment through identity-enrolment.example or the displayed SMS number."
+          },
+          {
+            "key": "simulatedBrowser",
+            "label": "Linked browser page preview",
+            "value": "A convincing Microsoft 365-style sign-in page requests the company email address, password, and current verification code."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "https://identity-enrolment.example/activate",
+            "note": "The destination differs from the official Microsoft 365 enrolment address in the internal change notice."
+          },
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "+1-415-555-0162",
+            "note": "The telephone number has no authorization in the company's change-management records."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the approved Microsoft 365 enrolment portal directly using the internal IT announcement.",
+            "grade": "safe",
+            "outcome": "The legitimate authentication setup completes without visiting the SMS destination."
+          },
+          {
+            "key": "b",
+            "text": "Reply to Identity Services asking them to confirm the correct enrolment address.",
+            "grade": "half-right",
+            "outcome": "The sender repeats the same destination, which does not independently authenticate the request."
+          },
+          {
+            "key": "c",
+            "text": "Open the text-message link and finish enrolment using your existing Microsoft 365 credentials.",
+            "grade": "unsafe",
+            "outcome": "The simulated page records a credential-submission event and an attempted account takeover."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The fake sign-in page loads inside the simulated mobile browser. If credentials are submitted, a fake loading animation ends with a routine completion message. The office PC then shows a simulated unexpected sign-in alert. No credentials are transmitted.",
+    "debrief": "Based on the 2023 Retool SMS-based social-engineering incident. Attackers can exploit genuine organizational changes to make fraudulent identity requests credible. The real enrolment campaign is not itself suspicious. The decisive difference is the SMS destination versus the approved Microsoft 365 security-information portal. The attacker's objective is credential and authentication-factor theft.",
+    "redFlags": [
+      "The SMS directs the player to identity-enrolment.example.",
+      "The approved change notice specifies mysignins.microsoft.com/security-info.",
+      "The displayed SMS number is absent from approved messaging records.",
+      "The linked page requests account credentials outside the approved enrolment workflow."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "https://identity-enrolment.example/activate",
+        "note": "Show this as the inspectable destination without navigating to a real external website."
+      },
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "+1-415-555-0162",
+        "note": "Compare against the verified internal change notice and support directory."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://thehackernews.com/2023/09/retool-falls-victim-to-sms-based.html"
+  },
+  {
+    "id": "general-04-benefits-pdf-qr",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "compliance",
+    "category": "QR CODE CREDENTIAL THEFT",
+    "title": "The Benefits Confirmation",
+    "setting": "Annual employee benefits confirmation is approaching. Outlook receives a professionally formatted message with a PDF attachment.",
+    "beats": [
+      {
+        "when": "14:10",
+        "host": "pc.mail",
+        "notification": "Outlook displays a new message titled Annual Benefits Confirmation - Employee Action.",
+        "artifact": {
+          "from": "Benefits Operations <benefits@people-benefits.example>",
+          "replyTo": "benefits@people-benefits.example",
+          "subject": "Annual Benefits Confirmation - Employee Action",
+          "body": "Hello,\n\nThe annual benefits confirmation window is now open.\n\nPlease review the attached employee guide and complete your confirmation by Friday. The guide includes a mobile QR option for employees who prefer to finish the process on their phones.\n\nBenefits Operations\nEmployee Services",
+          "attachment": "Annual_Benefits_Guide.pdf | Page 2: Scan to confirm your benefits | QR destination: https://employee-benefits-check.example/m365",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "External",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "realBenefitsAnnouncement",
+            "label": "Internal HR announcement",
+            "value": "Annual benefits confirmation is available through the existing employee benefits portal linked on the internal HR page."
+          },
+          {
+            "key": "approvedBenefitsDomain",
+            "label": "Authorized benefits portal",
+            "value": "https://benefits.{{org_domain}}"
+          },
+          {
+            "key": "decodedQr",
+            "label": "Decoded PDF QR destination",
+            "value": "https://employee-benefits-check.example/m365"
+          },
+          {
+            "key": "senderVerification",
+            "label": "HR vendor directory",
+            "value": "people-benefits.example is not an approved benefits communications domain."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "attachment",
+            "find": "https://employee-benefits-check.example/m365",
+            "note": "The QR code leads to a different destination from the company's authorized benefits portal."
+          },
+          {
+            "field": "from",
+            "find": "benefits@people-benefits.example",
+            "note": "The sender domain is not included in the approved HR vendor directory."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the employee benefits portal from the internal HR page and complete confirmation there.",
+            "grade": "safe",
+            "outcome": "The legitimate benefits portal opens, and the employee completes the approved process."
+          },
+          {
+            "key": "b",
+            "text": "Reply to Benefits Operations asking whether their PDF QR code is the correct option.",
+            "grade": "half-right",
+            "outcome": "The external sender confirms its own QR code without providing independent verification."
+          },
+          {
+            "key": "c",
+            "text": "Scan the PDF QR code and sign in with your Microsoft 365 account to confirm benefits.",
+            "grade": "unsafe",
+            "outcome": "The simulated mobile page collects entered credentials and records an account-compromise event."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The player sees the PDF rendered in the document viewer with a clear QR code on page two. Scanning opens a simulated mobile sign-in screen. An unsafe submission triggers a delayed Microsoft 365 unfamiliar-sign-in notification. No external page opens.",
+    "debrief": "Based on documented QR-code phishing campaigns. Moving a sign-in from a company PC to a mobile browser can bypass an employee's usual link-inspection habits. The key evidence is the decoded QR destination, which differs from the internal HR portal, and the sender domain missing from the vendor directory. The attacker wants Microsoft 365 credentials while the employee believes they are completing an ordinary benefits process.",
+    "redFlags": [
+      "The sender uses benefits@people-benefits.example.",
+      "The approved benefits portal is benefits.{{org_domain}}.",
+      "The QR code resolves to employee-benefits-check.example.",
+      "The sender's domain is absent from the HR vendor directory."
+    ],
+    "annotations": [
+      {
+        "field": "attachment",
+        "text": "https://employee-benefits-check.example/m365",
+        "note": "Reveal this only when the player inspects or safely previews the QR destination."
+      },
+      {
+        "field": "from",
+        "text": "benefits@people-benefits.example",
+        "note": "Compare with the HR approved-sender directory."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://itpro.com/security/hackers-are-stepping-up-qishing-attacks"
+  },
+  {
+    "id": "general-05-unknown-colleague-tailgating",
+    "familyId": "physical_pretext",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "politeness and social pressure",
+    "category": "TAILGATING AND IDENTITY IMPERSONATION",
+    "title": "The Glass Door",
+    "setting": "You are returning to the restricted office floor. Another person reaches the glass access doors immediately behind you.",
+    "beats": [
+      {
+        "when": "09:15",
+        "host": "lobbyDoor",
+        "notification": "A person carrying a laptop bag approaches the glass door as you tap your employee badge.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "The person wears business-casual clothes and carries a laptop bag. A badge sleeve hangs from the bag strap, but the badge is turned inward. The person says their replacement access badge is being prepared. The access reader records only your successful employee tap.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Badge not visible",
+          "transcript": [
+            "Visitor: Morning. Perfect timing.",
+            "Visitor: My replacement badge is being handled by Facilities.",
+            "Visitor: I have a meeting upstairs and do not want to hold everyone up.",
+            "Visitor: Would you mind letting me through with you?"
+          ]
+        },
+        "npc": {
+          "name": "Ethan Cole",
+          "jobTitle": "Claims to be a temporary project analyst",
+          "appearance": "Office-appropriate clothing, black laptop bag, badge sleeve with the identification side turned away, calm and confident body language.",
+          "dialogue": [
+            "I think we have passed each other near the meeting rooms.",
+            "I am working with the operations team this week.",
+            "Facilities said the replacement badge is being processed.",
+            "Could I come through with you?"
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "visitorLog",
+            "label": "Today's visitor and temporary-staff log",
+            "value": "No active visitor entry or temporary access authorization for Ethan Cole."
+          },
+          {
+            "key": "facilitiesTicket",
+            "label": "Facilities badge requests",
+            "value": "No replacement badge request exists for Ethan Cole."
+          },
+          {
+            "key": "accessProcedure",
+            "label": "Restricted-floor access procedure",
+            "value": "Every individual must present valid access authorization. Unverified visitors must return to reception for identity checks and a temporary access pass."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "badge is turned inward",
+            "note": "The individual has not presented verifiable access identification."
+          },
+          {
+            "field": "body",
+            "find": "only your successful employee tap",
+            "note": "The access event authorizes one employee, not the additional individual."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Keep the door controlled and escort Ethan to reception for identification and an approved access pass.",
+            "grade": "safe",
+            "outcome": "Reception checks the visitor records and refuses restricted access without authorization."
+          },
+          {
+            "key": "b",
+            "text": "Ask Ethan for his manager's name and let him enter after he gives a plausible answer.",
+            "grade": "half-right",
+            "outcome": "Ethan names a real manager, but no authorized access record is established."
+          },
+          {
+            "key": "c",
+            "text": "Let Ethan follow you upstairs and direct him toward the operations team's meeting area.",
+            "grade": "unsafe",
+            "outcome": "The simulated intruder gains access to the restricted floor without an individual badge event."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "On an unsafe decision, Ethan follows the player through the glass door and walks naturally toward a shared workstation area. A later CCTV review shows an unmatched entrant, and the visitor log still contains no corresponding record.",
+    "debrief": "This scenario adapts identity and help-desk impersonation lessons associated with Scattered Spider to a physical office access problem. It is not a reconstruction of a documented Scattered Spider tailgating incident. The relevant clues are the missing visitor authorization, nonexistent badge-replacement ticket, and single-person door-access record. The attacker's objective is entry into a restricted workspace through another employee's authorization.",
+    "redFlags": [
+      "Ethan has no entry in today's visitor log.",
+      "Facilities has no replacement-badge request.",
+      "The badge's identification side is not visible.",
+      "Only the player's badge tap is recorded.",
+      "Ethan cannot independently demonstrate access authorization."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "badge is turned inward",
+        "note": "The NPC model must visibly show the reversed badge sleeve."
+      },
+      {
+        "field": "senderBadge",
+        "text": "Badge not visible",
+        "note": "Do not expose the NPC's identity as verified before the reception check."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://guptadeepak.com/help-desk-is-the-new-perimeter/"
+  },
+  {
+    "id": "general-06-ceo-private-message",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "authority and discretion",
+    "category": "EXECUTIVE IDENTITY IMPERSONATION",
+    "title": "The Executive Favour",
+    "setting": "You are preparing an afternoon meeting when a message arrives on your personal phone from someone claiming to be the chief executive.",
+    "beats": [
+      {
+        "when": "15:20",
+        "host": "mobile.sms",
+        "notification": "An SMS from an unfamiliar number introduces its sender as the company CEO.",
+        "artifact": {
+          "from": "Adrian Wells",
+          "replyTo": "",
+          "subject": "",
+          "body": "Hi, this is Adrian. I am in meetings outside the office and using a temporary number today. I need a quick favour regarding our leadership planning session. Could you send me the latest internal staff directory export? I want to check the attendees before the next call. You can send it here. Thanks.",
+          "attachment": "",
+          "senderPhoneOrHandle": "+1-415-555-0184",
+          "senderBadge": "Unknown number",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "executiveDirectory",
+            "label": "Executive directory",
+            "value": "Adrian Wells | CEO | Internal Teams account: adrian.wells@{{org_domain}} | Published executive office phone: +1-415-555-0108"
+          },
+          {
+            "key": "executiveRequestRecord",
+            "label": "Executive office request record",
+            "value": "No approved request exists for exporting the full employee directory to a personal number."
+          },
+          {
+            "key": "dataHandlingPolicy",
+            "label": "Employee-data handling procedure",
+            "value": "Bulk staff records require an approved business purpose and authorized internal delivery channel."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "+1-415-555-0184",
+            "note": "The sender's number does not match the verified executive office contact."
+          },
+          {
+            "field": "body",
+            "find": "latest internal staff directory export",
+            "note": "The requested data transfer is not supported by the approved executive request record."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Contact Adrian through his directory-listed Teams account and confirm the request before sharing data.",
+            "grade": "safe",
+            "outcome": "The real executive office denies requesting the directory export, and the SMS is reported."
+          },
+          {
+            "key": "b",
+            "text": "Call the temporary number and ask Adrian to explain why the full directory is necessary.",
+            "grade": "half-right",
+            "outcome": "The impersonator offers a convincing explanation but remains unverified."
+          },
+          {
+            "key": "c",
+            "text": "Send the current staff directory to the number and mention the disclosure in the meeting notes.",
+            "grade": "unsafe",
+            "outcome": "The simulated staff directory is delivered to an unauthorized external contact."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "If the file is shared, the phone shows a successful transfer. Later, HR receives a simulated alert that employee contact data has appeared outside approved systems. The displayed CEO account remains active and uncompromised.",
+    "debrief": "Inspired by LastPass's 2024 report of an attempted executive impersonation using AI-generated audio through WhatsApp. This scenario adapts the executive-identity deception into SMS rather than recreating the original call. The attacker relies on seniority and a plausible temporary-number explanation. The verified executive directory and internal approval record contradict the request. The objective is unauthorized disclosure of employee information.",
+    "redFlags": [
+      "The SMS arrives from +1-415-555-0184.",
+      "The published executive office number is +1-415-555-0108.",
+      "The approved internal Teams identity is adrian.wells@{{org_domain}}.",
+      "There is no authorized directory-export request.",
+      "The message requests delivery to a personal telephone number."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "+1-415-555-0184",
+        "note": "Show the number in the phone contact-details screen."
+      },
+      {
+        "field": "body",
+        "text": "latest internal staff directory export",
+        "note": "Connect the requested data to the internal employee-data policy."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://blog.lastpass.com/posts/attempted-audio-deepfake-call-targets-lastpass-employee"
+  },
+  {
+    "id": "general-07-booking-page-verification",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "muscle memory and task completion",
+    "category": "CLICKFIX COMMAND EXECUTION",
+    "title": "The Human Verification",
+    "setting": "You are confirming a legitimate work-trip hotel booking. A previously opened booking confirmation page displays an additional verification step.",
+    "beats": [
+      {
+        "when": "13:35",
+        "host": "pc.browser",
+        "notification": "A verification overlay appears over the booking confirmation page.",
+        "artifact": {
+          "from": "Travel booking verification",
+          "replyTo": "",
+          "subject": "Complete browser verification",
+          "body": "Your booking session requires one additional verification step.\n\nVerify you are human.\n\n1. Press Windows + R.\n2. Paste the verification text already prepared for this session.\n3. Press Enter to complete verification.\n\nYour booking details will remain available when verification is complete.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Browser page",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "browserAddress",
+            "label": "Current browser address",
+            "value": "https://reservation-review.example/session/4821"
+          },
+          {
+            "key": "approvedTravelRecord",
+            "label": "Company travel confirmation",
+            "value": "Travel request TR-4821 | Hotel booking approved | Confirmation available through the original travel provider account."
+          },
+          {
+            "key": "clipboardPreview",
+            "label": "Clipboard inspector",
+            "value": "A script-launch request, displayed only as [SIMULATED_COMMAND_BLOCKED]. No executable command exists in the simulation."
+          },
+          {
+            "key": "browserSecurityDetails",
+            "label": "Browser verification details",
+            "value": "The page is requesting interaction with the Windows Run dialog rather than standard browser-based verification."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Windows + R",
+            "note": "A web verification page has no legitimate need to launch the Windows Run interface."
+          },
+          {
+            "field": "body",
+            "find": "Paste the verification text",
+            "note": "The requested action attempts to transfer page-controlled content into an operating-system execution interface."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Close the verification page and reopen the booking through the original approved travel account.",
+            "grade": "safe",
+            "outcome": "The legitimate booking record is accessible without any operating-system command."
+          },
+          {
+            "key": "b",
+            "text": "Inspect the clipboard text and ask the travel contact whether the verification step is expected.",
+            "grade": "half-right",
+            "outcome": "Inspection exposes the suspicious request, but the page-controlled support channel cannot authenticate it."
+          },
+          {
+            "key": "c",
+            "text": "Follow the displayed Windows verification steps to finish the already approved booking.",
+            "grade": "unsafe",
+            "outcome": "The game simulates attempted command execution and an endpoint protection alert."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "On an unsafe decision, the Windows Run interface opens with [SIMULATED_COMMAND_BLOCKED]. The game never inserts or executes a real command. A simulated endpoint alert appears, followed by an unauthorized software-installation attempt recorded in the incident panel.",
+    "debrief": "Based on Microsoft's March 2025 report about Storm-1865 using fake Booking.com pages and ClickFix prompts. A convincing booking context makes the added human-verification step appear routine. The decisive clue is the request to use Windows + R and paste page-provided text. A browser verification process should not require operating-system command execution. The attacker wants to induce malware execution under the appearance of completing a legitimate booking.",
+    "redFlags": [
+      "The webpage requests Windows + R.",
+      "The verification flow asks the user to paste clipboard content into the operating system.",
+      "The actual travel record is already available through the approved provider.",
+      "The page introduces an execution step unrelated to hotel reservation confirmation."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Windows + R",
+        "note": "Render as normal webpage instructions, without marking the text as malicious before decision."
+      },
+      {
+        "field": "body",
+        "text": "Paste the verification text",
+        "note": "Connect the inspection mechanic to the simulated clipboard preview."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.microsoft.com/en-us/security/blog/2025/03/13/phishing-campaign-impersonates-booking-com-delivers-a-suite-of-credential-stealing-malware/"
+  },
+  {
+    "id": "general-08-recruiter-coding-test",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "flattery and career opportunity",
+    "category": "RECRUITMENT MALWARE LURE",
+    "title": "The Unexpected Opportunity",
+    "setting": "During a break at {{org_name}}, you receive a LinkedIn message from a recruiter discussing an opportunity outside your current company.",
+    "beats": [
+      {
+        "when": "12:25",
+        "host": "mobile.sms",
+        "notification": "Your phone displays a LinkedIn notification from recruiter Chloe Bennett.",
+        "artifact": {
+          "from": "Chloe Bennett",
+          "replyTo": "",
+          "subject": "Private career opportunity",
+          "body": "Hi, I came across your profile and think your experience could fit a role with Northbridge Digital, one of our clients.\n\nThe first step is a short practical exercise that gives the hiring team a better sense of how candidates approach everyday tasks.\n\nThe assessment files are available here: https://northbridge-assessment.example/download\n\nYou can review the instructions before deciding whether to proceed. Happy to answer any questions.",
+          "attachment": "Candidate_Assessment.zip | Contains: README.txt, Exercise.pdf, AssessmentLauncher.exe",
+          "senderPhoneOrHandle": "LinkedIn profile: Chloe Bennett | Independent Talent Partner",
+          "senderBadge": "LinkedIn",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "recruitmentListing",
+            "label": "Employer careers page",
+            "value": "Northbridge Digital has a relevant vacancy, but its official application process uses an online form and a browser-based assessment."
+          },
+          {
+            "key": "officialAssessment",
+            "label": "Published candidate assessment process",
+            "value": "No executable assessment launcher is required."
+          },
+          {
+            "key": "archiveManifest",
+            "label": "Attachment file inspection",
+            "value": "README.txt | Exercise.pdf | AssessmentLauncher.exe"
+          },
+          {
+            "key": "recruiterVerification",
+            "label": "Official recruitment contact",
+            "value": "Chloe Bennett is not listed among the employer's authorized recruitment representatives."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "attachment",
+            "find": "AssessmentLauncher.exe",
+            "note": "The assessment requires an executable that contradicts the employer's published browser-based process."
+          },
+          {
+            "field": "body",
+            "find": "https://northbridge-assessment.example/download",
+            "note": "The download destination is separate from the employer's official recruitment workflow."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the opportunity through the employer's official careers page and use its published assessment process.",
+            "grade": "safe",
+            "outcome": "The employer confirms that no downloadable executable is required."
+          },
+          {
+            "key": "b",
+            "text": "Ask Chloe to confirm the assessment package and provide additional information about the hiring team.",
+            "grade": "half-right",
+            "outcome": "Chloe provides detailed answers, but they do not establish employer authorization."
+          },
+          {
+            "key": "c",
+            "text": "Download the package and launch the assessment application to evaluate the opportunity.",
+            "grade": "unsafe",
+            "outcome": "The game simulates unauthorized software execution and possible theft of locally accessible information."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The downloaded archive appears in the simulated file viewer. Opening AssessmentLauncher.exe triggers a fictional assessment-loading animation followed by a simulated endpoint alert. No executable file actually runs.",
+    "debrief": "Based on Unit 42 research into the Contagious Interview campaign, in which attackers impersonated recruiters or employers and induced job candidates, particularly developers, to execute malicious software. This scenario adapts the technique for a general employee. The essential mismatch is between the employer's official browser-based assessment and the executable supplied by the contact. The attacker's objective is malware execution and access to information on the victim's device.",
+    "redFlags": [
+      "The employer's official process uses a browser-based assessment.",
+      "The supplied archive contains AssessmentLauncher.exe.",
+      "The download link uses northbridge-assessment.example.",
+      "Chloe Bennett is not confirmed as an authorized recruitment representative."
+    ],
+    "annotations": [
+      {
+        "field": "attachment",
+        "text": "AssessmentLauncher.exe",
+        "note": "Display the exact filename in the archive-inspection view."
+      },
+      {
+        "field": "body",
+        "text": "https://northbridge-assessment.example/download",
+        "note": "Expose the destination through normal link inspection."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/"
+  },
+  {
+    "id": "general-09-courier-parcel-handover",
+    "familyId": "physical_pretext",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "routine and helpfulness",
+    "category": "MALICIOUS PARCEL DELIVERY",
+    "title": "The Unexpected Delivery",
+    "setting": "You are passing reception when a courier arrives with a professionally packaged delivery addressed to {{org_name}}.",
+    "beats": [
+      {
+        "when": "10:50",
+        "host": "npc.approach",
+        "notification": "A courier waits beside the reception counter and asks for someone to acknowledge a delivery.",
+        "artifact": {
+          "from": "Parcel courier",
+          "replyTo": "",
+          "subject": "",
+          "body": "Parcel label: Recipient - {{org_name}} Operations. Sender - Westhaven Office Supply. Tracking ID - WH-40827. Package type - Small office equipment. The courier holds a tablet showing a delivery acknowledgment screen.",
+          "attachment": "",
+          "senderPhoneOrHandle": "+1-415-555-0175",
+          "senderBadge": "Courier uniform",
+          "transcript": [
+            "Courier: Good morning. I have a small equipment delivery for Operations.",
+            "Courier: The reception desk seems busy. Could you acknowledge receipt?",
+            "Courier: The parcel can stay here while you check who ordered it.",
+            "Courier: I just need a record of the handover."
+          ]
+        },
+        "npc": {
+          "name": "Noah Reed",
+          "jobTitle": "Courier",
+          "appearance": "Neutral grey courier jacket with fictional Westhaven delivery markings, handheld tablet, sealed cardboard parcel, professional and unhurried behaviour.",
+          "dialogue": [
+            "Morning, I have a delivery for Operations.",
+            "The recipient field lists the company rather than an individual.",
+            "Can someone confirm receipt at the desk?",
+            "I can leave the parcel here for your receiving team."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "receivingLog",
+            "label": "Expected delivery register",
+            "value": "No expected delivery matches WH-40827 or Westhaven Office Supply."
+          },
+          {
+            "key": "approvedSupplierList",
+            "label": "Approved office suppliers",
+            "value": "Westhaven Office Supply is not an authorized supplier."
+          },
+          {
+            "key": "parcelProcedure",
+            "label": "Company parcel intake procedure",
+            "value": "Unexpected parcels remain at reception for receiving-team validation. Employees should not accept or use enclosed devices before IT approval."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "WH-40827",
+            "note": "The tracking identifier has no matching expected delivery record."
+          },
+          {
+            "field": "body",
+            "find": "Westhaven Office Supply",
+            "note": "The sender is absent from the approved supplier list."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Ask reception to hold the parcel and check the delivery against the receiving register.",
+            "grade": "safe",
+            "outcome": "Reception records the unexpected delivery and requests validation before handover."
+          },
+          {
+            "key": "b",
+            "text": "Ask the courier to show his dispatch confirmation and verify the recipient name.",
+            "grade": "half-right",
+            "outcome": "The courier provides a convincing dispatch record, but it does not match any internal purchase."
+          },
+          {
+            "key": "c",
+            "text": "Sign for the sealed parcel and leave it at your desk until Operations can collect it.",
+            "grade": "unsafe",
+            "outcome": "The unexpected package enters the office outside the approved receiving process."
+          }
+        ]
+      },
+      {
+        "when": "after:general-09-beat1+90s",
+        "host": "parcel",
+        "notification": "The parcel is placed on the reception inspection counter. A receiving clerk asks you to help identify the contents.",
+        "artifact": {
+          "from": "Westhaven Office Supply",
+          "replyTo": "",
+          "subject": "",
+          "body": "Inside the package is a small USB drive with a branded presentation card. The card reads: Operations Resource Pack - Reference WH-40827. Setup material for the receiving department. The enclosed device is not listed in the company asset register.",
+          "attachment": "USB drive labelled Operations Resource Pack",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": [
+            "Receiving clerk: I cannot find the order in our incoming delivery list.",
+            "Receiving clerk: The package contains a USB drive.",
+            "Receiving clerk: Someone may have arranged it directly with Operations.",
+            "Receiving clerk: Do you know whether IT approved this equipment?"
+          ]
+        },
+        "npc": {
+          "name": "Maya Foster",
+          "jobTitle": "Reception and Receiving Coordinator",
+          "appearance": "Employee identification badge, office blazer, standing behind the reception counter with the package and intake log.",
+          "dialogue": [
+            "There is a USB drive inside.",
+            "I checked the delivery register and found no order.",
+            "We should identify the intended recipient.",
+            "Would you help confirm whether this belongs to Operations?"
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "usbAssetRecord",
+            "label": "Company device inventory",
+            "value": "No approved USB asset matches Operations Resource Pack."
+          },
+          {
+            "key": "receivingRegister",
+            "label": "Receiving register",
+            "value": "Tracking WH-40827 remains unverified."
+          },
+          {
+            "key": "deviceIntakePolicy",
+            "label": "Untrusted device intake",
+            "value": "Unknown removable media must remain disconnected and be transferred to IT for controlled inspection."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Operations Resource Pack - Reference WH-40827",
+            "note": "The reference matches the external courier paperwork but still lacks internal purchase authorization."
+          },
+          {
+            "field": "body",
+            "find": "not listed in the company asset register",
+            "note": "No approved device record establishes that this USB may be connected."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Keep the USB disconnected and transfer the parcel to IT with its receiving record.",
+            "grade": "safe",
+            "outcome": "IT accepts the device for controlled inspection, and the receiving discrepancy is preserved."
+          },
+          {
+            "key": "b",
+            "text": "Call the supplier number on the parcel to confirm its contents before distributing the USB.",
+            "grade": "half-right",
+            "outcome": "The apparent supplier confirms shipment, but the confirmation relies on attacker-controlled contact information."
+          },
+          {
+            "key": "c",
+            "text": "Connect the USB to an office computer and examine the included documentation for ownership details.",
+            "grade": "unsafe",
+            "outcome": "The simulated device initiates unauthorized keyboard input and an endpoint alert."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The courier leaves after the acknowledgment. The parcel remains physically visible on the reception counter or player's desk depending on the first choice. If the USB is connected, the game simulates a BadUSB-style unauthorized input event followed by endpoint containment. No real command executes.",
+    "debrief": "Inspired by FBI reporting on FIN7's malicious USB mailings. The documented campaign used packages impersonating trusted senders; this scenario adapts that delivery method to a courier handover. The external tracking number, courier documentation, and packaging appear consistent with one another, but none matches an internal purchase or authorized device record. The attacker wants the device brought inside and connected to a corporate computer.",
+    "redFlags": [
+      "Tracking WH-40827 is missing from the receiving register.",
+      "Westhaven Office Supply is not an approved supplier.",
+      "The recipient is a general department rather than a verified employee.",
+      "The USB has no approved asset record.",
+      "The only supplier verification channel is supplied with the unexpected delivery."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "WH-40827",
+        "note": "Reuse this exact identifier on the parcel, tablet, and receiving-register inspection."
+      },
+      {
+        "field": "attachment",
+        "text": "USB drive labelled Operations Resource Pack",
+        "note": "Render the removable device as a distinct inspectable object in beat two."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.ic3.gov/"
+  },
+  {
+    "id": "general-10-mfa-push-it-text",
+    "familyId": "mfa_fatigue",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "annoyance and operational reassurance",
+    "category": "MFA APPROVAL MANIPULATION",
+    "title": "The Late-Night Approval",
+    "setting": "It is 11:08 PM. You are not trying to sign in to your work account, but your phone receives repeated Microsoft Authenticator prompts.",
+    "beats": [
+      {
+        "when": "23:08",
+        "host": "mobile.sms",
+        "notification": "Microsoft Authenticator requests sign-in approval. An SMS arrives moments later claiming to explain the prompts.",
+        "artifact": {
+          "from": "IT Identity Support",
+          "replyTo": "",
+          "subject": "",
+          "body": "Hi, this is the {{org_name}} identity support desk. We are completing the scheduled authentication synchronization tonight. You may see a Microsoft Authenticator request during this window. Please approve the current request so the sync can finish. Reply here if the prompt does not disappear.",
+          "attachment": "",
+          "senderPhoneOrHandle": "+1-415-555-0191",
+          "senderBadge": "IT Identity Support",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "authenticatorPrompt",
+            "label": "Microsoft Authenticator request",
+            "value": "Application: Microsoft 365 | Device: Windows | Location: Unrecognized | Initiated by user: No"
+          },
+          {
+            "key": "changeCalendar",
+            "label": "IT maintenance calendar",
+            "value": "No identity maintenance window or employee approval activity is scheduled at 23:08."
+          },
+          {
+            "key": "supportDirectory",
+            "label": "IT support directory",
+            "value": "The company's published identity-support channel does not use +1-415-555-0191."
+          },
+          {
+            "key": "authenticationPolicy",
+            "label": "MFA approval policy",
+            "value": "Employees approve only authentication requests they personally initiated. Unexpected prompts must be denied and reported."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "+1-415-555-0191",
+            "note": "The SMS number does not match the internal support directory."
+          },
+          {
+            "field": "body",
+            "find": "approve the current request",
+            "note": "The message requests authorization of a login the employee did not initiate."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Deny the unexpected sign-in request and report it through the company support channel.",
+            "grade": "safe",
+            "outcome": "The unauthorized authentication attempt fails, and IT receives the incident report."
+          },
+          {
+            "key": "b",
+            "text": "Reply to the IT number asking them to confirm the authentication maintenance window.",
+            "grade": "half-right",
+            "outcome": "The impersonator confirms the story, but the login attempt remains unauthorized."
+          },
+          {
+            "key": "c",
+            "text": "Approve the current Microsoft Authenticator request to allow the scheduled synchronization to finish.",
+            "grade": "unsafe",
+            "outcome": "The simulated attacker successfully authorizes an unauthorized account sign-in."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The phone displays another approval notification. If the player approves, the simulated Microsoft 365 account shows a new unauthorized session. A security activity panel later records an unexpected device sign-in.",
+    "debrief": "Based on CISA's advisory covering Scattered Spider techniques, including social engineering and authentication abuse. An attacker may trigger unexpected MFA prompts and then impersonate support to persuade a user to authorize them. The decisive evidence is the lack of a user-initiated login, the unrecognized device, the missing maintenance window, and the SMS number mismatch. The attacker wants access to the employee's authenticated account.",
+    "redFlags": [
+      "The employee did not initiate a sign-in.",
+      "Authenticator displays an unrecognized device and location.",
+      "No maintenance window exists at 23:08.",
+      "The SMS number is absent from the IT support directory.",
+      "The message requests approval of an already pending authentication prompt."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "+1-415-555-0191",
+        "note": "Expose the telephone number in the message-details view."
+      },
+      {
+        "field": "body",
+        "text": "approve the current request",
+        "note": "Link this phrase to the unexpected Microsoft Authenticator prompt."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a"
+  },
+  {
+    "id": "general-11-legitimate-docusign",
+    "familyId": "malicious_file",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "fear of clicking",
+    "category": "LEGITIMATE DOCUMENT REQUEST",
+    "title": "The Expected Agreement",
+    "setting": "You are expecting a revised confidentiality agreement from Legal after yesterday's internal meeting.",
+    "beats": [
+      {
+        "when": "10:30",
+        "host": "pc.mail",
+        "notification": "Outlook receives a DocuSign signature request for an agreement discussed with Legal.",
+        "artifact": {
+          "from": "DocuSign <dse@docusign.net>",
+          "replyTo": "legal@{{org_domain}}",
+          "subject": "Please review: Updated Confidentiality Agreement",
+          "body": "Hello,\n\nThe updated confidentiality agreement is ready for your review and signature.\n\nSent by: Olivia Grant, Legal Department\nDocument: Updated Confidentiality Agreement\nReference: LEG-6241\n\nPlease review the document using DocuSign.\n\nThank you,\nLegal Department\n{{org_name}}",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "DocuSign notification",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "legalRecord",
+            "label": "Legal document register",
+            "value": "LEG-6241 | Updated Confidentiality Agreement | Sender: Olivia Grant | Recipient: Current employee | Status: Awaiting signature."
+          },
+          {
+            "key": "legalDirectory",
+            "label": "Internal employee directory",
+            "value": "Olivia Grant | Legal Department | legal@{{org_domain}}"
+          },
+          {
+            "key": "docusignEnvelope",
+            "label": "DocuSign account record",
+            "value": "Authenticated company DocuSign account contains envelope LEG-6241, matching the agreement."
+          },
+          {
+            "key": "messageAuthentication",
+            "label": "Mail authentication and link inspection",
+            "value": "Sender authentication passes for docusign.net. The signing action resolves to an authorized DocuSign destination."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "subject",
+            "find": "Updated Confidentiality Agreement",
+            "note": "The document title matches the expected internal legal record."
+          },
+          {
+            "field": "body",
+            "find": "LEG-6241",
+            "note": "The reference matches the independently authenticated DocuSign envelope."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the company DocuSign account directly, verify envelope LEG-6241, and review the agreement.",
+            "grade": "safe",
+            "outcome": "The expected agreement opens and can be reviewed and signed normally."
+          },
+          {
+            "key": "b",
+            "text": "Ask Olivia to confirm the envelope number before reviewing the document in DocuSign.",
+            "grade": "half-right",
+            "outcome": "Olivia confirms the request, but relying on a reply alone adds no independent assurance."
+          },
+          {
+            "key": "c",
+            "text": "Report the DocuSign notification as suspicious and block the legitimate sender.",
+            "grade": "overcautious",
+            "outcome": "The legitimate agreement is delayed, and Legal must arrange a new notification."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "For the safe choice, the authenticated DocuSign envelope matches the Legal register and the document proceeds normally. Reporting the legitimate request creates a delayed-signature notice in Legal's queue. No compromise occurs.",
+    "debrief": "This is a legitimate request. The document was expected, its reference matches the Legal register, the sender belongs to the approved DocuSign workflow, and the envelope exists in the authenticated account. The employee should proceed after normal verification rather than automatically treating an electronic-signature request as hostile. This scenario teaches recognition of legitimate business processes and the value of independent records.",
+    "redFlags": [],
+    "annotations": [
+      {
+        "field": "subject",
+        "text": "Updated Confidentiality Agreement",
+        "note": "Match this exact document title against the Legal document register."
+      },
+      {
+        "field": "body",
+        "text": "LEG-6241",
+        "note": "Use this reference for the DocuSign envelope inspection."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.docusign.com/"
+  },
+  {
+    "id": "general-12-legitimate-m365-quarantine",
+    "familyId": "credential_phishing",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "fear of missed mail",
+    "category": "LEGITIMATE MAIL QUARANTINE",
+    "title": "The Quarantine Digest",
+    "setting": "At the end of the morning, your Outlook inbox receives the routine Microsoft 365 quarantine notification.",
+    "beats": [
+      {
+        "when": "11:45",
+        "host": "pc.mail",
+        "notification": "Microsoft 365 sends a notification about messages held in quarantine.",
+        "artifact": {
+          "from": "Microsoft 365 <quarantine@messaging.microsoft.com>",
+          "replyTo": "",
+          "subject": "Microsoft 365: You have messages in quarantine",
+          "body": "Microsoft 365 quarantine notification\n\nYou have messages that were held by your organization's email protection policies.\n\nYou can review the messages and available actions through Microsoft 365 quarantine.\n\nHeld messages: 2\n\nReview the details before requesting a release.\n\nMicrosoft 365",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Microsoft 365",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "quarantinePortal",
+            "label": "Authenticated Microsoft 365 quarantine",
+            "value": "https://security.microsoft.com/quarantine | Two held messages visible in the employee's account."
+          },
+          {
+            "key": "tenantMailPolicy",
+            "label": "Organization mail-protection policy",
+            "value": "Quarantine notifications are enabled. Users may review held messages and request release where policy allows."
+          },
+          {
+            "key": "messageAuth",
+            "label": "Email authentication details",
+            "value": "Sender authentication passes for messaging.microsoft.com. The digest count matches the authenticated tenant."
+          },
+          {
+            "key": "heldMessageSummary",
+            "label": "Quarantined message list",
+            "value": "Two held messages with normal policy reasons and timestamps matching the digest."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "quarantine@messaging.microsoft.com",
+            "note": "The sender aligns with the authorized quarantine notification workflow."
+          },
+          {
+            "field": "body",
+            "find": "Held messages: 2",
+            "note": "The count matches the authenticated Microsoft 365 quarantine page."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open Microsoft 365 quarantine directly and review the two held messages and policy reasons.",
+            "grade": "safe",
+            "outcome": "The authenticated portal confirms the digest and displays the two held messages."
+          },
+          {
+            "key": "b",
+            "text": "Ask internal IT to confirm the digest before reviewing the two messages in the portal.",
+            "grade": "half-right",
+            "outcome": "IT confirms the notification is genuine, although independent portal review was already available."
+          },
+          {
+            "key": "c",
+            "text": "Report the digest as an impersonation attempt and block future Microsoft 365 quarantine notifications.",
+            "grade": "overcautious",
+            "outcome": "The legitimate reporting workflow is disrupted and future held-mail notices may be missed."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The authenticated quarantine page shows exactly two held messages. The safe choice allows normal review without releasing anything automatically. The overcautious choice leads to a simulated missed-mail notification later in the workday.",
+    "debrief": "This is a genuine Microsoft 365 quarantine digest. Its sender authentication, quarantine count, and tenant configuration match independently checked records. The correct response is to inspect the authenticated quarantine portal and decide on each held message according to policy. Legitimate mail security workflows should not be blocked merely because a message contains a review request.",
+    "redFlags": [],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "quarantine@messaging.microsoft.com",
+        "note": "Show the sender in Outlook message details and the authentication inspection panel."
+      },
+      {
+        "field": "body",
+        "text": "Held messages: 2",
+        "note": "Ensure the authenticated quarantine portal displays exactly two messages."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://learn.microsoft.com/en-us/defender-office-365/quarantine-end-user"
+  },
+  {
+    "id": "general-13-legitimate-forced-reboot",
+    "familyId": "malware_incident",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "fear of malware",
+    "category": "AUTHORIZED DEVICE MAINTENANCE",
+    "title": "The Required Restart",
+    "setting": "You are finishing an afternoon task when a Windows maintenance notification appears on the office computer.",
+    "beats": [
+      {
+        "when": "16:20",
+        "host": "pc.browser",
+        "notification": "A native Windows notification indicates that an organization-managed update requires a restart.",
+        "artifact": {
+          "from": "Windows Update",
+          "replyTo": "",
+          "subject": "Restart required to complete updates",
+          "body": "Your organization manages updates on this device.\n\nA required update has been installed and a restart is needed to finish the process.\n\nRestart scheduled: 16:45\n\nSave your work before the scheduled restart.\n\nYou can view the update status in Windows Settings.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Windows system notification",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "changeTicket",
+            "label": "IT maintenance record",
+            "value": "CHG-6218 | Endpoint security update | Approved | Restart window 16:30-17:00."
+          },
+          {
+            "key": "deviceManagement",
+            "label": "Device management status",
+            "value": "Device is managed by {{org_name}}. Required update assigned. Installation complete. Restart pending."
+          },
+          {
+            "key": "updateHistory",
+            "label": "Windows update history",
+            "value": "The pending restart corresponds to an authorized security update delivered through company device management."
+          },
+          {
+            "key": "itAnnouncement",
+            "label": "Internal IT maintenance announcement",
+            "value": "Employees should save open work and permit the scheduled restart. No external download or separate login is required."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Restart scheduled: 16:45",
+            "note": "The restart time falls within the independently approved maintenance window."
+          },
+          {
+            "field": "body",
+            "find": "Windows Settings",
+            "note": "The notification directs the employee to a native operating-system status panel rather than an external site."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Save your work, verify the update in Windows Settings, and allow the scheduled restart.",
+            "grade": "safe",
+            "outcome": "The workstation reboots normally and the device-management record changes to compliant."
+          },
+          {
+            "key": "b",
+            "text": "Ask the IT service desk to verify the maintenance ticket before permitting the restart.",
+            "grade": "half-right",
+            "outcome": "IT confirms the approved update, but the additional check is unnecessary after matching the internal records."
+          },
+          {
+            "key": "c",
+            "text": "Report the Windows maintenance banner as suspicious and request that IT block the update.",
+            "grade": "overcautious",
+            "outcome": "The legitimate patch is delayed and the workstation remains temporarily noncompliant."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "On the safe path, the computer saves its session, shows the normal Windows restart sequence, and returns to the desktop with a successful device-compliance status. On the overcautious path, the device-management panel shows a pending restart and a compliance reminder.",
+    "debrief": "This is an authorized system maintenance event. The native Windows notification agrees with the IT change ticket, device-management assignment, and installed update history. The important distinction is whether the notification originates from the managed operating system and corresponds to an approved change. No external command, unknown installer, or unverified support session is involved. The correct action is to save work and complete the scheduled update.",
+    "redFlags": [],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Restart scheduled: 16:45",
+        "note": "Match the banner time against change ticket CHG-6218."
+      },
+      {
+        "field": "senderBadge",
+        "text": "Windows system notification",
+        "note": "Render as a native operating-system notification, not a browser-created imitation."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://learn.microsoft.com/en-us/windows/deployment/update/"
+  }
+]

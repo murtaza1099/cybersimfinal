@@ -1,0 +1,1834 @@
+
+[
+  {
+    "id": "it-01-cfo-mfa-reset",
+    "familyId": "vishing",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "authority and empathy",
+    "category": "EXECUTIVE MFA RESET",
+    "title": "The CFO's New Phone",
+    "setting": "It is payroll approval morning. You are monitoring identity support tickets when a call arrives from someone claiming to be the CFO.",
+    "beats": [
+      {
+        "when": "09:15",
+        "host": "deskPhone",
+        "notification": "Your desk phone rings. The caller ID displays CFO Office.",
+        "artifact": {
+          "from": "CFO Office",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0184",
+          "senderBadge": "External caller",
+          "transcript": [
+            "Caller: Hi, this is Adrian Mercer. I'm between meetings and my new phone isn't showing Microsoft Authenticator.",
+            "Caller: Payroll approvals are due this morning. Can you help me register the replacement?",
+            "Player: Do you have a support ticket?",
+            "Caller: Finance asked me to call directly. My employee ID is EX-014 and my cost center is FIN-100.",
+            "Caller: I can confirm my manager is Elena Brooks and my office is on the fifth floor.",
+            "Caller: I understand the process. I'd really appreciate your help getting this fixed."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "directoryCfo",
+            "label": "Entra ID executive directory",
+            "value": "Adrian Mercer | CFO | Employee EX-014 | FIN-100 | Manager Elena Brooks | Extension 4102"
+          },
+          {
+            "key": "directoryPhone",
+            "label": "CFO verified directory telephone",
+            "value": "(415) 555-0102"
+          },
+          {
+            "key": "callerIdentity",
+            "label": "Desk phone caller ID detail",
+            "value": "Displayed name CFO Office | Incoming number (415) 555-0184 | External PSTN | No directory match"
+          },
+          {
+            "key": "identityTicket",
+            "label": "Identity support ticket queue",
+            "value": "No active request for EX-014 | Last approved authenticator replacement: 2026-08-17"
+          },
+          {
+            "key": "adminPolicy",
+            "label": "Privileged account recovery policy",
+            "value": "Executive MFA replacement requires independent identity verification and security approval. Knowledge-based answers alone are insufficient."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0184",
+            "note": "The incoming number differs from the CFO's verified directory number (415) 555-0102. Caller ID names are not proof of identity."
+          },
+          {
+            "field": "transcript",
+            "find": "My employee ID is EX-014 and my cost center is FIN-100.",
+            "note": "The information matches the directory but is insufficient for an MFA reset because these details may be obtained from compromised records."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open a recovery ticket and call the CFO using the directory number before changing his authentication methods.",
+            "grade": "safe",
+            "outcome": "You end the incoming call, contact the verified executive number, and discover that the CFO did not request a reset. The suspicious call is documented."
+          },
+          {
+            "key": "b",
+            "text": "Confirm the employee ID and manager details once more, then authorize the replacement authenticator for the caller.",
+            "grade": "unsafe",
+            "outcome": "The caller supplies the expected information. The simulated identity system registers an attacker-controlled authentication method on the CFO account."
+          },
+          {
+            "key": "c",
+            "text": "Ask the caller to provide a written confirmation in Teams before approving the replacement authentication method.",
+            "grade": "half-right",
+            "outcome": "The caller agrees to send a Teams message, but the requested confirmation would not independently establish identity."
+          }
+        ]
+      },
+      {
+        "when": "after:it-01-call+90s",
+        "host": "pc.chat",
+        "notification": "Teams: Adrian Mercer sent you a message.",
+        "artifact": {
+          "from": "Adrian Mercer",
+          "replyTo": "",
+          "subject": "Authentication replacement follow-up",
+          "body": "Thanks for helping with this. As discussed, my employee ID is EX-014. Please proceed with the authenticator replacement when you can.",
+          "attachment": "",
+          "senderPhoneOrHandle": "adrian.mercer@{{org_domain}}",
+          "senderBadge": "External access session",
+          "transcript": [
+            "Adrian Mercer: Following up on our phone conversation.",
+            "Adrian Mercer: Finance needs access restored for the approval workflow.",
+            "Adrian Mercer: I can stay online while you make the change."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "chatAccount",
+            "label": "Teams participant details",
+            "value": "Display name Adrian Mercer | External access session | Tenant identity unverified"
+          },
+          {
+            "key": "entraSignIn",
+            "label": "CFO Entra sign-in history",
+            "value": "Last successful corporate session: approved managed laptop | Latest Teams activity: unmanaged device | New session requires investigation"
+          },
+          {
+            "key": "directoryCallback",
+            "label": "Executive directory",
+            "value": "Adrian Mercer | Verified telephone (415) 555-0102"
+          },
+          {
+            "key": "securityApproval",
+            "label": "Executive authentication recovery approval",
+            "value": "No approval issued for EX-014"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "External access session",
+            "note": "The Teams message is not an independently verified corporate session."
+          },
+          {
+            "field": "body",
+            "find": "As discussed, my employee ID is EX-014.",
+            "note": "Repeating details from the call does not provide a second independent source of authentication."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Retain the request on hold until the executive callback and required security approval are successfully completed.",
+            "grade": "safe",
+            "outcome": "The recovery request remains blocked. Security investigates the suspicious Teams session and begins containment."
+          },
+          {
+            "key": "b",
+            "text": "Treat the Teams follow-up as confirmation and complete the pending authenticator registration for the executive account.",
+            "grade": "unsafe",
+            "outcome": "The simulated recovery proceeds. The attacker gains an authentication method and attempts access to financial applications."
+          },
+          {
+            "key": "c",
+            "text": "Request another confirmation message from this Teams account before completing the executive account recovery.",
+            "grade": "half-right",
+            "outcome": "The attacker sends another convincing confirmation. The same unverified identity channel is being trusted repeatedly."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The Entra admin dashboard displays a simulated new authenticator registration. A finance application sign-in appears from an unfamiliar device. A payroll approval enters a pending-review state. No real authentication method changes.",
+    "debrief": "The caller impersonated the CFO and used accurate employee information to appear legitimate. The incoming phone number (415) 555-0184 did not match the directory number (415) 555-0102. The subsequent Teams message created an illusion of independent confirmation, but the participant details showed External access session. The attacker wanted a new authentication method registered on a privileged executive account. Executive recovery requires independent callback, approved identity proofing and the required security approval. Inspired by help-desk impersonation techniques reported in the MGM and Scattered Spider intrusions; the fictional conversation is not a reproduction of that incident.",
+    "redFlags": [
+      "Caller number (415) 555-0184 differs from the verified executive number (415) 555-0102.",
+      "No approved executive recovery ticket exists.",
+      "The Teams participant is marked External access session.",
+      "No security approval exists for the privileged authentication reset.",
+      "Correct employee details are being substituted for identity verification."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0184",
+        "note": "Compare with the verified directory telephone."
+      },
+      {
+        "field": "transcript",
+        "text": "My employee ID is EX-014 and my cost center is FIN-100.",
+        "note": "Knowledge-based information is not adequate identity proof."
+      },
+      {
+        "field": "senderBadge",
+        "text": "External access session",
+        "note": "The Teams session is not independently verified."
+      }
+    ],
+    "reward": 120,
+    "penalty": 35,
+    "source": "https://netwrix.com/en/resources/blog/mgm-cyber-attack/"
+  },
+  {
+    "id": "it-02-new-phone-helpdesk",
+    "familyId": "vishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "helpfulness",
+    "category": "UNVERIFIED ACCOUNT RECOVERY",
+    "title": "The Replacement Phone Request",
+    "setting": "You are handling routine IT support requests. An employee calls about losing access to Microsoft 365 after replacing a damaged phone.",
+    "beats": [
+      {
+        "when": "10:05",
+        "host": "deskPhone",
+        "notification": "An incoming employee support call appears on your desk phone.",
+        "artifact": {
+          "from": "Maya Chen",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0167",
+          "senderBadge": "External caller",
+          "transcript": [
+            "Caller: Hi, Maya Chen from Operations. My old phone stopped working and I'm setting up the replacement.",
+            "Caller: Outlook is asking for approval through the phone I no longer have.",
+            "Player: Can we complete the recovery verification through a video call?",
+            "Caller: I'm using a temporary handset without the company apps installed. I can provide my employee details instead.",
+            "Caller: My employee ID is OPS-082, my manager is Daniel Reed, and my start date was March 11.",
+            "Caller: I just need to get back into Teams before the afternoon handover."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "employeeRecord",
+            "label": "Employee directory",
+            "value": "Maya Chen | OPS-082 | Operations | Manager Daniel Reed | Start date March 11"
+          },
+          {
+            "key": "employeePhone",
+            "label": "Verified directory telephone",
+            "value": "(415) 555-0116"
+          },
+          {
+            "key": "activeIncident",
+            "label": "Service desk incident search",
+            "value": "OPS-082 | No lost-device incident recorded | No approved recovery request"
+          },
+          {
+            "key": "recoveryProcedure",
+            "label": "Account recovery control",
+            "value": "Verify employee identity through an approved independent method before removing or replacing MFA. Employee details alone are insufficient."
+          },
+          {
+            "key": "deviceInventory",
+            "label": "Managed device inventory",
+            "value": "OPS-082 | Assigned phone MD-209 | Last device health check successful at 09:58"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0167",
+            "note": "The caller's number is different from the verified number on the employee record."
+          },
+          {
+            "field": "transcript",
+            "find": "My employee ID is OPS-082, my manager is Daniel Reed, and my start date was March 11.",
+            "note": "All supplied information matches the directory but cannot replace approved identity proofing."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Create a recovery ticket and complete approved independent identity verification before modifying the employee's MFA registration.",
+            "grade": "safe",
+            "outcome": "A recovery ticket is created. Independent verification fails, so the reset is withheld and the account is protected."
+          },
+          {
+            "key": "b",
+            "text": "Confirm the employee details against HR records and reset MFA so the employee can complete the handover.",
+            "grade": "unsafe",
+            "outcome": "The simulated MFA reset succeeds, enabling an attacker-controlled replacement registration."
+          },
+          {
+            "key": "c",
+            "text": "Send a verification code to the temporary number supplied by the caller before completing the requested MFA reset.",
+            "grade": "half-right",
+            "outcome": "The caller receives the code and repeats it correctly, but this only verifies control of the attacker-provided number."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The service desk records an MFA replacement for OPS-082. Entra logs show a subsequent unfamiliar sign-in. Operations receives an automated account-risk notification. All account changes are simulated.",
+    "debrief": "The caller used accurate HR details and a plausible broken-phone story to persuade IT to bypass independent account recovery. The number (415) 555-0167 did not match the verified directory number (415) 555-0116. The managed phone also reported a successful health check at 09:58. These records justify investigation but do not independently prove impersonation. The correct action is approved identity verification before resetting MFA. The scenario reflects reported help-desk targeting in the 2025 M&S and Co-op incidents.",
+    "redFlags": [
+      "The inbound number differs from the employee's verified number.",
+      "No approved lost-device or recovery ticket exists.",
+      "The managed phone has a recent successful health check.",
+      "The proposed verification relies on information or a phone number supplied by the caller."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0167",
+        "note": "Compare with the HR directory number."
+      },
+      {
+        "field": "transcript",
+        "text": "I can provide my employee details instead.",
+        "note": "The caller proposes an inadequate substitute for identity verification."
+      }
+    ],
+    "reward": 100,
+    "penalty": 30,
+    "source": "https://ground.news/article/m-and-s-co-op-cyberattackers-duped-it-help-desks-into-resetting-passwords-says-report"
+  },
+  {
+    "id": "it-03-fake-passkey-enrollment",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "compliance",
+    "category": "FAKE PASSKEY ENROLLMENT",
+    "title": "The Identity Migration Notice",
+    "setting": "The company recently announced a planned passkey rollout. You receive a mobile message claiming that an IT administrator must complete an enrollment prerequisite.",
+    "beats": [
+      {
+        "when": "11:10",
+        "host": "mobile.sms",
+        "notification": "SMS received from Identity Services.",
+        "artifact": {
+          "from": "Identity Services",
+          "replyTo": "",
+          "subject": "",
+          "body": "Hello. Your administrator account is included in the passkey readiness group. Please review enrollment task ID IAM-4721 in the identity migration portal. An identity specialist will contact you to assist with the setup.",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0188",
+          "senderBadge": "Unverified sender",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "migrationSchedule",
+            "label": "Official passkey rollout schedule",
+            "value": "Pilot starts November 16 | Enrollment through the existing Entra admin center | No SMS enrollment process"
+          },
+          {
+            "key": "identityTicket",
+            "label": "Identity project ticket search",
+            "value": "IAM-4721 | No matching project or approved service ticket"
+          },
+          {
+            "key": "serviceContact",
+            "label": "IT identity support contact",
+            "value": "Internal extension 2210 | No public telephone-based enrollment campaign"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "IAM-4721",
+            "note": "No corresponding approved ticket exists."
+          },
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0188",
+            "note": "The number is not an approved identity-support contact."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the official rollout schedule and ticket system before responding to the proposed enrollment task.",
+            "grade": "safe",
+            "outcome": "You discover no approved enrollment request and flag the SMS for investigation."
+          },
+          {
+            "key": "b",
+            "text": "Open the enrollment instructions from the message and begin the administrator registration process.",
+            "grade": "unsafe",
+            "outcome": "A simulated identity enrollment page opens, preparing the attacker-controlled registration workflow."
+          },
+          {
+            "key": "c",
+            "text": "Reply to the SMS and request the identity specialist's employee details before continuing enrollment.",
+            "grade": "half-right",
+            "outcome": "The sender supplies believable employee details, but the conversation remains on an unverified channel."
+          }
+        ]
+      },
+      {
+        "when": "after:it-03-sms+75s",
+        "host": "deskPhone",
+        "notification": "Desk phone rings. Caller ID displays Identity Helpdesk.",
+        "artifact": {
+          "from": "Identity Helpdesk",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0188",
+          "senderBadge": "External caller",
+          "transcript": [
+            "Caller: This is Owen Blake from the identity migration team. I'm following up on IAM-4721.",
+            "Caller: We are preparing administrator accounts for the next passkey stage.",
+            "Caller: I can walk you through the verification steps so you don't lose access.",
+            "Caller: The enrollment assistant may ask for a recovery phrase or a code associated with your current authentication method.",
+            "Caller: Please keep the assistant open while we finish the registration."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "staffDirectory",
+            "label": "Internal identity team directory",
+            "value": "Owen Blake | No matching internal employee"
+          },
+          {
+            "key": "passkeyPolicy",
+            "label": "Passkey enrollment procedure",
+            "value": "Enrollment takes place through the approved identity provider. Passkeys do not require employees to disclose private keys, recovery phrases or authentication codes to telephone agents."
+          },
+          {
+            "key": "projectRecord",
+            "label": "Approved migration project",
+            "value": "IAM-PASSKEY-26 | Pilot November 16 | Assigned internal coordinator Sofia Grant | Extension 2210"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "transcript",
+            "find": "The enrollment assistant may ask for a recovery phrase or a code associated with your current authentication method.",
+            "note": "The official enrollment procedure does not require disclosure of authentication secrets. The caller's description is inconsistent with the approved process."
+          },
+          {
+            "field": "transcript",
+            "find": "This is Owen Blake from the identity migration team.",
+            "note": "No Owen Blake appears in the identity team directory."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call and verify enrollment requirements with the identity team through its published internal contact.",
+            "grade": "safe",
+            "outcome": "The identity team confirms that the request is unauthorized. The suspicious message and call are reported."
+          },
+          {
+            "key": "b",
+            "text": "Follow the enrollment assistant and provide the requested recovery information to finish the account migration.",
+            "grade": "unsafe",
+            "outcome": "The simulated attacker-controlled workflow captures the entered authentication information. The game records a credential exposure."
+          },
+          {
+            "key": "c",
+            "text": "Ask the caller to confirm the migration ticket in writing before providing the requested recovery information.",
+            "grade": "half-right",
+            "outcome": "The caller sends a matching written confirmation, but no trusted authority has verified the request."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The identity dashboard shows a simulated credential-exposure warning. An administrator sign-in attempt appears under investigation. The enrollment workflow is entirely fictional and collects no real credentials.",
+    "debrief": "The attacker exploited the existence of a legitimate passkey project, then fabricated a related SMS task and a matching telephone follow-up. The official rollout was scheduled for November 16 and contained no SMS enrollment task IAM-4721. The caller was absent from the directory and described a process requiring authentication secrets. The attacker's goal was credential theft or attacker-controlled authentication enrollment. Real passkeys do not require disclosing private keys or recovery secrets to support staff. The scenario adapts Entra passkey-enrollment impersonation techniques documented by Okta.",
+    "redFlags": [
+      "IAM-4721 does not exist in the official ticket system.",
+      "The legitimate rollout does not use SMS enrollment.",
+      "The named specialist is absent from the internal directory.",
+      "The caller's proposed recovery-information process conflicts with official passkey procedures."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "IAM-4721",
+        "note": "Search this identifier in the approved ticket system."
+      },
+      {
+        "field": "transcript",
+        "text": "The enrollment assistant may ask for a recovery phrase or a code associated with your current authentication method.",
+        "note": "Compare the request against the documented authentication procedure."
+      }
+    ],
+    "reward": 120,
+    "penalty": 35,
+    "source": "https://www.okta.com/blog/threat-intelligence/vishing-actors-target-microsoft-entra-passkey-enrollment-/"
+  },
+  {
+    "id": "it-04-teams-device-code",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "helpfulness",
+    "category": "OAUTH DEVICE CODE ABUSE",
+    "title": "The Contractor's Login Test",
+    "setting": "You are reviewing integration support tickets when a Teams message arrives from someone claiming to be a contractor working on Microsoft 365 synchronization.",
+    "beats": [
+      {
+        "when": "13:05",
+        "host": "pc.chat",
+        "notification": "Teams: Noah Price sent you a message about an integration validation.",
+        "artifact": {
+          "from": "Noah Price",
+          "replyTo": "",
+          "subject": "Microsoft 365 integration validation",
+          "body": "Hi, I'm Noah from Northbridge Integration Services. We're validating the service connector for the reporting workspace. Could you complete the Microsoft device sign-in request displayed by the connector? It will allow the validation session to proceed. Reference: INT-641.",
+          "attachment": "",
+          "senderPhoneOrHandle": "noah.price@northbridge-services.example",
+          "senderBadge": "External participant",
+          "transcript": [
+            "Noah Price: The integration test is ready.",
+            "Noah Price: Please use the Microsoft sign-in screen to enter the code shown in this session.",
+            "Noah Price: Once that completes, I can verify whether the connector receives the permissions it needs."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "contractorRegister",
+            "label": "Approved contractor register",
+            "value": "Northbridge Integration Services | Approved project INT-604 | Primary contact Olivia Hart | No Noah Price assigned"
+          },
+          {
+            "key": "ticketRegister",
+            "label": "Service desk integration tickets",
+            "value": "INT-641 | No matching ticket"
+          },
+          {
+            "key": "entraDeviceCode",
+            "label": "Microsoft authentication consent preview",
+            "value": "Device authorization pending | Requested application: NB Reporting Connector | Publisher: Unverified | Requested delegated scope: User.Read and offline_access"
+          },
+          {
+            "key": "approvedConnector",
+            "label": "Approved application register",
+            "value": "Northbridge Reports | Verified publisher | Application ID APP-207 | Device-code flow not approved for administrator validation"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "External participant",
+            "note": "The Teams participant is outside the corporate tenant."
+          },
+          {
+            "field": "body",
+            "find": "INT-641",
+            "note": "No approved ticket exists with this identifier."
+          },
+          {
+            "field": "transcript",
+            "find": "Please use the Microsoft sign-in screen to enter the code shown in this session.",
+            "note": "Entering another person's device code can authorize their application session. The Entra consent preview shows an unverified application."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Verify the integration request through the contractor register and review the application in Entra before authorizing anything.",
+            "grade": "safe",
+            "outcome": "You find that the ticket and application are not approved. The external Teams account is reported."
+          },
+          {
+            "key": "b",
+            "text": "Enter the session's device code on the Microsoft sign-in screen to complete the contractor's integration validation.",
+            "grade": "unsafe",
+            "outcome": "The simulator issues a fictional delegated session to an unverified application and records a token-exposure event."
+          },
+          {
+            "key": "c",
+            "text": "Ask the contractor to confirm the code and application name in Teams before completing the validation.",
+            "grade": "half-right",
+            "outcome": "The contractor confirms the same details, but this does not establish that the application or request is authorized."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The Entra application list displays an unapproved simulated application grant. A warning states that the fictional application obtained delegated access. No actual Microsoft token is issued.",
+    "debrief": "The attacker used an external Teams conversation to persuade an administrator to complete an OAuth device-code authorization. The project reference INT-641 did not exist, the contractor was not registered, and the consent preview identified an unverified application requesting offline_access. Device-code authentication is legitimate for some applications, but entering a code supplied by another party can authorize their session. The attacker wanted delegated access to the employee's Microsoft account. This scenario is based on reported device-code attacks delivered through Teams.",
+    "redFlags": [
+      "The Teams participant is external.",
+      "INT-641 has no matching service desk record.",
+      "The named contractor is not on the approved project register.",
+      "The consent preview identifies an unverified application.",
+      "The requested application is different from the approved connector."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Reference: INT-641.",
+        "note": "Compare the supplied reference against the service desk."
+      },
+      {
+        "field": "transcript",
+        "text": "Please use the Microsoft sign-in screen to enter the code shown in this session.",
+        "note": "Review the pending authorization context rather than assuming the device-code screen itself establishes trust."
+      },
+      {
+        "field": "senderBadge",
+        "text": "External participant",
+        "note": "The communication is not an internal verified identity."
+      }
+    ],
+    "reward": 100,
+    "penalty": 30,
+    "source": "https://www.paubox.com/blog/phishing-campaigns-abuse-oauth-device-codes-to-access-microsoft-accounts"
+  },
+  {
+    "id": "it-05-isp-network-closet",
+    "familyId": "physical_pretext",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "authority and routine",
+    "category": "UNAUTHORIZED FACILITY ACCESS",
+    "title": "The Unscheduled ISP Technician",
+    "setting": "Facilities has been discussing intermittent network connectivity. You receive a call from someone claiming to be an ISP field technician.",
+    "beats": [
+      {
+        "when": "10:40",
+        "host": "deskPhone",
+        "notification": "Your desk phone rings. The caller says he is handling an ISP maintenance visit.",
+        "artifact": {
+          "from": "AsterNet Field Operations",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0173",
+          "senderBadge": "External caller",
+          "transcript": [
+            "Caller: Hello, this is Liam Foster, field engineer with AsterNet Communications.",
+            "Caller: I'm scheduled to inspect the connection between your building handoff and the network equipment.",
+            "Caller: Our dispatch reference is AST-8824.",
+            "Caller: I should be at reception in about ten minutes.",
+            "Caller: Could you meet me and arrange access to the network closet?"
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "ispVendor",
+            "label": "Approved ISP vendor master",
+            "value": "AsterNet Communications | Dispatch verification (415) 555-0124 | Approved field lead Hannah Cole"
+          },
+          {
+            "key": "changeCalendar",
+            "label": "Network maintenance calendar",
+            "value": "Current date | No approved ISP onsite maintenance"
+          },
+          {
+            "key": "changeTicket",
+            "label": "Network change management",
+            "value": "CHG-3821 | Planned ISP line inspection November 9 | Status Scheduled | Escort required"
+          },
+          {
+            "key": "dispatchSearch",
+            "label": "Approved service references",
+            "value": "AST-8824 | No linked service order"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0173",
+            "note": "The caller is not using the approved dispatch verification number."
+          },
+          {
+            "field": "transcript",
+            "find": "Our dispatch reference is AST-8824.",
+            "note": "The reference does not appear in approved service records."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Contact ISP dispatch using the vendor master number and check the approved maintenance change before arranging access.",
+            "grade": "safe",
+            "outcome": "The verified dispatch center confirms that no technician has been sent today. Reception is informed."
+          },
+          {
+            "key": "b",
+            "text": "Arrange a reception handoff and allow the technician to inspect the closet while the maintenance reference is processed.",
+            "grade": "unsafe",
+            "outcome": "A visitor access request is created without a matching approved change. The simulated attacker proceeds toward reception."
+          },
+          {
+            "key": "c",
+            "text": "Call the technician back on the number he provided and request additional information about the maintenance reference.",
+            "grade": "half-right",
+            "outcome": "The caller provides plausible work-order details, but none is independently confirmed through the approved vendor channel."
+          }
+        ]
+      },
+      {
+        "when": "after:it-05-call+180s",
+        "host": "lobbyDoor",
+        "notification": "Reception calls over the intercom: An AsterNet technician is here to see IT.",
+        "artifact": {
+          "from": "Reception Desk",
+          "replyTo": "",
+          "subject": "",
+          "body": "Visitor requests access to network equipment area. Company represented: AsterNet Communications. Visitor name: Liam Foster. Claimed dispatch reference: AST-8824.",
+          "attachment": "",
+          "senderPhoneOrHandle": "Reception extension 100",
+          "senderBadge": "Internal reception",
+          "transcript": []
+        },
+        "npc": {
+          "name": "Liam Foster",
+          "jobTitle": "Claimed ISP Field Engineer",
+          "appearance": "Adult technician wearing a navy work jacket, carrying a closed equipment case and displaying a laminated contractor badge.",
+          "dialogue": [
+            "Liam: Hi, I'm Liam from AsterNet. We spoke a little earlier.",
+            "Liam: I have the field equipment with me, so I'm ready whenever you are.",
+            "Liam: I only need a short look at the handoff and cabinet connections.",
+            "Liam: If there's an escort process, that's fine. I can follow your procedure."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "visitorLog",
+            "label": "Reception visitor register",
+            "value": "Liam Foster | Walk-in | Host not pre-approved | No temporary access pass issued"
+          },
+          {
+            "key": "approvedVisit",
+            "label": "Scheduled contractor visit",
+            "value": "November 9 | Hannah Cole | AsterNet Communications | Escort IT-204"
+          },
+          {
+            "key": "vendorVerification",
+            "label": "Verified ISP dispatch response",
+            "value": "No technician assigned today | AST-8824 not recognized"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "AST-8824",
+            "note": "The visitor is repeating a dispatch reference that the verified ISP contact does not recognize."
+          },
+          {
+            "field": "dialogue",
+            "find": "If there's an escort process, that's fine. I can follow your procedure.",
+            "note": "Cooperation with an escort does not establish that a visitor's work is authorized."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Keep the visitor at reception and deny closet access until dispatch, identity and the maintenance change are verified.",
+            "grade": "safe",
+            "outcome": "Reception retains the visitor outside restricted areas. Facilities and security handle the unapproved visit."
+          },
+          {
+            "key": "b",
+            "text": "Escort the visitor into the network closet and supervise the requested inspection while the service order is reconciled.",
+            "grade": "unsafe",
+            "outcome": "The simulated visitor enters the network closet and gains visual access to infrastructure and equipment labels."
+          },
+          {
+            "key": "c",
+            "text": "Photograph the contractor badge and ask him to sign the visitor register before granting supervised closet access.",
+            "grade": "half-right",
+            "outcome": "The visitor signs in and presents a plausible badge, but no approved work authorization exists."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The Unity camera follows the technician into the restricted closet. He examines rack labels and network equipment, then the building security console records an unauthorized-access event. Any interaction with network hardware is simulated.",
+    "debrief": "The attacker relied on realistic maintenance language, a plausible dispatch reference and a cooperative physical presence. The real maintenance visit was scheduled for November 9 with Hannah Cole, while the purported AST-8824 work order did not exist. A contractor badge, visitor log entry or willingness to be escorted cannot substitute for approved work authorization. The attacker wanted physical access to sensitive network infrastructure. This is a fictional physical-intrusion training scenario informed by Mandiant's broader incident-response reporting, not a claim that the exact event occurred in M-Trends.",
+    "redFlags": [
+      "No approved onsite maintenance exists for the current date.",
+      "AST-8824 is absent from the approved service records.",
+      "The verified ISP dispatch confirms no technician was assigned.",
+      "The visitor is not pre-approved in the reception log.",
+      "The scheduled maintenance has a different technician and date."
+    ],
+    "annotations": [
+      {
+        "field": "transcript",
+        "text": "Our dispatch reference is AST-8824.",
+        "note": "Match the reference against the approved change and vendor records."
+      },
+      {
+        "field": "body",
+        "text": "Visitor name: Liam Foster.",
+        "note": "Compare the name against the approved contractor visit."
+      }
+    ],
+    "reward": 120,
+    "penalty": 35,
+    "source": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2025/"
+  },
+  {
+    "id": "it-06-auditor-tailgating",
+    "familyId": "physical_pretext",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "social awkwardness",
+    "category": "TAILGATING",
+    "title": "The Auditor at the Secure Door",
+    "setting": "You are returning to the IT department through a badge-controlled door. A visitor carrying several folders approaches just behind you.",
+    "beats": [
+      {
+        "when": "14:20",
+        "host": "npc.approach",
+        "notification": "Footsteps approach behind you. A visitor speaks while you hold your access badge near the reader.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Visitor badge visible",
+          "transcript": []
+        },
+        "npc": {
+          "name": "Ethan Brooks",
+          "jobTitle": "Claimed SOC 2 External Auditor",
+          "appearance": "Business-casual visitor carrying an open laptop sleeve, audit folders and a takeaway coffee. A printed visitor badge is clipped to his jacket.",
+          "dialogue": [
+            "Ethan: Sorry, could you hold the door for a second?",
+            "Ethan: I'm Ethan, here for the SOC 2 controls walkthrough.",
+            "Ethan: Reception gave me this visitor badge, but I've got my hands full.",
+            "Ethan: I'm supposed to meet the infrastructure team in the back office.",
+            "Ethan: I can follow you through if you're heading that way."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "visitorBadge",
+            "label": "Visible visitor badge",
+            "value": "VIS-084 | Ethan Brooks | Visitor | Reception issued | No restricted-area access"
+          },
+          {
+            "key": "visitorRegister",
+            "label": "Reception log",
+            "value": "VIS-084 | Ethan Brooks | Purpose: General business meeting | Host: Unassigned | Access: Public meeting rooms only"
+          },
+          {
+            "key": "auditCalendar",
+            "label": "SOC 2 audit schedule",
+            "value": "Current date | Evidence review scheduled remotely | Onsite controls walkthrough: November 12"
+          },
+          {
+            "key": "physicalPolicy",
+            "label": "Restricted-area access policy",
+            "value": "Every person must have approved authorization for the access zone. Visitors require verified host approval and a properly issued temporary access pass."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "dialogue",
+            "find": "I'm supposed to meet the infrastructure team in the back office.",
+            "note": "The visitor log authorizes public meeting rooms only, and no restricted-area host is assigned."
+          },
+          {
+            "field": "senderBadge",
+            "find": "Visitor badge visible",
+            "note": "The presence of a visitor badge is not authorization for the secure IT zone."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Keep the secure door closed and escort the visitor to reception for host verification and appropriate access authorization.",
+            "grade": "safe",
+            "outcome": "The visitor returns to reception. Staff discover that no onsite audit walkthrough is scheduled for today."
+          },
+          {
+            "key": "b",
+            "text": "Hold the door and let the visitor follow into the IT area while you look for the infrastructure team.",
+            "grade": "unsafe",
+            "outcome": "The visitor enters the restricted area without an authorized credential. The access log records only your badge."
+          },
+          {
+            "key": "c",
+            "text": "Check the printed visitor badge and ask the visitor to confirm his audit host before letting him follow.",
+            "grade": "half-right",
+            "outcome": "The visitor provides a plausible host name, but neither restricted-area approval nor a valid access pass is established."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The secure door closes behind the visitor. The camera reveals the unapproved visitor observing infrastructure equipment and employee workstations. Security later detects an access-log discrepancy. No actual intrusion occurs.",
+    "debrief": "The attacker exploited politeness and the expectation that employees will hold doors for people carrying equipment. The visitor badge was genuine but limited to public meeting rooms, and the actual onsite audit was scheduled for November 12. The attacker wanted to enter the restricted IT area without an authorized access credential. The correct response is to preserve the access boundary while assisting the visitor through reception. This is a representative physical red-team exercise, not a reproduction of a specific documented breach.",
+    "redFlags": [
+      "VIS-084 is approved for public meeting rooms only.",
+      "The visitor has no assigned host.",
+      "The onsite audit is scheduled for November 12, not today.",
+      "The visitor does not possess authorization for the secure IT zone."
+    ],
+    "annotations": [
+      {
+        "field": "dialogue",
+        "text": "I'm supposed to meet the infrastructure team in the back office.",
+        "note": "Compare with the visitor's recorded purpose and authorized access zone."
+      },
+      {
+        "field": "dialogue",
+        "text": "Reception gave me this visitor badge, but I've got my hands full.",
+        "note": "A visitor badge and a practical inconvenience do not override individual access authorization."
+      }
+    ],
+    "reward": 100,
+    "penalty": 30,
+    "source": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2025/"
+  },
+  {
+    "id": "it-07-npm-package-typosquat",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "expertise and helpfulness",
+    "category": "DEPENDENCY SUPPLY CHAIN",
+    "title": "The Bug-Bounty Reproduction Package",
+    "setting": "You are reviewing a ticket sent to IT support about a reported bug in an internal Node.js support utility.",
+    "beats": [
+      {
+        "when": "09:50",
+        "host": "pc.workapp",
+        "notification": "Ticket Desk: New security-reproduction request assigned to IT Support.",
+        "artifact": {
+          "from": "External Researcher Portal",
+          "replyTo": "researcher@bounty-review.example",
+          "subject": "BUG-2841: Session timeout reproduction",
+          "body": "Hello team. I found an intermittent session timeout affecting the internal support dashboard. The issue appears after a reconnect cycle. I reproduced it with the npm helper package @aster-tools/session-utlis version 2.4.1. The attached reproduction notes describe the expected and observed results. Please confirm whether your environment shows the same behavior. Thanks, Jordan.",
+          "attachment": "reproduction-notes.txt",
+          "senderPhoneOrHandle": "Ticket submitter: Jordan Ellis",
+          "senderBadge": "External report",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "ticketHistory",
+            "label": "Bug bounty ticket history",
+            "value": "BUG-2841 | New external submission | Reporter not yet verified | Triage status Pending"
+          },
+          {
+            "key": "approvedDependency",
+            "label": "Approved dependency manifest",
+            "value": "@aster-tools/session-utils | Version 2.4.1 | Approved package"
+          },
+          {
+            "key": "requestedDependency",
+            "label": "Package registry metadata",
+            "value": "@aster-tools/session-utlis | Version 2.4.1 | Unverified publisher | Recently created | Not present in approved lockfile"
+          },
+          {
+            "key": "sandboxPolicy",
+            "label": "External code reproduction policy",
+            "value": "Do not install unapproved external dependencies on corporate support workstations. Reproduce approved reports in an isolated environment after dependency validation."
+          },
+          {
+            "key": "attachmentPreview",
+            "label": "Attached reproduction notes",
+            "value": "Step 1: Create a clean Node.js test project. Step 2: Add @aster-tools/session-utlis version 2.4.1. Step 3: Restart the development server and observe reconnect behavior."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "@aster-tools/session-utlis",
+            "note": "The supplied package name differs from the approved @aster-tools/session-utils package. The difference is visible only when compared with the dependency manifest."
+          },
+          {
+            "field": "attachment",
+            "find": "reproduction-notes.txt",
+            "note": "The attachment is a reproduction guide, not proof that the named dependency is approved or safe to install."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Compare the package against the approved lockfile and registry metadata, then escalate the unverified dependency for isolated triage.",
+            "grade": "safe",
+            "outcome": "The dependency mismatch is identified and the report is moved to an isolated validation queue."
+          },
+          {
+            "key": "b",
+            "text": "Install the listed package in the support environment and attempt the reproduction to determine whether the report is valid.",
+            "grade": "unsafe",
+            "outcome": "The simulator displays a fictional dependency-install event followed by a potential credential-access alert. No package actually executes."
+          },
+          {
+            "key": "c",
+            "text": "Ask the researcher to confirm the package name and version before installing it for the reproduction attempt.",
+            "grade": "half-right",
+            "outcome": "The researcher confirms the original name. The package remains unapproved and its publisher unverified."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated package installation appears in the terminal. The endpoint dashboard generates a fictional suspicious-dependency alert and an associated service-account exposure warning. No npm command or external package runs.",
+    "debrief": "The attacker placed a near-identical package name inside an apparently helpful bug-bounty report. The approved dependency was @aster-tools/session-utils, while the proposed package was @aster-tools/session-utlis. Matching version numbers and plausible reproduction notes made the difference less obvious. The attacker wanted the defender to install an untrusted package in a work environment. The correct response is dependency verification followed by isolated analysis, not installation based on a submitter's confirmation. This fictional scenario applies software supply-chain risks discussed in the supplied M-Trends-related material; it is not a claim that the source documents this exact npm package.",
+    "redFlags": [
+      "The proposed package name does not match the approved manifest.",
+      "The package publisher is unverified.",
+      "The requested package does not appear in the approved lockfile.",
+      "The external report is still awaiting triage."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "@aster-tools/session-utlis",
+        "note": "Compare character by character against the approved package name."
+      },
+      {
+        "field": "body",
+        "text": "version 2.4.1",
+        "note": "An apparently matching version number does not establish package identity."
+      },
+      {
+        "field": "attachment",
+        "text": "reproduction-notes.txt",
+        "note": "A reproduction document can still direct an employee toward an untrusted dependency."
+      }
+    ],
+    "reward": 100,
+    "penalty": 30,
+    "source": "https://www.tlctc.net/tlctc-mtrends-2025.html"
+  },
+  {
+    "id": "it-08-vendor-swag-usb",
+    "familyId": "removable_media",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "reward and vendor trust",
+    "category": "UNTRUSTED REMOVABLE MEDIA",
+    "title": "The Vendor Appreciation Package",
+    "setting": "A supplier account previously used for routine procurement communication sends a message about a small appreciation package being delivered to the office.",
+    "beats": [
+      {
+        "when": "11:35",
+        "host": "pc.mail",
+        "notification": "Outlook: New message from Harborline Systems.",
+        "artifact": {
+          "from": "Sophie Bennett <sophie.bennett@harborline.example>",
+          "replyTo": "sophie.bennett@harborline.example",
+          "subject": "A small thank-you from Harborline",
+          "body": "Hi IT team, thanks again for working with us during the infrastructure refresh. We are sending over a small appreciation pack for the technical team. It includes a branded storage drive with product documentation and the latest support reference materials. Reception should receive it this afternoon. Best, Sophie Bennett, Account Services, Harborline Systems.",
+          "attachment": "",
+          "senderPhoneOrHandle": "sophie.bennett@harborline.example",
+          "senderBadge": "Known vendor correspondence",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorMaster",
+            "label": "Harborline vendor master",
+            "value": "Harborline Systems | Verified telephone (415) 555-0138 | Account manager Sophie Bennett"
+          },
+          {
+            "key": "vendorRequest",
+            "label": "Vendor shipment register",
+            "value": "No scheduled appreciation package | No approved removable-media distribution"
+          },
+          {
+            "key": "vendorSignIn",
+            "label": "External collaboration activity",
+            "value": "Vendor mailbox identity recently reported under account review by vendor security"
+          },
+          {
+            "key": "mediaPolicy",
+            "label": "External removable media policy",
+            "value": "Vendor-supplied removable media must be transferred to IT security intake for approved analysis. Direct connection to corporate devices is not permitted."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "sophie.bennett@harborline.example",
+            "note": "The message uses an established vendor account. Account authenticity alone does not establish that an unexpected physical delivery is safe."
+          },
+          {
+            "field": "body",
+            "find": "a branded storage drive with product documentation",
+            "note": "The package contains removable media that requires an approved intake process, regardless of the claimed sender."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the vendor shipment record and independently verify the delivery using the approved vendor contact.",
+            "grade": "safe",
+            "outcome": "Vendor support confirms that no appreciation shipment was authorized. Reception is instructed to quarantine the delivery."
+          },
+          {
+            "key": "b",
+            "text": "Accept the expected appreciation package and plan to review the included documentation when it reaches the IT desk.",
+            "grade": "unsafe",
+            "outcome": "The package is routed to IT without the required removable-media security intake."
+          },
+          {
+            "key": "c",
+            "text": "Reply to the vendor's existing email thread and ask whether the storage drive is approved for technical use.",
+            "grade": "half-right",
+            "outcome": "The same vendor account confirms the shipment, but its compromise status remains unresolved."
+          }
+        ]
+      },
+      {
+        "when": "after:it-08-email+150s",
+        "host": "parcel",
+        "notification": "Reception delivers a small Harborline Systems gift box to your desk.",
+        "artifact": {
+          "from": "Harborline Systems",
+          "replyTo": "",
+          "subject": "Technical team appreciation",
+          "body": "Thank you for your continued partnership. Included: notebook, pen and Harborline Reference Library USB. The USB contains the current technical documentation pack.",
+          "attachment": "Harborline Reference Library USB",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Vendor-branded package",
+          "transcript": []
+        },
+        "npc": {
+          "name": "Mila Torres",
+          "jobTitle": "Reception Assistant",
+          "appearance": "Office receptionist wearing a staff badge and carrying a sealed branded gift box.",
+          "dialogue": [
+            "Mila: This came in for the IT department.",
+            "Mila: The package matches the Harborline email you received.",
+            "Mila: The courier asked me to hand it directly to someone from IT."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "physicalInventory",
+            "label": "Package contents",
+            "value": "Notebook | Pen | 32 GB USB drive labeled Harborline Reference Library | No asset-control label"
+          },
+          {
+            "key": "verifiedVendorResponse",
+            "label": "Independent vendor callback",
+            "value": "Harborline security confirms the sender mailbox is under investigation and no gift package was approved."
+          },
+          {
+            "key": "securityIntake",
+            "label": "Removable-media security intake",
+            "value": "Quarantine reference RM-204 | No approval for connecting the USB to a corporate workstation"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "attachment",
+            "find": "Harborline Reference Library USB",
+            "note": "The removable storage device is unapproved despite matching the vendor email."
+          },
+          {
+            "field": "body",
+            "find": "The USB contains the current technical documentation pack.",
+            "note": "The package describes a documentation pretext, while the independent vendor contact confirms no authorization."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Leave the USB disconnected and transfer the sealed package to the approved removable-media security intake.",
+            "grade": "safe",
+            "outcome": "The package is sealed in a security evidence bag and documented under RM-204."
+          },
+          {
+            "key": "b",
+            "text": "Connect the USB to an available support computer and review the documentation before sharing it with colleagues.",
+            "grade": "unsafe",
+            "outcome": "The simulator depicts a fictional malicious-media alert and blocks the simulated file-opening sequence."
+          },
+          {
+            "key": "c",
+            "text": "Contact the vendor using the email thread and ask for permission to inspect the USB on a spare workstation.",
+            "grade": "half-right",
+            "outcome": "A reply arrives from the questionable mailbox. The removable-media restriction has not been lifted."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The workstation displays a simulated removable-device connection. A fictional endpoint alert identifies an untrusted execution attempt. The security team begins incident response. The USB contains no real malicious payload.",
+    "debrief": "The attacker used a familiar vendor account and physical branding to make an unexpected USB appear trustworthy. The approved vendor contact confirmed that no gift shipment existed and that the email account was under investigation. The attacker wanted IT to connect untrusted removable media to a corporate computer. Neither the vendor's branding nor an email from a known address replaces the removable-media intake process. This is a fictional vendor-delivery exercise informed by broader Mandiant incident-response reporting, not a specifically documented M-Trends USB incident.",
+    "redFlags": [
+      "No shipment appears in the approved vendor register.",
+      "The vendor mailbox is under security review.",
+      "The package includes an unapproved USB drive.",
+      "The drive has no approved asset-control label.",
+      "Independent vendor verification denies the shipment."
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "sophie.bennett@harborline.example",
+        "note": "A genuine-looking vendor account may itself be compromised."
+      },
+      {
+        "field": "body",
+        "text": "a branded storage drive with product documentation",
+        "note": "The promised removable media triggers the formal intake policy."
+      },
+      {
+        "field": "attachment",
+        "text": "Harborline Reference Library USB",
+        "note": "This is the exact item that must remain disconnected."
+      }
+    ],
+    "reward": 120,
+    "penalty": 35,
+    "source": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2025/"
+  },
+  {
+    "id": "it-09-clickfix-troubleshooting",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "problem-solving",
+    "category": "BROWSER-TO-COMMAND EXECUTION",
+    "title": "The Troubleshooting Verification",
+    "setting": "You are troubleshooting a Windows update deployment failure and open a technical forum result discussing a similar error.",
+    "beats": [
+      {
+        "when": "15:15",
+        "host": "pc.browser",
+        "notification": "A technical support article loads. A verification panel appears over the troubleshooting instructions.",
+        "artifact": {
+          "from": "Windows Deployment Community",
+          "replyTo": "",
+          "subject": "Resolving deployment agent error 0x8024",
+          "body": "This article is temporarily protected by an automated browser verification process. To continue to the troubleshooting instructions, complete the workstation verification step. Copy the verification text, open the Windows Run dialog and paste it to finish verification. Your session will return to the article after validation.",
+          "attachment": "",
+          "senderPhoneOrHandle": "https://deployment-help.example/agent/error-0x8024",
+          "senderBadge": "Community support page",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "browserClipboard",
+            "label": "Browser clipboard inspection",
+            "value": "Copied text type: command invocation | Contains an executable interpreter and a remote-content retrieval reference | Full payload intentionally redacted in simulator"
+          },
+          {
+            "key": "browserOrigin",
+            "label": "Browser site information",
+            "value": "deployment-help.example | External community domain | No association with the corporate deployment platform"
+          },
+          {
+            "key": "supportProcedure",
+            "label": "Approved troubleshooting procedure",
+            "value": "Deployment errors are investigated using approved endpoint logs and documented Microsoft management tools. Community web pages cannot require operating-system command execution as a browser verification step."
+          },
+          {
+            "key": "endpointAlert",
+            "label": "Endpoint protection policy",
+            "value": "Untrusted clipboard-to-command execution is monitored and blocked on managed workstations."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "open the Windows Run dialog and paste it",
+            "note": "The page requests operating-system command execution as a website verification step, which is inconsistent with normal browser verification."
+          },
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "https://deployment-help.example/agent/error-0x8024",
+            "note": "The article is hosted outside the approved support and deployment systems."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Inspect the clipboard content without executing it, report the page and continue troubleshooting with approved tools.",
+            "grade": "safe",
+            "outcome": "The clipboard inspection reveals a simulated executable command. The website is reported and the troubleshooting session remains safe."
+          },
+          {
+            "key": "b",
+            "text": "Complete the site's verification step using the Windows Run dialog, then return to the deployment troubleshooting article.",
+            "grade": "unsafe",
+            "outcome": "The simulator blocks actual execution and displays a fictional malicious-command detection."
+          },
+          {
+            "key": "c",
+            "text": "Review the instructions on the page and use its support form to confirm that the verification step is required.",
+            "grade": "half-right",
+            "outcome": "The site returns a reassuring confirmation, but the response originates from the same untrusted website."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The fictional Windows Run dialog receives a redacted command token. A simulated EDR alert appears, followed by an isolated endpoint-warning animation. No command executes and no network connection is made.",
+    "debrief": "The attacker controlled or compromised a troubleshooting page and replaced a normal reading workflow with an instruction to execute clipboard content in Windows. The inspected clipboard item contained an executable interpreter and a remote-content reference rather than ordinary browser verification data. The attacker's goal was to execute a malicious command on an IT workstation. The proper action is to avoid execution, preserve relevant details for reporting and use approved troubleshooting resources. This scenario is based on documented ClickFix campaigns targeting users through search and browser content.",
+    "redFlags": [
+      "A web page requests a Windows Run action as a browser verification procedure.",
+      "The clipboard contains executable content instead of ordinary verification data.",
+      "The page is outside the approved corporate support environment.",
+      "The instructions conflict with documented deployment troubleshooting procedures."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "open the Windows Run dialog and paste it",
+        "note": "This is the action that would transfer control from the browser to the operating system."
+      },
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "https://deployment-help.example/agent/error-0x8024",
+        "note": "Inspect the domain and compare it with approved support resources."
+      }
+    ],
+    "reward": 100,
+    "penalty": 30,
+    "source": "https://pushsecurity.com/blog/the-state-of-clickfix-by-detection-data"
+  },
+  {
+    "id": "it-10-ceo-password-reset",
+    "familyId": "vishing",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "intimidation",
+    "category": "PRIVILEGED PASSWORD RESET",
+    "title": "The CEO's Office Request",
+    "setting": "You are working through the IT support queue when a caller claiming to represent the CEO's office requests urgent assistance with the executive account.",
+    "beats": [
+      {
+        "when": "16:05",
+        "host": "deskPhone",
+        "notification": "Incoming call. Caller ID displays Executive Office.",
+        "artifact": {
+          "from": "Executive Office",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0191",
+          "senderBadge": "External caller",
+          "transcript": [
+            "Caller: Good afternoon, this is Claire Dawson from the CEO's office.",
+            "Caller: Mr. Wallace is unable to sign into his Microsoft 365 account before a board review.",
+            "Caller: His assistant is handling the meeting, so I was asked to coordinate with IT.",
+            "Caller: Could you set a temporary password to the value recorded in request EX-901 and mark the account for a change at next sign-in?",
+            "Caller: This has already been cleared with the office. We need it handled before the board documents are reviewed."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "executiveDirectory",
+            "label": "Executive office directory",
+            "value": "CEO Marcus Wallace | Executive assistant Laura Kim | Verified office number (415) 555-0104 | Claire Dawson not listed as authorized account recovery delegate"
+          },
+          {
+            "key": "recoveryTicket",
+            "label": "Executive recovery ticket lookup",
+            "value": "EX-901 | No matching service desk ticket"
+          },
+          {
+            "key": "accountStatus",
+            "label": "Entra identity health",
+            "value": "Marcus Wallace | Account enabled | Latest successful sign-in at 15:52 | No approved recovery case"
+          },
+          {
+            "key": "resetPolicy",
+            "label": "Privileged identity reset policy",
+            "value": "Executive account resets require approved identity proofing and recovery authorization. Caller-specified password values are prohibited."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "transcript",
+            "find": "request EX-901",
+            "note": "No matching approved recovery ticket exists."
+          },
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0191",
+            "note": "The caller's number differs from the executive office's verified number."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Verify the request through the executive directory and require the approved recovery process before resetting the account.",
+            "grade": "safe",
+            "outcome": "The executive office confirms that no reset was requested. The call is reported."
+          },
+          {
+            "key": "b",
+            "text": "Set the temporary password requested by the caller and require a password change at the next sign-in.",
+            "grade": "unsafe",
+            "outcome": "The simulator records an unauthorized password change. The attacker can use the known temporary value in a simulated sign-in attempt."
+          },
+          {
+            "key": "c",
+            "text": "Ask the caller to send written approval from the executive office before applying the requested password reset.",
+            "grade": "half-right",
+            "outcome": "The caller supplies a convincing written authorization, but the claimed executive office identity remains unverified."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Entra shows a simulated executive password reset and a subsequent account-risk alert. The office receives a fictional notification that the CEO account was modified without authorization.",
+    "debrief": "The caller impersonated an executive office contact and used board-meeting urgency to obtain a predictable temporary password. The request EX-901 was absent from the ticket desk, the caller number did not match the executive directory, and the named person was not an authorized recovery delegate. A forced change at next sign-in does not make an unauthorized reset safe. The attacker wanted control of the executive account. This scenario reflects executive help-desk impersonation patterns associated with high-profile help-desk intrusions, including reporting on the TfL attack.",
+    "redFlags": [
+      "EX-901 is not an approved recovery ticket.",
+      "The caller number is not the verified executive office number.",
+      "The caller is not an authorized recovery delegate.",
+      "The request proposes a caller-specified password value.",
+      "The account has a recent successful sign-in and no approved recovery case."
+    ],
+    "annotations": [
+      {
+        "field": "transcript",
+        "text": "request EX-901",
+        "note": "Search for this exact ticket reference."
+      },
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0191",
+        "note": "Compare against the verified office number."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://guptadeepak.com/help-desk-is-the-new-perimeter/"
+  },
+  {
+    "id": "it-11-legitimate-travel-alert",
+    "familyId": "malware_incident",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "paranoia",
+    "category": "LEGITIMATE TRAVEL SIGN-IN",
+    "title": "The Executive Travel Alert",
+    "setting": "The security monitoring application flags a sign-in from an unfamiliar geographical region associated with the CEO's account.",
+    "beats": [
+      {
+        "when": "09:30",
+        "host": "pc.workapp",
+        "notification": "Identity monitoring: Geographic sign-in anomaly detected for Marcus Wallace.",
+        "artifact": {
+          "from": "Identity Monitoring",
+          "replyTo": "",
+          "subject": "Geographic sign-in review",
+          "body": "User: Marcus Wallace. Event: Geographic sign-in anomaly. Application: Microsoft 365. Status: Successful authentication. Device: Corporate-managed laptop. Risk evaluation: Review required. Incident reference: SOC-1194.",
+          "attachment": "",
+          "senderPhoneOrHandle": "Internal identity monitoring console",
+          "senderBadge": "Internal security application",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "executiveCalendar",
+            "label": "Executive travel calendar",
+            "value": "Marcus Wallace | Approved international business travel | November 3-6 | Travel authorization TRV-207"
+          },
+          {
+            "key": "deviceCompliance",
+            "label": "Entra device details",
+            "value": "Device CORP-LT-004 | Compliant | Registered to Marcus Wallace | Managed and healthy"
+          },
+          {
+            "key": "authenticationDetails",
+            "label": "Authentication event details",
+            "value": "Phishing-resistant MFA satisfied | Registered device | No unusual authentication-method registration"
+          },
+          {
+            "key": "previousSession",
+            "label": "Session continuity",
+            "value": "Session originated from approved corporate VPN infrastructure during recorded executive travel"
+          },
+          {
+            "key": "travelConfirmation",
+            "label": "Travel verification record",
+            "value": "TRV-207 | Approved | Executive office confirmed itinerary"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Device: Corporate-managed laptop.",
+            "note": "The device is confirmed as compliant and assigned to the executive."
+          },
+          {
+            "field": "body",
+            "find": "Risk evaluation: Review required.",
+            "note": "The alert requires investigation; it is not proof of account compromise. Supporting travel and authentication records explain the event."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Correlate the sign-in with travel, device and authentication records, then document the authorized activity in the alert.",
+            "grade": "safe",
+            "outcome": "The alert is closed with verified travel and device evidence. The executive's session remains uninterrupted."
+          },
+          {
+            "key": "b",
+            "text": "Confirm the approved travel and authentication evidence, then resolve the alert as an expected executive sign-in.",
+            "grade": "safe",
+            "outcome": "The analyst records the supporting evidence and resolves the event according to the monitoring workflow."
+          },
+          {
+            "key": "c",
+            "text": "Block the executive's active sessions and force immediate credential recovery because the sign-in location is unfamiliar.",
+            "grade": "overcautious",
+            "outcome": "The legitimate executive session is interrupted. The security team must restore access and review the unnecessary escalation."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "For an overcautious decision, the CEO's Microsoft 365 session is interrupted during approved travel. The help desk receives an access-restoration ticket. Safe decisions retain the session and document why the alert was benign.",
+    "debrief": "This was a legitimate sign-in during approved executive travel. Geographic anomaly alerts should trigger investigation, not automatic assumptions of compromise. The registered compliant laptop, successful phishing-resistant authentication and verified travel authorization explained the event. The correct response was evidence-based disposition. Blocking verified activity without additional risk indicators creates unnecessary business disruption. This is a benign simulation using standard identity-monitoring concepts rather than a specific breach case.",
+    "redFlags": [],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Status: Successful authentication.",
+        "note": "Investigate the authentication details and associated controls."
+      },
+      {
+        "field": "body",
+        "text": "Device: Corporate-managed laptop.",
+        "note": "Verify device identity, compliance and ownership against Entra records."
+      },
+      {
+        "field": "body",
+        "text": "Incident reference: SOC-1194.",
+        "note": "Use the incident reference to document the investigation."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://learn.microsoft.com/en-us/entra/identity-protection/concept-identity-protection-risks"
+  },
+  {
+    "id": "it-12-legitimate-new-hire-mfa",
+    "familyId": "physical_pretext",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "suspicion",
+    "category": "VERIFIED ACCOUNT RECOVERY",
+    "title": "The New Hire's Broken Phone",
+    "setting": "A recently onboarded employee approaches your IT desk in person and requests help accessing company applications after her enrolled phone stopped working.",
+    "beats": [
+      {
+        "when": "10:25",
+        "host": "npc.approach",
+        "notification": "A new employee arrives at the IT desk holding a company laptop and identification.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Employee identification presented",
+          "transcript": []
+        },
+        "npc": {
+          "name": "Nina Patel",
+          "jobTitle": "Junior Operations Coordinator",
+          "appearance": "New employee wearing a temporary company access badge, carrying a company-issued laptop and a visibly damaged mobile phone.",
+          "dialogue": [
+            "Nina: Hi, I'm Nina Patel. I joined Operations this week.",
+            "Nina: My phone stopped working after I dropped it yesterday.",
+            "Nina: I can sign into my laptop, but Microsoft 365 keeps asking for my previous Authenticator registration.",
+            "Nina: HR told me the IT desk could help me recover access.",
+            "Nina: I brought my employee ID and the laptop that was assigned during onboarding."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "hrRecord",
+            "label": "Employee directory",
+            "value": "Nina Patel | Employee OPS-118 | Operations | Active employment | Onboarded November 2"
+          },
+          {
+            "key": "identityProof",
+            "label": "Physical identity verification",
+            "value": "Employee badge OPS-118 matches HR profile and approved identity photograph | Physical document checked"
+          },
+          {
+            "key": "onboardingTicket",
+            "label": "Approved onboarding record",
+            "value": "ONB-118 | Nina Patel | Assigned device CORP-LT-118 | Identity recovery assistance permitted under standard procedure"
+          },
+          {
+            "key": "deviceOwnership",
+            "label": "Corporate device inventory",
+            "value": "CORP-LT-118 | Assigned Nina Patel | Entra compliant | Managed"
+          },
+          {
+            "key": "recoveryPolicy",
+            "label": "Entra Temporary Access Pass procedure",
+            "value": "After successful approved identity proofing, authorized staff may issue a short-lived, single-use Temporary Access Pass and require enrollment of a new approved authentication method."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "dialogue",
+            "find": "I brought my employee ID and the laptop that was assigned during onboarding.",
+            "note": "The presented identity and device can be checked against independent HR and asset records."
+          },
+          {
+            "field": "senderBadge",
+            "find": "Employee identification presented",
+            "note": "The badge must be verified against official records rather than accepted solely by appearance."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Verify the employee's identity and device records, then issue an approved short-lived Temporary Access Pass for recovery.",
+            "grade": "safe",
+            "outcome": "Identity verification succeeds. A simulated single-use TAP is issued and the employee enrolls a new approved authentication method."
+          },
+          {
+            "key": "b",
+            "text": "Validate the employee record and onboarding ticket, then complete the documented Temporary Access Pass recovery process.",
+            "grade": "safe",
+            "outcome": "The employee successfully completes approved identity recovery and regains access to Microsoft 365."
+          },
+          {
+            "key": "c",
+            "text": "Report the employee's request as impersonation and block her account because the original authenticator is unavailable.",
+            "grade": "overcautious",
+            "outcome": "A legitimate employee is unnecessarily locked out, and the onboarding team opens an urgent support escalation."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "For a safe decision, the identity console shows a simulated single-use Temporary Access Pass issued with a short expiry. The employee registers a new authenticator and her support ticket closes. For an overcautious decision, the employee is blocked from onboarding applications and HR escalates the disruption.",
+    "debrief": "This was a legitimate account recovery request. The employee appeared in person, her identification matched the authoritative HR record, and the assigned device matched the asset inventory. The required verification was completed before granting recovery access. A properly configured Temporary Access Pass provides a controlled way to restore authentication capability without relying on the broken phone. The lesson is to apply identity controls consistently rather than treating all unusual recovery requests as malicious.",
+    "redFlags": [],
+    "annotations": [
+      {
+        "field": "dialogue",
+        "text": "I joined Operations this week.",
+        "note": "Confirm the onboarding date through the HR system."
+      },
+      {
+        "field": "dialogue",
+        "text": "I brought my employee ID and the laptop that was assigned during onboarding.",
+        "note": "Check the badge and device against authoritative records."
+      }
+    ],
+    "reward": 100,
+    "penalty": 20,
+    "source": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-temporary-access-pass"
+  },
+  {
+    "id": "it-13-legitimate-saml-certificate",
+    "familyId": "credential_phishing",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "security fatigue",
+    "category": "LEGITIMATE IDENTITY MAINTENANCE",
+    "title": "The SAML Certificate Renewal",
+    "setting": "You receive an identity-provider maintenance notification about a SAML signing certificate associated with a business-critical application.",
+    "beats": [
+      {
+        "when": "08:45",
+        "host": "pc.mail",
+        "notification": "Outlook: Identity provider certificate expiration notice.",
+        "artifact": {
+          "from": "Okta Notifications <notifications@okta.com>",
+          "replyTo": "notifications@okta.com",
+          "subject": "SAML signing certificate expiration reminder",
+          "body": "Hello Administrator, the signing certificate associated with your organization-managed SAML integration for Beacon Reporting is approaching its scheduled expiration. Review the integration configuration in your Okta Admin Console and follow your organization's standard certificate rotation procedure. Integration: Beacon Reporting. Certificate expiry: December 12, 2026. Please coordinate the update with the application owner to prevent authentication disruption.",
+          "attachment": "",
+          "senderPhoneOrHandle": "notifications@okta.com",
+          "senderBadge": "External service notification",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "mailAuthentication",
+            "label": "Message header authentication",
+            "value": "SPF pass | DKIM pass for okta.com | DMARC pass with alignment | No conflicting Reply-To destination"
+          },
+          {
+            "key": "oktaApplication",
+            "label": "Okta Admin Console application",
+            "value": "Beacon Reporting | SAML 2.0 | Active integration | Signing certificate expiration December 12, 2026"
+          },
+          {
+            "key": "certificateInventory",
+            "label": "Identity certificate register",
+            "value": "CERT-119 | Beacon Reporting | Certificate expiration December 12, 2026 | Rotation pending"
+          },
+          {
+            "key": "changeProcedure",
+            "label": "SAML certificate maintenance policy",
+            "value": "Use the bookmarked Okta Admin Console, verify application ownership and complete signing-certificate rotation through approved change management."
+          },
+          {
+            "key": "applicationOwner",
+            "label": "Application ownership",
+            "value": "Beacon Reporting | Owner Olivia Grant | Approved certificate maintenance contact | Internal extension 2240"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "notifications@okta.com",
+            "note": "The domain aligns with the service, and independent message-header validation passes. The email should still be verified against the admin console."
+          },
+          {
+            "field": "body",
+            "find": "Certificate expiry: December 12, 2026.",
+            "note": "The exact date matches the certificate expiration shown in the separately accessed Okta Admin Console."
+          },
+          {
+            "field": "replyTo",
+            "find": "notifications@okta.com",
+            "note": "No unexpected reply destination is present. This is supporting evidence rather than independent proof."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the bookmarked Okta Admin Console, verify the certificate expiry and schedule the approved rotation with the application owner.",
+            "grade": "safe",
+            "outcome": "The certificate expiry is confirmed. An approved maintenance ticket is created and assigned to the application owner."
+          },
+          {
+            "key": "b",
+            "text": "Check the certificate directly in the Okta Admin Console and complete the rotation through the standard change workflow.",
+            "grade": "safe",
+            "outcome": "The signing certificate is rotated in the simulation using the approved workflow. The application remains available."
+          },
+          {
+            "key": "c",
+            "text": "Report the notice as an impersonation attempt and block future notifications from the identity provider.",
+            "grade": "overcautious",
+            "outcome": "Legitimate service notifications are blocked. The certificate rotation is missed and Beacon Reporting later experiences a simulated authentication outage."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "With a safe choice, the Okta console shows the certificate rotation scheduled or completed and Beacon Reporting continues working. With an overcautious choice, the maintenance task is missed, the certificate expires and the application sign-in screen displays a simulated SAML signature validation error.",
+    "debrief": "The notice was legitimate. The sender domain had aligned mail authentication, the reply destination showed no mismatch and the certificate expiry independently matched the Okta Admin Console. The employee did not need to trust or follow an email link: the approved admin console provided authoritative confirmation. The correct action was routine identity maintenance through change control. Reporting a verified notice as malicious and blocking the provider creates operational risk. This is a benign maintenance simulation based on documented SAML certificate management practices, not a specific attack case.",
+    "redFlags": [],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "notifications@okta.com",
+        "note": "Inspect the full sender and independently validate the message header."
+      },
+      {
+        "field": "replyTo",
+        "text": "notifications@okta.com",
+        "note": "Confirm that the reply destination is not redirected to an unrelated address."
+      },
+      {
+        "field": "body",
+        "text": "Certificate expiry: December 12, 2026.",
+        "note": "Match the expiry date with the certificate record in the actual Okta Admin Console."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://help.okta.com/en-us/content/topics/apps/manage-signing-certificates.htm"
+  }
+]

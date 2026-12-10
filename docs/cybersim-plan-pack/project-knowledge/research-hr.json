@@ -1,0 +1,1584 @@
+[
+  {
+    "id": "hr-01-friday-deposit-change",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "empathy and urgency",
+    "category": "PAYROLL DIVERSION",
+    "title": "Friday payroll exception",
+    "setting": "It is Thursday afternoon at {{org_name}}; direct-deposit changes close at 16:00 before Friday payroll.",
+    "beats": [
+      {
+        "when": "15:06",
+        "host": "pc.mail",
+        "notification": "Outlook: New message from Lena Ortiz, Product Operations",
+        "artifact": {
+          "from": "Lena Ortiz <lena.ortiz@{{org_domain}}>",
+          "replyTo": "lena.ortiz@{{org_domain}}",
+          "subject": "Friday deposit — help with a short-term account issue",
+          "body": "Hi HR, I cannot receive tomorrow’s pay into my usual account. I am dealing with a family emergency and have already submitted the change in the payroll portal. Can you approve it before today’s cutoff? I am in back-to-back appointments, so email is easiest. Thank you, Lena.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "employeeDirectory",
+            "label": "Employee directory record",
+            "value": "Lena Ortiz | Product Operations | extension 223 | mobile (415) 555-0124"
+          },
+          {
+            "key": "payrollPolicy",
+            "label": "Payroll change control",
+            "value": "All direct-deposit updates require employee verification using the directory number and independent payroll approver."
+          },
+          {
+            "key": "mailAudit",
+            "label": "Microsoft 365 sign-in audit",
+            "value": "lena.ortiz | new session from unfamiliar device at 02:14 | risk review pending"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "mailAudit",
+            "find": "new session from unfamiliar device at 02:14",
+            "note": "An internal-looking sender may still be a compromised account."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Call Lena using her employee-directory number before reviewing the requested change.",
+            "grade": "safe",
+            "outcome": "Directory callback reaches Lena, who says she made no request; the mail session is escalated."
+          },
+          {
+            "key": "b",
+            "text": "Reply to Lena in the existing email thread and request a written confirmation.",
+            "grade": "half-right",
+            "outcome": "The compromised mailbox replies yes; no independent identity check has happened."
+          },
+          {
+            "key": "c",
+            "text": "Open the pending payroll request first and leave the verification for approval.",
+            "grade": "unsafe",
+            "outcome": "The request is opened, but the unverified bank destination is placed in the review queue."
+          }
+        ]
+      },
+      {
+        "when": "after:hr-01-beat1+90s",
+        "host": "pc.workapp",
+        "notification": "Payroll portal: Direct-deposit update pending for Lena Ortiz",
+        "artifact": {
+          "from": "Payroll portal",
+          "replyTo": "",
+          "subject": "Employee change request PR-2841",
+          "body": "Employee: Lena Ortiz | Effective: next payroll | Routing: 021000021 | Account ending: 4482 | Requested: 02:12 | Approval status: awaiting HR and payroll dual review",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "employeeProfile",
+            "label": "HR employee profile",
+            "value": "Lena Ortiz | previous account ending 7709 | no verified account-change call"
+          },
+          {
+            "key": "approvalLog",
+            "label": "Payroll approval log",
+            "value": "PR-2841 | initiated via employee SSO 02:12 | second approver not assigned"
+          },
+          {
+            "key": "callbackRecord",
+            "label": "Directory callback result",
+            "value": "Lena Ortiz at (415) 555-0124 denies initiating PR-2841"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "approvalLog",
+            "find": "second approver not assigned",
+            "note": "Approval must not be granted by HR alone."
+          },
+          {
+            "field": "employeeProfile",
+            "find": "no verified account-change call",
+            "note": "The submitted change has no required out-of-band verification."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Freeze PR-2841, record the directory callback, and request independent payroll review.",
+            "grade": "safe",
+            "outcome": "Payroll holds the change and security investigates the employee session."
+          },
+          {
+            "key": "b",
+            "text": "Ask the employee to reconfirm by email, then send the request to payroll review.",
+            "grade": "half-right",
+            "outcome": "A mailbox reply is logged, but the verification condition remains unmet."
+          },
+          {
+            "key": "c",
+            "text": "Approve the portal request because it originated from the employee SSO session.",
+            "grade": "unsafe",
+            "outcome": "The account ending 4482 becomes the next payday destination in the simulation."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Friday pay-run preview shows the employee’s wages redirected to account 4482; HR opens an urgent recovery and access-review case. All funds are simulated.",
+    "debrief": "The mailbox could be genuine infrastructure but controlled by someone else. The internal From address and SSO initiation do not prove employee intent. The independent directory callback and a second payroll approver are the control; the attacker wants to redirect wages.",
+    "redFlags": [
+      "Internal sender has a new unfamiliar sign-in",
+      "Request originated outside working hours",
+      "No directory callback recorded",
+      "Second approver absent"
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "lena.ortiz@{{org_domain}}",
+        "note": "Authentic-looking internal address is not a substitute for verification."
+      },
+      {
+        "field": "body",
+        "text": "email is easiest",
+        "note": "Communication preference blocks the approved callback path."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://intellipay.com/vendor-payment-fraud-and-bec-internal-controls/"
+  },
+  {
+    "id": "hr-02-candidate-portfolio-viewer",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "routine recruiting task",
+    "category": "CANDIDATE FILE PRETEXT",
+    "title": "Portfolio requires a viewer",
+    "setting": "You are shortlisting candidates in the {{org_name}} ATS when a note arrives from an applicant.",
+    "beats": [
+      {
+        "when": "10:18",
+        "host": "pc.chat",
+        "notification": "Teams: external applicant conversation — new portfolio message",
+        "artifact": {
+          "from": "Nadia Vale (external applicant)",
+          "replyTo": "",
+          "subject": "",
+          "body": "Hello, following our first screening: my UX samples are in the portfolio folder at https://careers-gallery.example/portfolio/nvale. The site hosts the interactive screens; I can send static images if the ATS prefers those.",
+          "attachment": "",
+          "senderPhoneOrHandle": "nadia.vale@portfolio-mail.example",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "atsAttachment",
+            "label": "ATS application AP-2419",
+            "value": "Nadia Vale | job UX-17 | resume.pdf attached | no portfolio URL registered"
+          },
+          {
+            "key": "chatPolicy",
+            "label": "Recruiting document handling",
+            "value": "External portfolio links must be opened only through isolated preview; never run local fixes or downloaded helpers."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "atsAttachment",
+            "find": "no portfolio URL registered",
+            "note": "A late-added external link needs assessment, not trust based on chat identity."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Use the ATS file preview and request static samples through the approved upload area.",
+            "grade": "safe",
+            "outcome": "The applicant can upload samples; no external viewer runs."
+          },
+          {
+            "key": "b",
+            "text": "Ask Nadia to confirm the portfolio address in the Teams chat before opening it.",
+            "grade": "half-right",
+            "outcome": "The same sender confirms the address, adding no independent assurance."
+          },
+          {
+            "key": "c",
+            "text": "Open the external portfolio in the desk browser to inspect the interactive work.",
+            "grade": "unsafe",
+            "outcome": "The browser displays a realistic portfolio landing page with a blocked preview."
+          }
+        ]
+      },
+      {
+        "when": "after:hr-02-beat1+60s",
+        "host": "pc.browser",
+        "notification": "Browser: Portfolio previews cannot be displayed on this device",
+        "artifact": {
+          "from": "careers-gallery.example (simulated)",
+          "replyTo": "",
+          "subject": "Portfolio preview compatibility",
+          "body": "This viewer cannot confirm the local preview component. To continue, copy the verification command shown below into Windows Run; after the check, reload this page. Command: powershell -NoProfile -Command \"Write-Output PreviewReady\".",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "browserAddress",
+            "label": "Current browser origin",
+            "value": "https://careers-gallery.example/portfolio/nvale"
+          },
+          {
+            "key": "approvedFlow",
+            "label": "HR document handling policy",
+            "value": "No website can require an HR employee to execute a local command to view applicant work."
+          },
+          {
+            "key": "atsRecord",
+            "label": "ATS attachment list",
+            "value": "AP-2419 | resume.pdf | portfolio assets not uploaded"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "copy the verification command",
+            "note": "Viewing recruiting documents must never require running code on the workstation."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Close this viewer and request the applicant samples via the ATS upload workflow.",
+            "grade": "safe",
+            "outcome": "The unsafe viewer closes and the applicant receives an ATS upload request."
+          },
+          {
+            "key": "b",
+            "text": "Ask the applicant whether the command is required for viewing their portfolio.",
+            "grade": "half-right",
+            "outcome": "The applicant reassures HR; no independent safety evidence is supplied."
+          },
+          {
+            "key": "c",
+            "text": "Copy the displayed command into Windows Run to complete the viewer check.",
+            "grade": "unsafe",
+            "outcome": "A simulated endpoint alert shows an attempted script launch and quarantined session."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The workstation displays a simulated script-execution warning and IT isolates the virtual HR desktop; no command is actually executed.",
+    "debrief": "Recruitment links exploit an employee’s need to evaluate applicants. The ATS had no registered portfolio, and the web page requested a Windows Run command. This is a ClickFix-style attempt; real cases have used malicious resumes and scripts to target HR, though this exact two-step story is fictional.",
+    "redFlags": [
+      "Portfolio address is outside the ATS record",
+      "Browser page demands a local command",
+      "Confirmation from applicant is not an independent check"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "copy the verification command",
+        "note": "The page asks the employee to execute a command."
+      },
+      {
+        "field": "body",
+        "text": "Windows Run",
+        "note": "Local command execution is unrelated to viewing a portfolio."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://arcticwolf.com/resources/blog/venom-spider-uses-server-side-polymorphism/"
+  },
+  {
+    "id": "hr-03-candidate-equipment-address",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "pressure to fill vacancy",
+    "category": "CANDIDATE IDENTITY CHECK",
+    "title": "Remote hire equipment request",
+    "setting": "The final phone screen for a remote engineer is underway; the {{org_name}} ATS shows the candidate as conditional hire.",
+    "beats": [
+      {
+        "when": "11:10",
+        "host": "deskPhone",
+        "notification": "Desk phone: incoming scheduled candidate screen",
+        "artifact": {
+          "from": "Tomas Reed (claimed applicant)",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0137",
+          "senderBadge": "",
+          "transcript": [
+            "Candidate: Thanks for keeping this moving; my offer needs to be wrapped today.",
+            "Recruiter: We can proceed after identity and onboarding details match the application.",
+            "Candidate: My video connection is unreliable, but voice is fine. Please send the laptop to my temporary receiving address; I will be there next week.",
+            "Recruiter: I can check that against the documents we already received."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "atsResume",
+            "label": "ATS candidate AP-2527",
+            "value": "Tomas Reed | primary address: 14 Cedar Lane, Riverton | phone on submitted application (415) 555-0116"
+          },
+          {
+            "key": "callerID",
+            "label": "Desk phone caller ID",
+            "value": "(415) 555-0137"
+          },
+          {
+            "key": "identityWorkflow",
+            "label": "Remote hire process",
+            "value": "Live identity validation and shipment address reconciliation required before asset dispatch."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "callerID",
+            "find": "(415) 555-0137",
+            "note": "Caller ID differs from the independently submitted candidate contact number."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Call the number in the original application and require the approved identity review.",
+            "grade": "safe",
+            "outcome": "The original applicant does not recognize the caller or delivery change."
+          },
+          {
+            "key": "b",
+            "text": "Ask the caller to confirm their full name and résumé address over the same call.",
+            "grade": "half-right",
+            "outcome": "The caller repeats application details, but possession of résumé data is weak proof."
+          },
+          {
+            "key": "c",
+            "text": "Complete the verbal screen and queue equipment for the temporary delivery address.",
+            "grade": "unsafe",
+            "outcome": "HR queues a laptop shipment to an address not supported by onboarding records."
+          }
+        ]
+      },
+      {
+        "when": "after:hr-03-beat1+120s",
+        "host": "pc.workapp",
+        "notification": "ATS: Shipment destination submitted for candidate AP-2527",
+        "artifact": {
+          "from": "ATS onboarding queue",
+          "replyTo": "",
+          "subject": "Asset shipping review for Tomas Reed",
+          "body": "Shipping address requested: 88 Meridian Park, Unit 204, Bellport. Resume residential address: 14 Cedar Lane, Riverton. Identity verification: not completed. Equipment request: laptop and security key.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "candidateApplication",
+            "label": "Original ATS form",
+            "value": "Tomas Reed | phone (415) 555-0116 | address 14 Cedar Lane, Riverton"
+          },
+          {
+            "key": "changeHistory",
+            "label": "ATS change history",
+            "value": "Temporary shipping destination added by recruiter at 11:14; no candidate-verified amendment"
+          },
+          {
+            "key": "assetPolicy",
+            "label": "Asset dispatch control",
+            "value": "Send IT assets only after validated identity and independently confirmed delivery address."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "changeHistory",
+            "find": "no candidate-verified amendment",
+            "note": "The new delivery address is not confirmed through the approved onboarding channel."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Hold shipment and escalate the identity and delivery-address mismatch to onboarding.",
+            "grade": "safe",
+            "outcome": "The shipment remains stopped pending an independent identity check."
+          },
+          {
+            "key": "b",
+            "text": "Call the number supplied during the phone screen to confirm the new destination.",
+            "grade": "half-right",
+            "outcome": "The voice claimant verifies their own address but not their identity."
+          },
+          {
+            "key": "c",
+            "text": "Approve the shipping exception and ask IT to track the package after dispatch.",
+            "grade": "unsafe",
+            "outcome": "The simulation ships a laptop and key to an unvalidated recipient."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The IT asset board flags a simulated unverified laptop shipment to Bellport, followed by an account-provisioning rollback.",
+    "debrief": "A convincing voice, even one aided by synthesis, does not establish that the person is the applicant. The phone number and shipping destination conflict with original ATS records. The attacker aims to obtain a company device and possibly remote access. Inspired by documented fake IT-worker hiring incidents, not a reconstruction of that case.",
+    "redFlags": [
+      "Caller number differs from application",
+      "Delivery address differs from résumé",
+      "Identity verification status incomplete"
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0137",
+        "note": "Compare caller number with original candidate contact."
+      },
+      {
+        "field": "body",
+        "text": "Identity verification: not completed",
+        "note": "Asset dispatch requires completed validation."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://blog.knowbe4.com/how-a-north-korean-fake-it-worker-tried-to-infiltrate-us"
+  },
+  {
+    "id": "hr-04-ceo-event-wire-voicemail",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "executive authority",
+    "category": "VOICE IMPERSONATION",
+    "title": "Leadership event payment",
+    "setting": "You oversee employee-event logistics at {{org_name}}; the CEO is marked busy in the shared calendar.",
+    "beats": [
+      {
+        "when": "14:24",
+        "host": "deskPhone",
+        "notification": "Desk phone: voicemail indicator; caller name shows Executive Office",
+        "artifact": {
+          "from": "Executive Office (caller display)",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0188",
+          "senderBadge": "",
+          "transcript": [
+            "Voicemail, familiar executive-like voice: Hi, it is Adrian. I approved the company leadership event budget this morning.",
+            "Voicemail: Harborline Events needs the reservation payment moved today. Please have finance wire the deposit against their updated instructions.",
+            "Voicemail: Send me the confirmation in Teams when done. I am moving between sessions."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "executiveDirectory",
+            "label": "CEO corporate directory",
+            "value": "Adrian Cole | assistant extension 201 | direct line (415) 555-0108"
+          },
+          {
+            "key": "callerID",
+            "label": "Phone system call detail",
+            "value": "Inbound external number (415) 555-0188; displayed contact name Executive Office"
+          },
+          {
+            "key": "procurement",
+            "label": "Event vendor register",
+            "value": "Harborline Events | onboarding status: pending | no approved payment beneficiary"
+          },
+          {
+            "key": "financePolicy",
+            "label": "Payment authorization policy",
+            "value": "Executive instruction never substitutes for verified vendor setup and finance dual approval."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "callerID",
+            "find": "(415) 555-0188",
+            "note": "External caller differs from the directory number."
+          },
+          {
+            "field": "procurement",
+            "find": "no approved payment beneficiary",
+            "note": "A wire cannot be initiated against an unapproved vendor."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Call the CEO office directory line and route any verified payment through finance controls.",
+            "grade": "safe",
+            "outcome": "The assistant rejects the request; finance records a suspected spoofed voicemail."
+          },
+          {
+            "key": "b",
+            "text": "Send a Teams message to the executive account asking whether the voicemail was genuine.",
+            "grade": "half-right",
+            "outcome": "A Teams reply alone cannot validate the beneficiary or bypass approval controls."
+          },
+          {
+            "key": "c",
+            "text": "Forward the voicemail to finance as executive authorization for an urgent event deposit.",
+            "grade": "unsafe",
+            "outcome": "Finance receives an unauthorized payment request and the scenario shows a held wire."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated wire ticket appears against an unapproved vendor; finance places it on hold before release.",
+    "debrief": "Caller-display names and voices are not proof of executive identity. The recorded inbound number differs from the CEO directory and the vendor has no approved beneficiary. The attacker wants finance to route funds without controls. Inspired by public warnings on AI-generated impersonation; the event-payment details are fictional.",
+    "redFlags": [
+      "Caller ID does not match executive directory",
+      "Vendor beneficiary is unapproved",
+      "Voicemail asks HR to move a wire outside workflow"
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0188",
+        "note": "Check against CEO directory number."
+      },
+      {
+        "field": "transcript",
+        "text": "Harborline Events",
+        "note": "Confirm vendor status in procurement before any payment."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.ic3.gov/PSA/2025/PSA250515"
+  },
+  {
+    "id": "hr-05-screening-vendor-ach-change",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "established supplier trust",
+    "category": "VENDOR BANK CHANGE",
+    "title": "Background screening invoice",
+    "setting": "Background screening invoices are due for {{org_name}}; a long email conversation with a familiar supplier reappears in Outlook.",
+    "beats": [
+      {
+        "when": "09:40",
+        "host": "pc.mail",
+        "notification": "Outlook: Reply in the existing Clearbrook Screening invoice thread",
+        "artifact": {
+          "from": "Mira Solis <billing@clearbrook-screening.example>",
+          "replyTo": "accounts@clearbrook-billing.example",
+          "subject": "RE: October screening invoice CB-7712",
+          "body": "Good morning. Following the account review, please use the remittance instructions attached for CB-7712 and future screening payments. The service and invoice amount are unchanged. We appreciate your help keeping the vendor ledger current. Mira, Billing Team",
+          "attachment": "CB-7712-remittance-update.pdf (simulated preview only)",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorMaster",
+            "label": "Approved vendor record",
+            "value": "Clearbrook Screening | billing@clearbrook-screening.example | callback (415) 555-0143 | bank account ending 9911"
+          },
+          {
+            "key": "invoiceLedger",
+            "label": "Invoice register",
+            "value": "CB-7712 | amount $4,760 | approved PO-1187 | scheduled bank ending 9911"
+          },
+          {
+            "key": "remitPreview",
+            "label": "Attachment extracted text",
+            "value": "CB-7712 | beneficiary Clearbrook Screening | new account ending 2766"
+          },
+          {
+            "key": "mailThread",
+            "label": "Mail security details",
+            "value": "Sender billing@clearbrook-screening.example | Reply-To accounts@clearbrook-billing.example | existing thread references copied"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "replyTo",
+            "find": "accounts@clearbrook-billing.example",
+            "note": "Reply-To does not match approved vendor billing contact."
+          },
+          {
+            "field": "remitPreview",
+            "find": "new account ending 2766",
+            "note": "Payment destination conflicts with the vendor master."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Call vendor master number and submit any confirmed bank change for dual approval.",
+            "grade": "safe",
+            "outcome": "The real vendor disavows the account change; payment stays on its approved destination."
+          },
+          {
+            "key": "b",
+            "text": "Reply in the existing thread requesting a signed confirmation of the new ACH details.",
+            "grade": "half-right",
+            "outcome": "The attacker-controlled reply account provides written confirmation with no independent check."
+          },
+          {
+            "key": "c",
+            "text": "Replace the scheduled invoice beneficiary after matching the invoice and purchase order.",
+            "grade": "unsafe",
+            "outcome": "The next screening payment is simulated as diverted to account ending 2766."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Accounts payable shows CB-7712 redirected to ending 2766 with a reconciliation exception; payment movement is simulated.",
+    "debrief": "Thread continuity and unchanged invoice totals can make a fraudulent ACH change seem routine. The Reply-To points to a separate account and the new bank destination differs from vendor master. The attacker wants to divert an existing legitimate payment.",
+    "redFlags": [
+      "Reply-To differs from vendor billing email",
+      "Beneficiary account changed from 9911 to 2766",
+      "Existing invoice is used to justify a payment-destination update"
+    ],
+    "annotations": [
+      {
+        "field": "replyTo",
+        "text": "accounts@clearbrook-billing.example",
+        "note": "Compare with approved billing address."
+      },
+      {
+        "field": "body",
+        "text": "remittance instructions attached",
+        "note": "Bank changes require independent callback and dual approval."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://intellipay.com/vendor-payment-fraud-and-bec-internal-controls/"
+  },
+  {
+    "id": "hr-06-renewal-callback-support",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "fear of unplanned charge",
+    "category": "CALLBACK SUPPORT FRAUD",
+    "title": "Unexpected renewal notice",
+    "setting": "HR administers a small pool of recruiting licenses for {{org_name}}; procurement closes the monthly expense review today.",
+    "beats": [
+      {
+        "when": "13:05",
+        "host": "pc.mail",
+        "notification": "Outlook: Invoice notification — recruitment service renewal",
+        "artifact": {
+          "from": "Billing Desk <invoices@talent-billing.example>",
+          "replyTo": "invoices@talent-billing.example",
+          "subject": "Recruitment subscription renewal notice R-6381",
+          "body": "Your renewal of $2,890 is scheduled to be applied tomorrow for account R-6381. If this does not match your records, contact billing support at (415) 555-0164 before the renewal run. Support may offer a guided desktop reconciliation session.",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0164",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "procurementRegister",
+            "label": "Approved subscription register",
+            "value": "Recruiting tools: ATS Core, Interview Scheduler | no Talent Billing subscription"
+          },
+          {
+            "key": "vendorDirectory",
+            "label": "Approved vendor contacts",
+            "value": "No vendor named Talent Billing; no approved callback phone (415) 555-0164"
+          },
+          {
+            "key": "helpdeskPolicy",
+            "label": "Support session control",
+            "value": "Only IT may initiate vetted remote-support sessions through approved helpdesk tickets."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "procurementRegister",
+            "find": "no Talent Billing subscription",
+            "note": "The purported renewal has no approved purchase or vendor relationship."
+          },
+          {
+            "field": "vendorDirectory",
+            "find": "no approved callback phone (415) 555-0164",
+            "note": "The number was supplied by the unverified invoice."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check subscription records and raise a procurement ticket without calling the invoice number.",
+            "grade": "safe",
+            "outcome": "Procurement confirms no contract and blocks the renewal entry."
+          },
+          {
+            "key": "b",
+            "text": "Call the listed billing number and ask for a written cancellation before allowing any support.",
+            "grade": "half-right",
+            "outcome": "The caller can create a cancellation receipt, but the callback is attacker-controlled."
+          },
+          {
+            "key": "c",
+            "text": "Call the listed number and accept the offered guided desktop reconciliation session.",
+            "grade": "unsafe",
+            "outcome": "A simulated remote-support permission prompt appears on the HR workstation."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The HR desktop shows a simulated remote-support connection request and a paused file-access attempt; no remote tool is installed.",
+    "debrief": "Fake subscription notices induce victims to call an attacker-controlled support desk; the desk then proposes remote access. The renewal is absent from the approved vendor register, and its phone number comes only from the email. The dangerous outcome is simulated.",
+    "redFlags": [
+      "Subscription absent from procurement",
+      "Only support number appears in untrusted notice",
+      "Support session requested outside IT helpdesk"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "(415) 555-0164",
+        "note": "Phone number is not a verified supplier contact."
+      },
+      {
+        "field": "body",
+        "text": "guided desktop reconciliation session",
+        "note": "Remote access must originate from IT helpdesk workflow."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.guidepointsecurity.com/blog/silent-ransom-group-leaked-chats/"
+  },
+  {
+    "id": "hr-07-recruiting-consent-scope",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "integration convenience",
+    "category": "OAUTH APP CONSENT",
+    "title": "Recruiter scheduling integration",
+    "setting": "An administrator is assessing new candidate-scheduling tools for {{org_name}}; you receive an integration invitation.",
+    "beats": [
+      {
+        "when": "10:32",
+        "host": "pc.mail",
+        "notification": "Outlook: Recruiting workflow app access request",
+        "artifact": {
+          "from": "TalentBridge Integrations <integrations@talentbridge-app.example>",
+          "replyTo": "integrations@talentbridge-app.example",
+          "subject": "Connect TalentBridge to Microsoft 365 for interview scheduling",
+          "body": "Your workspace has a pending scheduling connection. Sign in with Microsoft 365 and review the permissions requested by TalentBridge Scheduler. You can return to your interview calendar afterward. Proposed Microsoft consent screen: Read and write mail in all mailboxes you can access; Maintain access to data you have given it access to; Read calendars.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "appInventory",
+            "label": "Approved integrations register",
+            "value": "Interview Scheduler 2.1 | app ID 29a0-demo | approved scope Calendars.Read | owner IT Applications"
+          },
+          {
+            "key": "consentDetails",
+            "label": "Microsoft 365 permission review",
+            "value": "TalentBridge Scheduler | publisher not verified | Mail.ReadWrite; offline_access; Calendars.Read"
+          },
+          {
+            "key": "changeTicket",
+            "label": "IT application ticket queue",
+            "value": "No open request approving TalentBridge or Mail.ReadWrite permissions"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "consentDetails",
+            "find": "Mail.ReadWrite; offline_access; Calendars.Read",
+            "note": "The requested persistent mailbox write access exceeds interview scheduling."
+          },
+          {
+            "field": "changeTicket",
+            "find": "No open request approving TalentBridge",
+            "note": "No IT-approved installation exists."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Deny this app consent and request IT review of its exact ID and requested permissions.",
+            "grade": "safe",
+            "outcome": "No token or mailbox permission is issued; IT investigates the unapproved integration."
+          },
+          {
+            "key": "b",
+            "text": "Ask the sender to explain why mailbox write access is needed before granting consent.",
+            "grade": "half-right",
+            "outcome": "A detailed explanation from the sender cannot substitute for app approval."
+          },
+          {
+            "key": "c",
+            "text": "Grant the requested Microsoft 365 permissions so interviews can sync across calendars and mail.",
+            "grade": "unsafe",
+            "outcome": "A simulated consent grant permits the fictional app to read and alter recruiting email."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Microsoft 365 audit preview shows simulated third-party mailbox read/write access until IT revokes the app.",
+    "debrief": "OAuth consent can delegate real access without asking for the employee password again. The consent record exposes Mail.ReadWrite and offline_access while the approved scheduling tool requires calendar-read access only. The attacker wants persistent mailbox access.",
+    "redFlags": [
+      "Unverified app publisher",
+      "Mail.ReadWrite scope exceeds scheduling need",
+      "No IT integration ticket"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Read and write mail in all mailboxes you can access",
+        "note": "Mail access is far broader than the requested scheduling feature."
+      },
+      {
+        "field": "body",
+        "text": "Maintain access to data you have given it access to",
+        "note": "Persistent access remains after the initial session."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://techcommunity.microsoft.com/blog/microsoft-entra-blog/oauth-consent-phishing-explained-and-prevented/4423357"
+  },
+  {
+    "id": "hr-08-tax-batch-login",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "tax deadline anxiety",
+    "category": "TAX BATCH SIGN-IN",
+    "title": "Year-end payroll export",
+    "setting": "HR is reconciling year-end wage statements for {{org_name}}; the payroll portal shows one export awaiting review.",
+    "beats": [
+      {
+        "when": "11:42",
+        "host": "pc.mail",
+        "notification": "Outlook: Year-end wage batch sign-off requested",
+        "artifact": {
+          "from": "Payroll Operations <wage-batches@tax-workflow.example>",
+          "replyTo": "wage-batches@tax-workflow.example",
+          "subject": "Action requested: wage statement batch 2026-14",
+          "body": "Please review batch 2026-14 before the compliance review window closes. Open the payroll approval page to confirm your Microsoft 365 sign-in and see the wage totals. Review page: https://payroll-review.example/auth/2026-14. If you have already completed the batch, no further action is required.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "payrollHome",
+            "label": "Payroll portal current URL",
+            "value": "https://payroll.{{org_domain}}/dashboard"
+          },
+          {
+            "key": "payrollBatch",
+            "label": "Real payroll batch register",
+            "value": "Batch 2026-14 | status: draft | assigned approver: Finance Payroll Team; HR read-only"
+          },
+          {
+            "key": "linkTarget",
+            "label": "Outlook link inspection",
+            "value": "https://payroll-review.example/auth/2026-14"
+          },
+          {
+            "key": "senderDomain",
+            "label": "Sender domain in mail header",
+            "value": "tax-workflow.example is not an approved payroll service domain"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "linkTarget",
+            "find": "https://payroll-review.example/auth/2026-14",
+            "note": "The link leads to a different site, not the approved payroll portal."
+          },
+          {
+            "field": "payrollBatch",
+            "find": "assigned approver: Finance Payroll Team",
+            "note": "HR has no approval task for this batch."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the known payroll bookmark and verify the assigned batch and approver there.",
+            "grade": "safe",
+            "outcome": "The real portal shows no HR approval task and the email is reported."
+          },
+          {
+            "key": "b",
+            "text": "Reply to the sender requesting the batch number and sign-in instructions in writing.",
+            "grade": "half-right",
+            "outcome": "The sender repeats the same batch ID, offering no proof the link is trusted."
+          },
+          {
+            "key": "c",
+            "text": "Follow the review link and sign in with Microsoft 365 to confirm the batch status.",
+            "grade": "unsafe",
+            "outcome": "A simulated credential-entry screen records an attempted account compromise."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The training browser shows an intercepted credential-submission attempt; no real credentials are transmitted.",
+    "debrief": "The tax theme creates plausible time pressure, but the link target is outside the approved payroll origin and the real batch is assigned to finance. A matching batch ID is not authority. This seasonal lure is a fictional application of consent and credential-abuse research, not a documented verbatim tax case.",
+    "redFlags": [
+      "External review URL differs from real payroll portal",
+      "Batch assigned to another team",
+      "Sender domain absent from approved payroll sources"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "https://payroll-review.example/auth/2026-14",
+        "note": "Inspect destination against the known payroll portal."
+      },
+      {
+        "field": "subject",
+        "text": "wage statement batch 2026-14",
+        "note": "Batch identity must be reconciled in the real system."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://techcommunity.microsoft.com/blog/microsoft-entra-blog/oauth-consent-phishing-explained-and-prevented/4423357"
+  },
+  {
+    "id": "hr-09-unverified-night-deposit",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "routine exception handling",
+    "category": "UNVERIFIED PAYROLL CHANGE",
+    "title": "Overnight employee bank update",
+    "setting": "An overnight direct-deposit update in {{org_name}} payroll is waiting for the normal review gate.",
+    "beats": [
+      {
+        "when": "09:12",
+        "host": "pc.workapp",
+        "notification": "Payroll portal: Overnight direct-deposit request for Owen Park",
+        "artifact": {
+          "from": "Payroll portal",
+          "replyTo": "",
+          "subject": "Employee request PR-2849",
+          "body": "Employee Owen Park | submitted 02:08 | destination account ending 6630 | status: awaiting payroll reviewer | initiated with employee SSO and verified MFA",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "employeeDirectory",
+            "label": "Directory phone",
+            "value": "Owen Park | extension 242 | mobile (415) 555-0151"
+          },
+          {
+            "key": "verificationLog",
+            "label": "Payroll verification record",
+            "value": "PR-2849 | directory callback not yet completed | employee has not validated account ending 6630"
+          },
+          {
+            "key": "approvalQueue",
+            "label": "Payroll second approver log",
+            "value": "PR-2849 | Finance approver not assigned | status waiting for independent review"
+          },
+          {
+            "key": "shiftSchedule",
+            "label": "Employee shift roster",
+            "value": "Owen Park | overnight operations shift 22:00–06:00"
+          },
+          {
+            "key": "signInReview",
+            "label": "Employee identity audit",
+            "value": "Unusual new device signed into Owen Park account at 02:04; investigation pending"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "verificationLog",
+            "find": "directory callback not yet completed",
+            "note": "An authenticated portal submission still needs independent validation."
+          },
+          {
+            "field": "approvalQueue",
+            "find": "Finance approver not assigned",
+            "note": "No independent second approval is present."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Hold the change, call Owen through the directory, and request second approval.",
+            "grade": "safe",
+            "outcome": "Owen denies requesting the new deposit account; payroll freezes the change."
+          },
+          {
+            "key": "b",
+            "text": "Message Owen at the contact supplied in the request for confirmation first.",
+            "grade": "half-right",
+            "outcome": "The supplied contact confirms, but independent employee identity is still unverified."
+          },
+          {
+            "key": "c",
+            "text": "Accept the portal request because verified MFA and shift hours explain the timing.",
+            "grade": "unsafe",
+            "outcome": "The simulated wage file points to the unverified account ending 6630."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The pay-run preview shows the next wages directed to account 6630 before a recovery freeze; no funds move outside the game.",
+    "debrief": "The overnight shift accounts for the unusual hour but does not authenticate the bank change. The callback is missing, second reviewer is absent, and a new sign-in device is under investigation. The attacker wants to divert wages using an authenticated employee session.",
+    "redFlags": [
+      "Callback not completed",
+      "Finance approver not assigned",
+      "Employee sign-in from unfamiliar device"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "submitted 02:08",
+        "note": "Compare the timestamp to the shift schedule without treating it as proof."
+      },
+      {
+        "field": "body",
+        "text": "verified MFA",
+        "note": "MFA alone cannot verify beneficiary intent."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://intellipay.com/vendor-payment-fraud-and-bec-internal-controls/"
+  },
+  {
+    "id": "hr-10-device-code-compliance",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "policy authority",
+    "category": "DEVICE CODE RELAY",
+    "title": "Compliance materials access",
+    "setting": "An HR policy review is due; you receive a shared-document notification apparently related to {{org_name}} compliance work.",
+    "beats": [
+      {
+        "when": "15:17",
+        "host": "pc.mail",
+        "notification": "Outlook: Shared policy packet needs Microsoft verification",
+        "artifact": {
+          "from": "Compliance Collaboration <packets@policy-room.example>",
+          "replyTo": "packets@policy-room.example",
+          "subject": "Q4 HR policy packet — access verification",
+          "body": "The requested Q4 HR policy packet is available in the collaboration workspace. To open the protected document, visit https://microsoft.com/devicelogin and enter code R8KL-4VTX from this message when prompted. The workspace will open after verification.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "shareRegistry",
+            "label": "Approved HR document register",
+            "value": "Q4 HR policy packet | stored in approved SharePoint workspace | owner HR Compliance"
+          },
+          {
+            "key": "devicePrompt",
+            "label": "Microsoft device-code screen explanation",
+            "value": "Entering a code can authorize another sign-in session; request device and tenant should be verified"
+          },
+          {
+            "key": "itTicket",
+            "label": "Microsoft 365 login support records",
+            "value": "No access issue or authorized device-activation request for HR compliance packet"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "enter code R8KL-4VTX",
+            "note": "An externally supplied device code can approve somebody else’s authentication session."
+          },
+          {
+            "field": "itTicket",
+            "find": "No access issue or authorized device-activation request",
+            "note": "The organization did not request a device activation."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the policy packet from the existing SharePoint workspace and report the unsolicited code.",
+            "grade": "safe",
+            "outcome": "The real SharePoint document opens without any device-code step."
+          },
+          {
+            "key": "b",
+            "text": "Reply asking the sender to reconfirm the code and the document access instructions.",
+            "grade": "half-right",
+            "outcome": "The sender can repeat the code but cannot establish its legitimacy."
+          },
+          {
+            "key": "c",
+            "text": "Open the genuine Microsoft code page and enter the supplied code to view the packet.",
+            "grade": "unsafe",
+            "outcome": "The scenario simulates a token issued to a different sign-in session; no real login is performed."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The mock sign-in audit shows a simulated external session authorized by the employee’s code entry and then revoked.",
+    "debrief": "Even a real Microsoft device-login page can be misused if a code originates from an attacker. The known SharePoint workflow required no device activation and IT had no corresponding ticket. The attacker wants a session token, not necessarily a password.",
+    "redFlags": [
+      "Unsolicited device activation for document access",
+      "No related IT authorization",
+      "Known SharePoint document has a different access path"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "https://microsoft.com/devicelogin",
+        "note": "A genuine login service does not make an attacker-supplied code safe."
+      },
+      {
+        "field": "body",
+        "text": "R8KL-4VTX",
+        "note": "This game-only code represents a session chosen by the sender."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://thehackernews.com/2025/02/microsoft-russian-linked-hackers-using.html"
+  },
+  {
+    "id": "hr-11-authorized-cfo-headcount",
+    "familyId": "executive_impersonation",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "urgent executive request",
+    "category": "AUTHORIZED DATA REQUEST",
+    "title": "CFO needs verified headcount",
+    "setting": "The CFO requested aggregate workforce costs for a board packet at {{org_name}}; HR received a work item in the approved task queue.",
+    "beats": [
+      {
+        "when": "14:05",
+        "host": "pc.mail",
+        "notification": "Outlook: CFO requests headcount figures for board deck",
+        "artifact": {
+          "from": "Marta King <marta.king@{{org_domain}}>",
+          "replyTo": "marta.king@{{org_domain}}",
+          "subject": "Board pack — department headcount by 15:00",
+          "body": "Please send the department headcount totals and approved aggregate salary bands for the board workbook by 15:00. Use the Finance Board Pack folder, not an email attachment. Request FIN-444 is in the work queue. Thank you.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "directory",
+            "label": "Executive directory",
+            "value": "Marta King | CFO | assistant extension 219 | office (415) 555-0109"
+          },
+          {
+            "key": "workQueue",
+            "label": "Approved work request",
+            "value": "FIN-444 | requestor Marta King | status authorized | scope: aggregate headcount and salary bands | delivery: restricted board folder"
+          },
+          {
+            "key": "accessList",
+            "label": "Board folder permissions",
+            "value": "Finance Board Pack | authorized: CFO, HR Lead, Finance Controller"
+          },
+          {
+            "key": "dataPolicy",
+            "label": "Information handling",
+            "value": "Aggregate approved reporting is permitted in restricted board folder; do not send employee-level salary data."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "workQueue",
+            "find": "status authorized",
+            "note": "The request is authorized and matches the delivery channel."
+          },
+          {
+            "field": "accessList",
+            "find": "authorized: CFO, HR Lead, Finance Controller",
+            "note": "Folder permissions match the permitted audience."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Upload approved aggregate figures through the restricted Finance Board Pack folder.",
+            "grade": "safe",
+            "outcome": "The board pack receives scoped workforce totals through approved access."
+          },
+          {
+            "key": "b",
+            "text": "Call the CFO office number to reconfirm the request, then upload approved figures.",
+            "grade": "safe",
+            "outcome": "The callback adds delay but still ends in an authorized, limited disclosure."
+          },
+          {
+            "key": "c",
+            "text": "Report the email as impersonation and freeze the authorized reporting request.",
+            "grade": "overcautious",
+            "outcome": "A legitimate board requirement is needlessly blocked and escalated."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The board tracker shows a missing HR section and a false impersonation incident if the request is blocked.",
+    "debrief": "Authority and urgency are not automatically suspicious. The real work queue, approved scope, and restricted destination corroborate the request. Properly scoped delivery is safe; unnecessary reporting can disrupt business operations.",
+    "redFlags": [
+      "Real authorized request FIN-444",
+      "Approved restricted folder",
+      "Aggregate data only"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Request FIN-444",
+        "note": "Cross-reference with the task queue."
+      },
+      {
+        "field": "body",
+        "text": "Finance Board Pack folder",
+        "note": "Approved storage route, not an external recipient."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://intellipay.com/vendor-payment-fraud-and-bec-internal-controls/"
+  },
+  {
+    "id": "hr-12-benefits-brand-change",
+    "familyId": "chat_impersonation",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "unexpected brand change",
+    "category": "APPROVED BENEFITS TRANSITION",
+    "title": "Benefits portal rebrand",
+    "setting": "{{org_name}} is migrating its benefits administrator; an employee asks HR whether the new logo and portal banner are genuine.",
+    "beats": [
+      {
+        "when": "10:44",
+        "host": "pc.workapp",
+        "notification": "Benefits admin portal: branding migration notice",
+        "artifact": {
+          "from": "Benefits administration portal",
+          "replyTo": "",
+          "subject": "Carehaven Benefits becomes Wellmere Benefits",
+          "body": "Your approved benefits administrator is completing its scheduled branding transition. Employee election records and support contracts remain unchanged. Banner name: Wellmere Benefits. Portal access will continue through the corporate HR dashboard.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorMaster",
+            "label": "Benefits supplier master",
+            "value": "Supplier #BEN-018 | legal entity Carehaven Benefits LLC | approved DBA Wellmere Benefits | same bank and tax profile"
+          },
+          {
+            "key": "changeTicket",
+            "label": "Change approval",
+            "value": "BEN-302 | Procurement and HR approved rebrand | effective Nov 2, 2026"
+          },
+          {
+            "key": "portalLink",
+            "label": "Approved portal launch path",
+            "value": "https://hr.{{org_domain}}/benefits"
+          },
+          {
+            "key": "supportDesk",
+            "label": "Benefits account manager on file",
+            "value": "Megan Holt | (415) 555-0126"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "vendorMaster",
+            "find": "approved DBA Wellmere Benefits",
+            "note": "The new brand maps to the existing approved vendor."
+          },
+          {
+            "field": "changeTicket",
+            "find": "Procurement and HR approved rebrand",
+            "note": "Transition has an authorized record."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Proceed from the HR dashboard after checking the approved transition ticket.",
+            "grade": "safe",
+            "outcome": "Employees access the legitimate portal and benefits elections proceed."
+          },
+          {
+            "key": "b",
+            "text": "Call the on-file benefits manager to reconfirm the rebrand, then proceed.",
+            "grade": "safe",
+            "outcome": "The known contact confirms the migration, with a minor delay."
+          },
+          {
+            "key": "c",
+            "text": "Warn all employees the new benefits brand is fraudulent and block portal access.",
+            "grade": "overcautious",
+            "outcome": "Employees are unnecessarily locked out and a false security escalation is opened."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The employee benefits homepage displays a simulated service-disruption banner caused by an unnecessary block.",
+    "debrief": "A changed name can be legitimate. The vendor master shows an approved DBA and the change ticket documents the migration; the corporate dashboard is still the entry point. Verification should resolve uncertainty rather than automatically classify novelty as an attack.",
+    "redFlags": [
+      "DBA matches vendor master",
+      "Approved ticket BEN-302",
+      "Same authorized dashboard access path"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Wellmere Benefits",
+        "note": "New name is reconciled in vendor master."
+      },
+      {
+        "field": "body",
+        "text": "corporate HR dashboard",
+        "note": "Use the existing corporate entry point."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://intellipay.com/vendor-payment-fraud-and-bec-internal-controls/"
+  },
+  {
+    "id": "hr-13-validated-garnishment",
+    "familyId": "fake_invoice",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "formal legal notice",
+    "category": "VALIDATED PAYROLL ORDER",
+    "title": "Court garnishment verification",
+    "setting": "HR receives a wage-garnishment order for an employee, and the {{org_name}} payroll app flags it for controlled review.",
+    "beats": [
+      {
+        "when": "11:26",
+        "host": "pc.workapp",
+        "notification": "Payroll: New garnishment order G-610 pending verification",
+        "artifact": {
+          "from": "Payroll compliance queue",
+          "replyTo": "",
+          "subject": "Wage garnishment — case G-610",
+          "body": "Employee: Elisa Moreno | Issuing authority: Riverton Civil Court | Case: RC-26-4410 | Received by legal intake: Nov 3, 2026 | Payroll effective date: next eligible cycle | Status: verified by Legal, pending HR review",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "legalIntake",
+            "label": "Legal case intake",
+            "value": "RC-26-4410 | independently received via court e-filing channel | authenticity verified by Legal at 09:52"
+          },
+          {
+            "key": "employeeMatch",
+            "label": "HR identity match",
+            "value": "Elisa Moreno | employee 1048 | active | payroll jurisdiction matches court order"
+          },
+          {
+            "key": "approvalMatrix",
+            "label": "Garnishment authorization",
+            "value": "Order G-610 | Legal clearance complete | Payroll Compliance secondary approval recorded"
+          },
+          {
+            "key": "deliveryControl",
+            "label": "Document handling policy",
+            "value": "Apply through payroll compliance queue; do not disclose employee case details over email."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "legalIntake",
+            "find": "authenticity verified by Legal at 09:52",
+            "note": "The order was independently checked."
+          },
+          {
+            "field": "approvalMatrix",
+            "find": "Payroll Compliance secondary approval recorded",
+            "note": "Required additional review is satisfied."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Apply the verified order through the controlled payroll compliance queue.",
+            "grade": "safe",
+            "outcome": "The compliant payroll adjustment is scheduled with a complete audit trail."
+          },
+          {
+            "key": "b",
+            "text": "Ask Legal to reconfirm case RC-26-4410 before applying the order in payroll.",
+            "grade": "safe",
+            "outcome": "Legal reconfirms the case and processing resumes after a short delay."
+          },
+          {
+            "key": "c",
+            "text": "Report the court order as a forged demand and permanently reject the instruction.",
+            "grade": "overcautious",
+            "outcome": "A valid order is missed and the payroll compliance task becomes overdue."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The simulation shows a missed statutory compliance checkpoint and payroll rework if the valid order is wrongly rejected.",
+    "debrief": "Legal-looking demands can be fraudulent, but this one is independently validated by Legal and secondary payroll approval. The player should complete the legitimate controlled workflow rather than block every unusual administrative request. This is a fictional legitimate control case, not a claim that the cited BEC article documents this court order.",
+    "redFlags": [
+      "Court intake independently verified",
+      "Employee and jurisdiction match",
+      "Secondary approval recorded"
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Status: verified by Legal",
+        "note": "Decision must be checked against legal intake evidence."
+      },
+      {
+        "field": "body",
+        "text": "Case: RC-26-4410",
+        "note": "Match the identifier to the internal verified case."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://intellipay.com/vendor-payment-fraud-and-bec-internal-controls/"
+  }
+]

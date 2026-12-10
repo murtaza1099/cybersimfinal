@@ -1,0 +1,1750 @@
+
+[
+  {
+    "id": "exec-01-confidential-escrow",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "authority and secrecy",
+    "category": "EXECUTIVE VOICE IMPERSONATION",
+    "title": "The Confidential Acquisition",
+    "setting": "You are reviewing quarterly reports when the CFO calls about a confidential acquisition.",
+    "beats": [
+      {
+        "when": "10:15",
+        "host": "deskPhone",
+        "notification": "Incoming call: Lena Ortiz, CFO.",
+        "artifact": {
+          "from": "Lena Ortiz, CFO",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0186",
+          "senderBadge": "CFO",
+          "transcript": [
+            "Lena: Good morning. I need five minutes regarding Project Northbridge.",
+            "Lena: Legal needs the escrow commitment before the counterparty's banking window closes.",
+            "Lena: The transaction is restricted to the deal team until the announcement.",
+            "Lena: I'll send instructions through Teams.",
+            "Lena: We will post the accounting entry once the acquisition agreement is executed."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "executiveDirectory",
+            "label": "CFO directory",
+            "value": "Lena Ortiz | (415) 555-0132 | lena.ortiz@{{org_domain}}"
+          },
+          {
+            "key": "boardTransactionRegister",
+            "label": "Transaction register",
+            "value": "Project Northbridge | Preliminary discussions | Escrow authorization: Not recorded"
+          },
+          {
+            "key": "callHistory",
+            "label": "Incoming caller",
+            "value": "Lena Ortiz | (415) 555-0186"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0186",
+            "note": "The CFO's registered number is (415) 555-0132."
+          },
+          {
+            "field": "transcript",
+            "find": "We will post the accounting entry once the acquisition agreement is executed.",
+            "note": "No escrow authorization exists in the board register."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call and contact Lena using her registered executive directory number.",
+            "grade": "safe",
+            "outcome": "The real CFO confirms she made no such request."
+          },
+          {
+            "key": "b",
+            "text": "Continue the call and ask Lena to send the complete instructions through Teams.",
+            "grade": "unsafe",
+            "outcome": "The impersonator proceeds to the next stage."
+          },
+          {
+            "key": "c",
+            "text": "Ask Lena to confirm the acquisition codename and the proposed escrow amount.",
+            "grade": "half-right",
+            "outcome": "The caller repeats accurate details obtained from exposed communications."
+          }
+        ]
+      },
+      {
+        "when": "after:beat1+90s",
+        "host": "pc.chat",
+        "notification": "Microsoft Teams: Message from Lena Ortiz.",
+        "artifact": {
+          "from": "Lena Ortiz",
+          "replyTo": "",
+          "subject": "",
+          "body": "Project Northbridge - Restricted",
+          "attachment": "Northbridge_Escrow_Summary.pdf",
+          "senderPhoneOrHandle": "lena.ortiz@executive-dealdesk.example",
+          "senderBadge": "External organization",
+          "transcript": [
+            "Lena: Following our call, the escrow instruction is ready.",
+            "Lena: The amount is USD 2,400,000.",
+            "Lena: The counterparty needs confirmation today.",
+            "Lena: Please use the finance approval workflow in the attached summary.",
+            "Lena: Keep the acquisition out of ordinary supplier channels."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "directoryTeamsIdentity",
+            "label": "Approved CFO identity",
+            "value": "lena.ortiz@{{org_domain}} | Internal organization"
+          },
+          {
+            "key": "teamsProfile",
+            "label": "Actual participant",
+            "value": "lena.ortiz@executive-dealdesk.example | External organization"
+          },
+          {
+            "key": "documentRegister",
+            "label": "Board documents",
+            "value": "No Northbridge_Escrow_Summary.pdf registered"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "External organization",
+            "note": "The account is outside the corporate Teams tenant."
+          },
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "lena.ortiz@executive-dealdesk.example",
+            "note": "This differs from the CFO's internal identity."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Contact Lena through her internal Teams account and verify the escrow instruction.",
+            "grade": "safe",
+            "outcome": "The real CFO denies sending the message."
+          },
+          {
+            "key": "b",
+            "text": "Acknowledge the external Teams instructions and prepare the requested payment.",
+            "grade": "unsafe",
+            "outcome": "The attacker advances the payment request."
+          },
+          {
+            "key": "c",
+            "text": "Ask the Teams participant for the board reference and written confirmation.",
+            "grade": "half-right",
+            "outcome": "The attacker supplies a believable reference without proving identity."
+          }
+        ]
+      },
+      {
+        "when": "after:beat2+120s",
+        "host": "pc.workapp",
+        "notification": "ERP approval pending: USD 2,400,000 escrow.",
+        "artifact": {
+          "from": "Finance Operations",
+          "replyTo": "",
+          "subject": "Project Northbridge approval",
+          "body": "ERP draft ESC-2048. Amount: USD 2,400,000. Beneficiary: Eastmere Transaction Holdings. Purpose: Acquisition escrow. Requested by: Marcus Bell, Finance Analyst. Supporting reference: Northbridge-EA-17. Status: Executive approval pending.",
+          "attachment": "Escrow_Instruction_Northbridge.pdf",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Pending approval",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "approvalPolicy",
+            "label": "Acquisition policy",
+            "value": "Registered board authorization, legal sign-off and two independent approvers required"
+          },
+          {
+            "key": "boardAuthorization",
+            "label": "Resolution register",
+            "value": "Northbridge-EA-17 | No approved resolution"
+          },
+          {
+            "key": "draftAudit",
+            "label": "ERP audit",
+            "value": "ESC-2048 created by Marcus Bell from instructions forwarded through external Teams"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Northbridge-EA-17",
+            "note": "No approved board resolution matches."
+          },
+          {
+            "field": "body",
+            "find": "Executive approval pending",
+            "note": "An ERP draft is not proof of authorization."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Hold payment until legal records the resolution and a second approver validates it.",
+            "grade": "safe",
+            "outcome": "Finance cancels the fraudulent draft."
+          },
+          {
+            "key": "b",
+            "text": "Approve the escrow and let Finance reconcile the supporting documents afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulated transfer reaches the fraudulent beneficiary."
+          },
+          {
+            "key": "c",
+            "text": "Approve once the Teams contact provides written confirmation of the instruction.",
+            "grade": "half-right",
+            "outcome": "The same unverified account confirms the request."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "ERP ESC-2048 changes to Released. USD 2,400,000 leaves the simulated treasury account. The real CFO denies authorization, Finance attempts a recall and the board receives a loss notification. No real money moves.",
+    "debrief": "Inspired by the 2024 Arup deepfake fraud. The caller's (415) 555-0186 number differs from the CFO's (415) 555-0132 directory number. The Teams identity is external, the document is unregistered and Northbridge-EA-17 lacks approval. The attacker exploits authority and confidential deal knowledge to redirect funds. Voice recognition and ERP drafts cannot replace independent verification and dual approval.",
+    "redFlags": [
+      "Caller number differs from directory.",
+      "Teams identity belongs to an external tenant.",
+      "Escrow document is absent from board records.",
+      "Northbridge-EA-17 lacks approval.",
+      "Legal sign-off and dual approval are missing."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0186",
+        "note": "Compare with executive directory."
+      },
+      {
+        "field": "senderBadge",
+        "text": "External organization",
+        "note": "Untrusted Teams tenant."
+      },
+      {
+        "field": "body",
+        "text": "Northbridge-EA-17",
+        "note": "No approved resolution."
+      }
+    ],
+    "reward": 120,
+    "penalty": 30,
+    "source": "https://purplesec.us/breach-report/arup-deepfake/"
+  },
+  {
+    "id": "exec-02-vendor-bank-merger",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "established supplier trust",
+    "category": "VENDOR PAYMENT REDIRECTION",
+    "title": "The Revised Remittance",
+    "setting": "A USD 400,000 infrastructure milestone payment awaits executive approval.",
+    "beats": [
+      {
+        "when": "10:45",
+        "host": "pc.mail",
+        "notification": "Outlook: Reply in the existing Eastmere Infrastructure payment thread.",
+        "artifact": {
+          "from": "Daniel Mercer <daniel.mercer@eastmereinfra.example>",
+          "replyTo": "daniel.mercer@eastmereinfra.example",
+          "subject": "RE: Eastmere Infrastructure - Milestone 4 payment",
+          "body": "Good morning,\n\nAttached is our updated remittance letter for Milestone 4.\n\nOur banking arrangements have been consolidated following the merger with Northfield Projects. The USD 400,000 invoice, contract and milestone remain unchanged.\n\nPlease use the attached beneficiary instructions for the current payment cycle.\n\nRegards,\nDaniel Mercer\nAccounts Director\nEastmere Infrastructure",
+          "attachment": "Eastmere_Remittance_Update_M4.pdf",
+          "senderPhoneOrHandle": "daniel.mercer@eastmereinfra.example",
+          "senderBadge": "Existing conversation",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "vendorMaster",
+            "label": "Registered beneficiary",
+            "value": "Eastmere Infrastructure Ltd. | Account ending 4472 | Havenbrook Commercial Bank"
+          },
+          {
+            "key": "attachmentBankDetails",
+            "label": "Updated remittance",
+            "value": "Northfield Treasury Services LLC | Account ending 6819 | Crestpoint Commercial Bank"
+          },
+          {
+            "key": "vendorMasterPhone",
+            "label": "Registered supplier contact",
+            "value": "Daniel Mercer | (415) 555-0143"
+          },
+          {
+            "key": "vendorChangeLog",
+            "label": "Vendor audit",
+            "value": "No approved beneficiary update or merger notification"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "attachment",
+            "find": "Eastmere_Remittance_Update_M4.pdf",
+            "note": "Beneficiary and account differ from vendor master."
+          },
+          {
+            "field": "body",
+            "find": "banking arrangements have been consolidated",
+            "note": "No approved supplier change exists."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Hold payment and verify the banking change through the vendor's registered phone number.",
+            "grade": "safe",
+            "outcome": "Daniel confirms no change was authorized."
+          },
+          {
+            "key": "b",
+            "text": "Approve the revised beneficiary because the request is in the existing supplier thread.",
+            "grade": "unsafe",
+            "outcome": "The simulated USD 400,000 goes to account 6819."
+          },
+          {
+            "key": "c",
+            "text": "Reply in the same email thread requesting written confirmation of the bank change.",
+            "grade": "half-right",
+            "outcome": "The attacker controlling the mailbox confirms the false details."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The ERP records USD 400,000 paid to Northfield Treasury Services LLC. Three days later, the legitimate vendor reports nonpayment. Finance opens a recovery investigation.",
+    "debrief": "Adapted from the April 2026 DOJ case involving approximately USD 215 million in business email compromise losses. Criminals monitored genuine conversations and inserted payment instructions. Here, the mailbox and thread are authentic; the changed beneficiary, account 6819 and missing approval expose the fraud. Independently call the number on file.",
+    "redFlags": [
+      "Beneficiary differs from vendor master.",
+      "Bank account changed from 4472 to 6819.",
+      "No approved supplier modification.",
+      "Merger absent from procurement records."
+    ],
+    "annotations": [
+      {
+        "field": "attachment",
+        "text": "Eastmere_Remittance_Update_M4.pdf",
+        "note": "Contains substituted banking instructions."
+      },
+      {
+        "field": "body",
+        "text": "banking arrangements have been consolidated",
+        "note": "Check against registered supplier records."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://www.justice.gov/usao-ndoh/pr/25-defendants-convicted-international-215m-scam-targeted-1000-victims"
+  },
+  {
+    "id": "exec-03-device-code-resync",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "technical inconvenience",
+    "category": "DEVICE CODE AUTHENTICATION ABUSE",
+    "title": "The Mobile Re-Sync",
+    "setting": "Your executive calendar was recently migrated when an SMS arrives about mobile synchronization.",
+    "beats": [
+      {
+        "when": "11:10",
+        "host": "mobile.sms",
+        "notification": "SMS: Executive mobile synchronization.",
+        "artifact": {
+          "from": "Executive Mobility",
+          "replyTo": "",
+          "subject": "",
+          "body": "Your Microsoft 365 mobile session is scheduled for re-synchronization following the calendar migration. To maintain board invitation access, complete the pending device association using instructions sent to your work inbox. Reference MOB-7318.",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0174",
+          "senderBadge": "SMS",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "migrationNotice",
+            "label": "IT announcement",
+            "value": "Migration completed last Friday. Existing mobile sessions remain valid."
+          },
+          {
+            "key": "itTicket",
+            "label": "Service desk",
+            "value": "MOB-7318 | No matching ticket"
+          },
+          {
+            "key": "supportDirectory",
+            "label": "Registered IT contact",
+            "value": "(415) 555-0114 | it.support@{{org_domain}}"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "MOB-7318",
+            "note": "No matching IT ticket."
+          },
+          {
+            "field": "body",
+            "find": "complete the pending device association",
+            "note": "IT says reassociation is unnecessary."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the IT ticket system and contact the registered service desk directly.",
+            "grade": "safe",
+            "outcome": "IT confirms no reassociation is required."
+          },
+          {
+            "key": "b",
+            "text": "Follow the SMS instructions and review the promised synchronization email.",
+            "grade": "unsafe",
+            "outcome": "You enter the attacker's authentication workflow."
+          },
+          {
+            "key": "c",
+            "text": "Reply to the SMS requesting confirmation of the reference and deadline.",
+            "grade": "half-right",
+            "outcome": "The sender confirms its own invented reference."
+          }
+        ]
+      },
+      {
+        "when": "after:beat1+75s",
+        "host": "pc.mail",
+        "notification": "Outlook: Complete Microsoft 365 mobile synchronization.",
+        "artifact": {
+          "from": "Executive Mobility <mobility@account-assistance.example>",
+          "replyTo": "mobility@account-assistance.example",
+          "subject": "Complete mobile calendar association - MOB-7318",
+          "body": "Your mobile calendar association is awaiting completion.\n\nOpen https://microsoft.com/devicelogin and enter association code R8KD-P4VN.\n\nComplete sign-in with your normal Microsoft 365 work identity.\n\nRegards,\nExecutive Mobility Team",
+          "attachment": "",
+          "senderPhoneOrHandle": "mobility@account-assistance.example",
+          "senderBadge": "External sender",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "deviceLoginPreview",
+            "label": "Simulated Microsoft sign-in",
+            "value": "Code R8KD-P4VN | Microsoft Authentication Broker | Initiated on another device | No approved enrollment"
+          },
+          {
+            "key": "enrollmentPolicy",
+            "label": "IT enrollment policy",
+            "value": "Enrollment must originate on the registered device with an authorized ticket"
+          },
+          {
+            "key": "mailOrigin",
+            "label": "Email origin",
+            "value": "account-assistance.example | Not approved corporate IT"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "mobility@account-assistance.example",
+            "note": "Sender is outside the corporate domain."
+          },
+          {
+            "field": "body",
+            "find": "R8KD-P4VN",
+            "note": "The code belongs to a session initiated elsewhere."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Leave device sign-in and report the suspicious email using Outlook's Report feature.",
+            "grade": "safe",
+            "outcome": "The unauthorized authorization is blocked."
+          },
+          {
+            "key": "b",
+            "text": "Enter the provided code on Microsoft's device sign-in page and approve the session.",
+            "grade": "unsafe",
+            "outcome": "A simulated attacker session receives an access token."
+          },
+          {
+            "key": "c",
+            "text": "Reply to the mobility sender asking it to confirm the code before proceeding.",
+            "grade": "half-right",
+            "outcome": "The attacker confirms the code without proving device ownership."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The simulated Microsoft 365 activity dashboard shows a newly authorized unfamiliar device accessing executive mail and calendars. No real Microsoft session is created.",
+    "debrief": "Based on February 2025 Microsoft device-code attacks. A genuine Microsoft login page can authorize a session initiated by someone else. MOB-7318 is absent from IT records, reassociation was unnecessary and the sender domain is unapproved. The attacker seeks executive Microsoft 365 access. The page's legitimacy does not authenticate the request.",
+    "redFlags": [
+      "No IT ticket MOB-7318.",
+      "Migration required no reassociation.",
+      "Unapproved sender domain.",
+      "Authentication originated on another device.",
+      "No authorized enrollment."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "MOB-7318",
+        "note": "No corresponding IT ticket."
+      },
+      {
+        "field": "from",
+        "text": "mobility@account-assistance.example",
+        "note": "Unapproved support identity."
+      },
+      {
+        "field": "body",
+        "text": "R8KD-P4VN",
+        "note": "Attacker-initiated authentication code."
+      }
+    ],
+    "reward": 110,
+    "penalty": 25,
+    "source": "https://thehackernews.com/2025/02/microsoft-russian-linked-hackers-using.html"
+  },
+  {
+    "id": "exec-04-salesforce-oauth-consent",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "administrative compliance",
+    "category": "UNAUTHORIZED APPLICATION CONSENT",
+    "title": "The Executive Data Connector",
+    "setting": "You are preparing a board revenue review when a reporting integration request arrives.",
+    "beats": [
+      {
+        "when": "11:35",
+        "host": "pc.mail",
+        "notification": "Outlook: Revenue reporting connector awaiting consent.",
+        "artifact": {
+          "from": "Nolan Price <nolan.price@integration-services.example>",
+          "replyTo": "nolan.price@integration-services.example",
+          "subject": "Revenue board reporting - connector authorization",
+          "body": "Good morning,\n\nThe Salesforce reporting connector is ready for executive authorization.\n\nIt will refresh the board revenue workbook without manual exports.\n\nSelect Review Connection. Microsoft will display the permissions on its normal consent page.\n\nConnection name: Revenue Board Sync\nApplication publisher: Meridian Integration Services\n\nRegards,\nNolan Price\nIntegration Delivery",
+          "attachment": "Revenue_Board_Sync_Overview.pdf",
+          "senderPhoneOrHandle": "nolan.price@integration-services.example",
+          "senderBadge": "External sender",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "consentPage",
+            "label": "Simulated Microsoft consent",
+            "value": "Revenue Board Sync | Meridian Integration Services | Publisher not verified | Mail.Read, Files.Read.All, offline_access"
+          },
+          {
+            "key": "approvedIntegrations",
+            "label": "Integration register",
+            "value": "Executive Revenue Viewer | Internal IT | User.Read and restricted reporting API"
+          },
+          {
+            "key": "integrationTicket",
+            "label": "Change records",
+            "value": "No approved request for Revenue Board Sync"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Revenue Board Sync",
+            "note": "Not the approved Executive Revenue Viewer."
+          },
+          {
+            "field": "body",
+            "find": "Meridian Integration Services",
+            "note": "Publisher unapproved; permissions exceed reporting needs."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Decline consent and check the integration register with the internal IT team.",
+            "grade": "safe",
+            "outcome": "IT confirms and blocks the unapproved application."
+          },
+          {
+            "key": "b",
+            "text": "Grant consent on Microsoft's page so scheduled revenue reporting can continue.",
+            "grade": "unsafe",
+            "outcome": "The simulated application accesses executive mail and files."
+          },
+          {
+            "key": "c",
+            "text": "Ask the integration sender to confirm the application's publisher and permissions.",
+            "grade": "half-right",
+            "outcome": "The sender endorses its own unauthorized application."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Revenue Board Sync appears in simulated Microsoft 365 connected applications. Mock logs show unusual reads of board documents and email. IT revokes the simulated grant.",
+    "debrief": "Adapted from UNC6040's 2025 unauthorized Salesforce connected-app attacks. The original case involved Salesforce consent; this fictional version uses Microsoft identity consent. Revenue Board Sync is absent from approved records, its publisher is unverified and Mail.Read, Files.Read.All and offline_access exceed reporting needs. The attacker seeks persistent access to executive data.",
+    "redFlags": [
+      "Application absent from approved register.",
+      "Publisher differs from Internal IT.",
+      "Excessive mail, file and offline permissions.",
+      "No approved change request."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Revenue Board Sync",
+        "note": "Not an approved integration."
+      },
+      {
+        "field": "body",
+        "text": "Meridian Integration Services",
+        "note": "Unapproved publisher."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://cyberexperts.com/phishing-case-studies-lessons-learned-from-real-life-attacks/"
+  },
+  {
+    "id": "exec-05-external-helpdesk-teams",
+    "familyId": "vishing",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "fear of account lockout",
+    "category": "HELP DESK IMPERSONATION",
+    "title": "The Executive Login Repair",
+    "setting": "An important board meeting approaches when someone claiming to be from IT calls about your account.",
+    "beats": [
+      {
+        "when": "12:05",
+        "host": "deskPhone",
+        "notification": "Incoming call: IT Service Desk.",
+        "artifact": {
+          "from": "IT Service Desk",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0181",
+          "senderBadge": "IT Support",
+          "transcript": [
+            "Caller: This is Ava Pierce from executive IT support.",
+            "Caller: Your account has an identity synchronization issue.",
+            "Caller: Your board portal access may be interrupted at the next policy refresh.",
+            "Caller: I'll send a diagnostic session through Teams.",
+            "Caller: We can resolve this before your meeting."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "itDirectory",
+            "label": "IT personnel",
+            "value": "Ava Pierce | No employee or contractor record"
+          },
+          {
+            "key": "helpDeskNumber",
+            "label": "Registered help desk",
+            "value": "(415) 555-0114"
+          },
+          {
+            "key": "accountHealth",
+            "label": "Account monitoring",
+            "value": "Active | No synchronization warning"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0181",
+            "note": "Does not match the help desk directory."
+          },
+          {
+            "field": "transcript",
+            "find": "Ava Pierce",
+            "note": "No corresponding staff record exists."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call and contact IT through the registered internal support number.",
+            "grade": "safe",
+            "outcome": "IT confirms there is no account issue."
+          },
+          {
+            "key": "b",
+            "text": "Continue with the caller and accept the proposed Teams diagnostic session.",
+            "grade": "unsafe",
+            "outcome": "The attacker moves the request to external Teams."
+          },
+          {
+            "key": "c",
+            "text": "Ask the caller to confirm your employee details and affected account services.",
+            "grade": "half-right",
+            "outcome": "The caller repeats information obtained earlier."
+          }
+        ]
+      },
+      {
+        "when": "after:beat1+90s",
+        "host": "pc.chat",
+        "notification": "Microsoft Teams: Ava Pierce sent a diagnostic session request.",
+        "artifact": {
+          "from": "Ava Pierce - Executive IT Support",
+          "replyTo": "",
+          "subject": "",
+          "body": "Executive identity diagnostic",
+          "attachment": "",
+          "senderPhoneOrHandle": "ava.pierce@enterprise-supportdesk.example",
+          "senderBadge": "External organization",
+          "transcript": [
+            "Ava: Thank you for taking the call.",
+            "Ava: Please open Quick Assist.",
+            "Ava: I'll provide the connection code.",
+            "Ava: Once connected, I'll check synchronization and restore portal access."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "teamsIdentity",
+            "label": "Participant",
+            "value": "ava.pierce@enterprise-supportdesk.example | External tenant"
+          },
+          {
+            "key": "supportPolicy",
+            "label": "Remote support policy",
+            "value": "Verified employee, authorized ticket and IT-initiated session required"
+          },
+          {
+            "key": "ticketSearch",
+            "label": "Support records",
+            "value": "No active executive support ticket"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "External organization",
+            "note": "Support account is outside corporate Teams."
+          },
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "ava.pierce@enterprise-supportdesk.example",
+            "note": "Not an internal IT identity."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Decline remote access and open an official ticket through the internal IT portal.",
+            "grade": "safe",
+            "outcome": "IT blocks and investigates the attempted impersonation."
+          },
+          {
+            "key": "b",
+            "text": "Open Quick Assist and enter the connection code provided in the Teams message.",
+            "grade": "unsafe",
+            "outcome": "The attacker gains simulated workstation control."
+          },
+          {
+            "key": "c",
+            "text": "Ask the Teams contact for a support ticket number before opening Quick Assist.",
+            "grade": "half-right",
+            "outcome": "The attacker provides a fabricated ticket reference."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated remote session banner appears, followed by a staged attacker window and unauthorized access alert. No actual remote connection or command execution occurs.",
+    "debrief": "Based on Microsoft's 2024 and 2026 reporting about IT support impersonation through Teams and remote assistance. Ava Pierce has no personnel record, her phone number differs from the help desk's and her Teams account is external. The attacker wants workstation access. Familiar support tools do not establish identity.",
+    "redFlags": [
+      "Caller number differs from IT directory.",
+      "Claimed employee absent from records.",
+      "No identity warning or support ticket.",
+      "Teams conversation uses an external tenant.",
+      "Remote access lacks authorization."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0181",
+        "note": "Not the registered IT number."
+      },
+      {
+        "field": "senderBadge",
+        "text": "External organization",
+        "note": "External Teams contact."
+      },
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "ava.pierce@enterprise-supportdesk.example",
+        "note": "Not an internal support identity."
+      }
+    ],
+    "reward": 110,
+    "penalty": 25,
+    "source": "https://www.microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware/"
+  },
+  {
+    "id": "exec-06-investor-qr-envelope",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "exclusive investor access",
+    "category": "PHYSICAL QR CODE DECEPTION",
+    "title": "The Investor Envelope",
+    "setting": "Reception delivers an overnight envelope marked Private - Executive Office.",
+    "beats": [
+      {
+        "when": "13:15",
+        "host": "parcel",
+        "notification": "A sealed investor envelope arrives.",
+        "artifact": {
+          "from": "Starhaven Capital Partners",
+          "replyTo": "",
+          "subject": "Private investor materials",
+          "body": "Attention: Executive Office\n\nPlease review the enclosed investor presentation before the next capital planning discussion.\n\nMaterials are available through our mobile document room for access during travel.\n\nScan the QR code to review the investment summary.\n\nDocument reference: SC-IR-284\n\nStarhaven Capital Partners\nInvestor Relations",
+          "attachment": "Printed QR card: Investor Briefing SC-IR-284",
+          "senderPhoneOrHandle": "(415) 555-0167",
+          "senderBadge": "Courier delivery",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "qrDecodedTarget",
+            "label": "QR destination",
+            "value": "https://investor-docroom.example/session"
+          },
+          {
+            "key": "boardPortalRegister",
+            "label": "Approved exchange",
+            "value": "Investor documents must use the registered board portal"
+          },
+          {
+            "key": "investorDirectory",
+            "label": "Investor records",
+            "value": "Starhaven Capital Partners | No active engagement"
+          },
+          {
+            "key": "courierLog",
+            "label": "Reception log",
+            "value": "Unsolicited delivery | Sender unverified | No matching appointment"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "attachment",
+            "find": "SC-IR-284",
+            "note": "No corresponding investor document."
+          },
+          {
+            "field": "body",
+            "find": "mobile document room",
+            "note": "Not an approved document exchange."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the board portal and ask Investor Relations to authenticate the package.",
+            "grade": "safe",
+            "outcome": "Investor Relations confirms no engagement exists."
+          },
+          {
+            "key": "b",
+            "text": "Scan the QR card and sign in to the investor document room to review it.",
+            "grade": "unsafe",
+            "outcome": "A simulated mobile page collects dummy credentials."
+          },
+          {
+            "key": "c",
+            "text": "Call the number printed in the envelope to confirm the investor invitation.",
+            "grade": "half-right",
+            "outcome": "The attacker confirms the invented reference."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The mobile HUD displays a fake investor portal. Dummy credentials are marked exposed, followed by a simulated account alert. No real website opens or credentials leave the game.",
+    "debrief": "Inspired by the FBI's 2025 warning about unsolicited QR-code packages. The investor theme is fictional. Starhaven has no engagement record, SC-IR-284 is unregistered and the QR target is outside the approved portal. The attacker seeks corporate credentials through a physical delivery.",
+    "redFlags": [
+      "Investor not registered.",
+      "Document reference absent.",
+      "QR destination unapproved.",
+      "Sender and delivery appointment unverified."
+    ],
+    "annotations": [
+      {
+        "field": "attachment",
+        "text": "SC-IR-284",
+        "note": "Unknown document reference."
+      },
+      {
+        "field": "body",
+        "text": "mobile document room",
+        "note": "Unapproved document channel."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.fbi.gov/investigate/cyber/alerts/2025/unsolicited-packages-containing-qr-codes-used-to-initiate-fraud-schemes"
+  },
+  {
+    "id": "exec-07-assistant-board-deck",
+    "familyId": "executive_impersonation",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "delegation and convenience",
+    "category": "EXECUTIVE DATA EXFILTRATION",
+    "title": "The Assistant's Last-Minute Request",
+    "setting": "You finish the quarterly board deck when a message appears from your executive assistant.",
+    "beats": [
+      {
+        "when": "14:00",
+        "host": "pc.chat",
+        "notification": "Microsoft Teams: Claire Bennett sent a message.",
+        "artifact": {
+          "from": "Claire Bennett",
+          "replyTo": "",
+          "subject": "",
+          "body": "Board meeting preparation",
+          "attachment": "",
+          "senderPhoneOrHandle": "claire.bennett@board-coordination.example",
+          "senderBadge": "External organization",
+          "transcript": [
+            "Claire: Is the updated board deck ready?",
+            "Claire: Dr. Adrian Wells requested a review copy before his flight.",
+            "Claire: His travel connection is unstable.",
+            "Claire: Please send the PDF to claire.bennett.private@personal-mail.example.",
+            "Claire: I'll handle distribution while you finish approvals."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "assistantDirectory",
+            "label": "Assistant identity",
+            "value": "Claire Bennett | claire.bennett@{{org_domain}} | Internal Teams"
+          },
+          {
+            "key": "boardDistribution",
+            "label": "Authorized distribution",
+            "value": "Board Portal | BRD-Q4-2026 | Board Confidential"
+          },
+          {
+            "key": "boardAccess",
+            "label": "Board member record",
+            "value": "Adrian Wells | Active portal access | No alternate recipient approved"
+          },
+          {
+            "key": "teamsProfile",
+            "label": "Actual sender",
+            "value": "claire.bennett@board-coordination.example | External tenant"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "claire.bennett@board-coordination.example",
+            "note": "Not the assistant's internal identity."
+          },
+          {
+            "field": "transcript",
+            "find": "claire.bennett.private@personal-mail.example",
+            "note": "Recipient is not authorized for confidential documents."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Contact Claire internally and distribute the presentation through the board portal.",
+            "grade": "safe",
+            "outcome": "The real assistant denies making the request."
+          },
+          {
+            "key": "b",
+            "text": "Export the deck as a PDF and send it to the personal email given in Teams.",
+            "grade": "unsafe",
+            "outcome": "The simulated confidential deck reaches an unauthorized mailbox."
+          },
+          {
+            "key": "c",
+            "text": "Ask the Teams sender to confirm the address and the board member's instruction.",
+            "grade": "half-right",
+            "outcome": "The same unverified account confirms the request."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The simulated document dashboard shows an unauthorized disclosure. Legal opens a confidentiality incident. The real assistant confirms the request was false. No actual document is sent.",
+    "debrief": "Adapted from FBI IC3 trusted-identity impersonation guidance. The request uses valid board details and a plausible travel excuse, but the sender is external and the personal destination is unauthorized. The attacker wants confidential strategy, revenue and acquisition documents. Verify the assistant internally and use the board portal.",
+    "redFlags": [
+      "External Teams identity.",
+      "Unapproved personal recipient.",
+      "Board member already has portal access.",
+      "Board Confidential distribution controls."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "claire.bennett@board-coordination.example",
+        "note": "External account."
+      },
+      {
+        "field": "transcript",
+        "text": "claire.bennett.private@personal-mail.example",
+        "note": "Unauthorized recipient."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://www.ic3.gov/PSA/2024/PSA240911"
+  },
+  {
+    "id": "exec-08-corporate-card-fraud",
+    "familyId": "payment_redirection",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "financial anxiety",
+    "category": "CORPORATE CARD IMPERSONATION",
+    "title": "The Corporate Card Alert",
+    "setting": "Between meetings, you receive a corporate card transaction alert.",
+    "beats": [
+      {
+        "when": "14:35",
+        "host": "mobile.sms",
+        "notification": "SMS: Esterfield Bank transaction verification.",
+        "artifact": {
+          "from": "Esterfield Bank Card Services",
+          "replyTo": "",
+          "subject": "",
+          "body": "Esterfield Bank: A USD 8,760 transaction at Meridian Air Services is pending on corporate card ending 4821. Reference EB-9402. Reply Y if recognized or N if unrecognized. If unrecognized, a representative will contact you.",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0187",
+          "senderBadge": "SMS",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "bankCard",
+            "label": "Registered card",
+            "value": "Esterfield Bank | Ending 4821 | Fraud service: (415) 555-0126"
+          },
+          {
+            "key": "bankTransactions",
+            "label": "Bank portal",
+            "value": "No USD 8,760 transaction or EB-9402 case"
+          },
+          {
+            "key": "smsEnrollment",
+            "label": "Notification sender",
+            "value": "Registered bank alert channel differs from (415) 555-0187"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0187",
+            "note": "Not the bank's registered notification channel."
+          },
+          {
+            "field": "body",
+            "find": "EB-9402",
+            "note": "Fraud reference does not exist."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open the official banking app or call the fraud number printed on the card.",
+            "grade": "safe",
+            "outcome": "The bank confirms no matching transaction."
+          },
+          {
+            "key": "b",
+            "text": "Reply N and follow the representative's instructions to dispute the charge.",
+            "grade": "unsafe",
+            "outcome": "The attacker initiates a simulated card verification workflow."
+          },
+          {
+            "key": "c",
+            "text": "Reply asking the sender to confirm the amount and card's last four digits.",
+            "grade": "half-right",
+            "outcome": "The attacker repeats already known card details."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The simulated conversation requests account verification. Following it exposes dummy card information and triggers a mock unauthorized operation alert. No real banking request occurs.",
+    "debrief": "Adapted from 2025-2026 financial phishing research. The message knows the partial card number, but the bank has no corresponding charge or EB-9402 reference. Its SMS channel is also unregistered. The attacker seeks card information through a fraudulent dispute workflow. Verify independently with the bank.",
+    "redFlags": [
+      "Unregistered SMS sender.",
+      "No matching banking transaction.",
+      "Unknown fraud reference.",
+      "Partial card knowledge is not authentication."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0187",
+        "note": "Incorrect notification sender."
+      },
+      {
+        "field": "body",
+        "text": "EB-9402",
+        "note": "Reference absent from bank portal."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.captaindns.com/en/blog/phishing-trends-2025-2026-statistics"
+  },
+  {
+    "id": "exec-09-encrypted-candidate-portfolio",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "professional responsibility",
+    "category": "MALICIOUS DOCUMENT DELIVERY",
+    "title": "The Leadership Candidate Portfolio",
+    "setting": "The board is reviewing candidates for a senior leadership position.",
+    "beats": [
+      {
+        "when": "15:10",
+        "host": "pc.mail",
+        "notification": "Outlook: Confidential candidate portfolio.",
+        "artifact": {
+          "from": "Rebecca Sloan <rebecca.sloan@crestpoint-search.example>",
+          "replyTo": "rebecca.sloan@crestpoint-search.example",
+          "subject": "Confidential - Chief Strategy Officer candidate portfolio",
+          "body": "Good afternoon,\n\nAttached is the portfolio for your upcoming executive recruitment discussion, including the candidate profile, references and work samples.\n\nArchive: CSO_Candidate_Portfolio_Nov2026.zip\nPassword: Crestpoint2026\n\nThe archive is protected due to confidential career information.\n\nRegards,\nRebecca Sloan\nSenior Executive Search Consultant\nCrestpoint Executive Search",
+          "attachment": "CSO_Candidate_Portfolio_Nov2026.zip",
+          "senderPhoneOrHandle": "rebecca.sloan@crestpoint-search.example",
+          "senderBadge": "External sender",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "recruiterRegister",
+            "label": "Approved recruiter",
+            "value": "Harborstone Talent Advisory | Miriam Shaw | (415) 555-0162"
+          },
+          {
+            "key": "domainRecord",
+            "label": "Domain lookup",
+            "value": "crestpoint-search.example | Fictional simulation registration age: 2 days | Unapproved"
+          },
+          {
+            "key": "candidatePortal",
+            "label": "Recruitment records",
+            "value": "No submission from Rebecca Sloan or Crestpoint Executive Search"
+          },
+          {
+            "key": "archiveContents",
+            "label": "Safe archive preview",
+            "value": "Candidate_Overview.pdf | Executive_Portfolio.lnk | References.pdf"
+          },
+          {
+            "key": "filePolicy",
+            "label": "Recruitment policy",
+            "value": "Approved portal required. Executable shortcuts prohibited."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "rebecca.sloan@crestpoint-search.example",
+            "note": "Fictional domain is two days old and unapproved."
+          },
+          {
+            "field": "attachment",
+            "find": "CSO_Candidate_Portfolio_Nov2026.zip",
+            "note": "Contains an executable shortcut without a registered submission."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Leave the archive unopened and ask HR to verify it through the recruitment portal.",
+            "grade": "safe",
+            "outcome": "HR confirms the sender is not an approved recruiter."
+          },
+          {
+            "key": "b",
+            "text": "Extract the protected archive and open the executive portfolio for review.",
+            "grade": "unsafe",
+            "outcome": "The simulated shortcut triggers a staged compromise."
+          },
+          {
+            "key": "c",
+            "text": "Reply asking the recruiter to confirm the archive contains only candidate files.",
+            "grade": "half-right",
+            "outcome": "The sender confirms the archive without proving its safety."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated shortcut execution triggers an endpoint alert and mock executive document access warning. Nothing actually extracts or executes.",
+    "debrief": "Inspired by Proofpoint's 2025 TA584 initial-access reporting. This recruitment archive is a fictional adaptation, not a reproduction of a documented TA584 delivery. The domain is two days old, the recruiter is unapproved and Executive_Portfolio.lnk is an executable shortcut. The attacker wants workstation access through a confidential candidate submission.",
+    "redFlags": [
+      "Unapproved recruiter.",
+      "Two-day-old fictional domain.",
+      "No portal submission.",
+      "Executable shortcut inside encrypted archive.",
+      "Document handling policy violation."
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "rebecca.sloan@crestpoint-search.example",
+        "note": "New, unapproved domain."
+      },
+      {
+        "field": "attachment",
+        "text": "CSO_Candidate_Portfolio_Nov2026.zip",
+        "note": "Contains an unexpected shortcut."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://www.proofpoint.com/us/blog/threat-insight/cant-stop-wont-stop-ta584-innovates-initial-access"
+  },
+  {
+    "id": "exec-10-late-night-mfa-fatigue",
+    "familyId": "mfa_fatigue",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "fatigue and interruption",
+    "category": "UNAUTHORIZED AUTHENTICATION REQUEST",
+    "title": "The Late-Night Approval",
+    "setting": "At 11:00 PM, repeated Microsoft 365 authentication notifications interrupt your schedule review.",
+    "beats": [
+      {
+        "when": "23:00",
+        "host": "mobile.sms",
+        "notification": "Mobile HUD: Simulated Microsoft Authenticator push. Two previous requests appear in notification history.",
+        "artifact": {
+          "from": "Microsoft Authenticator",
+          "replyTo": "",
+          "subject": "Sign-in approval requested",
+          "body": "Approve sign-in?\n\nApplication: Microsoft 365\nAccount: executive@{{org_domain}}\nRequest time: 23:00\n\nApprove or Deny",
+          "attachment": "",
+          "senderPhoneOrHandle": "Microsoft Authenticator app notification",
+          "senderBadge": "Authentication request",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "signInHistory",
+            "label": "Microsoft 365 activity",
+            "value": "23:00 | Bucharest, Romania | Unrecognized device | Pending"
+          },
+          {
+            "key": "notificationHistory",
+            "label": "Previous prompts",
+            "value": "22:56 Denied | 22:58 Denied | 23:00 Pending"
+          },
+          {
+            "key": "workDevice",
+            "label": "Trusted workstation",
+            "value": "Chicago office | Active session | No new sign-in"
+          },
+          {
+            "key": "itHelpDesk",
+            "label": "Emergency IT",
+            "value": "(415) 555-0114"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Request time: 23:00",
+            "note": "Corresponds to an unfamiliar Romanian device."
+          },
+          {
+            "field": "body",
+            "find": "executive@{{org_domain}}",
+            "note": "Correct account information does not authenticate the request."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Deny the prompt, inspect recent sign-ins and report the repeated requests to IT.",
+            "grade": "safe",
+            "outcome": "IT investigates and protects the account."
+          },
+          {
+            "key": "b",
+            "text": "Approve the latest request to dismiss the interruption and resume your work.",
+            "grade": "unsafe",
+            "outcome": "The simulated attacker completes authentication."
+          },
+          {
+            "key": "c",
+            "text": "Deny the current request and silence future notifications without contacting IT.",
+            "grade": "half-right",
+            "outcome": "The immediate attempt fails, but the attack remains unreported."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The simulated Microsoft 365 dashboard shows a successful Bucharest sign-in and staged mailbox access. No real authentication occurs.",
+    "debrief": "Based on CISA's 2024 MFA-fatigue advisory. The sign-in is from Bucharest rather than the trusted Chicago workstation. Three prompts arrived at 22:56, 22:58 and 23:00 without user initiation. The attacker wants approval for an unauthorized session. Deny and report repeated prompts.",
+    "redFlags": [
+      "Unrecognized device.",
+      "Foreign sign-in location.",
+      "Three requests within four minutes.",
+      "No user-initiated authentication."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "Request time: 23:00",
+        "note": "Matches the unfamiliar sign-in."
+      },
+      {
+        "field": "body",
+        "text": "executive@{{org_domain}}",
+        "note": "Correct account identity is insufficient."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-290a"
+  },
+  {
+    "id": "exec-11-legitimate-docusign-retainer",
+    "familyId": "credential_phishing",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "fear of unfamiliar document links",
+    "category": "LEGITIMATE DOCUMENT REQUEST",
+    "title": "The Expected Retainer",
+    "setting": "Legal has approved an advisory agreement and a DocuSign request arrives.",
+    "beats": [
+      {
+        "when": "09:30",
+        "host": "pc.mail",
+        "notification": "Outlook: DocuSign agreement awaiting signature.",
+        "artifact": {
+          "from": "Docusign <dse@docusign.net>",
+          "replyTo": "dse@docusign.net",
+          "subject": "Harborstone Advisory Retainer - Signature Requested",
+          "body": "Harborstone Advisory has sent a document to sign.\n\nDocument: Advisory Services Retainer 2027\nSender: Miriam Shaw\nEnvelope reference: DS-58241\n\nPlease review and sign when convenient.\n\nDocusign electronic signature notification.",
+          "attachment": "",
+          "senderPhoneOrHandle": "dse@docusign.net",
+          "senderBadge": "DocuSign notification",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "legalApproval",
+            "label": "Legal register",
+            "value": "Advisory Services Retainer 2027 | Approved | Miriam Shaw | Expected this week"
+          },
+          {
+            "key": "docusignPortal",
+            "label": "DocuSign account",
+            "value": "DS-58241 | Advisory Services Retainer 2027 | Signature pending"
+          },
+          {
+            "key": "documentComparison",
+            "label": "Document validation",
+            "value": "Matches Legal-approved version"
+          },
+          {
+            "key": "senderValidation",
+            "label": "Message authentication",
+            "value": "Authenticated DocuSign notification; envelope exists"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "dse@docusign.net",
+            "note": "Legitimate notification domain."
+          },
+          {
+            "field": "body",
+            "find": "DS-58241",
+            "note": "Matches the approved envelope."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open DocuSign directly, compare the approved document and complete the signature.",
+            "grade": "safe",
+            "outcome": "Legal receives the completed genuine agreement."
+          },
+          {
+            "key": "b",
+            "text": "Ask Legal to resend the approved agreement using the existing DocuSign account.",
+            "grade": "half-right",
+            "outcome": "The legitimate request is unnecessarily delayed."
+          },
+          {
+            "key": "c",
+            "text": "Report the verified DocuSign envelope as fraudulent and request a sender block.",
+            "grade": "overcautious",
+            "outcome": "Legal must restore the legitimate signing workflow."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Successful verification completes the agreement. Overreaction delays the retainer and causes unnecessary Legal follow-up.",
+    "debrief": "This is legitimate. DS-58241 exists in DocuSign, the sender is authenticated and the document matches Legal's approved agreement. Access DocuSign directly, verify and sign. Blocking verified business requests disrupts operations. This scenario applies DocuSign's verification guidance rather than reproducing an attack.",
+    "redFlags": [
+      "No malicious indicators after inspection.",
+      "Official DocuSign envelope exists.",
+      "Document matches Legal approval.",
+      "Expected sender and signing workflow."
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "dse@docusign.net",
+        "note": "Legitimate notification sender."
+      },
+      {
+        "field": "body",
+        "text": "DS-58241",
+        "note": "Verified envelope reference."
+      }
+    ],
+    "reward": 90,
+    "penalty": 15,
+    "source": "https://www.docusign.com/trust/safety-alerts"
+  },
+  {
+    "id": "exec-12-legitimate-board-member-request",
+    "familyId": "executive_impersonation",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "senior stakeholder expectations",
+    "category": "LEGITIMATE BOARD COMMUNICATION",
+    "title": "The Board Member in Transit",
+    "setting": "A travelling board member emails from a personal address requesting presentation access.",
+    "beats": [
+      {
+        "when": "16:05",
+        "host": "pc.mail",
+        "notification": "Outlook: Message from Adrian Wells.",
+        "artifact": {
+          "from": "Adrian Wells <adrian.wells@private-mail.example>",
+          "replyTo": "adrian.wells@private-mail.example",
+          "subject": "Board strategy deck - access while travelling",
+          "body": "Good afternoon,\n\nI'm travelling this evening and would like to review the final strategy presentation before tomorrow's session.\n\nI currently have access to my personal mailbox on this device. Could you arrange secure access to the board presentation?\n\nI can take a short call before boarding.\n\nThank you,\nAdrian Wells\nNon-Executive Director",
+          "attachment": "",
+          "senderPhoneOrHandle": "adrian.wells@private-mail.example",
+          "senderBadge": "External sender",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "boardMemberDirectory",
+            "label": "Registered director",
+            "value": "Adrian Wells | Non-Executive Director | (415) 555-0155"
+          },
+          {
+            "key": "personalEmailRegister",
+            "label": "Alternate contact",
+            "value": "adrian.wells@private-mail.example | Registered secondary contact | Confidential attachments prohibited"
+          },
+          {
+            "key": "travelCalendar",
+            "label": "Travel schedule",
+            "value": "International flight this evening | Confirmed by executive assistant"
+          },
+          {
+            "key": "boardPortal",
+            "label": "Secure access",
+            "value": "Board Strategy Q4 | Approved | Adrian Wells has active access"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "adrian.wells@private-mail.example",
+            "note": "Registered secondary contact, but callback remains necessary."
+          },
+          {
+            "field": "body",
+            "find": "arrange secure access",
+            "note": "Request can be fulfilled through the board portal."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Call Adrian using his registered number and provide access through the board portal.",
+            "grade": "safe",
+            "outcome": "Adrian confirms the request and receives secure access."
+          },
+          {
+            "key": "b",
+            "text": "Send a portal invitation to the registered personal address without a callback.",
+            "grade": "half-right",
+            "outcome": "Portal controls remain, but identity verification is incomplete."
+          },
+          {
+            "key": "c",
+            "text": "Report the personal email as malicious and block the board member's request.",
+            "grade": "overcautious",
+            "outcome": "The real director's meeting preparation is disrupted."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Independent verification enables secure access. Blocking delays preparation; inviting without callback leaves an authentication step incomplete.",
+    "debrief": "The request is genuine. The personal address is registered, travel matches the calendar and the director has portal access. Call (415) 555-0155 before providing secure access. A personal mailbox is not automatically fraudulent but does not authorize confidential attachments. This follows FBI IC3 independent-verification guidance.",
+    "redFlags": [
+      "No malicious indicators after verification.",
+      "Secondary address registered.",
+      "Travel independently confirmed.",
+      "Valid board portal account.",
+      "Direct confidential attachments prohibited."
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "adrian.wells@private-mail.example",
+        "note": "Registered alternate contact requiring callback."
+      },
+      {
+        "field": "body",
+        "text": "arrange secure access",
+        "note": "Use the board portal."
+      }
+    ],
+    "reward": 90,
+    "penalty": 15,
+    "source": "https://www.ic3.gov/PSA/2024/PSA240911"
+  },
+  {
+    "id": "exec-13-legitimate-bank-fraud-call",
+    "familyId": "vishing",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "uncertainty about bank calls",
+    "category": "LEGITIMATE BANK VERIFICATION",
+    "title": "The Real Fraud Department",
+    "setting": "Your bank calls about a pending corporate transaction requiring confirmation.",
+    "beats": [
+      {
+        "when": "16:40",
+        "host": "mobile.call",
+        "notification": "Incoming call: Esterfield Bank Card Services.",
+        "artifact": {
+          "from": "Esterfield Bank Card Services",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0171",
+          "senderBadge": "Incoming call",
+          "transcript": [
+            "Agent: This is Samuel Reed from Esterfield Bank Card Services.",
+            "Agent: We're calling about a pending corporate card transaction.",
+            "Agent: The amount is USD 3,250 at Bellhaven Conference Center.",
+            "Agent: I can record whether you recognize the charge.",
+            "Agent: You may disconnect and call the number printed on your card.",
+            "Agent: We will not request passwords, PINs or verification codes."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "bankCardRecord",
+            "label": "Corporate card",
+            "value": "Esterfield Bank | Ending 4821 | Card Services: (415) 555-0126"
+          },
+          {
+            "key": "transactionHistory",
+            "label": "Banking portal",
+            "value": "USD 3,250 | Bellhaven Conference Center | Fraud review EB-7714"
+          },
+          {
+            "key": "travelExpense",
+            "label": "Expense approval",
+            "value": "Bellhaven Conference Center | Executive leadership event | USD 3,250 authorized"
+          },
+          {
+            "key": "callCenterDirectory",
+            "label": "Registered bank numbers",
+            "value": "Outbound: (415) 555-0171 | Inbound Card Services: (415) 555-0126"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0171",
+            "note": "Listed as authorized outbound number, but caller ID is not conclusive."
+          },
+          {
+            "field": "transcript",
+            "find": "USD 3,250 at Bellhaven Conference Center",
+            "note": "Matches banking and approved expense records."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call and contact Card Services through the number on your corporate card.",
+            "grade": "safe",
+            "outcome": "The bank confirms EB-7714 and releases the authorized transaction."
+          },
+          {
+            "key": "b",
+            "text": "Confirm the transaction with the incoming agent without an independent callback.",
+            "grade": "half-right",
+            "outcome": "The genuine bank records the response, but callback verification was skipped."
+          },
+          {
+            "key": "c",
+            "text": "Report the legitimate caller as an impersonator and request a bank contact block.",
+            "grade": "overcautious",
+            "outcome": "The valid conference payment remains delayed."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Independent verification changes EB-7714 to Verified and completes the authorized payment. Blocking delays the transaction. All banking interactions are simulated.",
+    "debrief": "The call was genuine. The transaction matched the bank portal and approved USD 3,250 expense; the caller number was registered for outbound verification. Still, the strongest action is to call (415) 555-0126 using the number on the card. Unnecessary blocking disrupts real business. The scenario applies official consumer-protection guidance to a legitimate corporate transaction.",
+    "redFlags": [
+      "No malicious indicators after confirmation.",
+      "Outbound caller registered.",
+      "Transaction present in bank portal.",
+      "Approved business expense matches.",
+      "Independent callback available."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0171",
+        "note": "Registered outbound number; callback remains preferable."
+      },
+      {
+        "field": "transcript",
+        "text": "USD 3,250 at Bellhaven Conference Center",
+        "note": "Matches approved records."
+      }
+    ],
+    "reward": 90,
+    "penalty": 15,
+    "source": "https://consumer.ftc.gov/consumer-alerts/2026/01/how-handle-unexpected-calls-claim-your-money-risk"
+  }
+]

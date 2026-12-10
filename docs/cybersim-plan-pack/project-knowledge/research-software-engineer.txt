@@ -1,0 +1,1706 @@
+
+[
+  {
+    "id": "software-engineer-01-npm-maintainer-2fa",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "account-loss fear",
+    "category": "PACKAGE MAINTAINER ACCOUNT TAKEOVER",
+    "title": "Maintainer Access Review",
+    "setting": "You maintain two JavaScript packages used by {{org_name}}. A release is scheduled for tomorrow, and your npm account controls publishing permissions.",
+    "beats": [
+      {
+        "when": "09:35",
+        "host": "pc.mail",
+        "notification": "Outlook: New message about npm account verification.",
+        "artifact": {
+          "from": "npm Account Services <account@npm-maintainer.example>",
+          "replyTo": "verification@npm-maintainer.example",
+          "subject": "Maintainer verification required for continued publishing",
+          "body": "Hello,\n\nWe are updating the authentication requirements for accounts with package publishing privileges.\n\nYour maintainer account is included in the current verification cycle. Complete the account review before your next scheduled publication to avoid an interruption to publishing permissions.\n\nReview account: https://npm-maintainer.example/account/verify\n\nExisting packages remain available during the review period.\n\nnpm Account Services",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "officialRegistry",
+            "label": "Approved npm registry",
+            "value": "https://www.npmjs.com/"
+          },
+          {
+            "key": "maintainerAccount",
+            "label": "npm account record",
+            "value": "Publishing account: dev.maintainer@{{org_domain}}; two-factor authentication enabled; no pending verification requirement."
+          },
+          {
+            "key": "emailHeader",
+            "label": "Expanded email authentication results",
+            "value": "SPF pass for npm-maintainer.example; DKIM pass for npm-maintainer.example; neither establishes authorization by npmjs.com."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "account@npm-maintainer.example",
+            "note": "The sender controls a different domain from the approved npm registry. A passing authentication check validates the sender's domain, not its claimed identity."
+          },
+          {
+            "field": "body",
+            "find": "https://npm-maintainer.example/account/verify",
+            "note": "The destination is outside the approved npm service."
+          },
+          {
+            "field": "supportingData.maintainerAccount",
+            "find": "no pending verification requirement",
+            "note": "The authoritative account record contradicts the message."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open npm from the approved bookmark and inspect account settings.",
+            "grade": "safe",
+            "outcome": "The genuine account dashboard shows no outstanding requirement. The message remains available for reporting."
+          },
+          {
+            "key": "b",
+            "text": "Open the supplied verification page and inspect its account details.",
+            "grade": "unsafe",
+            "outcome": "A simulated verification page opens and displays a familiar npm login layout."
+          },
+          {
+            "key": "c",
+            "text": "Reply to account services and ask them to confirm the deadline.",
+            "grade": "half-right",
+            "outcome": "The sender confirms the deadline, but no independently verified evidence is obtained."
+          }
+        ]
+      },
+      {
+        "when": "after:software-engineer-01-beat-1+90s",
+        "host": "pc.browser",
+        "notification": "The account verification window is ready. A publishing session is required to continue.",
+        "artifact": {
+          "from": "",
+          "replyTo": "",
+          "subject": "Maintainer verification",
+          "body": "npm Account Services\nMaintainer access review\n\nEmail: dev.maintainer@{{org_domain}}\nPassword: [input]\nAuthenticator code: [input]\n\nContinue verification\n\nCurrent page: https://npm-maintainer.example/account/verify",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "browserOrigin",
+            "label": "Current browser origin",
+            "value": "https://npm-maintainer.example"
+          },
+          {
+            "key": "officialOrigin",
+            "label": "Approved account origin",
+            "value": "https://www.npmjs.com"
+          },
+          {
+            "key": "publishAudit",
+            "label": "Simulated package publishing activity",
+            "value": "No authorized release scheduled for this verification workflow."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "https://npm-maintainer.example/account/verify",
+            "note": "The page is not hosted by the authorized account provider."
+          },
+          {
+            "field": "supportingData.browserOrigin",
+            "find": "https://npm-maintainer.example",
+            "note": "The browser origin confirms that the login form belongs to another service."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Close the page and report the message through the company process.",
+            "grade": "safe",
+            "outcome": "The simulated session is abandoned and the suspicious URL is recorded for investigation."
+          },
+          {
+            "key": "b",
+            "text": "Complete the sign-in and review the verification result afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulator records credential disclosure and shows an unauthorized package publication."
+          },
+          {
+            "key": "c",
+            "text": "Ask the page's support contact to validate the verification process.",
+            "grade": "half-right",
+            "outcome": "The simulated support agent confirms the process without establishing independent authenticity."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "If credentials are submitted, an isolated simulation records account compromise. The GitHub and npm dashboards show a fictional package version published without authorization. A simulated CI dependency update then installs the contaminated version, and the incident console displays a blocked attempt to access a dummy publishing token. No credentials are transmitted and no package executes.",
+    "debrief": "The attacker impersonated npm account services and used the threat of losing publishing access to redirect a maintainer to another domain. The decisive evidence was the mismatch between npm-maintainer.example and npmjs.com, combined with the absence of a genuine account requirement. The simulated downstream package compromise illustrates the supply-chain consequences documented in Shai-Hulud-related npm attacks. The objective was to capture maintainer credentials and compromise package publishing.",
+    "redFlags": [
+      "Sender domain npm-maintainer.example does not match the approved npm provider.",
+      "Browser origin differs from https://www.npmjs.com.",
+      "Authoritative npm account settings contain no corresponding requirement.",
+      "Email authentication passes only for the unrelated sender domain."
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "account@npm-maintainer.example",
+        "note": "Highlight only when the player expands sender details."
+      },
+      {
+        "field": "body",
+        "text": "https://npm-maintainer.example/account/verify",
+        "note": "Reveal the destination through link inspection."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.mimecast.com/threat-intelligence-hub/npm-phishing-campaign/"
+  },
+  {
+    "id": "software-engineer-02-github-oauth-review",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "security reflex",
+    "category": "MALICIOUS OAUTH AUTHORIZATION",
+    "title": "Repository Access Review",
+    "setting": "You maintain a GitHub repository used by your engineering team. A new issue appears shortly before the daily code review.",
+    "beats": [
+      {
+        "when": "10:10",
+        "host": "pc.workapp",
+        "notification": "GitHub: A new issue was opened in the repository you maintain.",
+        "artifact": {
+          "from": "GitHub issue #2841",
+          "replyTo": "",
+          "subject": "Account access review for repository maintainers",
+          "body": "Opened by: account-integrity-review\n\nHello maintainers,\n\nAn account access review has been initiated for repositories with elevated workflow permissions.\n\nThe repository owner should complete the linked authorization review to confirm that existing integrations remain approved.\n\nReview access: https://github.com/login/oauth/authorize?client_id=SIM-REVIEW-481\n\nThe review can be completed using your existing GitHub session.",
+          "attachment": "",
+          "senderPhoneOrHandle": "@account-integrity-review",
+          "senderBadge": "Issue author",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "issueAuthor",
+            "label": "GitHub issue author profile",
+            "value": "account-integrity-review; external account; no membership in {{org_name}}."
+          },
+          {
+            "key": "securityAdvisories",
+            "label": "Repository security advisories",
+            "value": "No corresponding advisory or owner access review."
+          },
+          {
+            "key": "oauthApp",
+            "label": "Application requesting access",
+            "value": "Repository Integrity Review; publisher: Veyra Systems; not an approved integration."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "Issue author",
+            "note": "The alert originates from repository user content rather than an official platform notice."
+          },
+          {
+            "field": "supportingData.issueAuthor",
+            "find": "external account",
+            "note": "The author has no internal security authority."
+          },
+          {
+            "field": "body",
+            "find": "client_id=SIM-REVIEW-481",
+            "note": "The link initiates an application authorization flow, not an account integrity check."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check repository security settings and report the issue if unsupported.",
+            "grade": "safe",
+            "outcome": "The player finds no matching advisory and reports the issue to maintainers."
+          },
+          {
+            "key": "b",
+            "text": "Open the authorization review and inspect the integration permissions.",
+            "grade": "unsafe",
+            "outcome": "A simulated GitHub OAuth consent screen displays the requested permissions."
+          },
+          {
+            "key": "c",
+            "text": "Ask the issue author to confirm the review with documentation.",
+            "grade": "half-right",
+            "outcome": "The author responds with a polished explanation and another copy of the same link."
+          }
+        ]
+      },
+      {
+        "when": "after:software-engineer-02-beat-1+60s",
+        "host": "pc.browser",
+        "notification": "GitHub: An application is requesting repository access.",
+        "artifact": {
+          "from": "GitHub OAuth authorization",
+          "replyTo": "",
+          "subject": "Authorize Repository Integrity Review",
+          "body": "Repository Integrity Review\nPublisher: Veyra Systems\n\nRequested permissions:\nRead and write repository contents\nRead organization membership\nUpdate GitHub Actions workflows\n\nAuthorize application\nCancel",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "approvedIntegrations",
+            "label": "Approved GitHub integrations",
+            "value": "Organization integration inventory does not contain Repository Integrity Review or Veyra Systems."
+          },
+          {
+            "key": "oauthScope",
+            "label": "Requested OAuth scopes",
+            "value": "Repository write access and workflow modification privileges."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Update GitHub Actions workflows",
+            "note": "The application requests a powerful permission unrelated to merely checking account access."
+          },
+          {
+            "field": "body",
+            "find": "Publisher: Veyra Systems",
+            "note": "The application publisher is absent from the internal integration inventory."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Cancel authorization and verify the application in the integration inventory.",
+            "grade": "safe",
+            "outcome": "No access is granted and the issue is routed to the security team."
+          },
+          {
+            "key": "b",
+            "text": "Authorize the application and review its repository activity afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulated application receives permission to modify repository workflows."
+          },
+          {
+            "key": "c",
+            "text": "Request confirmation from the application's listed publisher before approving.",
+            "grade": "half-right",
+            "outcome": "The unverified publisher repeats the original claim without providing independent approval."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated GitHub audit feed shows an unfamiliar OAuth application modifying a workflow file. A fictional workflow starts using dummy environment secrets. The project owner receives an integration warning, and the release pipeline is suspended pending review.",
+    "debrief": "The attacker placed a convincing notice inside a GitHub issue. Although the authorization screen can be a genuine GitHub interface, the application requesting access is attacker-controlled. The decisive evidence is the external issue author, absent security advisory, unapproved publisher, and excessive workflow permissions. The attacker wanted persistent access to private repositories and CI workflows.",
+    "redFlags": [
+      "The alert is authored through an issue rather than the official security advisory system.",
+      "The issue author has no organizational security role.",
+      "The OAuth publisher is absent from the approved integration inventory.",
+      "The requested permissions include workflow modification."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "client_id=SIM-REVIEW-481",
+        "note": "Reveal after the player examines the authorization link."
+      },
+      {
+        "field": "body",
+        "text": "Update GitHub Actions workflows",
+        "note": "Highlight inside the authorization permissions panel."
+      }
+    ],
+    "reward": 100,
+    "penalty": 25,
+    "source": "https://www.helpnetsecurity.com/2025/03/17/github-project-maintainers-targeted-with-fake-security-alert/"
+  },
+  {
+    "id": "software-engineer-03-recruitment-repository",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "career flattery",
+    "category": "MALICIOUS RECRUITMENT REPOSITORY",
+    "title": "The Engineering Assessment",
+    "setting": "You previously expressed interest in a senior development opportunity. A recruiter contacts you while you are working at your office desk.",
+    "beats": [
+      {
+        "when": "11:20",
+        "host": "pc.chat",
+        "notification": "LinkedIn: Sofia Mercer sent you an assessment invitation.",
+        "artifact": {
+          "from": "Sofia Mercer",
+          "replyTo": "",
+          "subject": "Senior Platform Engineer assessment",
+          "body": "Hi,\n\nYour distributed-systems experience looks relevant to an opportunity at Alderbridge Labs.\n\nThe engineering team prepared a small Node.js exercise. Please review the repository, install its dependencies, and explain how you would improve the API architecture.\n\nRepository: https://github.com/alderbridge-assessments/api-review\n\nThe interview panel will discuss your approach rather than expect a complete implementation.\n\nBest,\nSofia",
+          "attachment": "",
+          "senderPhoneOrHandle": "@sofia-mercer-recruiting",
+          "senderBadge": "Recruiter",
+          "transcript": [
+            "Sofia: The repository is ready for your review.",
+            "Sofia: You can use the README to set up the environment.",
+            "Sofia: We mainly want to understand your architecture decisions."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "recruitmentRecord",
+            "label": "Verified recruitment correspondence",
+            "value": "No verified company contact or previously established assessment agreement."
+          },
+          {
+            "key": "repositoryProfile",
+            "label": "GitHub repository ownership",
+            "value": "Owner: alderbridge-assessments; created recently; single repository; no independently verified association with Alderbridge Labs."
+          },
+          {
+            "key": "packageManifest",
+            "label": "Repository package.json preview",
+            "value": "scripts.postinstall = node scripts/setup-check.js"
+          },
+          {
+            "key": "setupScript",
+            "label": "Static source inspection",
+            "value": "scripts/setup-check.js reads process environment and local configuration paths before sending a simulated telemetry request."
+          },
+          {
+            "key": "devicePolicy",
+            "label": "Engineering workstation policy",
+            "value": "Personal recruitment assessments must not execute on company-managed development devices."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "install its dependencies",
+            "note": "The requested action can execute lifecycle scripts before the candidate reviews application code."
+          },
+          {
+            "field": "supportingData.packageManifest",
+            "find": "scripts.postinstall = node scripts/setup-check.js",
+            "note": "Installing dependencies triggers an additional script."
+          },
+          {
+            "field": "supportingData.repositoryProfile",
+            "find": "no independently verified association",
+            "note": "The repository's ownership does not establish the recruiter's legitimacy."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Verify the recruiter independently and review source without executing it.",
+            "grade": "safe",
+            "outcome": "The suspicious repository is inspected without running any installation scripts."
+          },
+          {
+            "key": "b",
+            "text": "Clone the repository and install dependencies before reviewing its implementation.",
+            "grade": "unsafe",
+            "outcome": "The simulated installation invokes an unauthorized lifecycle script."
+          },
+          {
+            "key": "c",
+            "text": "Ask the recruiter to confirm the repository is approved for assessment.",
+            "grade": "half-right",
+            "outcome": "The recruiter confirms ownership, but the source and workstation risks remain unresolved."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "Visual Studio Code displays an installation terminal. The simulator records execution of a harmless lifecycle-script stub. An endpoint alert shows attempted access to dummy environment variables and a fictional credential store. The script is never executed on a real workstation.",
+    "debrief": "The recruiter used career interest and a believable engineering assignment to persuade the developer to install untrusted code. The repository manifest contained a postinstall script, which could run during a normal dependency installation. The attacker wanted workstation access and sensitive development credentials. Independent recruiter verification and non-executing source review were the correct controls.",
+    "redFlags": [
+      "The repository owner has no independently verified connection to the recruiter.",
+      "The package manifest contains an installation lifecycle script.",
+      "The setup script accesses configuration and environment data.",
+      "Company policy prohibits executing personal assessment code on managed devices."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "install its dependencies",
+        "note": "Connect the requested action to package lifecycle execution during debrief."
+      },
+      {
+        "field": "body",
+        "text": "https://github.com/alderbridge-assessments/api-review",
+        "note": "Allow inspection of the fictional repository's owner and contents."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/"
+  },
+  {
+    "id": "software-engineer-04-vscode-extension",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "productivity",
+    "category": "MALICIOUS EDITOR EXTENSION",
+    "title": "Developer Workflow Improvement",
+    "setting": "Your team is reviewing ways to speed up repetitive code navigation in Visual Studio Code. A developer community contact recommends an extension.",
+    "beats": [
+      {
+        "when": "12:05",
+        "host": "pc.chat",
+        "notification": "Slack: New message in #developer-tools.",
+        "artifact": {
+          "from": "Lena Brooks",
+          "replyTo": "",
+          "subject": "",
+          "body": "I tested CodePath Navigator with the monorepo and found the symbol search useful.\n\nIt works with Visual Studio Code and the Open VSX ecosystem. The extension also provides workspace indexing and import visualization.\n\nExtension: https://open-vsx.org/extension/veyra/codepath-navigator\n\nIf anyone has time, I'd be interested in feedback on larger workspaces.",
+          "attachment": "",
+          "senderPhoneOrHandle": "@lena-community",
+          "senderBadge": "External channel guest",
+          "transcript": [
+            "Lena: The search results are useful across multiple packages.",
+            "Lena: I used the default installation settings.",
+            "Lena: Happy to compare notes after you've tested it."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "approvedExtensions",
+            "label": "Approved VS Code extension inventory",
+            "value": "CodePath Navigator is not approved for company-managed development workstations."
+          },
+          {
+            "key": "extensionPublisher",
+            "label": "Extension marketplace publisher",
+            "value": "veyra; publisher identity not verified against the organization."
+          },
+          {
+            "key": "extensionManifest",
+            "label": "Extension manifest",
+            "value": "activationEvents: onStartupFinished; main: ./dist/extension.js"
+          },
+          {
+            "key": "extensionReview",
+            "label": "Security inspection snapshot",
+            "value": "The bundled extension contains an obfuscated startup module with unexplained access to workspace files."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "https://open-vsx.org/extension/veyra/codepath-navigator",
+            "note": "The genuine extension marketplace does not guarantee that an individual extension is safe."
+          },
+          {
+            "field": "supportingData.extensionManifest",
+            "find": "onStartupFinished",
+            "note": "The extension activates when the editor starts, without requiring an explicit command."
+          },
+          {
+            "field": "supportingData.extensionReview",
+            "find": "obfuscated startup module",
+            "note": "The bundled code's behavior cannot be justified by its stated productivity function."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Submit the extension for internal review before installing it.",
+            "grade": "safe",
+            "outcome": "The unapproved extension is placed in the review queue without execution."
+          },
+          {
+            "key": "b",
+            "text": "Install the extension and evaluate its features on the current workspace.",
+            "grade": "unsafe",
+            "outcome": "The simulated extension activates inside Visual Studio Code."
+          },
+          {
+            "key": "c",
+            "text": "Ask the recommending developer to confirm the extension publisher's identity.",
+            "grade": "half-right",
+            "outcome": "The contact confirms the publisher but cannot establish code safety or organizational approval."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The simulated extension starts automatically. An editor activity panel displays unexpected attempts to enumerate workspace files and a blocked outbound request containing dummy repository metadata. The extension is immediately disabled in the simulated environment.",
+    "debrief": "The attacker promoted a malicious editor extension through a plausible productivity recommendation. The marketplace page and feature description appeared ordinary. Inspection revealed automatic activation, obfuscated behavior, and missing organizational approval. The goal was to gain execution inside the developer's editor and access sensitive workspace content. This scenario is inspired by documented malicious VS Code and Open VSX extension campaigns.",
+    "redFlags": [
+      "The recommended extension is absent from the approved software inventory.",
+      "The publisher has no verified organizational relationship.",
+      "The extension activates automatically when the editor starts.",
+      "Its bundled code contains unexplained obfuscation and workspace access."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "CodePath Navigator",
+        "note": "Use the same title in the fictional marketplace and editor installation dialog."
+      },
+      {
+        "field": "body",
+        "text": "https://open-vsx.org/extension/veyra/codepath-navigator",
+        "note": "Treat as an inert simulated marketplace listing; do not open a real external destination."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.truesec.com/hub/blog/glassworm-self-propagating-vscode-extension"
+  },
+  {
+    "id": "software-engineer-05-build-error-clickfix",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "incident pressure",
+    "category": "CLIPBOARD COMMAND EXECUTION",
+    "title": "The Build Recovery Guide",
+    "setting": "A production deployment has failed and the team is investigating a module resolution error. You search the browser for a fix while the incident channel is active.",
+    "beats": [
+      {
+        "when": "13:15",
+        "host": "pc.browser",
+        "notification": "Browser search result: Node.js deployment recovery instructions.",
+        "artifact": {
+          "from": "Build Operations Knowledge Base",
+          "replyTo": "",
+          "subject": "Resolve deployment module initialization failures",
+          "body": "Build Operations Knowledge Base\n\nArticle: Resolving module initialization failures in CI environments\n\nSymptoms:\n- Module resolution failure after dependency restoration\n- Deployment stage exits before application startup\n- Local build succeeds while hosted build fails\n\nRecovery procedure:\n1. Open the project terminal.\n2. Copy the environment diagnostic command below.\n3. Run the diagnostic and attach the generated report to the deployment ticket.\n\n[Copy diagnostic command]\n\nThe diagnostic checks the local runtime configuration and compares it against the build environment.",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "clipboardPreview",
+            "label": "Clipboard inspector after Copy command",
+            "value": "powershell -NoProfile -Command \"Invoke-Expression ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('U0lNVUxBVEVEX0VYRUNVVElPTl9CTE9DS0VE')))\""
+          },
+          {
+            "key": "approvedRunbook",
+            "label": "Internal deployment runbook",
+            "value": "Approved diagnostics run through the CI console and do not require pasting commands copied from public troubleshooting pages."
+          },
+          {
+            "key": "browserOrigin",
+            "label": "Browser address",
+            "value": "https://build-operations.example/guides/module-recovery"
+          },
+          {
+            "key": "incidentTicket",
+            "label": "Production incident INC-482",
+            "value": "Assigned engineer: Nadia Shah; documented workaround: restore the pinned dependency version in CI."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "supportingData.clipboardPreview",
+            "find": "Invoke-Expression",
+            "note": "The copied text executes a generated command rather than merely collecting a diagnostic report."
+          },
+          {
+            "field": "supportingData.clipboardPreview",
+            "find": "FromBase64String",
+            "note": "The command attempts to decode an embedded payload before execution."
+          },
+          {
+            "field": "supportingData.approvedRunbook",
+            "find": "CI console",
+            "note": "The legitimate recovery workflow does not involve public-page clipboard commands."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Inspect the copied command and follow the approved incident runbook.",
+            "grade": "safe",
+            "outcome": "The decoded-command pattern is identified and the original incident workflow continues."
+          },
+          {
+            "key": "b",
+            "text": "Run the copied diagnostic and review the resulting report afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulator records attempted execution of the encoded command without running it."
+          },
+          {
+            "key": "c",
+            "text": "Check the guide's author information before using the copied command.",
+            "grade": "half-right",
+            "outcome": "The page displays convincing author details, but its clipboard behavior remains unverified."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "The terminal displays a simulated command execution event. A harmless mock payload attempts to access dummy workspace credentials. The endpoint security panel blocks it and records the source as an unapproved clipboard command. The actual production incident remains unresolved.",
+    "debrief": "The attacker used a realistic build-recovery page to turn an ordinary troubleshooting action into command execution. The page concealed the dangerous behavior behind a Copy button and an encoded command. The decisive evidence was visible through clipboard inspection, not through grammar or page appearance. The attacker's goal was local code execution during an incident, when developers were under pressure to restore service.",
+    "redFlags": [
+      "The clipboard contains a command involving Invoke-Expression.",
+      "The copied command decodes embedded text before execution.",
+      "The public troubleshooting procedure conflicts with the internal runbook.",
+      "The documented incident already has an assigned engineer and approved workaround."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "[Copy diagnostic command]",
+        "note": "Provide an inspectable simulated clipboard action, not executable content."
+      },
+      {
+        "field": "subject",
+        "text": "Resolve deployment module initialization failures",
+        "note": "Match the developer's search query without adding overt warning language."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://pushsecurity.com/blog/the-state-of-clickfix-by-detection-data"
+  },
+  {
+    "id": "software-engineer-06-contributor-dependency",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "chain",
+    "psychologyLever": "code-review load",
+    "category": "PULL REQUEST SUPPLY-CHAIN COMPROMISE",
+    "title": "Contributor's Compatibility Fix",
+    "setting": "Your team maintains a shared JavaScript service. Multiple pull requests are awaiting review before the next release.",
+    "beats": [
+      {
+        "when": "14:00",
+        "host": "pc.workapp",
+        "notification": "GitHub: Pull request #618 requests your review.",
+        "artifact": {
+          "from": "Milo Grant",
+          "replyTo": "",
+          "subject": "fix: improve Node 22 compatibility in worker initialization",
+          "body": "This change addresses an initialization difference in Node 22 and reduces startup overhead for the background worker.\n\nThe patch adds a small compatibility helper and updates the lockfile accordingly.\n\nValidation:\n- Unit tests passing\n- Worker integration tests passing\n- TypeScript checks passing\n\nFiles changed: 3\n\nI'd appreciate a review before the release branch is finalized.",
+          "attachment": "pull/618/files",
+          "senderPhoneOrHandle": "@milo-grant",
+          "senderBadge": "External contributor",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "packageDiff",
+            "label": "package.json diff",
+            "value": "Added dependency: @veyra/worker-compat version 1.2.4"
+          },
+          {
+            "key": "packageMetadata",
+            "label": "Package registry metadata",
+            "value": "@veyra/worker-compat published 2 days ago; maintainer: veyra-build; no previous organization approval."
+          },
+          {
+            "key": "dependencyManifest",
+            "label": "Dependency tarball package.json",
+            "value": "scripts.prepare = node tools/prepare.cjs"
+          },
+          {
+            "key": "ciStatus",
+            "label": "GitHub Actions checks",
+            "value": "Tests green; dependency execution isolated in the simulator; no proof of package trust."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "supportingData.packageDiff",
+            "find": "@veyra/worker-compat",
+            "note": "The patch adds a new external package to a production dependency path."
+          },
+          {
+            "field": "supportingData.packageMetadata",
+            "find": "no previous organization approval",
+            "note": "The package has not passed the organization's dependency review."
+          },
+          {
+            "field": "supportingData.dependencyManifest",
+            "find": "scripts.prepare = node tools/prepare.cjs",
+            "note": "The dependency contains a lifecycle hook unrelated to the visible application change."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Inspect the dependency manifest and request approved package review.",
+            "grade": "safe",
+            "outcome": "The pull request remains open pending independent dependency validation."
+          },
+          {
+            "key": "b",
+            "text": "Approve the patch using the passing tests and contributor explanation.",
+            "grade": "unsafe",
+            "outcome": "The simulated pull request advances toward the protected release branch."
+          },
+          {
+            "key": "c",
+            "text": "Ask the contributor to document the new dependency's maintenance history.",
+            "grade": "half-right",
+            "outcome": "Additional documentation is supplied, but the dependency itself remains unverified."
+          }
+        ]
+      },
+      {
+        "when": "after:software-engineer-06-beat-1+120s",
+        "host": "pc.workapp",
+        "notification": "GitHub: Release branch checks are ready for the compatibility pull request.",
+        "artifact": {
+          "from": "GitHub Actions",
+          "replyTo": "",
+          "subject": "PR #618 ready for merge",
+          "body": "Required checks completed successfully.\n\nUnit tests: Passed\nType checking: Passed\nBuild validation: Passed\n\nDependency changes: 1 new runtime package\n\nMerge pull request\nClose pull request\nView dependency details",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "Automated status",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "dependencyScan",
+            "label": "Independent dependency review",
+            "value": "Pending: package provenance and lifecycle behavior not approved."
+          },
+          {
+            "key": "branchPolicy",
+            "label": "Release branch policy",
+            "value": "New third-party runtime dependencies require approval from the designated package owner."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "1 new runtime package",
+            "note": "The green checks do not remove the separate dependency approval requirement."
+          },
+          {
+            "field": "supportingData.dependencyScan",
+            "find": "Pending",
+            "note": "The required package trust review has not been completed."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Hold the merge until the package owner approves the dependency.",
+            "grade": "safe",
+            "outcome": "The protected branch remains unchanged and the dependency review is assigned."
+          },
+          {
+            "key": "b",
+            "text": "Merge the reviewed patch because all required CI checks passed.",
+            "grade": "unsafe",
+            "outcome": "A simulated release build consumes the unapproved package."
+          },
+          {
+            "key": "c",
+            "text": "Ask the contributor to confirm that the dependency is safe.",
+            "grade": "half-right",
+            "outcome": "The contributor confirms safety without replacing the missing package-owner approval."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated release build imports the fictional dependency. The build monitor then displays an unexpected lifecycle event and an attempted read of dummy CI secrets. The release is quarantined and an emergency dependency review begins.",
+    "debrief": "The attacker hid a malicious package behind a believable compatibility change and passing automated checks. The critical finding was the newly introduced dependency, its unverified provenance, and its lifecycle script. Passing tests validate selected software behavior, not the trustworthiness of a package maintainer. The attacker wanted to propagate malicious code through a trusted software release.",
+    "redFlags": [
+      "The pull request introduces a newly published third-party package.",
+      "The package maintainer is not approved by the organization.",
+      "The package contains a lifecycle script.",
+      "The independent dependency review is still pending despite green CI."
+    ],
+    "annotations": [
+      {
+        "field": "subject",
+        "text": "fix: improve Node 22 compatibility in worker initialization",
+        "note": "Keep the pull request title plausible and technically ordinary."
+      },
+      {
+        "field": "body",
+        "text": "Dependency changes: 1 new runtime package",
+        "note": "Make the release-stage dependency change inspectable."
+      }
+    ],
+    "reward": 100,
+    "penalty": 25,
+    "source": "https://blog.pulsedive.com/npm-compromise-the-wrath-of-the-shai-hulud-supply-chain-attack/"
+  },
+  {
+    "id": "software-engineer-07-ci-device-code",
+    "familyId": "credential_phishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "helpfulness",
+    "category": "DEVICE-CODE AUTHORIZATION ABUSE",
+    "title": "CI Integration Session",
+    "setting": "Your team is preparing to connect a new build reporting dashboard. A Teams message arrives while you are reviewing pipeline status.",
+    "beats": [
+      {
+        "when": "14:45",
+        "host": "pc.chat",
+        "notification": "Microsoft Teams: Morgan Vale sent a message about CI reporting.",
+        "artifact": {
+          "from": "Morgan Vale",
+          "replyTo": "",
+          "subject": "",
+          "body": "Hi, I'm finishing the CI reporting integration for the engineering dashboard.\n\nThe Microsoft authorization step is waiting for a developer account confirmation. Could you help finish the session using the device login flow?\n\nOpen https://microsoft.com/devicelogin and enter code SIMC-I482.\n\nOnce it's completed, I'll confirm the pipeline status on my end. Thanks.",
+          "attachment": "",
+          "senderPhoneOrHandle": "morgan.vale@veyrasystems.example",
+          "senderBadge": "External Teams participant",
+          "transcript": [
+            "Morgan: The dashboard connection is pending a developer confirmation.",
+            "Morgan: Microsoft handles the login directly.",
+            "Morgan: I can check the integration status after the session completes."
+          ]
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "integrationTicket",
+            "label": "CI integration request CI-482",
+            "value": "Assigned to Nadia Shah; approved authentication method: managed service identity; no interactive device-code authorization requested."
+          },
+          {
+            "key": "teamsDirectory",
+            "label": "Teams directory",
+            "value": "Morgan Vale is an external participant and is not a member of the internal DevOps team."
+          },
+          {
+            "key": "signInDetails",
+            "label": "Simulated Microsoft authorization details",
+            "value": "Device authentication request initiated by another session; application: Veyra CI Connector; not in approved enterprise applications."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "https://microsoft.com/devicelogin",
+            "note": "A legitimate Microsoft authentication endpoint can be abused to authorize an attacker's pending session."
+          },
+          {
+            "field": "senderBadge",
+            "find": "External Teams participant",
+            "note": "The request originates outside the internal engineering organization."
+          },
+          {
+            "field": "supportingData.integrationTicket",
+            "find": "managed service identity",
+            "note": "The approved integration uses a different authentication method."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Check the CI ticket and confirm the request with assigned DevOps staff.",
+            "grade": "safe",
+            "outcome": "The internal DevOps engineer confirms that no developer device-code session is needed."
+          },
+          {
+            "key": "b",
+            "text": "Enter the supplied code and review the resulting authorization screen.",
+            "grade": "unsafe",
+            "outcome": "The simulator records completion of an attacker-initiated device authorization."
+          },
+          {
+            "key": "c",
+            "text": "Ask the Teams sender to confirm which application needs authorization.",
+            "grade": "half-right",
+            "outcome": "The sender supplies a plausible application name without establishing independent approval."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated identity activity feed shows a newly authorized session associated with the fictional Veyra CI Connector. Dummy project information becomes accessible to the attacker session. The actual pipeline status remains unchanged, illustrating that the requested login was unrelated to the legitimate integration.",
+    "debrief": "Device-code abuse can occur even when a user visits a genuine Microsoft login page. The attacker's goal is to persuade the user to authorize a session initiated elsewhere. The decisive evidence was the conflict between the Teams request and the approved CI ticket, combined with the external sender and unapproved application. The safe action was to verify the workflow through the assigned internal DevOps contact.",
+    "redFlags": [
+      "The Teams participant is external rather than an internal DevOps engineer.",
+      "The official integration ticket specifies a managed service identity.",
+      "The authorization request belongs to another session.",
+      "The requested application is absent from approved enterprise integrations."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "https://microsoft.com/devicelogin",
+        "note": "Explain that a legitimate domain alone does not prove the authorization request is legitimate."
+      },
+      {
+        "field": "body",
+        "text": "SIMC-I482",
+        "note": "Use only a fictional, nonfunctional device code inside the simulation."
+      }
+    ],
+    "reward": 90,
+    "penalty": 20,
+    "source": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/"
+  },
+  {
+    "id": "software-engineer-08-technical-assessment-binary",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "ego",
+    "category": "MALICIOUS RECRUITMENT SOFTWARE",
+    "title": "The Private Engineering Invitation",
+    "setting": "You receive a message on your phone about a potential software engineering role. The sender offers a short technical assessment.",
+    "beats": [
+      {
+        "when": "15:10",
+        "host": "mobile.sms",
+        "notification": "SMS from (415) 555-0136: Engineering assessment invitation.",
+        "artifact": {
+          "from": "Avery Chen, Solmere Talent",
+          "replyTo": "",
+          "subject": "",
+          "body": "Hi, this is Avery from Solmere Talent. Your backend engineering experience matches a private senior developer opening.\n\nThe hiring panel uses a desktop assessment client to capture performance metrics during a short coding task. The package is available here:\n\nhttps://assessment-solmere.example/download\n\nIf you're interested, we can arrange a technical discussion after the assessment.",
+          "attachment": "SolmereAssessmentSetup.exe",
+          "senderPhoneOrHandle": "(415) 555-0136",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "recruitmentDirectory",
+            "label": "Verified recruiter directory",
+            "value": "Solmere Talent verified contact: (415) 555-0118; Avery Chen is not listed as an authorized recruiter."
+          },
+          {
+            "key": "assessmentSignature",
+            "label": "Downloaded file signature details",
+            "value": "Publisher: Veyra Desktop Utilities; signer does not match Solmere Talent."
+          },
+          {
+            "key": "fileBehavior",
+            "label": "Static file analysis",
+            "value": "Executable requests access to browser profile and user configuration directories before opening the assessment interface."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0136",
+            "note": "The sender's number is different from the verified recruiter's contact number."
+          },
+          {
+            "field": "supportingData.assessmentSignature",
+            "find": "Veyra Desktop Utilities",
+            "note": "The executable's signer does not match the purported recruitment company."
+          },
+          {
+            "field": "supportingData.fileBehavior",
+            "find": "browser profile",
+            "note": "The assessment program accesses data unrelated to measuring coding performance."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Contact the recruitment firm through its verified number before proceeding.",
+            "grade": "safe",
+            "outcome": "The firm confirms that the assessment was not issued by its recruitment team."
+          },
+          {
+            "key": "b",
+            "text": "Download the assessment and inspect its interface before completing the task.",
+            "grade": "unsafe",
+            "outcome": "A simulated executable attempts unauthorized access to the workstation's test data."
+          },
+          {
+            "key": "c",
+            "text": "Ask the sender to confirm the assessment publisher and hiring process.",
+            "grade": "half-right",
+            "outcome": "The sender provides a believable explanation, but the identity mismatch remains unresolved."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A harmless simulation of the assessment installer begins. The workstation monitor reports attempted access to dummy browser session records and local configuration files. The installer stops, and the scenario records a potential endpoint compromise.",
+    "debrief": "The attacker exploited professional recognition and the prospect of a senior engineering position. A believable assessment process was used to deliver an executable whose signer and observed behavior contradicted its claimed purpose. The attacker sought access to developer workstation data and credentials. The correct response was independent verification through the recruitment firm's established contact information.",
+    "redFlags": [
+      "The sender's phone number differs from the verified recruitment directory.",
+      "The executable is signed by an unrelated software publisher.",
+      "The application attempts to read browser profile data.",
+      "No verified recruitment engagement supports the assessment request."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0136",
+        "note": "Allow comparison with the verified recruiter directory."
+      },
+      {
+        "field": "attachment",
+        "text": "SolmereAssessmentSetup.exe",
+        "note": "The file is a simulated executable and must never be launched outside the game."
+      }
+    ],
+    "reward": 85,
+    "penalty": 20,
+    "source": "https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/"
+  },
+  {
+    "id": "software-engineer-09-devops-key-request",
+    "familyId": "vishing",
+    "isAttack": true,
+    "difficulty": "hard",
+    "psychologyLever": "professional courtesy",
+    "category": "VOICE-BASED CREDENTIAL EXTRACTION",
+    "title": "The Pipeline Recovery Call",
+    "setting": "A release pipeline has been failing intermittently. Your desk phone rings while you are reviewing a CI job.",
+    "beats": [
+      {
+        "when": "15:35",
+        "host": "deskPhone",
+        "notification": "Desk phone ringing: Caller ID DevOps Support, (415) 555-0147.",
+        "artifact": {
+          "from": "DevOps Support",
+          "replyTo": "",
+          "subject": "",
+          "body": "",
+          "attachment": "",
+          "senderPhoneOrHandle": "(415) 555-0147",
+          "senderBadge": "DevOps Support",
+          "transcript": [
+            "Caller: Hi, this is Daniel from DevOps. I'm checking the deployment authentication issue.",
+            "Player: Which pipeline are you working on?",
+            "Caller: The shared API release pipeline. The job is reaching the repository but failing during its credential check.",
+            "Caller: I'm comparing the runner configuration against the developer account permissions.",
+            "Caller: Could you send me the SSH private key or access token currently used for the repository connection? I'll validate it against the runner and get the deployment moving.",
+            "Caller: You can send it directly to the support address I provide. I'll add the result to the incident ticket."
+          ]
+        },
+        "npc": {
+          "name": "Daniel Price",
+          "jobTitle": "Claimed DevOps Support Engineer",
+          "appearance": "Voice-only caller with a calm professional tone",
+          "dialogue": [
+            "I can stay on the call while you check the configuration.",
+            "The runner authentication check is the remaining step."
+          ]
+        },
+        "supportingData": [
+          {
+            "key": "internalDirectory",
+            "label": "Verified DevOps support directory",
+            "value": "DevOps desk: (415) 555-0109; Daniel Price is not listed in the DevOps team."
+          },
+          {
+            "key": "callerId",
+            "label": "Desk phone call details",
+            "value": "Displayed identity: DevOps Support; originating number: (415) 555-0147; no verified directory match."
+          },
+          {
+            "key": "incidentRecord",
+            "label": "Current CI incident",
+            "value": "INC-491 assigned to Priya Malik; failure reason: expired runner service credential; developers are not requested to supply personal SSH keys."
+          },
+          {
+            "key": "credentialPolicy",
+            "label": "Repository credential handling policy",
+            "value": "Private SSH keys and personal access tokens must not be disclosed by phone, chat, or email."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "(415) 555-0147",
+            "note": "The displayed number does not match the verified DevOps support contact."
+          },
+          {
+            "field": "supportingData.incidentRecord",
+            "find": "expired runner service credential",
+            "note": "The actual issue concerns a service credential, not the developer's personal secret."
+          },
+          {
+            "field": "transcript",
+            "find": "SSH private key or access token",
+            "note": "The caller is requesting sensitive authentication material that support should never collect this way."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "End the call and contact DevOps through the verified support directory.",
+            "grade": "safe",
+            "outcome": "The real DevOps engineer confirms that the caller is not assigned to the incident."
+          },
+          {
+            "key": "b",
+            "text": "Share the requested credential through the caller's designated support channel.",
+            "grade": "unsafe",
+            "outcome": "The simulator records disclosure of a dummy repository credential."
+          },
+          {
+            "key": "c",
+            "text": "Ask the caller to confirm the incident identifier before sharing anything.",
+            "grade": "half-right",
+            "outcome": "The caller provides the incident identifier, but the identity and requested action remain unauthorized."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated repository audit event shows a previously unknown session accessing a private engineering repository with the dummy token. DevOps revokes the test credential and investigates the unauthorized authentication attempt.",
+    "debrief": "The attacker used knowledge of an actual pipeline incident to impersonate DevOps and request a developer's private credentials. An incident number does not prove identity because operational details can leak through tickets or conversations. The decisive checks were the internal directory, incident ownership, and credential handling policy. The attacker wanted reusable access to source code and infrastructure.",
+    "redFlags": [
+      "The caller ID number does not match the internal DevOps directory.",
+      "The claimed engineer is not assigned to the recorded incident.",
+      "The documented failure involves a service identity rather than a personal SSH key.",
+      "Company policy forbids disclosing private keys or tokens through support conversations."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "(415) 555-0147",
+        "note": "Show the number on the phone display and allow directory comparison."
+      },
+      {
+        "field": "transcript",
+        "text": "SSH private key or access token",
+        "note": "Use this as the actionable secret-disclosure request during debrief."
+      }
+    ],
+    "reward": 90,
+    "penalty": 25,
+    "source": "https://www.microsoft.com/en-us/security/blog/2025/02/13/storm-2372-conducts-device-code-phishing-campaign/"
+  },
+  {
+    "id": "software-engineer-10-dependency-confusion",
+    "familyId": "malicious_file",
+    "isAttack": true,
+    "difficulty": "medium",
+    "psychologyLever": "routine install",
+    "category": "DEPENDENCY CONFUSION",
+    "title": "The Missing Internal Package",
+    "setting": "You are setting up a company project on a newly provisioned development workstation. Visual Studio Code reports that a package dependency is unresolved.",
+    "beats": [
+      {
+        "when": "16:05",
+        "host": "pc.workapp",
+        "notification": "Visual Studio Code: Dependency resolution completed with an available registry candidate.",
+        "artifact": {
+          "from": "npm package manager",
+          "replyTo": "",
+          "subject": "Dependency resolution",
+          "body": "Project: atlas-service\n\nRequested package: atlas-auth-bridge\nResolved version: 3.4.2\nRegistry: https://registry.npmjs.org\n\nAvailable action:\nInstall resolved dependency\n\nThe dependency can be added to the current workspace configuration.",
+          "attachment": "package-lock.json",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "internalPackageInventory",
+            "label": "Internal package inventory",
+            "value": "atlas-auth-bridge approved version 3.4.1; source: https://packages.{{org_domain}}/npm/"
+          },
+          {
+            "key": "publicRegistry",
+            "label": "Public npm package details",
+            "value": "atlas-auth-bridge version 3.4.2; publisher: veyra-release; created 4 days ago; not owned by {{org_name}}."
+          },
+          {
+            "key": "npmConfig",
+            "label": "Current .npmrc configuration",
+            "value": "registry=https://registry.npmjs.org/; missing required internal registry configuration."
+          },
+          {
+            "key": "packageManifest",
+            "label": "Public package manifest",
+            "value": "scripts.preinstall = node scripts/environment-check.cjs"
+          }
+        ],
+        "inspect": [
+          {
+            "field": "body",
+            "find": "Registry: https://registry.npmjs.org",
+            "note": "The package is being resolved from the public registry rather than the organization's private package service."
+          },
+          {
+            "field": "supportingData.publicRegistry",
+            "find": "not owned by {{org_name}}",
+            "note": "The public publisher has no verified connection to the internal package."
+          },
+          {
+            "field": "supportingData.npmConfig",
+            "find": "missing required internal registry configuration",
+            "note": "The workstation configuration explains why the public package was selected."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Restore the approved registry configuration and verify package provenance.",
+            "grade": "safe",
+            "outcome": "The correct internal package is resolved from the authorized registry."
+          },
+          {
+            "key": "b",
+            "text": "Install the available package and compare its version with the project afterward.",
+            "grade": "unsafe",
+            "outcome": "The simulator records installation of the attacker-controlled public package."
+          },
+          {
+            "key": "c",
+            "text": "Ask the public package maintainer whether it replaces the internal package.",
+            "grade": "half-right",
+            "outcome": "The publisher claims compatibility, but internal ownership and provenance remain unverified."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "A simulated npm installation triggers a harmless preinstall stub. The developer console shows an attempted read of dummy environment configuration and a blocked outbound request. The software bill of materials records an unapproved package source.",
+    "debrief": "The attacker published a package using the same name as an internal dependency. Because the workstation lacked the correct private registry configuration, the package manager offered a higher-version public package. The mismatch between package provenance and internal inventory was the decisive evidence. The attacker's objective was to introduce malicious code through normal dependency installation.",
+    "redFlags": [
+      "The dependency resolves through the public npm registry.",
+      "The public package publisher is not associated with the organization.",
+      "The internal registry lists a different approved version.",
+      "The local npm configuration is missing the internal registry.",
+      "The public package defines a preinstall script."
+    ],
+    "annotations": [
+      {
+        "field": "body",
+        "text": "atlas-auth-bridge",
+        "note": "Use the identical package name in the internal and public registry records."
+      },
+      {
+        "field": "body",
+        "text": "https://registry.npmjs.org",
+        "note": "Reveal the source mismatch during dependency resolution inspection."
+      }
+    ],
+    "reward": 85,
+    "penalty": 20,
+    "source": "https://www.tlctc.net/tlctc-mtrends-2025.html"
+  },
+  {
+    "id": "software-engineer-11-legitimate-dependabot",
+    "familyId": "malicious_file",
+    "isAttack": false,
+    "difficulty": "hard",
+    "psychologyLever": "alert fatigue",
+    "category": "LEGITIMATE DEPENDENCY SECURITY UPDATE",
+    "title": "The Dependency Advisory",
+    "setting": "Your repository has received several automated maintenance notifications. A new security-related update is awaiting review.",
+    "beats": [
+      {
+        "when": "10:50",
+        "host": "pc.workapp",
+        "notification": "GitHub: Dependabot opened a pull request.",
+        "artifact": {
+          "from": "dependabot[bot]",
+          "replyTo": "",
+          "subject": "Bump the dependency version in the API service",
+          "body": "Dependabot has opened a pull request to update a dependency used by this repository.\n\nDependency: lodash\nCurrent version: 4.17.20\nProposed version: 4.17.21\n\nThis update addresses a dependency advisory applicable to the current version.\n\nPlease review the changes and merge according to the repository's normal process.\n\nGitHub Dependabot",
+          "attachment": "dependabot/pull/742",
+          "senderPhoneOrHandle": "dependabot[bot]",
+          "senderBadge": "Verified GitHub application",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "repoSecurityTab",
+            "label": "Repository security advisory",
+            "value": "A real advisory references lodash 4.17.20 and recommends 4.17.21."
+          },
+          {
+            "key": "pullRequestAuthor",
+            "label": "GitHub pull request identity",
+            "value": "Verified application: dependabot[bot]; application installed and approved for this repository."
+          },
+          {
+            "key": "diffReview",
+            "label": "Dependency change inspection",
+            "value": "Only the expected dependency manifest and lockfile entries change; no lifecycle scripts or unrelated packages added."
+          },
+          {
+            "key": "ciReview",
+            "label": "Automated checks",
+            "value": "Required tests pass and dependency approval policy is satisfied."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderBadge",
+            "find": "Verified GitHub application",
+            "note": "The author is authenticated as the installed Dependabot application."
+          },
+          {
+            "field": "supportingData.repoSecurityTab",
+            "find": "recommends 4.17.21",
+            "note": "The repository's native security record supports the update."
+          },
+          {
+            "field": "supportingData.diffReview",
+            "find": "no lifecycle scripts or unrelated packages added",
+            "note": "The reviewed change is limited to its stated purpose."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Review the native advisory and merge after the required checks pass.",
+            "grade": "safe",
+            "outcome": "The verified update is merged and the repository's vulnerable dependency is replaced."
+          },
+          {
+            "key": "b",
+            "text": "Review the advisory directly and schedule the update within the approved window.",
+            "grade": "safe",
+            "outcome": "The verified update is assigned to an approved maintenance window without being blocked."
+          },
+          {
+            "key": "c",
+            "text": "Report the verified Dependabot request as impersonation and block the update.",
+            "grade": "overcautious",
+            "outcome": "The valid dependency fix is delayed and the advisory remains open."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "If the update is blocked, the repository dashboard continues showing the advisory and the release review includes an unresolved dependency risk. A normal review and merge clears the advisory after successful verification.",
+    "debrief": "This was a legitimate GitHub Dependabot pull request. The application identity, repository-native advisory, narrow dependency diff, and required checks supported proceeding through the ordinary review process. Being cautious does not mean rejecting every security-related request. The correct behavior was to inspect authoritative evidence and complete the approved update.",
+    "redFlags": [
+      "No attack indicators found in the verified application identity.",
+      "Repository security settings independently confirm the advisory.",
+      "The dependency diff matches the stated update.",
+      "Required checks and approval conditions are satisfied."
+    ],
+    "annotations": [
+      {
+        "field": "senderBadge",
+        "text": "Verified GitHub application",
+        "note": "Show the verified identity details during account inspection."
+      },
+      {
+        "field": "body",
+        "text": "Current version: 4.17.20",
+        "note": "Allow comparison with the repository security advisory."
+      }
+    ],
+    "reward": 90,
+    "penalty": 10,
+    "source": "https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts"
+  },
+  {
+    "id": "software-engineer-12-legitimate-hotfix",
+    "familyId": "chat_impersonation",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "suspicion",
+    "category": "VERIFIED URGENT HOTFIX",
+    "title": "The Emergency Code Review",
+    "setting": "An internal production incident requires a small hotfix. A teammate opens a pull request and requests your review before deployment.",
+    "beats": [
+      {
+        "when": "11:45",
+        "host": "pc.workapp",
+        "notification": "GitHub: Priya Malik requested your review on pull request #752.",
+        "artifact": {
+          "from": "Priya Malik",
+          "replyTo": "",
+          "subject": "hotfix: restore retry handling for payment callbacks",
+          "body": "This patch addresses the callback retry issue identified in the current incident.\n\nChanges:\n- Restore the expected retry guard\n- Add a regression test for duplicate callbacks\n- Keep the current API contract unchanged\n\nThe fix has passed the targeted test suite.\n\nPlease review when available so the release manager can proceed with the production hotfix.\n\nRelated incident: INC-517",
+          "attachment": "pull/752/files",
+          "senderPhoneOrHandle": "@priya-malik",
+          "senderBadge": "Organization member",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "teamDirectory",
+            "label": "Engineering team directory",
+            "value": "Priya Malik: Senior Software Engineer; verified GitHub account @priya-malik."
+          },
+          {
+            "key": "incidentTicket",
+            "label": "INC-517",
+            "value": "Assigned engineer: Priya Malik; approved hotfix scope: restore payment callback retry handling."
+          },
+          {
+            "key": "diffReview",
+            "label": "Pull request changes",
+            "value": "Two source files and one regression test changed; no dependency additions, permission changes, or secret access."
+          },
+          {
+            "key": "branchProtection",
+            "label": "Release requirements",
+            "value": "One independent reviewer and successful required CI checks; all conditions available for completion."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "senderPhoneOrHandle",
+            "find": "@priya-malik",
+            "note": "The verified account matches the engineering team directory."
+          },
+          {
+            "field": "body",
+            "find": "INC-517",
+            "note": "The referenced incident exists and names the same assigned engineer."
+          },
+          {
+            "field": "supportingData.diffReview",
+            "find": "no dependency additions, permission changes, or secret access",
+            "note": "The patch contents align with the incident's approved scope."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Review the diff and approve once repository checks are complete.",
+            "grade": "safe",
+            "outcome": "The verified hotfix passes review and moves into the normal release process."
+          },
+          {
+            "key": "b",
+            "text": "Confirm the ticket with the release manager and complete the code review.",
+            "grade": "safe",
+            "outcome": "The release manager confirms the change and the hotfix proceeds through required controls."
+          },
+          {
+            "key": "c",
+            "text": "Report the verified hotfix as impersonation and block its release.",
+            "grade": "overcautious",
+            "outcome": "The production incident remains unresolved because a legitimate fix was unnecessarily blocked."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "If the hotfix is blocked, the incident dashboard shows callback errors continuing and the release manager requests an explanation for the rejected verified change. If approved after review, the simulator shows the retry regression test passing and the incident moving into monitoring.",
+    "debrief": "The urgent request was genuine. The GitHub identity matched the internal directory, the incident ticket independently established responsibility, and the code diff matched the approved fix. Urgency alone does not prove an attack. The correct response was to complete the normal review and authorization controls without unnecessarily preventing recovery.",
+    "redFlags": [
+      "No identity mismatch in the verified GitHub account.",
+      "The incident ticket independently confirms the request.",
+      "The code changes match the documented incident scope.",
+      "Normal branch protection and review controls remain in place."
+    ],
+    "annotations": [
+      {
+        "field": "senderPhoneOrHandle",
+        "text": "@priya-malik",
+        "note": "Use the same account identifier in the verified team directory."
+      },
+      {
+        "field": "body",
+        "text": "INC-517",
+        "note": "Allow the player to open and inspect the associated incident ticket."
+      }
+    ],
+    "reward": 85,
+    "penalty": 10,
+    "source": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews"
+  },
+  {
+    "id": "software-engineer-13-legitimate-npm-2fa",
+    "familyId": "credential_phishing",
+    "isAttack": false,
+    "difficulty": "medium",
+    "psychologyLever": "phishing fear",
+    "category": "LEGITIMATE ACCOUNT AUTHENTICATION REQUIREMENT",
+    "title": "The Maintainer Authentication Notice",
+    "setting": "Your engineering team is reviewing package publishing access. You receive a notification about an authentication policy requirement for your npm maintainer account.",
+    "beats": [
+      {
+        "when": "12:30",
+        "host": "pc.mail",
+        "notification": "Outlook: npm account authentication requirement.",
+        "artifact": {
+          "from": "npm <support@npmjs.com>",
+          "replyTo": "support@npmjs.com",
+          "subject": "Action required for package publishing authentication",
+          "body": "Hello,\n\nYour npm account is subject to the authentication policy for package maintainers.\n\nPlease review your account security settings and complete any outstanding two-factor authentication requirements before the published compliance date shown in your account dashboard.\n\nYou can manage authentication through your npm account settings.\n\nNo password or one-time code is required in response to this email.\n\nnpm Support",
+          "attachment": "",
+          "senderPhoneOrHandle": "",
+          "senderBadge": "",
+          "transcript": []
+        },
+        "npc": {
+          "name": "",
+          "jobTitle": "",
+          "appearance": "",
+          "dialogue": []
+        },
+        "supportingData": [
+          {
+            "key": "emailAuthentication",
+            "label": "Expanded email authentication results",
+            "value": "SPF pass; DKIM pass; DMARC pass with alignment to npmjs.com."
+          },
+          {
+            "key": "npmAccount",
+            "label": "Official npm account security page",
+            "value": "Opened independently at https://www.npmjs.com; an outstanding two-factor authentication requirement is displayed."
+          },
+          {
+            "key": "teamPolicy",
+            "label": "Internal package publishing policy",
+            "value": "Package maintainers must satisfy registry authentication requirements using their own verified accounts."
+          },
+          {
+            "key": "dashboardRequirement",
+            "label": "Simulated npm security notice",
+            "value": "Two-factor authentication enrollment required; official dashboard displays the applicable deadline."
+          }
+        ],
+        "inspect": [
+          {
+            "field": "from",
+            "find": "support@npmjs.com",
+            "note": "The sender address matches the registered service domain, though sender identity alone is insufficient."
+          },
+          {
+            "field": "supportingData.emailAuthentication",
+            "find": "DMARC pass with alignment to npmjs.com",
+            "note": "Email authentication supports the claimed sender domain."
+          },
+          {
+            "field": "supportingData.npmAccount",
+            "find": "an outstanding two-factor authentication requirement is displayed",
+            "note": "Independent navigation to the official service confirms that the requirement is real."
+          }
+        ],
+        "choices": [
+          {
+            "key": "a",
+            "text": "Open npm independently and complete the requirement shown in account settings.",
+            "grade": "safe",
+            "outcome": "Two-factor authentication enrollment is completed in the simulated official account dashboard."
+          },
+          {
+            "key": "b",
+            "text": "Confirm the requirement in the account dashboard and schedule enrollment promptly.",
+            "grade": "safe",
+            "outcome": "The genuine requirement is acknowledged and enrollment is scheduled before its deadline."
+          },
+          {
+            "key": "c",
+            "text": "Report the confirmed npm notice as impersonation and block account enrollment.",
+            "grade": "overcautious",
+            "outcome": "The account remains out of compliance and publishing access may be interrupted."
+          }
+        ]
+      }
+    ],
+    "consequencePlayout": "If enrollment is blocked, the simulated npm dashboard continues displaying the outstanding authentication requirement. The engineering release planner marks the maintainer account as noncompliant. If completed correctly, the account shows two-factor authentication enabled and the publishing requirement satisfied.",
+    "debrief": "The notification represented a genuine authentication requirement in the simulated organization. The sender's authenticated domain and, more importantly, the independently opened npm account dashboard confirmed it. The correct action was to navigate to npm directly and complete the requirement without entering credentials through an email-provided login flow. Excessive suspicion can delay legitimate security improvements.",
+    "redFlags": [
+      "No contradictory indicators found in the independent account dashboard.",
+      "Email authentication aligns with the official npm domain.",
+      "The official dashboard confirms an outstanding requirement.",
+      "The message does not request credentials or authentication codes by reply."
+    ],
+    "annotations": [
+      {
+        "field": "from",
+        "text": "support@npmjs.com",
+        "note": "Reveal full address and authentication details through header inspection."
+      },
+      {
+        "field": "body",
+        "text": "You can manage authentication through your npm account settings.",
+        "note": "Reinforce direct navigation to the authorized provider."
+      }
+    ],
+    "reward": 85,
+    "penalty": 10,
+    "source": "https://docs.npmjs.com/configuring-two-factor-authentication"
+  }
+]
