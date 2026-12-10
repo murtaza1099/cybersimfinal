@@ -17,7 +17,7 @@
 - Bank: exactly 100 attacks = 40 universal + 10 × (`general, finance, hr, it, software-engineer, exec`); ~40 legitimate twins extra; difficulty 35 low · 40 medium · 25 high; 20 chains (2–4 beats); each lever ≥ 8.
 - Every attack: ≥ 2 references, ≥ 1 primary; `twinId`, `onWrong`, `onRight` resolve to bank files.
 - Level 1 per role: slots A1–A5, B, C, D, E, F; universal = A1, A3, A5, D, E; role = A2, A4, B, C, F; difficulty 4 low · 4 medium · 2 high.
-- Scoring: `BASE=50`; weight low 1.0 · medium 1.5 · high 2.0; value safe 1.0 · partial 0.4 · unsafe 0 · overcautious 0.3; verify +5/tell max 15 (attacks only); reckless −10 (unsafe, < 5000 ms after open, 0 tells); timeout −5 (attack = unsafe; legit = value 0); score 0–1000; bands < 400 Beginner · 400–599 Developing · 600–799 Proficient · ≥ 800 Advanced; Correct = value ≥ 1.0.
+- Scoring: `BASE=50`; weight low 1.0 · medium 1.5 · high 2.0; value safe 1.0 · partial 0.4 · unsafe 0 · overcautious 0.3; verify +5/tell max 15 (attacks only, outcome safe or partial; never unsafe, overcautious or timeout); reckless −10 (unsafe, < 5000 ms after open, 0 tells); timeout −5 (attack = unsafe; legit = value 0); score 0–1000; bands < 400 Beginner · 400–599 Developing · 600–799 Proficient · ≥ 800 Advanced; Correct = value ≥ 1.0.
 - Times are server timestamps from **open**; client clocks are never trusted.
 - On screen during play: `mm:ss` elapsed timer + in-world clock only. Never score/points/XP, `+N pts`, THREAT, INVESTIGATE, attack names.
 - Level 2 shift: 8 scenarios (5 attacks + 3 legit), once per calendar day in `organizations.time_zone`; ≤ 2 email attacks; staircase up after 2 correct, down after 1 wrong; start from band (Beginner/Developing → low, Proficient → medium, Advanced → high).

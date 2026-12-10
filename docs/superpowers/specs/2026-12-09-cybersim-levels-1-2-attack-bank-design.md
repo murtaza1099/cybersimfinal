@@ -170,7 +170,8 @@ Tokens are resolved **on the server** when a session or shift pack is built; the
 points = weight × value × 50 + verifyBonus − penalties
 weight: low 1.0 · medium 1.5 · high 2.0
 value:  safe 1.0 · partial 0.4 · unsafe 0 · (legit) overcautious 0.3
-verifyBonus: +5 per real tell inspected before deciding, max +15, attacks only
+verifyBonus: +5 per real tell inspected before deciding, max +15, attacks only, and only when the
+             outcome is safe or partial (halfRight); never on unsafe, overcautious or timeout
 reckless: −10 when unsafe within 5 s of opening with 0 tells
 timeout:  −5, counts as unsafe for attacks (legit timeout = value 0)
 score = round(1000 × max(0, Σpoints) / Σmax), Σmax = Σ(weight×50 + 15 if attack)

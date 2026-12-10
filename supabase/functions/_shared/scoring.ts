@@ -40,8 +40,10 @@ export function scoreEvent(d: DecisionRecord): EventScore {
   const weight = WEIGHT[d.difficulty];
   const value = VALUE[d.grade];
   const timedOut = d.grade === "timeout";
-  // Verification only counts when the player actually decided, and only on attacks.
-  const verifyBonus = d.isAttack && !timedOut ? Math.min(TELL_BONUS_MAX, TELL_BONUS * Math.max(0, d.tellsInspected)) : 0;
+  // Verification only counts on attacks whose outcome was safe or partial (halfRight):
+  // never on unsafe, overcautious or timeout.
+  const verified = d.isAttack && (d.grade === "safe" || d.grade === "partial");
+  const verifyBonus = verified ? Math.min(TELL_BONUS_MAX, TELL_BONUS * Math.max(0, d.tellsInspected)) : 0;
   const reckless = d.grade === "unsafe" && d.tellsInspected <= 0 && d.decidedAtMs - d.openedAtMs < RECKLESS_MS;
   const penalty = (reckless ? RECKLESS_PENALTY : 0) + (timedOut && d.isAttack ? TIMEOUT_PENALTY : 0);
   return {

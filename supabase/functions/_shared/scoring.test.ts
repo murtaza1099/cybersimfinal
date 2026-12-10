@@ -34,6 +34,11 @@ describe("scoreEvent (edge cases)", () => {
     expect(scoreEvent(d({ grade: "timeout", decidedAtMs: 100 })).reckless).toBe(false);
   });
   it("timeout gets no verify bonus", () => expect(scoreEvent(d({ grade: "timeout", tellsInspected: 3 })).points).toBe(-5));
+  it("unsafe + 3 tells = 0 bonus", () => expect(scoreEvent(d({ grade: "unsafe", tellsInspected: 3 })).points).toBe(0));
+  it("overcautious attack gets no verify bonus", () =>
+    expect(scoreEvent(d({ grade: "overcautious", tellsInspected: 3 })).points).toBe(15));
+  it("partial (halfRight) attack keeps the verify bonus: 0.4*50 + 10", () =>
+    expect(scoreEvent(d({ grade: "partial", tellsInspected: 2 })).points).toBe(30));
   it("overcautious medium legit = 22.5 (no float noise)", () =>
     expect(scoreEvent(d({ isAttack: false, difficulty: "medium", grade: "overcautious" })).points).toBe(22.5));
 });
