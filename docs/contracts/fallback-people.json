@@ -1,0 +1,51 @@
+[
+  {
+    "slot": "manager",
+    "fullName": "Sam Carter",
+    "firstName": "Sam",
+    "jobTitle": "Manager",
+    "phone": "555-0141"
+  },
+  {
+    "slot": "ceo",
+    "fullName": "Daniel Reyes",
+    "firstName": "Daniel",
+    "jobTitle": "Chief Executive",
+    "phone": "555-0101"
+  },
+  {
+    "slot": "cfo",
+    "fullName": "Amira Haddad",
+    "firstName": "Amira",
+    "jobTitle": "Chief Financial Officer",
+    "phone": "555-0102"
+  },
+  {
+    "slot": "hr_partner",
+    "fullName": "Nadia Brooks",
+    "firstName": "Nadia",
+    "jobTitle": "HR Partner",
+    "phone": "555-0131"
+  },
+  {
+    "slot": "it_service_desk",
+    "fullName": "Service Desk",
+    "firstName": "Service Desk",
+    "jobTitle": "IT Support",
+    "phone": "555-0100"
+  },
+  {
+    "slot": "finance_approver",
+    "fullName": "Emily Chen",
+    "firstName": "Emily",
+    "jobTitle": "Finance",
+    "phone": "555-0122"
+  },
+  {
+    "slot": "reception",
+    "fullName": "Reception (ground floor)",
+    "firstName": "Reception",
+    "jobTitle": "Reception & Security",
+    "phone": "555-0110"
+  }
+]

@@ -122,7 +122,7 @@ it('bands', () => { expect(bandFor(399)).toBe('Beginner'); expect(bandFor(400)).
 
 ### Task A4: World data model and admin form
 
-**Files:** Create `supabase/migrations/0007_world_data.sql` (`organizations.domain text`, `organizations.time_zone text default 'Asia/Karachi'`, `organizations.locale text default 'en-GB'`, `profiles.manager_id uuid`, `profiles.department text`, table `organization_people(org_id, slot, profile_id null, display_name, phone)` with `slot in ('ceo','cfo','hr_partner','it_service_desk','finance_approver')`; RLS: org_admin manage own org, employees no direct access), `supabase/functions/_shared/world.ts`, `supabase/functions/_shared/world.test.ts`, `src/components/admin/WorldSettingsForm.tsx`
+**Files:** Create `supabase/migrations/0007_world_data.sql` (`organizations.domain text`, `organizations.time_zone text default 'Asia/Karachi'`, `organizations.locale text default 'en-GB'`, `profiles.manager_id uuid`, `profiles.department text`, `profiles.job_title text`, table `organization_people(org_id, slot, profile_id null, display_name, job_title, phone)` with `slot in ('ceo','cfo','hr_partner','it_service_desk','finance_approver','reception')`; RLS: org_admin manage own org, employees no direct access), `supabase/functions/_shared/world.ts`, `supabase/functions/_shared/world.test.ts`, `src/components/admin/WorldSettingsForm.tsx`
 Modify: `src/pages/OrgAdminDashboard.tsx` (link to form), `src/store/dataStore.ts` (load/save)
 
 **Interfaces:**
@@ -131,8 +131,11 @@ export interface WorldState { org: { name: string; domain: string; lookalikeDoma
 export function buildWorld(input: WorldInput, simStart: Date): WorldState
 export function resolveTokens<T>(value: T, world: WorldState): T   // deep, throws UnresolvedTokenError listing tokens
 export function lookalikeOf(domain: string): string               // deterministic, result ends in .test when domain is real
+export interface RosterPerson { slot: 'manager'|'ceo'|'cfo'|'hr_partner'|'it_service_desk'|'finance_approver'|'reception'|'colleague'; fullName: string; firstName: string; jobTitle: string }
+export function buildRoster(input: WorldInput): RosterPerson[]   // real people only, see docs/contracts/level2-shift.md
 ```
-- [ ] **Step 1: Failing tests:** missing manager → fallback `{ fullName: 'Sam Carter' … }` from a fixed fallback list; missing domain → `<slug>.example`; `lookalikeOf('ggg.com')` never equals input and ends with `.test`; `resolveTokens` on every token in `06-WORLD-BIBLE.md` leaves no `{{`; unknown token throws with its name; `age`/`gender` never read (assert `buildWorld` input type lacks them).
+Fallback people come only from `docs/contracts/fallback-people.json` (generated from WORLD_BIBLE.md); `world.ts` imports it. Check that the Supabase bundler includes a file outside `supabase/functions`; if not, `world:fallbacks` also writes `_shared/fallback-people.json` and `scripts/world/fallbackPeople.test.ts` checks both copies.
+- [ ] **Step 1: Failing tests:** missing manager → fallback `{ fullName: 'Sam Carter' … }` read from `fallback-people.json`; `buildRoster` leaves out empty slots, never contains a fallback name or the player, colleagues ≤ 9 sorted by full name then id; `buildWorld` `people.*` and `buildRoster` agree for every filled slot; missing domain → `<slug>.example`; `lookalikeOf('ggg.com')` never equals input and ends with `.test`; `resolveTokens` on every token in `06-WORLD-BIBLE.md` leaves no `{{`; unknown token throws with its name; `age`/`gender` never read (assert `buildWorld` input type lacks them).
 - [ ] **Step 2–4:** run → fail → implement → pass; apply migration to test project; form saves and reloads values (component test).
 - [ ] **Step 5: Commit** `feat(world): org domain, time zone, key people and token resolver`
 
@@ -295,9 +298,9 @@ export function composeShift(bank: BankIndex, role: Role, history: History, rng:
 // Grade mapping everywhere on the server: Unity grade 'unsafe' + halfRight=true → scoring grade 'partial'.
 export function nextSkill(s: { difficulty: Difficulty; streak: number }, correct: boolean): { difficulty: Difficulty; streak: number }
 ```
-Endpoints: `POST level2-shift/start` → today's pack (built once per `shift_date` in org time zone, tokens resolved, keys re-mapped, `settings.dayIndex/attackCount=5/legitCount=3`); `POST level2-shift/result` → re-grade by `choiceKey` through `key_map`, update `skill_state`, idempotent on `clientAttemptId`; `POST level2-shift/session-end` → shift summary (Correct/Wrong per scenario).
+Endpoints: `POST level2-shift/start` → today's pack (built once per `shift_date` in org time zone, tokens resolved, keys re-mapped, `settings.dayIndex/attackCount=5/legitCount=3`, `org { name, domain, people: buildRoster(...) }` per `docs/contracts/level2-shift.md`); `POST level2-shift/result` → re-grade by `choiceKey` through `key_map`, update `skill_state`, idempotent on `clientAttemptId`; `POST level2-shift/session-end` → shift summary (Correct/Wrong per scenario).
 
-- [ ] **Step 1: Failing tests:** 5 attacks + 3 legit; ≤ 2 email attacks; callbacks from `onWrong` (wrong) and `onRight` (right), one step harder, capped at high; 2 weak-spot attacks from lowest-skill families; no repeats until the pool at that difficulty is empty, then oldest-seen first; `nextSkill` up after 2 correct, down after 1 wrong, floor low, cap high; second start same day → same pack; date boundary uses org time zone (23:59 vs 00:01 Asia/Karachi); forged `grade` ignored; safe key position not the same in > 40 % of beats. UNITY EditMode: a pack with `settings.attackCount=5, legitCount=3` and exactly 8 scenarios schedules all 8, `relaxed` empty.
+- [ ] **Step 1: Failing tests:** 5 attacks + 3 legit; ≤ 2 email attacks; callbacks from `onWrong` (wrong) and `onRight` (right), one step harder, capped at high; 2 weak-spot attacks from lowest-skill families; no repeats until the pool at that difficulty is empty, then oldest-seen first; `nextSkill` up after 2 correct, down after 1 wrong, floor low, cap high; second start same day → same pack; date boundary uses org time zone (23:59 vs 00:01 Asia/Karachi); forged `grade` ignored; safe key position not the same in > 40 % of beats; pack `org.people` equals `buildRoster` and every `{{people.<slot>}}` name in the pack's text is that roster person or the fallback for a missing slot. UNITY EditMode: a pack with `settings.attackCount=5, legitCount=3` and exactly 8 scenarios schedules all 8, `relaxed` empty.
 - [ ] **Step 2–4:** run → fail → implement → pass; deploy to test project; one real shift end-to-end on the Vercel preview.
 - [ ] **Step 5: Commit** WEB `feat(level2): daily shifts composed and graded on the server`; UNITY `feat(pack): honour server shift settings`
 

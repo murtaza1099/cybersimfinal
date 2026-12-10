@@ -26,15 +26,18 @@ the importer.
 
 ## Fallback people (used only when the org has not filled the slot)
 
-| Slot | Full name | Phone |
-|---|---|---|
-| manager | Sam Carter | 555-0141 |
-| ceo | Daniel Reyes | 555-0101 |
-| cfo | Amira Haddad | 555-0102 |
-| hr_partner | Nadia Brooks | 555-0131 |
-| it_service_desk | Service Desk | 555-0100 |
-| finance_approver | Emily Chen | 555-0122 |
-| reception | Reception (ground floor) | 555-0110 |
+| Slot | Full name | First name | Job title | Phone |
+|---|---|---|---|---|
+| manager | Sam Carter | Sam | Manager | 555-0141 |
+| ceo | Daniel Reyes | Daniel | Chief Executive | 555-0101 |
+| cfo | Amira Haddad | Amira | Chief Financial Officer | 555-0102 |
+| hr_partner | Nadia Brooks | Nadia | HR Partner | 555-0131 |
+| it_service_desk | Service Desk | Service Desk | IT Support | 555-0100 |
+| finance_approver | Emily Chen | Emily | Finance | 555-0122 |
+| reception | Reception (ground floor) | Reception | Reception & Security | 555-0110 |
+
+This table is the source. `docs/contracts/fallback-people.json` is generated from it (`npm run world:fallbacks`); a test
+fails when the two differ. The server's `{{people.*}}` resolver and Unity (copy synced in D4) both read the JSON.
 
 For approved records: attackers use 555-0150–555-0199; real colleagues and official lines 555-0100–555-0149. That split lets the
 validator check that "the number the visitor gave" is never a real colleague's number.
