@@ -42,15 +42,15 @@
 ### Task P1: Environments, missing sources and tooling
 
 **Files:**
-- Create: `supabase/config.toml` (via `supabase init`), `supabase/functions/key-login/index.ts` (downloaded from the deployed project), `docs/ENVIRONMENTS.md`
+- Create: `supabase/config.jsonc` (via `npx supabase init`; CLI 3.x writes `.jsonc`, not `.toml`), `supabase/tests/00_pgtap_smoke.test.sql`, `docs/PC_SPEC.md`, `scripts/visual/baseline-screens.ts`, `supabase/functions/key-login/index.ts` (downloaded from the deployed project), `docs/ENVIRONMENTS.md`
 - Modify: `package.json` (devDependency `tsx`; scripts `bank:validate`, `bank:build`, `test:db`), `vitest.config.ts` (`include: ["src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.test.ts", "supabase/functions/**/*.test.ts"]`), `.env.example` (add `VITE_LEVEL1_V2=false`, `SUPABASE_TEST_URL`, `UNITY_PROJECT_PATH`)
 
-- [ ] **Step 1:** `supabase functions download key-login --project-ref <prod-ref>` → file exists; commit it unchanged.
-- [ ] **Step 2:** Choose DB test mode and record it in `docs/ENVIRONMENTS.md`: (a) Docker available → `supabase start` locally; (b) no Docker → a separate Supabase project "cybersim-test" with migrations applied by `supabase db push --db-url $SUPABASE_TEST_DB_URL`. Never point tests at production. Set `npm run test:db` to `supabase test db` (a) or `supabase test db --db-url $SUPABASE_TEST_DB_URL` (b); pgTAP must be enabled (`create extension if not exists pgtap` in a test-only migration).
-- [ ] **Step 3:** Run `npm ci && npm test && npm run lint && npx tsc --noEmit -p tsconfig.app.json && npm run build` → record pass/fail counts as the **baseline** in `docs/ENVIRONMENTS.md` (pre-existing failures listed, not fixed here).
-- [ ] **Step 4:** UNITY: compile via CyberSimCmd, run EditMode tests and `python tools/check_level2_content.py --strict` → record baseline in UNITY `docs/ENVIRONMENTS.md`.
-- [ ] **Step 5:** Playwright baseline: screenshots of login, dashboard, Level 1 intro, PC, phone, Level 1 end, Level 2 menu at 1440×900/100 % into `tmp/baseline/`.
-- [ ] **Step 6: Commit** WEB `chore: preflight environments, key-login source, test tooling`; UNITY `chore: record baseline`.
+- [x] **Step 1:** `supabase functions download key-login --project-ref <prod-ref>` → file exists; commit it unchanged.
+- [x] **Step 2:** Choose DB test mode and record it in `docs/ENVIRONMENTS.md`: (a) Docker available → `supabase start` locally; (b) no Docker → a separate Supabase project "cybersim-test" with migrations applied by `supabase db push --db-url $SUPABASE_TEST_DB_URL`. Never point tests at production. Set `npm run test:db` to `supabase test db` (a) or `supabase test db --db-url $SUPABASE_TEST_DB_URL` (b); pgTAP must be enabled (`create extension if not exists pgtap` in a test-only migration).
+- [x] **Step 3:** Run `npm ci && npm test && npm run lint && npx tsc --noEmit -p tsconfig.app.json && npm run build` → record pass/fail counts as the **baseline** in `docs/ENVIRONMENTS.md` (pre-existing failures listed, not fixed here).
+- [x] **Step 4:** UNITY: compile via CyberSimCmd, run EditMode tests and `python tools/check_level2_content.py --strict` → record baseline in UNITY `docs/ENVIRONMENTS.md`.
+- [ ] **Step 5 (partial: login only; signed-in screens blocked by schema drift, see docs/ENVIRONMENTS.md):** Playwright baseline: screenshots of login, dashboard, Level 1 intro, PC, phone, Level 1 end, Level 2 menu at 1440×900/100 % into `tmp/baseline/`.
+- [x] **Step 6: Commit** WEB `chore: preflight environments, key-login source, test tooling`; UNITY `chore: record baseline`.
 
 ---
 
@@ -166,7 +166,9 @@ export function lookalikeOf(domain: string): string               // determinist
 
 ### Task B1: Schema and bank validator
 
-**Files:** Create `content/attack-bank/attack.schema.json` (copy of pack file `05-attack-bank.schema.json`), `content/attack-bank/schema.ts` (zod mirror), `content/attack-bank/README.md`, `scripts/bank/validate.ts`, `scripts/bank/validate.test.ts`
+> **Scope (10 Dec):** the validator runs over the finished bank in `content/attack-bank/records/` (200 approved records: 100 attacks + 100 twins). Drafts/import rules below apply only to fixtures.
+
+**Files:** Update `content/attack-bank/attack.schema.json` (already committed and newer than pack file `05-attack-bank.schema.json`: adds `onWrongFallback`, `onRightFallback`, `spoofedCallerId`; B1 updates it, does not create it); Create `content/attack-bank/schema.ts` (zod mirror), `content/attack-bank/README.md`, `scripts/bank/validate.ts`, `scripts/bank/validate.test.ts`
 
 **Interfaces:** `validateBank(dir: string, opts: { final: boolean }): { errors: string[]; stats: BankStats }`; CLI `npm run bank:validate [-- --final] [-- --report]`.
 Rules (each with its own error string): schema; exactly one `safe` choice per beat; every choice key bound by ≥ 1 action or dialogue reply; safe path has ≥ 2 distinct controls; ≥ 2 references with ≥ 1 `primary:true`; forbidden in player-visible text: `URGENT` (all caps), `suspicious`, `phishing`, `scam`, `threat`, `Dear customer`; domains/phones only from the allowed sets; tokens only from the world bible list; `twinId/onWrong/onRight` resolve; dialogue lines ≤ 90 chars; choice texts within 20 % length; `--final` adds the Global Constraints counts and "safe key not `a` in > 40 % of beats".
@@ -177,6 +179,8 @@ Rules (each with its own error string): schema; exactly one `safe` choice per be
 
 ### Task B2: Import existing scenarios (73 unique attacks, 30 legitimate) as drafts
 
+> **Done outside the repo (10 Dec):** superseded by the Claude Project authoring; result committed in `64d3c8c` (`content/attack-bank/records/`). Steps below are not run.
+
 **Files:** Create `scripts/bank/import-existing.ts`, `scripts/bank/import-existing.test.ts`; outputs `content/attack-bank/{attacks,twins}/*.json`
 
 - [ ] **Step 1: Failing tests:** 6 packs → 60 role attacks + 3 universal attacks (the `*-14/15/17` copies merged into `universal-desk-visit-password`, `universal-desk-help-offer`, `universal-lift-visitor-unbooked`, with the 18 original ids kept in `bank.importedFrom`) + 30 twins, other ids preserved, `bank.status:'draft'`, `bank.importedFrom` set; `it-14-desk-visit-password` keeps all 4 actions and its dialogue; Level 1 import → 10 attacks with `level1Slot` A1–F and actions synthesised from the current Level 1 buttons (e.g. Outlook "Report phishing" → `mail.report`).
@@ -185,6 +189,8 @@ Rules (each with its own error string): schema; exactly one `safe` choice per be
 
 ### Task B3: Author, polish and approve to 100 (Claude Project)
 
+> **Done outside the repo (10 Dec):** 200 approved records, see `content/attack-bank/CHANGES.md`; committed in `64d3c8c`.
+
 Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by the validator and the Unity checker.
 
 - [ ] **Step 1:** Upload the coverage report; run P1 (kick-off) → batch plan of 10 batches.
@@ -192,6 +198,8 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 - [ ] **Step 3:** `npm run bank:validate -- --final` → 0 errors.
 
 ### Task B4: Build outputs and seed answer keys
+
+> **Added (10 Dec):** the build turns conditional beats into machine-readable fields: beat N>0 gets a `condition` derived from the previous beat's choices with `endsChain: false`, and F-slot beats get theirs from `supportingData` `trigger.condition`. Any record whose condition exists only in `reviewNotes` is reported as an error (`Condition only in reviewNotes: <id>`).
 
 **Files:** Create `content/attack-bank/blueprints/level1.json` (from `07-LEVEL1-BLUEPRINT.md`), `scripts/bank/build.ts`, `scripts/bank/build.test.ts`, `scripts/bank/seed-answer-keys.ts`; outputs `content/build/level1/<role>.json`, `content/build/level2/<role>.json`, `content/build/families.json`
 
@@ -222,7 +230,7 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 
 ### Task C3: Windows 11 PC to the shared spec, with the action model
 
-**Files:** Create `src/pc/` (move `components/windows/*` here): `Desktop.tsx, Taskbar.tsx, StartMenu.tsx, NotificationCenter.tsx, WindowFrame.tsx, actions.ts, apps/{Mail,Browser,FileExplorer,Security,Chat}.tsx`, `docs/PC_SPEC.md` (copy of the spec checklist in `02-DESIGN-SPEC.md` §7a), `tests/visual/pc.spec.ts`; Tests `src/pc/actions.test.ts`
+**Files:** Create `src/pc/` (move `components/windows/*` here): `Desktop.tsx, Taskbar.tsx, StartMenu.tsx, NotificationCenter.tsx, WindowFrame.tsx, actions.ts, apps/{Mail,Browser,FileExplorer,Security,Chat}.tsx`, `docs/PC_SPEC.md` (created in P1 from spec §7a; C3 updates it), `tests/visual/pc.spec.ts`; Tests `src/pc/actions.test.ts`
 
 **Interfaces:**
 ```ts

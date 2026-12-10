@@ -36,3 +36,6 @@ dist-ssr
 *.mtl
 *.3ds
 *.max
+
+# Local scratch output (screenshots, baselines)
+tmp/

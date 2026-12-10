@@ -8,7 +8,11 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "scripts/**/*.test.ts",
+      "supabase/functions/**/*.test.ts",
+    ],
     // Dummy Supabase config so the client singleton constructs in tests
     // (no network is made unless a test exercises auth/data).
     env: {

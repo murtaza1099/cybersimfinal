@@ -10,7 +10,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "bank:validate": "tsx scripts/bank/validate.ts",
+    "bank:build": "tsx scripts/bank/build.ts",
+    "test:db": "supabase test db"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -91,7 +94,9 @@
     "jsdom": "^20.0.3",
     "lovable-tagger": "^1.1.13",
     "postcss": "^8.5.6",
+    "supabase": "^3.5.0",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
     "vite": "^5.4.19",
