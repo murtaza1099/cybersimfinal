@@ -114,7 +114,7 @@ it('bands', () => { expect(bandFor(399)).toBe('Beginner'); expect(bandFor(400)).
 
 ### Task A3: Harden access-key login
 
-**Files:** Modify `supabase/functions/key-login/index.ts`; Create `supabase/migrations/0006_login_attempts.sql` (`login_attempts(ip_hash, key_prefix, attempted_at)`), `supabase/functions/key-login/limits.test.ts`
+**Files:** Modify `supabase/functions/key-login/index.ts`; Create `supabase/migrations/0007_login_attempts.sql` (`login_attempts(ip_hash, key_prefix, attempted_at)`), `supabase/functions/key-login/limits.test.ts`
 
 - [ ] **Step 1: Failing tests** for an exported `isRateLimited(attempts, now)`: 5 failures from one IP hash within 10 min → limited for 15 min; generic error text identical for unknown key and wrong key.
 - [ ] **Step 2–4:** implement the limiter in the function (service role writes `login_attempts`), deploy to the test project, `curl` 6 bad keys → 6th returns 429.
@@ -122,7 +122,7 @@ it('bands', () => { expect(bandFor(399)).toBe('Beginner'); expect(bandFor(400)).
 
 ### Task A4: World data model and admin form
 
-**Files:** Create `supabase/migrations/0007_world_data.sql` (`organizations.domain text`, `organizations.time_zone text default 'Asia/Karachi'`, `organizations.locale text default 'en-GB'`, `profiles.manager_id uuid`, `profiles.department text`, `profiles.job_title text`, table `organization_people(org_id, slot, profile_id null, display_name, job_title, phone)` with `slot in ('ceo','cfo','hr_partner','it_service_desk','finance_approver','reception')`; RLS: org_admin manage own org, employees no direct access), `supabase/functions/_shared/world.ts`, `supabase/functions/_shared/world.test.ts`, `src/components/admin/WorldSettingsForm.tsx`
+**Files:** Create `supabase/migrations/0008_world_data.sql` (`organizations.domain text`, `organizations.time_zone text default 'Asia/Karachi'`, `organizations.locale text default 'en-GB'`, `profiles.manager_id uuid`, `profiles.department text`, `profiles.job_title text`, table `organization_people(org_id, slot, profile_id null, display_name, job_title, phone)` with `slot in ('ceo','cfo','hr_partner','it_service_desk','finance_approver','reception')`; RLS: org_admin manage own org, employees no direct access), `supabase/functions/_shared/world.ts`, `supabase/functions/_shared/world.test.ts`, `src/components/admin/WorldSettingsForm.tsx`
 Modify: `src/pages/OrgAdminDashboard.tsx` (link to form), `src/store/dataStore.ts` (load/save)
 
 **Interfaces:**
@@ -141,7 +141,7 @@ Fallback people come only from `docs/contracts/fallback-people.json` (generated 
 
 ### Task A5: Level 1 session Edge Function
 
-**Files:** Create `supabase/migrations/0008_level1_sessions.sql` (`attack_answer_keys(attack_id, beat int, choice_key, grade, outcome)`, `level1_sessions(id, user_id, role_key, pack jsonb, key_map jsonb, started_at, finished_at, score, band)`, `level1_decisions(session_id, event_id, choice_key, grade, tells int, opened_at, decided_at, unique(session_id,event_id))`; RLS owner select only), `supabase/functions/_shared/roles.ts` (move `resolveTrainingRole` here; re-export from `src/pages/Level2/level2Contract.ts`), `supabase/functions/level1-session/{index,handlers}.ts`, `supabase/functions/level1-session/handlers.test.ts`
+**Files:** Create `supabase/migrations/0009_level1_sessions.sql` (`attack_answer_keys(attack_id, beat int, choice_key, grade, outcome)`, `level1_sessions(id, user_id, role_key, pack jsonb, key_map jsonb, started_at, finished_at, score, band)`, `level1_decisions(session_id, event_id, choice_key, grade, tells int, opened_at, decided_at, unique(session_id,event_id))`; RLS owner select only), `supabase/functions/_shared/roles.ts` (move `resolveTrainingRole` here; re-export from `src/pages/Level2/level2Contract.ts`), `supabase/functions/level1-session/{index,handlers}.ts`, `supabase/functions/level1-session/handlers.test.ts`
 
 **Interfaces (HTTP, JWT required):**
 - `POST level1-session/start` → `{ sessionId, pack: Level1Pack }` — tokens resolved via `buildWorld`; grades/outcomes stripped; choice and action keys re-mapped per session (`key_map` stored); resumes an unfinished session instead of creating a second.
@@ -288,7 +288,7 @@ export function matchAction(beat: BeatView, control: ControlId, arg?: string): {
 
 ### Task D3: Daily shift on the server (WEB + small UNITY change)
 
-**Files (WEB):** Create `supabase/migrations/0009_level2_shifts.sql` (`level2_shifts(user_id, shift_date date, day_index int, pack jsonb, key_map jsonb, unique(user_id, shift_date))`, `skill_state(user_id, family, difficulty, streak, primary key(user_id,family))`), `supabase/functions/_shared/composer.ts`, `supabase/functions/_shared/composer.test.ts`, `supabase/functions/level2-shift/{index,handlers,handlers.test}.ts`; Modify `src/pages/Level2/Level2Route.tsx` (pack from `level2-shift/start`; fall back to the static pack only when `VITE_LEVEL2_SERVER_SHIFTS=false`), `src/pages/Level2/level2Storage.ts` (send to `level2-shift/result` and `/session-end`)
+**Files (WEB):** Create `supabase/migrations/0010_level2_shifts.sql` (`level2_shifts(user_id, shift_date date, day_index int, pack jsonb, key_map jsonb, unique(user_id, shift_date))`, `skill_state(user_id, family, difficulty, streak, primary key(user_id,family))`), `supabase/functions/_shared/composer.ts`, `supabase/functions/_shared/composer.test.ts`, `supabase/functions/level2-shift/{index,handlers,handlers.test}.ts`; Modify `src/pages/Level2/Level2Route.tsx` (pack from `level2-shift/start`; fall back to the static pack only when `VITE_LEVEL2_SERVER_SHIFTS=false`), `src/pages/Level2/level2Storage.ts` (send to `level2-shift/result` and `/session-end`)
 **Files (UNITY):** Modify `CyberSimPack.cs:20` (`PackSettings`: append `int dayIndex, attackCount, legitCount`; 0 = not set), `CyberSimGame.cs:998` (when set, use them instead of `Data.day`, `attacksPerShift`, `legitimatePerShift`)
 
 **Interfaces:**
@@ -323,7 +323,7 @@ Endpoints: `POST level2-shift/start` → today's pack (built once per `shift_dat
 
 - [ ] **Step 1: Tests:** each role: all-safe → 1000 Advanced; all-unsafe → 0 Beginner; mixed fixture → expected band; end screen lists 10 attacks Correct/Wrong; refresh mid-level resumes the same session; Level 2 day 1 then day 2 (clock override on the test project) shows a callback; no console errors; Level 1 median fps ≥ 55.
 - [ ] **Step 2:** `npx playwright test` → all PASS on 9 projects.
-- [ ] **Step 3:** Rehearse rollback on the test project: apply `0005–0009`, run `*_down.sql` in reverse, re-apply → tests still pass.
+- [ ] **Step 3:** Rehearse rollback on the test project: apply `0006–0010` (0005 is the P1 baseline), run `*_down.sql` in reverse, re-apply → tests still pass.
 - [ ] **Step 4:** Production: `pg_dump` → `supabase db push` → deploy functions → seed answer keys → enable `VITE_LEVEL1_V2` and `VITE_LEVEL2_SERVER_SHIFTS` on a preview, click through as 2 roles → enable in production.
 - [ ] **Step 5: Commit** `test(e2e): release gate`
 
