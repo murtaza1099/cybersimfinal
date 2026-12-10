@@ -13,6 +13,8 @@ export default defineConfig({
       "scripts/**/*.test.ts",
       "supabase/functions/**/*.test.ts",
     ],
+    // Local-stack integration tests run with `npm run test:functions` (vitest.functions.config.ts).
+    exclude: ["**/node_modules/**", "supabase/functions/**/*.int.test.ts"],
     // Dummy Supabase config so the client singleton constructs in tests
     // (no network is made unless a test exercises auth/data).
     env: {

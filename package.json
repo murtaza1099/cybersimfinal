@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "bank:validate": "tsx scripts/bank/validate.ts",
     "bank:build": "tsx scripts/bank/build.ts",
-    "test:db": "supabase test db"
+    "test:db": "supabase test db",
+    "test:functions": "vitest run --config vitest.functions.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

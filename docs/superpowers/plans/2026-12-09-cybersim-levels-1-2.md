@@ -58,11 +58,11 @@
 
 ### Task A1: Lock down RLS and role assignment
 
-**Files:** Create `supabase/migrations/0005_integrity_lockdown.sql`, `supabase/tests/0005_integrity_lockdown.test.sql`, `supabase/rollback/0005_down.sql`
+**Files:** Create `supabase/migrations/0005_integrity_lockdown.sql`, `supabase/tests/0005_integrity_lockdown.test.sql`, `supabase/rollback/0005_down.sql` (written as `0006_*`: `0005` is the P1 baseline drift migration)
 
 **Interfaces:** Produces: employees `select` own rows in `profiles, level1_results, module_progress, badges_earned, points_ledger, events, level2_results, level2_sessions`; employees may `update` only `profiles.full_name, profiles.last_active`; all result/points writes via service role.
 
-- [ ] **Step 1: Failing pgTAP tests** (as employee JWT):
+- [x] **Step 1: Failing pgTAP tests** (as employee JWT):
 ```sql
 select throws_ok($$ update public.profiles set role='super_admin' where id = auth.uid() $$, '42501');
 select throws_ok($$ update public.profiles set org_id = gen_random_uuid() where id = auth.uid() $$, '42501');
@@ -75,10 +75,10 @@ select lives_ok($$ update public.profiles set last_active = now() where id = aut
 select is((select role from public.profiles where email = 'meta-role@test.invalid'), 'employee'::public.user_role); -- user created with raw_user_meta_data {"role":"super_admin"}
 select lives_ok($$ select * from public.points_ledger where user_id = auth.uid() $$);
 ```
-- [ ] **Step 2:** `npm run test:db` → the security assertions FAIL.
-- [ ] **Step 3:** Migration: replace `profiles_self` with select + update policies and trigger `private.guard_profile_columns()` (raises `42501` when a non-admin changes anything except `full_name, last_active`); `handle_new_user()` reads `role` **and `org_id`** from `raw_app_meta_data` (service-role only), default `employee`, and update `supabase/functions/provision-employee/index.ts:89` (today it sends them in `user_metadata`) plus any org-admin creation path to use `app_metadata`; replace `module_progress_self, level1_results_self, badges_earned_self, points_ledger_self, events_self` with select-only; drop `level2_results_self_insert`, `level2_sessions_self_insert`. Add a test that `provision-employee` still creates an employee in the right org. Write `0005_down.sql`.
-- [ ] **Step 4:** `npm run test:db` → PASS; `npm test` → baseline unchanged. Note: Level 1 analytics and Level 2 storage writes will now fail until A5/D3 — keep Level 1 v1 working by routing its writes through A5's `legacy-result` endpoint (A5 Step 3).
-- [ ] **Step 5: Commit** `fix(db): employees cannot change role, points or results`
+- [x] **Step 2:** `npm run test:db` → the security assertions FAIL.
+- [x] **Step 3:** Migration: replace `profiles_self` with select + update policies and trigger `private.guard_profile_columns()` (raises `42501` when a non-admin changes anything except `full_name, last_active`); `handle_new_user()` reads `role` **and `org_id`** from `raw_app_meta_data` (service-role only), default `employee`, and update `supabase/functions/provision-employee/index.ts:89` (today it sends them in `user_metadata`) plus any org-admin creation path to use `app_metadata`; replace `module_progress_self, level1_results_self, badges_earned_self, points_ledger_self, events_self` with select-only; drop `level2_results_self_insert`, `level2_sessions_self_insert`. Add a test that `provision-employee` still creates an employee in the right org. Write `0005_down.sql`.
+- [x] **Step 4:** `npm run test:db` → PASS; `npm test` → baseline unchanged. Note: Level 1 analytics and Level 2 storage writes will now fail until A5/D3 — keep Level 1 v1 working by routing its writes through A5's `legacy-result` endpoint (A5 Step 3).
+- [x] **Step 5: Commit** `fix(db): employees cannot change role, points or results`
 
 ### Task A2: Shared scoring module
 

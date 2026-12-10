@@ -77,9 +77,12 @@ Deno.serve(async (req)=>{
     email,
     password: randomPassword(),
     email_confirm: true,
-    user_metadata: {
+    // role/org in app_metadata: only the service role can set it; handle_new_user reads it there.
+    app_metadata: {
       role: "org_admin",
-      org_id: org.id,
+      org_id: org.id
+    },
+    user_metadata: {
       full_name: `${name} Admin`
     }
   });

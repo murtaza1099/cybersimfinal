@@ -77,6 +77,23 @@ write their own results, points, badges, progress and any `profiles` column incl
 `0005_baseline_drift.sql` is idempotent (`IF NOT EXISTS`, policy/publication checks in `DO` blocks; old local policy
 names are dropped only if present). On production every statement is a no-op.
 
+## Integrity lockdown (A1, `0006_integrity_lockdown.sql`)
+
+- Clients can only read results, points, badges, progress, events and Level 2 rows; table privileges for
+  insert/update/delete are revoked from `anon` and `authenticated`. Writes need the service role (Edge Functions).
+- `profiles`: `profiles_select` + `profiles_update`; trigger `private.guard_profile_columns()` raises `42501` when
+  anyone but a super admin (or the service role) changes a column other than `full_name`, `last_active`.
+- Role and org come only from `raw_app_meta_data`. GoTrue's admin `createUser` inserts the user first and writes
+  `app_metadata` in a later UPDATE, so 0006 adds `on_auth_user_app_metadata` (AFTER UPDATE OF raw_app_meta_data on
+  `auth.users`) to copy role/org onto the profile. `create-org`, `create-employee`, `provision-employee` now send
+  role/org in `app_metadata`; production runs the old versions until they are deployed (E1).
+- **Before E1: compare production's `auth` schema triggers.** The P1 dump has no `auth` schema, so it is unverified
+  that production has `on_auth_user_created` → `public.handle_new_user()` as in 0001, and nothing else on
+  `auth.users`. Dump `auth` triggers (schema only, read-only) and diff against 0001 + 0006 before migrating production.
+- Until A5's `legacy-result` endpoint exists, Level 1 v1 cannot save results, points, events or the level-up from
+  the browser, and Level 2 cannot save results (expected by the plan).
+- Rollback: `supabase/rollback/0006_down.sql` (restores the 0005 / pre-A1 production state).
+
 ## Baseline screenshots (P1 step 5)
 
 - Local test user: `npx tsx scripts/local/seed-baseline-user.ts` (org `ORG-BASELINE1`, employee `EMP-BASELINE1`;

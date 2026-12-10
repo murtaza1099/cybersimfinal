@@ -86,7 +86,9 @@ Deno.serve(async (req) => {
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: name, role: 'employee', org_id: orgId },
+    // role/org in app_metadata: only the service role can set it; handle_new_user reads it there.
+    app_metadata: { role: 'employee', org_id: orgId },
+    user_metadata: { full_name: name },
   });
   if (createErr || !created.user) {
     return json({ error: createErr?.message ?? 'Could not create user' }, 400);
