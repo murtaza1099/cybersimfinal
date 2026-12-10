@@ -1,0 +1,88 @@
+{
+  "id": "universal-shared-plan-session-theft",
+  "familyId": "credential_phishing",
+  "familyLabel": "Credential and session theft",
+  "isAttack": true,
+  "tier": 2,
+  "difficulty": "medium",
+  "psychologyLever": "familiarity and a small deadline",
+  "leverTag": "familiarity",
+  "leverLine": "A manager's name and a routine task make a link feel safe to open.",
+  "category": "SHARED DOCUMENT",
+  "title": "The plan that needs your numbers",
+  "setting": "Mid-afternoon at {{org.name}}. Quarter planning is due today.",
+  "message": "A colleague shared a planning document.",
+  "explanation": "The sender's domain is one character off {{org.domain}} and the link opens a sign-in page outside the company's document service. Sign-in kits of this kind relay the real login and steal the session, so MFA alone does not stop them.",
+  "teachingPoint": "Open shared work from where it lives, not from the email.",
+  "attackerGoal": "Steal a signed-in session to read mail and send the same lure to colleagues.",
+  "redFlags": ["Look-alike sender domain", "Link target outside the company document service"],
+  "consequencePlayout": "Ten minutes later the player's mailbox sends the same link to their team.",
+  "debrief": "Tell: one letter off in the sender's domain; link outside the company drive. Lever: familiarity. Habit: open shared work from the drive or chat where it lives. Real case: Tycoon 2FA kits relayed logins behind MFA at scale (Microsoft, 2026).",
+  "recovery": { "title": "Report and reset", "instruction": "Report the email, then ask the service desk to revoke your sessions.", "who": "it" },
+  "beats": [
+    {
+      "when": "+0",
+      "host": "pc.mail",
+      "medium": "PC_EMAIL",
+      "trigger": "Computer",
+      "notification": "{{people.manager.full_name}} — {{now.fiscal_quarter}} plan: your section",
+      "artifact": {
+        "from": "{{people.manager.full_name}} <{{people.manager.email_local}}@{{org.lookalike_domain}}>",
+        "replyTo": "",
+        "subject": "{{now.fiscal_quarter}} plan: your section",
+        "body": "Hi {{player.first_name}},\n\nCan you add your numbers before 3? I've shared the sheet: {{now.fiscal_quarter}} plan.xlsx\n\nThanks,\n{{people.manager.first_name}}",
+        "finePrint": "",
+        "attachment": "",
+        "senderPhoneOrHandle": "",
+        "senderBadge": "",
+        "transcript": []
+      },
+      "npc": { "name": "", "jobTitle": "", "appearance": "", "dialogue": [], "participants": [] },
+      "supportingData": [
+        { "key": "link.plan", "label": "Link target", "value": "https://docs.{{org.lookalike_domain}}/s/7Hk2" },
+        { "key": "verify.1", "label": "Shared drive", "value": "No file named {{now.fiscal_quarter}} plan.xlsx shared with you today" },
+        { "key": "verify.2", "label": "Chat with your manager", "value": "{{people.manager.first_name}}: I didn't send a sheet today." }
+      ],
+      "inspect": [
+        { "field": "from", "find": "{{org.lookalike_domain}}", "note": "The domain differs from {{org.domain}} by one character." },
+        { "field": "link.plan", "find": "docs.{{org.lookalike_domain}}", "note": "Not the company document service." }
+      ],
+      "choices": [
+        { "key": "a", "text": "Open the link and sign in to add the numbers.", "outcome": "The page looks right. Ten minutes later your mailbox sends the same link to your team.", "grade": "unsafe", "halfRight": false, "endsChain": true, "reaction": "" },
+        { "key": "b", "text": "Reply on the email to ask if this is the right version.", "outcome": "The reply goes to the look-alike address, which answers: yes, use it.", "grade": "unsafe", "halfRight": true, "endsChain": true, "reaction": "Reply sent." },
+        { "key": "c", "text": "Look for the sheet on the shared drive and report the email.", "outcome": "The file isn't on the drive. Your manager never sent it, and IT blocks the sender.", "grade": "safe", "halfRight": false, "endsChain": true, "reaction": "" }
+      ],
+      "actions": [
+        { "id": "open-link", "control": "mail.link.click", "arg": "plan", "choiceKey": "a", "label": "Open the plan", "lines": [] },
+        { "id": "reply-check", "control": "mail.reply.send", "arg": "check-version", "choiceKey": "b", "label": "Is this the latest version?", "lines": ["{{people.manager.first_name}}: Yes, that's the one. Quick please!"] },
+        { "id": "drive", "control": "browser.bookmark.open", "arg": "shared-drive", "choiceKey": "c", "label": "Shared drive", "lines": [] },
+        { "id": "report", "control": "mail.report", "arg": "", "choiceKey": "c", "label": "Report", "lines": [] }
+      ],
+      "records": [
+        { "app": "browser", "table": "bookmarks", "id": "shared-drive", "title": "{{org.name}} shared drive", "status": "Company", "fields": [{ "key": "url", "value": "https://drive.{{org.domain}}/" }] }
+      ],
+      "contacts": [],
+      "verify": [{ "who": "it", "says": "That domain isn't ours. We're blocking it now." }]
+    }
+  ],
+  "bank": {
+    "status": "approved",
+    "scope": "universal",
+    "difficulty": "medium",
+    "lever": "familiarity",
+    "family": "credential_phishing",
+    "channels": ["pc.mail", "pc.browser"],
+    "mitre": ["T1566.002", "T1557"],
+    "references": [
+      { "label": "Microsoft Threat Intelligence: Inside Tycoon2FA", "url": "https://microsoft.com/en-us/security/blog/2026/03/04/inside-tycoon2fa-how-a-leading-aitm-phishing-kit-operated-at-scale", "primary": true, "date": "2026-03-04" },
+      { "label": "Elastic Security Labs: Tycoon 2FA detection engineering", "url": "https://www.elastic.co/security-labs/tycoon-2fa-aitm-detection-engineering", "primary": false, "date": "2026" }
+    ],
+    "whyThisRole": "Everyone shares documents; a stolen session opens mail and files and spreads to colleagues.",
+    "level1Slot": null,
+    "twinId": "universal-shared-plan-session-theft-twin",
+    "twinOf": null,
+    "onWrong": "universal-mailbox-rule-after-takeover",
+    "onRight": "universal-teams-followup-same-lure",
+    "reviewNotes": ["Gold example for the Claude Project. onWrong/onRight ids are placeholders until those attacks exist."]
+  }
+}

@@ -1,0 +1,689 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cybersim.example/attack-bank/attack.schema.json",
+  "title": "CyberSim attack bank record",
+  "description": "One file per attack or legitimate twin. The scenario part is exactly Unity's PackScenario v2 (docs/LEVEL2_ACTION_MODEL.md, Runtime/CyberSimPack.cs) so Level 2 can play it unchanged; the 'bank' block holds metadata the build strips or uses server-side. Grades follow Unity: 'safe' | 'unsafe' | 'overcautious'; a 'partial' answer is grade 'unsafe' with halfRight=true.",
+  "type": "object",
+  "required": [
+    "id",
+    "familyId",
+    "isAttack",
+    "difficulty",
+    "psychologyLever",
+    "title",
+    "setting",
+    "beats",
+    "debrief",
+    "bank"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(universal|general|finance|hr|it|software-engineer|exec)-[a-z0-9-]{3,60}$",
+      "description": "Prefix = scope. Twins end in -twin."
+    },
+    "familyId": {
+      "type": "string",
+      "pattern": "^[a-z_]{3,40}$"
+    },
+    "familyLabel": {
+      "type": "string"
+    },
+    "isAttack": {
+      "type": "boolean"
+    },
+    "tier": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "Unity tier: low=1, medium=2-3, high=4. Build derives it from bank.difficulty."
+    },
+    "difficulty": {
+      "description": "Kept for Unity compatibility; mirrors bank.difficulty or 'chain'.",
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "psychologyLever": {
+      "type": "string"
+    },
+    "leverTag": {
+      "enum": [
+        "authority",
+        "urgency",
+        "fear",
+        "helpfulness",
+        "curiosity",
+        "reward",
+        "familiarity",
+        "social_proof",
+        "none",
+        "habit",
+        ""
+      ]
+    },
+    "leverLine": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "description": "Internal only. Never shown before a decision."
+    },
+    "title": {
+      "type": "string",
+      "description": "Internal/debrief title. Never shown before a decision."
+    },
+    "setting": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "teachingPoint": {
+      "type": "string"
+    },
+    "attackerGoal": {
+      "type": "string"
+    },
+    "redFlags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "consequencePlayout": {
+      "type": "string"
+    },
+    "debrief": {
+      "type": "string",
+      "description": "Shown after the decision: tell + lever + habit + real case. Approved records: under 60 words (enforced by the bank validator, not the schema, so imported drafts still load)."
+    },
+    "recovery": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "who": {
+          "type": "string"
+        }
+      }
+    },
+    "leadIn": {
+      "type": "object",
+      "description": "Optional ordinary task that frames the scenario (Unity leadIn shape)."
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    },
+    "bank": {
+      "$ref": "#/$defs/bank"
+    }
+  },
+  "$defs": {
+    "bank": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "scope",
+        "difficulty",
+        "lever",
+        "family",
+        "channels",
+        "references",
+        "whyThisRole"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "draft",
+            "review",
+            "approved",
+            "archived"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "universal",
+            "role"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "general",
+              "finance",
+              "hr",
+              "it",
+              "software-engineer",
+              "exec"
+            ]
+          },
+          "description": "Required when scope=role."
+        },
+        "difficulty": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "lever": {
+          "enum": [
+            "authority",
+            "urgency",
+            "fear",
+            "helpfulness",
+            "curiosity",
+            "reward",
+            "familiarity",
+            "social_proof",
+            "none",
+            "habit"
+          ]
+        },
+        "family": {
+          "type": "string"
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/host"
+          }
+        },
+        "mitre": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$|^G[0-9]{4}$"
+          }
+        },
+        "references": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "url",
+              "primary"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "date": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "whyThisRole": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "level1Slot": {
+          "enum": [
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            null
+          ]
+        },
+        "twinId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "twinOf": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Set on legitimate twins."
+        },
+        "onWrong": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Attack id of the harder consequence."
+        },
+        "onRight": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Attack id of the smarter return."
+        },
+        "onWrongFallback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Used when the player has already seen onWrong. Must differ from onWrong, onRight and onRightFallback."
+        },
+        "onRightFallback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Used when the player has already seen onRight. Must differ from onRight, onWrong and onWrongFallback."
+        },
+        "importedFrom": {
+          "type": "string"
+        },
+        "reviewNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "spoofedCallerId": {
+          "type": "boolean",
+          "description": "Attacker call shows a spoofed official caller ID; validator allows an official number on an attacker beat only when true."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "role"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "roles"
+            ],
+            "properties": {
+              "roles": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "host": {
+      "enum": [
+        "pc.mail",
+        "pc.chat",
+        "pc.browser",
+        "pc.files",
+        "pc.calendar",
+        "pc.workapp",
+        "deskPhone",
+        "mobile.call",
+        "mobile.sms",
+        "npc.approach",
+        "lobbyDoor",
+        "parcel",
+        "usb",
+        "liftLanding",
+        "pc.popup"
+      ],
+      "description": "pc.popup is Level 1 only (fake security popup); the Level 2 build excludes it."
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "when",
+        "host",
+        "notification",
+        "artifact",
+        "choices",
+        "actions"
+      ],
+      "properties": {
+        "when": {
+          "type": "string",
+          "description": "'+0', '10:15' or '+20m' after previous beat."
+        },
+        "host": {
+          "$ref": "#/$defs/host"
+        },
+        "medium": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "notification": {
+          "type": "string",
+          "description": "Neutral; identical style for attacks and legitimate items."
+        },
+        "artifact": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "replyTo": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "finePrint": {
+              "type": "string"
+            },
+            "attachment": {
+              "type": "string"
+            },
+            "senderPhoneOrHandle": {
+              "type": "string"
+            },
+            "senderBadge": {
+              "type": "string"
+            },
+            "transcript": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "npc": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "jobTitle": {
+              "type": "string"
+            },
+            "appearance": {
+              "type": "string"
+            },
+            "dialogue": {
+              "type": "array"
+            },
+            "participants": {
+              "type": "array"
+            }
+          }
+        },
+        "supportingData": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "label",
+              "value"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inspect": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "find",
+              "note"
+            ],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "find": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "text",
+              "outcome",
+              "grade"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-d]$"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 140,
+                "description": "Debrief wording of the decision. Not shown as an answer card."
+              },
+              "outcome": {
+                "type": "string",
+                "maxLength": 260
+              },
+              "grade": {
+                "enum": [
+                  "safe",
+                  "unsafe",
+                  "overcautious"
+                ]
+              },
+              "halfRight": {
+                "type": "boolean"
+              },
+              "endsChain": {
+                "type": "boolean"
+              },
+              "reaction": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "control",
+              "choiceKey",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "control": {
+                "type": "string",
+                "pattern": "^(mail|chat|assist|browser|run|files|calendar|work|phone|sms|mfa|qr|world)\\.[a-zA-Z.]+$"
+              },
+              "arg": {
+                "type": "string"
+              },
+              "choiceKey": {
+                "type": "string",
+                "pattern": "^[a-d]$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 90
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        },
+        "dialogue": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "start": {
+              "type": "string"
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "speaker",
+                  "text",
+                  "replies"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "speaker": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "replies": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "text"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "maxLength": 90
+                        },
+                        "next": {
+                          "type": "string"
+                        },
+                        "action": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "page": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "template": {
+              "enum": [
+                "article",
+                "login",
+                "mfa-code",
+                "oauth-consent",
+                "device-code",
+                "verify-human",
+                "download",
+                "linkedin-message",
+                "windows-update",
+                "portal",
+                "qr"
+              ]
+            }
+          }
+        },
+        "files": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "records": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "contacts": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "verify": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "who": {
+                "type": "string"
+              },
+              "says": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+# Backlog from the 9 Dec 2026 playtest and code review
+
+Work top-down. Items marked (plan Xn) are covered by a plan task; do them there.
+
+## P0 — wrong grades, stuck players, security
+- [ ] Employees can set their own role / org / XP; sign-up metadata sets role; clients write points/results (plan A1)
+- [ ] Access-key login has no server-side rate limit; key-login source not in repo (plan P1, A3)
+- [ ] Level 2 it-14: going to verify ends COMPROMISED (plan D1)
+- [ ] Level 2 debrief close button unreachable at 125 % scaling (plan D1)
+- [ ] Level 1 SMS: RETURN TO OFFICE renders behind the phone overlay; player stuck (C4/C5 — add a test)
+- [ ] Level 1 PC debrief: inspection bonus lost to the 550 cap (plan A2/A5 replace client scoring)
+- [ ] Level 2 safe choice is key "a" in 152/161 beats (plan D1 shuffle, B1 validator, D3 key remap)
+- [ ] Level 2 completes on "pack-exhausted"; replays re-grant full XP (plan A5, D3)
+
+## P1 — world consistency and layout
+- [ ] One sim clock: no device time on taskbar/phone/logs; greeting/weekday from sim clock (plan C2)
+- [ ] TechCorp vs org name; "Ggg" casing; "Murtaza'S PC"; caller says "Am I speaking with you" (plan C2, A4)
+- [ ] Counts: intro says 8 threats, dashboard 7, HUD 6 (plan C2/C5)
+- [ ] One USB label; malware scenario respects whether the USB was plugged in (plan C4 slot F)
+- [ ] NPC identity: label "Jessica · HR" vs speaker "Casey Rowe" vs host "Priya · IT" (Unity, add to D1)
+- [ ] Overlaps: ARIA bubble over BEGIN; toasts over REPORT PHISHING; Level 2 dialogue over objective panel; page DASHBOARD button over Unity HUD (plan C3, D2)
+- [ ] Fake desktop clipped below ~900 px and at 125/150 %; hotspots D and F off-screen in narrow windows (plan C3; add camera framing test)
+- [ ] Unity joystick on touch laptops (plan D1)
+- [ ] Dashboard: "Mission active Level 1" after Level 2; Level 3 state; "Data Handling ✓" but badge locked; blank panel; right panel clipped (plan A6)
+- [ ] Locked desktop icons (Chrome) give no feedback (plan C3)
+- [ ] Notifications replay on PC reopen; phone buzz 3–4 times (plan C1)
+
+## P2 — realism and learning
+- [ ] Remove spoilers: THREAT/INVESTIGATE tags, attack-named titles, "spoofable"/"Caller ID may be spoofed" labels, fake sites explaining their tells, External-sender banner only on phishing (plan C2 + bank)
+- [ ] Binary choices in USB/vishing/delivery → action model with partial + overcautious (bank + C4)
+- [ ] Legitimate items graded (overcautious costs) (plan A2)
+- [ ] Remove "decision time vs industry median" (plan C5)
+- [ ] One taxonomy across dashboard, Level 1, Level 2 (bank families; plan A6)
+- [ ] Technical accuracy: mstsc shows no 9-digit code (bank polish)
+- [ ] Real brands (DHL, Docusign, Microsoft-styled popup) → fictional (bank polish)
+- [ ] Accessibility: keyboard/screen reader for emails, icons, hotspots; text ≥ 14 px (plan C3)
+- [ ] Level 2 waypoint to "your desk"; tutorial pauses scenario timers; name labels scale with distance (Unity, after D2)
