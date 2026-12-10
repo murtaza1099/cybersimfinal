@@ -49,10 +49,46 @@ Local-stack notes:
 - `npx supabase functions download --project-ref …` writes `supabase/.temp/linked-project.json` (a link to
   production). It was deleted after the P1 download; delete it again after any future download.
 
-**Schema drift (blocks local sign-in, found in P1):** production has columns and functions that no migration or
-source in this repo creates: `profiles.access_key`, `organizations.org_key` (read by `key-login`, present in
-`src/lib/database.types.ts`), and Edge Functions `create-org`, `create-employee` (called by `src/store/dataStore.ts`).
-Until they are added from production (read-only download / schema diff), the local stack cannot log anyone in.
-- Baseline screenshots use `npx tsx scripts/visual/baseline-screens.ts`; local test user: `npx tsx scripts/local/seed-baseline-user.ts` (fails until the drift above is fixed).
-  Captured: `tmp/baseline/01-login.png` (1440×900, 100 %). Signed-in screens (dashboard, Level 1 intro, PC,
-  phone, Level 1 end, Level 2 menu) need the local stack plus a seeded employee, so they are still pending.
+## Schema drift: production vs. migrations (P1 step 5, 2026-12-11)
+
+Method: `tmp/prod-schema.sql` (schema-only dump of production, made by the owner, gitignored) diffed against
+`npx supabase db dump --local` after `db reset` with 0001–0004. Scope of the dump: `public`, `private`, extensions,
+grants, publication. It does **not** contain `auth`/`storage` objects (e.g. the `auth.users` trigger that calls
+`handle_new_user`), so those are unverified.
+
+| # | Kind | Production | Migrations 0001–0004 | 0005 |
+|---|---|---|---|---|
+| 1 | column | `organizations.org_key text NOT NULL` (no default) + unique index `organizations_org_key_key` | missing | added (existing rows get `ORG-xxxxxxxx` first) |
+| 2 | column | `profiles.access_key text` (nullable) + unique index `profiles_access_key_key` | missing | added |
+| 3 | indexes | `idx_badges_earned_badge_id`, `idx_badges_module`, `idx_events_user_id`, `idx_module_progress_module_id` | missing | added |
+| 4 | realtime | publication `supabase_realtime` also has `module_progress`, `profiles` | only `events`, `points_ledger` | added |
+| 5 | RLS names/shape | merged policies: `attack_modules_{select,insert,update,delete}`, `badges_{select,insert,update,delete}`, `organizations_{select,insert,update,delete}`, and one `*_access` (ALL) policy on `badges_earned, events, level1_results, module_progress, points_ledger, profiles` = self OR (org_admin AND same org) OR super_admin, with `(select …)` wrappers | three policies per table: `*_self`, `*_org_admin`, `*_super` (+ `attack_modules_read/_super`, `badges_read/_super`, `organizations_employee_read/_org_admin/_super`) | renamed to production's; access unchanged |
+| 6 | RLS same | `level2_results_*`, `level2_sessions_*`, `sa_credentials_no_client_access` | identical | — |
+| 7 | functions | `handle_points_ledger`, `sync_profile_xp`: same SQL, different line breaks; `auth_org`, `auth_role`, `user_in_my_org`, `handle_new_user`: identical | — | not touched |
+| 8 | triggers, tables, other columns, constraints, FKs, grants, types, extensions | identical | — | — |
+| 9 | Edge Functions | `create-org`, `create-employee` deployed | missing | downloaded read-only into `supabase/functions/` (deployed form, types stripped) |
+
+For **A1**: policies to replace are production's names (`profiles_access`, `level1_results_access`, `points_ledger_access`,
+…), not the 0001 names. Security problems seen and left for A1: every `*_access` policy is `FOR ALL` (employees can
+write their own results, points, badges, progress and any `profiles` column incl. `role`/`org_id`/`xp`);
+`level2_*_self_insert`; `handle_new_user` reads `role`/`org_id` from `raw_user_meta_data`; `create-org` and
+`create-employee` pass `role`/`org_id` in `user_metadata`; org_admin can delete its own organization.
+
+`0005_baseline_drift.sql` is idempotent (`IF NOT EXISTS`, policy/publication checks in `DO` blocks; old local policy
+names are dropped only if present). On production every statement is a no-op.
+
+## Baseline screenshots (P1 step 5)
+
+- Local test user: `npx tsx scripts/local/seed-baseline-user.ts` (org `ORG-BASELINE1`, employee `EMP-BASELINE1`;
+  resets that user's progress each run). Local stack only.
+- Dev server pointed at the local stack (anon key from `npx supabase status -o env`), then
+  `BASELINE_KEY=EMP-BASELINE1 npx tsx scripts/visual/baseline-screens.ts http://localhost:5174`.
+  Port 5173 was taken by another dev server without Supabase env, so 5174 was used.
+- Chromium needs `--use-angle=d3d11` (in the script): under software GL the Level 1 scene starves the page.
+- Captured at 1440×900 / 100 %: `tmp/baseline/01-login … 08-level2-menu.png` (login, dashboard, Level 1 intro,
+  Level 1 scene, PC, phone, Level 1 end, Level 2 menu). PC, phone and Level 1 end are opened through the Level 1
+  game store, so the end screen shows score 0; "Continue to Level 2" saved the Level 1 result (v1 client write).
+- v1 behaviour visible in the baseline (not fixed here): Level 1 HUD shows `[ SCORE ] 0 / 1290 PTS` during play;
+  PC taskbar and phone show device time/date (00:18, 11/12/2026); intro says "Your organisation" instead of the
+  org name; dashboard shows XP. Intro typing starts only after the scene loads (~15 s); the Unity Level 2 menu
+  takes 30–90 s.

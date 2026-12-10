@@ -49,7 +49,7 @@
 - [x] **Step 2:** Choose DB test mode and record it in `docs/ENVIRONMENTS.md`: (a) Docker available → `supabase start` locally; (b) no Docker → a separate Supabase project "cybersim-test" with migrations applied by `supabase db push --db-url $SUPABASE_TEST_DB_URL`. Never point tests at production. Set `npm run test:db` to `supabase test db` (a) or `supabase test db --db-url $SUPABASE_TEST_DB_URL` (b); pgTAP must be enabled (`create extension if not exists pgtap` in a test-only migration).
 - [x] **Step 3:** Run `npm ci && npm test && npm run lint && npx tsc --noEmit -p tsconfig.app.json && npm run build` → record pass/fail counts as the **baseline** in `docs/ENVIRONMENTS.md` (pre-existing failures listed, not fixed here).
 - [x] **Step 4:** UNITY: compile via CyberSimCmd, run EditMode tests and `python tools/check_level2_content.py --strict` → record baseline in UNITY `docs/ENVIRONMENTS.md`.
-- [ ] **Step 5 (partial: login only; signed-in screens blocked by schema drift, see docs/ENVIRONMENTS.md):** Playwright baseline: screenshots of login, dashboard, Level 1 intro, PC, phone, Level 1 end, Level 2 menu at 1440×900/100 % into `tmp/baseline/`.
+- [x] **Step 5 (schema drift fixed by `0005_baseline_drift.sql`, see docs/ENVIRONMENTS.md):** Playwright baseline: screenshots of login, dashboard, Level 1 intro, PC, phone, Level 1 end, Level 2 menu at 1440×900/100 % into `tmp/baseline/`.
 - [x] **Step 6: Commit** WEB `chore: preflight environments, key-login source, test tooling`; UNITY `chore: record baseline`.
 
 ---

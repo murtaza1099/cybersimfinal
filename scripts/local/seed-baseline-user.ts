@@ -20,7 +20,7 @@ const email = "baseline-employee@test.invalid";
 
 let { data: org } = await admin.from("organizations").select("id").eq("name", "Baseline Test Org").maybeSingle();
 if (!org) {
-  const r = await admin.from("organizations").insert({ name: "Baseline Test Org" }).select("id").single();
+  const r = await admin.from("organizations").insert({ name: "Baseline Test Org", org_key: "ORG-BASELINE1" }).select("id").single();
   if (r.error) throw r.error;
   org = r.data;
 }
@@ -32,9 +32,14 @@ if (!user) {
   if (r.error) throw r.error;
   user = r.data.user!;
 }
+// Fresh progress on every run, so baseline screens always start from a new employee (local stack only).
+for (const table of ["level1_results", "module_progress", "badges_earned", "points_ledger", "level2_results", "level2_sessions"]) {
+  const r = await admin.from(table).delete().eq("user_id", user.id);
+  if (r.error) throw r.error;
+}
 const p = await admin
   .from("profiles")
-  .update({ role: "employee", org_id: org.id, access_key: BASELINE_KEY, job_role: "general", full_name: "Baseline Employee" })
+  .update({ role: "employee", org_id: org.id, access_key: BASELINE_KEY, job_role: "general", full_name: "Baseline Employee", xp: 0, level: 1 })
   .eq("id", user.id);
 if (p.error) throw p.error;
 console.log(`seeded ${email} key=${BASELINE_KEY} org=${org.id}`);
