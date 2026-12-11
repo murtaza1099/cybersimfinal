@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "bank:validate": "tsx scripts/bank/validate.ts",
     "bank:build": "tsx scripts/bank/build.ts",
+    "bank:seed-keys": "tsx scripts/bank/seed-answer-keys.ts",
     "test:db": "supabase test db",
     "test:functions": "vitest run --config vitest.functions.config.ts",
     "world:fallbacks": "tsx scripts/world/fallbackPeople.ts"

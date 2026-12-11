@@ -1,5 +1,2950 @@
 {
-  "version": 0,
-  "note": "Placeholder until Task B4 (npm run bank:build) writes the real map. Shape: docs/contracts/families.md",
-  "ids": {}
+  "version": 1,
+  "ids": {
+    "exec-acquisition-escrow-call": {
+      "bankId": "exec-acquisition-escrow-call",
+      "family": "Deepfake voice",
+      "familyId": "deepfake"
+    },
+    "exec-acquisition-escrow-call-twin": {
+      "bankId": "exec-acquisition-escrow-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "exec-admin-pc-alert": {
+      "bankId": "exec-admin-pc-alert",
+      "family": "Session theft",
+      "familyId": "session_theft"
+    },
+    "exec-admin-pc-alert-twin": {
+      "bankId": "exec-admin-pc-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "exec-assistant-board-deck": {
+      "bankId": "exec-assistant-board-deck",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "exec-assistant-board-deck-twin": {
+      "bankId": "exec-assistant-board-deck-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "exec-candidate-portfolio": {
+      "bankId": "exec-candidate-portfolio",
+      "family": "Malicious attachments",
+      "familyId": "malicious_file"
+    },
+    "exec-candidate-portfolio-twin": {
+      "bankId": "exec-candidate-portfolio-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "exec-crm-connector-consent": {
+      "bankId": "exec-crm-connector-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "exec-crm-connector-consent-twin": {
+      "bankId": "exec-crm-connector-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "exec-device-code-resync": {
+      "bankId": "exec-device-code-resync",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "exec-device-code-resync-twin": {
+      "bankId": "exec-device-code-resync-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "exec-external-helpdesk-teams": {
+      "bankId": "exec-external-helpdesk-teams",
+      "family": "Remote-access vishing",
+      "familyId": "remote_access_vishing"
+    },
+    "exec-external-helpdesk-teams-twin": {
+      "bankId": "exec-external-helpdesk-teams-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "remote_access_vishing"
+    },
+    "exec-investor-qr-envelope": {
+      "bankId": "exec-investor-qr-envelope",
+      "family": "QR code phishing",
+      "familyId": "qr_phishing"
+    },
+    "exec-investor-qr-envelope-twin": {
+      "bankId": "exec-investor-qr-envelope-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "exec-journalist-interview": {
+      "bankId": "exec-journalist-interview",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-journalist-interview-twin": {
+      "bankId": "exec-journalist-interview-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-late-night-mfa": {
+      "bankId": "exec-late-night-mfa",
+      "family": "MFA fatigue",
+      "familyId": "mfa_fatigue"
+    },
+    "exec-late-night-mfa-twin": {
+      "bankId": "exec-late-night-mfa-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "mfa_fatigue"
+    },
+    "exec-u-ai-voice-manager-call": {
+      "bankId": "universal-ai-voice-manager-call",
+      "family": "AI voice clone",
+      "familyId": "deepfake"
+    },
+    "exec-u-ai-voice-manager-call-twin": {
+      "bankId": "universal-ai-voice-manager-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "exec-u-asset-audit-call": {
+      "bankId": "universal-asset-audit-call",
+      "family": "Reconnaissance vishing",
+      "familyId": "recon_vishing"
+    },
+    "exec-u-asset-audit-call-twin": {
+      "bankId": "universal-asset-audit-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "recon_vishing"
+    },
+    "exec-u-bank-fraud-callback": {
+      "bankId": "universal-bank-fraud-callback",
+      "family": "Voice phishing",
+      "familyId": "vishing"
+    },
+    "exec-u-bank-fraud-callback-twin": {
+      "bankId": "universal-bank-fraud-callback-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "vishing"
+    },
+    "exec-u-calendar-invite-lure": {
+      "bankId": "universal-calendar-invite-lure",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-colleague-account-file-share": {
+      "bankId": "universal-colleague-account-file-share",
+      "family": "Internal spear-phishing",
+      "familyId": "internal_spearphishing"
+    },
+    "exec-u-colleague-account-file-share-twin": {
+      "bankId": "universal-colleague-account-file-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_spearphishing"
+    },
+    "exec-u-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-courier-server-room-twin": {
+      "bankId": "universal-courier-server-room-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-deepfake-meeting-audio-fix-twin": {
+      "bankId": "universal-deepfake-meeting-audio-fix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "exec-u-desk-help-offer": {
+      "bankId": "universal-desk-help-offer",
+      "family": "Quid pro quo",
+      "familyId": "quid_pro_quo"
+    },
+    "exec-u-desk-help-offer-twin": {
+      "bankId": "universal-desk-help-offer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "quid_pro_quo"
+    },
+    "exec-u-desk-visit-password": {
+      "bankId": "universal-desk-visit-password",
+      "family": "Credential pretexting",
+      "familyId": "credential_pretext"
+    },
+    "exec-u-desk-visit-password-twin": {
+      "bankId": "universal-desk-visit-password-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_pretext"
+    },
+    "exec-u-device-code-compliance": {
+      "bankId": "universal-device-code-compliance",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "exec-u-device-code-compliance-twin": {
+      "bankId": "universal-device-code-compliance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "exec-u-esign-document-share": {
+      "bankId": "universal-esign-document-share",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-esign-document-share-twin": {
+      "bankId": "universal-esign-document-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "exec-u-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "exec-u-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "exec-u-found-usb-lift-twin": {
+      "bankId": "universal-found-usb-lift-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "exec-u-glass-door-tailgate": {
+      "bankId": "universal-glass-door-tailgate",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-glass-door-tailgate-twin": {
+      "bankId": "universal-glass-door-tailgate-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-group-chat-survey": {
+      "bankId": "universal-group-chat-survey",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "exec-u-group-chat-survey-twin": {
+      "bankId": "universal-group-chat-survey-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "exec-u-guest-wifi-login": {
+      "bankId": "universal-guest-wifi-login",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-guest-wifi-login-twin": {
+      "bankId": "universal-guest-wifi-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-hardware-refresh-form": {
+      "bankId": "universal-hardware-refresh-form",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-hardware-refresh-form-twin": {
+      "bankId": "universal-hardware-refresh-form-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-lift-visitor-unbooked": {
+      "bankId": "universal-lift-visitor-unbooked",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-lift-visitor-unbooked-twin": {
+      "bankId": "universal-lift-visitor-unbooked-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-mailbox-rule-after-takeover": {
+      "bankId": "universal-mailbox-rule-after-takeover",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "exec-u-mailbox-rule-after-takeover-twin": {
+      "bankId": "universal-mailbox-rule-after-takeover-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "exec-u-mailed-usb-parcel": {
+      "bankId": "universal-mailed-usb-parcel",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "exec-u-mailed-usb-parcel-twin": {
+      "bankId": "universal-mailed-usb-parcel-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "exec-u-manager-new-number-text": {
+      "bankId": "universal-manager-new-number-text",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "exec-u-manager-new-number-text-twin": {
+      "bankId": "universal-manager-new-number-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "exec-u-parcel-qr-card": {
+      "bankId": "universal-parcel-qr-card",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "exec-u-parcel-qr-card-twin": {
+      "bankId": "universal-parcel-qr-card-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "exec-u-passkey-enrolment-vishing": {
+      "bankId": "universal-passkey-enrolment-vishing",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "exec-u-passkey-enrolment-vishing-twin": {
+      "bankId": "universal-passkey-enrolment-vishing-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "exec-u-password-expiry-notice": {
+      "bankId": "universal-password-expiry-notice",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-reply-chain-hijack": {
+      "bankId": "universal-reply-chain-hijack",
+      "family": "Reply-chain hijack",
+      "familyId": "thread_hijack"
+    },
+    "exec-u-reply-chain-hijack-twin": {
+      "bankId": "universal-reply-chain-hijack-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "thread_hijack"
+    },
+    "exec-u-scheduling-app-consent": {
+      "bankId": "universal-scheduling-app-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "exec-u-scheduling-app-consent-twin": {
+      "bankId": "universal-scheduling-app-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "exec-u-search-ad-download": {
+      "bankId": "universal-search-ad-download",
+      "family": "Malvertising",
+      "familyId": "malvertising"
+    },
+    "exec-u-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malvertising"
+    },
+    "exec-u-server-closet-contractor": {
+      "bankId": "universal-server-closet-contractor",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-server-closet-contractor-twin": {
+      "bankId": "universal-server-closet-contractor-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "exec-u-shared-plan-session-theft": {
+      "bankId": "universal-shared-plan-session-theft",
+      "family": "Credential and session theft",
+      "familyId": "session_theft"
+    },
+    "exec-u-shared-plan-session-theft-twin": {
+      "bankId": "universal-shared-plan-session-theft-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "exec-u-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-signin-alert-lookalike-twin": {
+      "bankId": "universal-signin-alert-lookalike-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-sim-port-alert": {
+      "bankId": "universal-sim-port-alert",
+      "family": "SIM swap",
+      "familyId": "sim_swap"
+    },
+    "exec-u-sim-port-alert-twin": {
+      "bankId": "universal-sim-port-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "sim_swap"
+    },
+    "exec-u-staff-bonus-sheet": {
+      "bankId": "universal-staff-bonus-sheet",
+      "family": "Malicious file",
+      "familyId": "malicious_file"
+    },
+    "exec-u-staff-bonus-sheet-twin": {
+      "bankId": "universal-staff-bonus-sheet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "exec-u-task-job-offer-text": {
+      "bankId": "universal-task-job-offer-text",
+      "family": "Job scam",
+      "familyId": "job_scam"
+    },
+    "exec-u-task-job-offer-text-twin": {
+      "bankId": "universal-task-job-offer-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "job_scam"
+    },
+    "exec-u-team-policy-acknowledgement": {
+      "bankId": "universal-team-policy-acknowledgement",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-team-policy-acknowledgement-twin": {
+      "bankId": "universal-team-policy-acknowledgement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-teams-followup-same-lure": {
+      "bankId": "universal-teams-followup-same-lure",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "exec-u-teams-followup-same-lure-twin": {
+      "bankId": "universal-teams-followup-same-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "exec-u-unpaid-toll-text": {
+      "bankId": "universal-unpaid-toll-text",
+      "family": "Smishing",
+      "familyId": "smishing"
+    },
+    "exec-u-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "exec-u-verification-code-request": {
+      "bankId": "universal-verification-code-request",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "exec-u-verification-code-request-twin": {
+      "bankId": "universal-verification-code-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "exec-u-verify-human-page": {
+      "bankId": "universal-verify-human-page",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "exec-u-verify-human-page-twin": {
+      "bankId": "universal-verify-human-page-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "exec-u-voicemail-attachment": {
+      "bankId": "universal-voicemail-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "exec-u-voicemail-attachment-twin": {
+      "bankId": "universal-voicemail-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-admin-pc-alert": {
+      "bankId": "finance-admin-pc-alert",
+      "family": "Account takeover follow-up",
+      "familyId": "account_takeover"
+    },
+    "finance-admin-pc-alert-twin": {
+      "bankId": "finance-admin-pc-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "finance-board-voicemail": {
+      "bankId": "finance-board-voicemail",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "finance-board-voicemail-twin": {
+      "bankId": "finance-board-voicemail-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "finance-card-fraud-text": {
+      "bankId": "finance-card-fraud-text",
+      "family": "Callback phishing",
+      "familyId": "callback_phishing"
+    },
+    "finance-card-fraud-text-twin": {
+      "bankId": "finance-card-fraud-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "callback_phishing"
+    },
+    "finance-ceo-wire-request": {
+      "bankId": "finance-ceo-wire-request",
+      "family": "Executive impersonation (BEC)",
+      "familyId": "executive_impersonation"
+    },
+    "finance-ceo-wire-request-twin": {
+      "bankId": "finance-ceo-wire-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "finance-cfo-voice-escrow": {
+      "bankId": "finance-cfo-voice-escrow",
+      "family": "Deepfake voice and video",
+      "familyId": "deepfake"
+    },
+    "finance-cfo-voice-escrow-twin": {
+      "bankId": "finance-cfo-voice-escrow-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "finance-duplicate-invoice": {
+      "bankId": "finance-duplicate-invoice",
+      "family": "Fake invoices",
+      "familyId": "fake_invoice"
+    },
+    "finance-duplicate-invoice-twin": {
+      "bankId": "finance-duplicate-invoice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "fake_invoice"
+    },
+    "finance-law-firm-settlement": {
+      "bankId": "finance-law-firm-settlement",
+      "family": "Payment redirection",
+      "familyId": "payment_redirection"
+    },
+    "finance-law-firm-settlement-twin": {
+      "bankId": "finance-law-firm-settlement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "payment_redirection"
+    },
+    "finance-procurement-chat": {
+      "bankId": "finance-procurement-chat",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "finance-procurement-chat-twin": {
+      "bankId": "finance-procurement-chat-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "finance-supplier-qr-remittance": {
+      "bankId": "finance-supplier-qr-remittance",
+      "family": "QR code phishing",
+      "familyId": "qr_phishing"
+    },
+    "finance-supplier-qr-remittance-twin": {
+      "bankId": "finance-supplier-qr-remittance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "finance-u-ai-voice-manager-call": {
+      "bankId": "universal-ai-voice-manager-call",
+      "family": "AI voice clone",
+      "familyId": "deepfake"
+    },
+    "finance-u-ai-voice-manager-call-twin": {
+      "bankId": "universal-ai-voice-manager-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "finance-u-asset-audit-call": {
+      "bankId": "universal-asset-audit-call",
+      "family": "Reconnaissance vishing",
+      "familyId": "recon_vishing"
+    },
+    "finance-u-asset-audit-call-twin": {
+      "bankId": "universal-asset-audit-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "recon_vishing"
+    },
+    "finance-u-bank-fraud-callback": {
+      "bankId": "universal-bank-fraud-callback",
+      "family": "Voice phishing",
+      "familyId": "vishing"
+    },
+    "finance-u-bank-fraud-callback-twin": {
+      "bankId": "universal-bank-fraud-callback-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "vishing"
+    },
+    "finance-u-calendar-invite-lure": {
+      "bankId": "universal-calendar-invite-lure",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-colleague-account-file-share": {
+      "bankId": "universal-colleague-account-file-share",
+      "family": "Internal spear-phishing",
+      "familyId": "internal_spearphishing"
+    },
+    "finance-u-colleague-account-file-share-twin": {
+      "bankId": "universal-colleague-account-file-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_spearphishing"
+    },
+    "finance-u-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-courier-server-room-twin": {
+      "bankId": "universal-courier-server-room-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-deepfake-meeting-audio-fix-twin": {
+      "bankId": "universal-deepfake-meeting-audio-fix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "finance-u-desk-help-offer": {
+      "bankId": "universal-desk-help-offer",
+      "family": "Quid pro quo",
+      "familyId": "quid_pro_quo"
+    },
+    "finance-u-desk-help-offer-twin": {
+      "bankId": "universal-desk-help-offer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "quid_pro_quo"
+    },
+    "finance-u-desk-visit-password": {
+      "bankId": "universal-desk-visit-password",
+      "family": "Credential pretexting",
+      "familyId": "credential_pretext"
+    },
+    "finance-u-desk-visit-password-twin": {
+      "bankId": "universal-desk-visit-password-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_pretext"
+    },
+    "finance-u-device-code-compliance": {
+      "bankId": "universal-device-code-compliance",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "finance-u-device-code-compliance-twin": {
+      "bankId": "universal-device-code-compliance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "finance-u-esign-document-share": {
+      "bankId": "universal-esign-document-share",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-esign-document-share-twin": {
+      "bankId": "universal-esign-document-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "finance-u-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "finance-u-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "finance-u-found-usb-lift-twin": {
+      "bankId": "universal-found-usb-lift-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "finance-u-glass-door-tailgate": {
+      "bankId": "universal-glass-door-tailgate",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-glass-door-tailgate-twin": {
+      "bankId": "universal-glass-door-tailgate-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-group-chat-survey": {
+      "bankId": "universal-group-chat-survey",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "finance-u-group-chat-survey-twin": {
+      "bankId": "universal-group-chat-survey-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "finance-u-guest-wifi-login": {
+      "bankId": "universal-guest-wifi-login",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-guest-wifi-login-twin": {
+      "bankId": "universal-guest-wifi-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-hardware-refresh-form": {
+      "bankId": "universal-hardware-refresh-form",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-hardware-refresh-form-twin": {
+      "bankId": "universal-hardware-refresh-form-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-lift-visitor-unbooked": {
+      "bankId": "universal-lift-visitor-unbooked",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-lift-visitor-unbooked-twin": {
+      "bankId": "universal-lift-visitor-unbooked-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-mailbox-rule-after-takeover": {
+      "bankId": "universal-mailbox-rule-after-takeover",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "finance-u-mailbox-rule-after-takeover-twin": {
+      "bankId": "universal-mailbox-rule-after-takeover-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "finance-u-mailed-usb-parcel": {
+      "bankId": "universal-mailed-usb-parcel",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "finance-u-mailed-usb-parcel-twin": {
+      "bankId": "universal-mailed-usb-parcel-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "finance-u-manager-new-number-text": {
+      "bankId": "universal-manager-new-number-text",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "finance-u-manager-new-number-text-twin": {
+      "bankId": "universal-manager-new-number-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "finance-u-parcel-qr-card": {
+      "bankId": "universal-parcel-qr-card",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "finance-u-parcel-qr-card-twin": {
+      "bankId": "universal-parcel-qr-card-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "finance-u-passkey-enrolment-vishing": {
+      "bankId": "universal-passkey-enrolment-vishing",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "finance-u-passkey-enrolment-vishing-twin": {
+      "bankId": "universal-passkey-enrolment-vishing-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "finance-u-password-expiry-notice": {
+      "bankId": "universal-password-expiry-notice",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-reply-chain-hijack": {
+      "bankId": "universal-reply-chain-hijack",
+      "family": "Reply-chain hijack",
+      "familyId": "thread_hijack"
+    },
+    "finance-u-reply-chain-hijack-twin": {
+      "bankId": "universal-reply-chain-hijack-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "thread_hijack"
+    },
+    "finance-u-scheduling-app-consent": {
+      "bankId": "universal-scheduling-app-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "finance-u-scheduling-app-consent-twin": {
+      "bankId": "universal-scheduling-app-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "finance-u-search-ad-download": {
+      "bankId": "universal-search-ad-download",
+      "family": "Malvertising",
+      "familyId": "malvertising"
+    },
+    "finance-u-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malvertising"
+    },
+    "finance-u-server-closet-contractor": {
+      "bankId": "universal-server-closet-contractor",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-server-closet-contractor-twin": {
+      "bankId": "universal-server-closet-contractor-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "finance-u-shared-plan-session-theft": {
+      "bankId": "universal-shared-plan-session-theft",
+      "family": "Credential and session theft",
+      "familyId": "session_theft"
+    },
+    "finance-u-shared-plan-session-theft-twin": {
+      "bankId": "universal-shared-plan-session-theft-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "finance-u-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-signin-alert-lookalike-twin": {
+      "bankId": "universal-signin-alert-lookalike-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-sim-port-alert": {
+      "bankId": "universal-sim-port-alert",
+      "family": "SIM swap",
+      "familyId": "sim_swap"
+    },
+    "finance-u-sim-port-alert-twin": {
+      "bankId": "universal-sim-port-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "sim_swap"
+    },
+    "finance-u-staff-bonus-sheet": {
+      "bankId": "universal-staff-bonus-sheet",
+      "family": "Malicious file",
+      "familyId": "malicious_file"
+    },
+    "finance-u-staff-bonus-sheet-twin": {
+      "bankId": "universal-staff-bonus-sheet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "finance-u-task-job-offer-text": {
+      "bankId": "universal-task-job-offer-text",
+      "family": "Job scam",
+      "familyId": "job_scam"
+    },
+    "finance-u-task-job-offer-text-twin": {
+      "bankId": "universal-task-job-offer-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "job_scam"
+    },
+    "finance-u-team-policy-acknowledgement": {
+      "bankId": "universal-team-policy-acknowledgement",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-team-policy-acknowledgement-twin": {
+      "bankId": "universal-team-policy-acknowledgement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-teams-followup-same-lure": {
+      "bankId": "universal-teams-followup-same-lure",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "finance-u-teams-followup-same-lure-twin": {
+      "bankId": "universal-teams-followup-same-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "finance-u-unpaid-toll-text": {
+      "bankId": "universal-unpaid-toll-text",
+      "family": "Smishing",
+      "familyId": "smishing"
+    },
+    "finance-u-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "finance-u-verification-code-request": {
+      "bankId": "universal-verification-code-request",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "finance-u-verification-code-request-twin": {
+      "bankId": "universal-verification-code-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "finance-u-verify-human-page": {
+      "bankId": "universal-verify-human-page",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "finance-u-verify-human-page-twin": {
+      "bankId": "universal-verify-human-page-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "finance-u-voicemail-attachment": {
+      "bankId": "universal-voicemail-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "finance-u-voicemail-attachment-twin": {
+      "bankId": "universal-voicemail-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "finance-vendor-bank-change-thread": {
+      "bankId": "finance-vendor-bank-change-thread",
+      "family": "Payment redirection",
+      "familyId": "payment_redirection"
+    },
+    "finance-vendor-bank-change-thread-twin": {
+      "bankId": "finance-vendor-bank-change-thread-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "payment_redirection"
+    },
+    "general-admin-pc-alert": {
+      "bankId": "general-admin-pc-alert",
+      "family": "Credential reuse and follow-up",
+      "familyId": "credential_reuse"
+    },
+    "general-admin-pc-alert-twin": {
+      "bankId": "general-admin-pc-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_reuse"
+    },
+    "general-benefits-pdf-qr": {
+      "bankId": "general-benefits-pdf-qr",
+      "family": "QR code phishing",
+      "familyId": "qr_phishing"
+    },
+    "general-benefits-pdf-qr-twin": {
+      "bankId": "general-benefits-pdf-qr-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "general-boss-gift-cards": {
+      "bankId": "general-boss-gift-cards",
+      "family": "Gift card requests",
+      "familyId": "gift_card"
+    },
+    "general-boss-gift-cards-twin": {
+      "bankId": "general-boss-gift-cards-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "gift_card"
+    },
+    "general-exec-chat-favour": {
+      "bankId": "general-exec-chat-favour",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "general-exec-chat-favour-twin": {
+      "bankId": "general-exec-chat-favour-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "general-inbox-flood-it-call": {
+      "bankId": "general-inbox-flood-it-call",
+      "family": "Remote access by phone",
+      "familyId": "remote_access_vishing"
+    },
+    "general-inbox-flood-it-call-twin": {
+      "bankId": "general-inbox-flood-it-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "remote_access_vishing"
+    },
+    "general-new-starter-access": {
+      "bankId": "general-new-starter-access",
+      "family": "Internal impersonation",
+      "familyId": "internal_impersonation"
+    },
+    "general-new-starter-access-twin": {
+      "bankId": "general-new-starter-access-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_impersonation"
+    },
+    "general-parking-permit-qr": {
+      "bankId": "general-parking-permit-qr",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "general-parking-permit-qr-twin": {
+      "bankId": "general-parking-permit-qr-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "general-payroll-portal-aitm": {
+      "bankId": "general-payroll-portal-aitm",
+      "family": "Session theft",
+      "familyId": "session_theft"
+    },
+    "general-payroll-portal-aitm-twin": {
+      "bankId": "general-payroll-portal-aitm-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "general-printer-scan-attachment": {
+      "bankId": "general-printer-scan-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-printer-scan-attachment-twin": {
+      "bankId": "general-printer-scan-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-sso-reenrolment-text": {
+      "bankId": "general-sso-reenrolment-text",
+      "family": "Text message phishing",
+      "familyId": "smishing"
+    },
+    "general-sso-reenrolment-text-twin": {
+      "bankId": "general-sso-reenrolment-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "general-u-ai-voice-manager-call": {
+      "bankId": "universal-ai-voice-manager-call",
+      "family": "AI voice clone",
+      "familyId": "deepfake"
+    },
+    "general-u-ai-voice-manager-call-twin": {
+      "bankId": "universal-ai-voice-manager-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "general-u-asset-audit-call": {
+      "bankId": "universal-asset-audit-call",
+      "family": "Reconnaissance vishing",
+      "familyId": "recon_vishing"
+    },
+    "general-u-asset-audit-call-twin": {
+      "bankId": "universal-asset-audit-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "recon_vishing"
+    },
+    "general-u-bank-fraud-callback": {
+      "bankId": "universal-bank-fraud-callback",
+      "family": "Voice phishing",
+      "familyId": "vishing"
+    },
+    "general-u-bank-fraud-callback-twin": {
+      "bankId": "universal-bank-fraud-callback-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "vishing"
+    },
+    "general-u-calendar-invite-lure": {
+      "bankId": "universal-calendar-invite-lure",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "general-u-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-colleague-account-file-share": {
+      "bankId": "universal-colleague-account-file-share",
+      "family": "Internal spear-phishing",
+      "familyId": "internal_spearphishing"
+    },
+    "general-u-colleague-account-file-share-twin": {
+      "bankId": "universal-colleague-account-file-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_spearphishing"
+    },
+    "general-u-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "general-u-courier-server-room-twin": {
+      "bankId": "universal-courier-server-room-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "general-u-deepfake-meeting-audio-fix-twin": {
+      "bankId": "universal-deepfake-meeting-audio-fix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "general-u-desk-help-offer": {
+      "bankId": "universal-desk-help-offer",
+      "family": "Quid pro quo",
+      "familyId": "quid_pro_quo"
+    },
+    "general-u-desk-help-offer-twin": {
+      "bankId": "universal-desk-help-offer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "quid_pro_quo"
+    },
+    "general-u-desk-visit-password": {
+      "bankId": "universal-desk-visit-password",
+      "family": "Credential pretexting",
+      "familyId": "credential_pretext"
+    },
+    "general-u-desk-visit-password-twin": {
+      "bankId": "universal-desk-visit-password-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_pretext"
+    },
+    "general-u-device-code-compliance": {
+      "bankId": "universal-device-code-compliance",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "general-u-device-code-compliance-twin": {
+      "bankId": "universal-device-code-compliance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "general-u-esign-document-share": {
+      "bankId": "universal-esign-document-share",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-u-esign-document-share-twin": {
+      "bankId": "universal-esign-document-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "general-u-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "general-u-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "general-u-found-usb-lift-twin": {
+      "bankId": "universal-found-usb-lift-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "general-u-glass-door-tailgate": {
+      "bankId": "universal-glass-door-tailgate",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "general-u-glass-door-tailgate-twin": {
+      "bankId": "universal-glass-door-tailgate-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "general-u-group-chat-survey": {
+      "bankId": "universal-group-chat-survey",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "general-u-group-chat-survey-twin": {
+      "bankId": "universal-group-chat-survey-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "general-u-guest-wifi-login": {
+      "bankId": "universal-guest-wifi-login",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-u-guest-wifi-login-twin": {
+      "bankId": "universal-guest-wifi-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-hardware-refresh-form": {
+      "bankId": "universal-hardware-refresh-form",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-u-hardware-refresh-form-twin": {
+      "bankId": "universal-hardware-refresh-form-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-lift-visitor-unbooked": {
+      "bankId": "universal-lift-visitor-unbooked",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "general-u-lift-visitor-unbooked-twin": {
+      "bankId": "universal-lift-visitor-unbooked-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "general-u-mailbox-rule-after-takeover": {
+      "bankId": "universal-mailbox-rule-after-takeover",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "general-u-mailbox-rule-after-takeover-twin": {
+      "bankId": "universal-mailbox-rule-after-takeover-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "general-u-mailed-usb-parcel": {
+      "bankId": "universal-mailed-usb-parcel",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "general-u-mailed-usb-parcel-twin": {
+      "bankId": "universal-mailed-usb-parcel-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "general-u-manager-new-number-text": {
+      "bankId": "universal-manager-new-number-text",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "general-u-manager-new-number-text-twin": {
+      "bankId": "universal-manager-new-number-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "general-u-parcel-qr-card": {
+      "bankId": "universal-parcel-qr-card",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "general-u-parcel-qr-card-twin": {
+      "bankId": "universal-parcel-qr-card-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "general-u-passkey-enrolment-vishing": {
+      "bankId": "universal-passkey-enrolment-vishing",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "general-u-passkey-enrolment-vishing-twin": {
+      "bankId": "universal-passkey-enrolment-vishing-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "general-u-password-expiry-notice": {
+      "bankId": "universal-password-expiry-notice",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-u-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-reply-chain-hijack": {
+      "bankId": "universal-reply-chain-hijack",
+      "family": "Reply-chain hijack",
+      "familyId": "thread_hijack"
+    },
+    "general-u-reply-chain-hijack-twin": {
+      "bankId": "universal-reply-chain-hijack-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "thread_hijack"
+    },
+    "general-u-scheduling-app-consent": {
+      "bankId": "universal-scheduling-app-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "general-u-scheduling-app-consent-twin": {
+      "bankId": "universal-scheduling-app-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "general-u-search-ad-download": {
+      "bankId": "universal-search-ad-download",
+      "family": "Malvertising",
+      "familyId": "malvertising"
+    },
+    "general-u-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malvertising"
+    },
+    "general-u-server-closet-contractor": {
+      "bankId": "universal-server-closet-contractor",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "general-u-server-closet-contractor-twin": {
+      "bankId": "universal-server-closet-contractor-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "general-u-shared-plan-session-theft": {
+      "bankId": "universal-shared-plan-session-theft",
+      "family": "Credential and session theft",
+      "familyId": "session_theft"
+    },
+    "general-u-shared-plan-session-theft-twin": {
+      "bankId": "universal-shared-plan-session-theft-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "general-u-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "general-u-signin-alert-lookalike-twin": {
+      "bankId": "universal-signin-alert-lookalike-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-sim-port-alert": {
+      "bankId": "universal-sim-port-alert",
+      "family": "SIM swap",
+      "familyId": "sim_swap"
+    },
+    "general-u-sim-port-alert-twin": {
+      "bankId": "universal-sim-port-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "sim_swap"
+    },
+    "general-u-staff-bonus-sheet": {
+      "bankId": "universal-staff-bonus-sheet",
+      "family": "Malicious file",
+      "familyId": "malicious_file"
+    },
+    "general-u-staff-bonus-sheet-twin": {
+      "bankId": "universal-staff-bonus-sheet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "general-u-task-job-offer-text": {
+      "bankId": "universal-task-job-offer-text",
+      "family": "Job scam",
+      "familyId": "job_scam"
+    },
+    "general-u-task-job-offer-text-twin": {
+      "bankId": "universal-task-job-offer-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "job_scam"
+    },
+    "general-u-team-policy-acknowledgement": {
+      "bankId": "universal-team-policy-acknowledgement",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-u-team-policy-acknowledgement-twin": {
+      "bankId": "universal-team-policy-acknowledgement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "general-u-teams-followup-same-lure": {
+      "bankId": "universal-teams-followup-same-lure",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "general-u-teams-followup-same-lure-twin": {
+      "bankId": "universal-teams-followup-same-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "general-u-unpaid-toll-text": {
+      "bankId": "universal-unpaid-toll-text",
+      "family": "Smishing",
+      "familyId": "smishing"
+    },
+    "general-u-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "general-u-verification-code-request": {
+      "bankId": "universal-verification-code-request",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "general-u-verification-code-request-twin": {
+      "bankId": "universal-verification-code-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "general-u-verify-human-page": {
+      "bankId": "universal-verify-human-page",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "general-u-verify-human-page-twin": {
+      "bankId": "universal-verify-human-page-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "general-u-voicemail-attachment": {
+      "bankId": "universal-voicemail-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "general-u-voicemail-attachment-twin": {
+      "bankId": "universal-voicemail-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-admin-pc-alert": {
+      "bankId": "hr-admin-pc-alert",
+      "family": "Malware follow-up",
+      "familyId": "malware_incident"
+    },
+    "hr-admin-pc-alert-twin": {
+      "bankId": "hr-admin-pc-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malware_incident"
+    },
+    "hr-candidate-portfolio-viewer": {
+      "bankId": "hr-candidate-portfolio-viewer",
+      "family": "Malicious files",
+      "familyId": "malicious_file"
+    },
+    "hr-candidate-portfolio-viewer-twin": {
+      "bankId": "hr-candidate-portfolio-viewer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "hr-ceo-event-voicemail": {
+      "bankId": "hr-ceo-event-voicemail",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "hr-ceo-event-voicemail-twin": {
+      "bankId": "hr-ceo-event-voicemail-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "hr-friday-deposit-change": {
+      "bankId": "hr-friday-deposit-change",
+      "family": "Payroll diversion",
+      "familyId": "payroll_diversion"
+    },
+    "hr-friday-deposit-change-twin": {
+      "bankId": "hr-friday-deposit-change-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "payroll_diversion"
+    },
+    "hr-new-hire-equipment-address": {
+      "bankId": "hr-new-hire-equipment-address",
+      "family": "Remote worker fraud",
+      "familyId": "remote_worker_fraud"
+    },
+    "hr-new-hire-equipment-address-twin": {
+      "bankId": "hr-new-hire-equipment-address-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "remote_worker_fraud"
+    },
+    "hr-overnight-deposit": {
+      "bankId": "hr-overnight-deposit",
+      "family": "Payroll diversion",
+      "familyId": "payroll_diversion"
+    },
+    "hr-overnight-deposit-twin": {
+      "bankId": "hr-overnight-deposit-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "payroll_diversion"
+    },
+    "hr-renewal-callback-text": {
+      "bankId": "hr-renewal-callback-text",
+      "family": "Callback phishing",
+      "familyId": "callback_phishing"
+    },
+    "hr-renewal-callback-text-twin": {
+      "bankId": "hr-renewal-callback-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "callback_phishing"
+    },
+    "hr-screening-vendor-ach": {
+      "bankId": "hr-screening-vendor-ach",
+      "family": "Payment redirection",
+      "familyId": "payment_redirection"
+    },
+    "hr-screening-vendor-ach-twin": {
+      "bankId": "hr-screening-vendor-ach-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "payment_redirection"
+    },
+    "hr-tax-batch-login": {
+      "bankId": "hr-tax-batch-login",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "hr-tax-batch-login-twin": {
+      "bankId": "hr-tax-batch-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-ai-voice-manager-call": {
+      "bankId": "universal-ai-voice-manager-call",
+      "family": "AI voice clone",
+      "familyId": "deepfake"
+    },
+    "hr-u-ai-voice-manager-call-twin": {
+      "bankId": "universal-ai-voice-manager-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "hr-u-asset-audit-call": {
+      "bankId": "universal-asset-audit-call",
+      "family": "Reconnaissance vishing",
+      "familyId": "recon_vishing"
+    },
+    "hr-u-asset-audit-call-twin": {
+      "bankId": "universal-asset-audit-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "recon_vishing"
+    },
+    "hr-u-bank-fraud-callback": {
+      "bankId": "universal-bank-fraud-callback",
+      "family": "Voice phishing",
+      "familyId": "vishing"
+    },
+    "hr-u-bank-fraud-callback-twin": {
+      "bankId": "universal-bank-fraud-callback-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "vishing"
+    },
+    "hr-u-calendar-invite-lure": {
+      "bankId": "universal-calendar-invite-lure",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-colleague-account-file-share": {
+      "bankId": "universal-colleague-account-file-share",
+      "family": "Internal spear-phishing",
+      "familyId": "internal_spearphishing"
+    },
+    "hr-u-colleague-account-file-share-twin": {
+      "bankId": "universal-colleague-account-file-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_spearphishing"
+    },
+    "hr-u-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-courier-server-room-twin": {
+      "bankId": "universal-courier-server-room-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-deepfake-meeting-audio-fix-twin": {
+      "bankId": "universal-deepfake-meeting-audio-fix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "hr-u-desk-help-offer": {
+      "bankId": "universal-desk-help-offer",
+      "family": "Quid pro quo",
+      "familyId": "quid_pro_quo"
+    },
+    "hr-u-desk-help-offer-twin": {
+      "bankId": "universal-desk-help-offer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "quid_pro_quo"
+    },
+    "hr-u-desk-visit-password": {
+      "bankId": "universal-desk-visit-password",
+      "family": "Credential pretexting",
+      "familyId": "credential_pretext"
+    },
+    "hr-u-desk-visit-password-twin": {
+      "bankId": "universal-desk-visit-password-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_pretext"
+    },
+    "hr-u-device-code-compliance": {
+      "bankId": "universal-device-code-compliance",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "hr-u-device-code-compliance-twin": {
+      "bankId": "universal-device-code-compliance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "hr-u-esign-document-share": {
+      "bankId": "universal-esign-document-share",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-esign-document-share-twin": {
+      "bankId": "universal-esign-document-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "hr-u-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "hr-u-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "hr-u-found-usb-lift-twin": {
+      "bankId": "universal-found-usb-lift-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "hr-u-glass-door-tailgate": {
+      "bankId": "universal-glass-door-tailgate",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-glass-door-tailgate-twin": {
+      "bankId": "universal-glass-door-tailgate-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-group-chat-survey": {
+      "bankId": "universal-group-chat-survey",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "hr-u-group-chat-survey-twin": {
+      "bankId": "universal-group-chat-survey-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "hr-u-guest-wifi-login": {
+      "bankId": "universal-guest-wifi-login",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-guest-wifi-login-twin": {
+      "bankId": "universal-guest-wifi-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-hardware-refresh-form": {
+      "bankId": "universal-hardware-refresh-form",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-hardware-refresh-form-twin": {
+      "bankId": "universal-hardware-refresh-form-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-lift-visitor-unbooked": {
+      "bankId": "universal-lift-visitor-unbooked",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-lift-visitor-unbooked-twin": {
+      "bankId": "universal-lift-visitor-unbooked-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-mailbox-rule-after-takeover": {
+      "bankId": "universal-mailbox-rule-after-takeover",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "hr-u-mailbox-rule-after-takeover-twin": {
+      "bankId": "universal-mailbox-rule-after-takeover-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "hr-u-mailed-usb-parcel": {
+      "bankId": "universal-mailed-usb-parcel",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "hr-u-mailed-usb-parcel-twin": {
+      "bankId": "universal-mailed-usb-parcel-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "hr-u-manager-new-number-text": {
+      "bankId": "universal-manager-new-number-text",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "hr-u-manager-new-number-text-twin": {
+      "bankId": "universal-manager-new-number-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "hr-u-parcel-qr-card": {
+      "bankId": "universal-parcel-qr-card",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "hr-u-parcel-qr-card-twin": {
+      "bankId": "universal-parcel-qr-card-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "hr-u-passkey-enrolment-vishing": {
+      "bankId": "universal-passkey-enrolment-vishing",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "hr-u-passkey-enrolment-vishing-twin": {
+      "bankId": "universal-passkey-enrolment-vishing-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "hr-u-password-expiry-notice": {
+      "bankId": "universal-password-expiry-notice",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-reply-chain-hijack": {
+      "bankId": "universal-reply-chain-hijack",
+      "family": "Reply-chain hijack",
+      "familyId": "thread_hijack"
+    },
+    "hr-u-reply-chain-hijack-twin": {
+      "bankId": "universal-reply-chain-hijack-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "thread_hijack"
+    },
+    "hr-u-scheduling-app-consent": {
+      "bankId": "universal-scheduling-app-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "hr-u-scheduling-app-consent-twin": {
+      "bankId": "universal-scheduling-app-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "hr-u-search-ad-download": {
+      "bankId": "universal-search-ad-download",
+      "family": "Malvertising",
+      "familyId": "malvertising"
+    },
+    "hr-u-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malvertising"
+    },
+    "hr-u-server-closet-contractor": {
+      "bankId": "universal-server-closet-contractor",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-server-closet-contractor-twin": {
+      "bankId": "universal-server-closet-contractor-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "hr-u-shared-plan-session-theft": {
+      "bankId": "universal-shared-plan-session-theft",
+      "family": "Credential and session theft",
+      "familyId": "session_theft"
+    },
+    "hr-u-shared-plan-session-theft-twin": {
+      "bankId": "universal-shared-plan-session-theft-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "hr-u-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-signin-alert-lookalike-twin": {
+      "bankId": "universal-signin-alert-lookalike-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-sim-port-alert": {
+      "bankId": "universal-sim-port-alert",
+      "family": "SIM swap",
+      "familyId": "sim_swap"
+    },
+    "hr-u-sim-port-alert-twin": {
+      "bankId": "universal-sim-port-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "sim_swap"
+    },
+    "hr-u-staff-bonus-sheet": {
+      "bankId": "universal-staff-bonus-sheet",
+      "family": "Malicious file",
+      "familyId": "malicious_file"
+    },
+    "hr-u-staff-bonus-sheet-twin": {
+      "bankId": "universal-staff-bonus-sheet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "hr-u-task-job-offer-text": {
+      "bankId": "universal-task-job-offer-text",
+      "family": "Job scam",
+      "familyId": "job_scam"
+    },
+    "hr-u-task-job-offer-text-twin": {
+      "bankId": "universal-task-job-offer-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "job_scam"
+    },
+    "hr-u-team-policy-acknowledgement": {
+      "bankId": "universal-team-policy-acknowledgement",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-team-policy-acknowledgement-twin": {
+      "bankId": "universal-team-policy-acknowledgement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-teams-followup-same-lure": {
+      "bankId": "universal-teams-followup-same-lure",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "hr-u-teams-followup-same-lure-twin": {
+      "bankId": "universal-teams-followup-same-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "hr-u-unpaid-toll-text": {
+      "bankId": "universal-unpaid-toll-text",
+      "family": "Smishing",
+      "familyId": "smishing"
+    },
+    "hr-u-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "hr-u-verification-code-request": {
+      "bankId": "universal-verification-code-request",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "hr-u-verification-code-request-twin": {
+      "bankId": "universal-verification-code-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "hr-u-verify-human-page": {
+      "bankId": "universal-verify-human-page",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "hr-u-verify-human-page-twin": {
+      "bankId": "universal-verify-human-page-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "hr-u-voicemail-attachment": {
+      "bankId": "universal-voicemail-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "hr-u-voicemail-attachment-twin": {
+      "bankId": "universal-voicemail-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "hr-w2-data-request": {
+      "bankId": "hr-w2-data-request",
+      "family": "Sensitive data request",
+      "familyId": "data_request"
+    },
+    "hr-w2-data-request-twin": {
+      "bankId": "hr-w2-data-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "data_request"
+    },
+    "it-admin-pc-alert": {
+      "bankId": "it-admin-pc-alert",
+      "family": "Malware follow-up",
+      "familyId": "malware_incident"
+    },
+    "it-admin-pc-alert-twin": {
+      "bankId": "it-admin-pc-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malware_incident"
+    },
+    "it-auditor-tailgating": {
+      "bankId": "it-auditor-tailgating",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "it-auditor-tailgating-twin": {
+      "bankId": "it-auditor-tailgating-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "it-ceo-password-reset": {
+      "bankId": "it-ceo-password-reset",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-ceo-password-reset-twin": {
+      "bankId": "it-ceo-password-reset-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-cfo-mfa-reset-call": {
+      "bankId": "it-cfo-mfa-reset-call",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-cfo-mfa-reset-call-twin": {
+      "bankId": "it-cfo-mfa-reset-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-contractor-device-code": {
+      "bankId": "it-contractor-device-code",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "it-contractor-device-code-twin": {
+      "bankId": "it-contractor-device-code-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "it-exec-mfa-reset-ticket": {
+      "bankId": "it-exec-mfa-reset-ticket",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-exec-mfa-reset-ticket-twin": {
+      "bankId": "it-exec-mfa-reset-ticket-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-isp-network-closet": {
+      "bankId": "it-isp-network-closet",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "it-isp-network-closet-twin": {
+      "bankId": "it-isp-network-closet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "it-mfa-push-it-text": {
+      "bankId": "it-mfa-push-it-text",
+      "family": "MFA fatigue",
+      "familyId": "mfa_fatigue"
+    },
+    "it-mfa-push-it-text-twin": {
+      "bankId": "it-mfa-push-it-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "mfa_fatigue"
+    },
+    "it-repro-admin-script": {
+      "bankId": "it-repro-admin-script",
+      "family": "Malicious scripts",
+      "familyId": "malicious_script"
+    },
+    "it-repro-admin-script-twin": {
+      "bankId": "it-repro-admin-script-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_script"
+    },
+    "it-u-ai-voice-manager-call": {
+      "bankId": "universal-ai-voice-manager-call",
+      "family": "AI voice clone",
+      "familyId": "deepfake"
+    },
+    "it-u-ai-voice-manager-call-twin": {
+      "bankId": "universal-ai-voice-manager-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "it-u-asset-audit-call": {
+      "bankId": "universal-asset-audit-call",
+      "family": "Reconnaissance vishing",
+      "familyId": "recon_vishing"
+    },
+    "it-u-asset-audit-call-twin": {
+      "bankId": "universal-asset-audit-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "recon_vishing"
+    },
+    "it-u-bank-fraud-callback": {
+      "bankId": "universal-bank-fraud-callback",
+      "family": "Voice phishing",
+      "familyId": "vishing"
+    },
+    "it-u-bank-fraud-callback-twin": {
+      "bankId": "universal-bank-fraud-callback-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "vishing"
+    },
+    "it-u-calendar-invite-lure": {
+      "bankId": "universal-calendar-invite-lure",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "it-u-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-colleague-account-file-share": {
+      "bankId": "universal-colleague-account-file-share",
+      "family": "Internal spear-phishing",
+      "familyId": "internal_spearphishing"
+    },
+    "it-u-colleague-account-file-share-twin": {
+      "bankId": "universal-colleague-account-file-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_spearphishing"
+    },
+    "it-u-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "it-u-courier-server-room-twin": {
+      "bankId": "universal-courier-server-room-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "it-u-deepfake-meeting-audio-fix-twin": {
+      "bankId": "universal-deepfake-meeting-audio-fix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "it-u-desk-help-offer": {
+      "bankId": "universal-desk-help-offer",
+      "family": "Quid pro quo",
+      "familyId": "quid_pro_quo"
+    },
+    "it-u-desk-help-offer-twin": {
+      "bankId": "universal-desk-help-offer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "quid_pro_quo"
+    },
+    "it-u-desk-visit-password": {
+      "bankId": "universal-desk-visit-password",
+      "family": "Credential pretexting",
+      "familyId": "credential_pretext"
+    },
+    "it-u-desk-visit-password-twin": {
+      "bankId": "universal-desk-visit-password-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_pretext"
+    },
+    "it-u-device-code-compliance": {
+      "bankId": "universal-device-code-compliance",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "it-u-device-code-compliance-twin": {
+      "bankId": "universal-device-code-compliance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "it-u-esign-document-share": {
+      "bankId": "universal-esign-document-share",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "it-u-esign-document-share-twin": {
+      "bankId": "universal-esign-document-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "it-u-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "it-u-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "it-u-found-usb-lift-twin": {
+      "bankId": "universal-found-usb-lift-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "it-u-glass-door-tailgate": {
+      "bankId": "universal-glass-door-tailgate",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "it-u-glass-door-tailgate-twin": {
+      "bankId": "universal-glass-door-tailgate-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "it-u-group-chat-survey": {
+      "bankId": "universal-group-chat-survey",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "it-u-group-chat-survey-twin": {
+      "bankId": "universal-group-chat-survey-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "it-u-guest-wifi-login": {
+      "bankId": "universal-guest-wifi-login",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "it-u-guest-wifi-login-twin": {
+      "bankId": "universal-guest-wifi-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-hardware-refresh-form": {
+      "bankId": "universal-hardware-refresh-form",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "it-u-hardware-refresh-form-twin": {
+      "bankId": "universal-hardware-refresh-form-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-lift-visitor-unbooked": {
+      "bankId": "universal-lift-visitor-unbooked",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "it-u-lift-visitor-unbooked-twin": {
+      "bankId": "universal-lift-visitor-unbooked-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "it-u-mailbox-rule-after-takeover": {
+      "bankId": "universal-mailbox-rule-after-takeover",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "it-u-mailbox-rule-after-takeover-twin": {
+      "bankId": "universal-mailbox-rule-after-takeover-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "it-u-mailed-usb-parcel": {
+      "bankId": "universal-mailed-usb-parcel",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "it-u-mailed-usb-parcel-twin": {
+      "bankId": "universal-mailed-usb-parcel-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "it-u-manager-new-number-text": {
+      "bankId": "universal-manager-new-number-text",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "it-u-manager-new-number-text-twin": {
+      "bankId": "universal-manager-new-number-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "it-u-parcel-qr-card": {
+      "bankId": "universal-parcel-qr-card",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "it-u-parcel-qr-card-twin": {
+      "bankId": "universal-parcel-qr-card-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "it-u-passkey-enrolment-vishing": {
+      "bankId": "universal-passkey-enrolment-vishing",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-u-passkey-enrolment-vishing-twin": {
+      "bankId": "universal-passkey-enrolment-vishing-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "it-u-password-expiry-notice": {
+      "bankId": "universal-password-expiry-notice",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "it-u-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-reply-chain-hijack": {
+      "bankId": "universal-reply-chain-hijack",
+      "family": "Reply-chain hijack",
+      "familyId": "thread_hijack"
+    },
+    "it-u-reply-chain-hijack-twin": {
+      "bankId": "universal-reply-chain-hijack-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "thread_hijack"
+    },
+    "it-u-scheduling-app-consent": {
+      "bankId": "universal-scheduling-app-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "it-u-scheduling-app-consent-twin": {
+      "bankId": "universal-scheduling-app-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "it-u-search-ad-download": {
+      "bankId": "universal-search-ad-download",
+      "family": "Malvertising",
+      "familyId": "malvertising"
+    },
+    "it-u-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malvertising"
+    },
+    "it-u-server-closet-contractor": {
+      "bankId": "universal-server-closet-contractor",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "it-u-server-closet-contractor-twin": {
+      "bankId": "universal-server-closet-contractor-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "it-u-shared-plan-session-theft": {
+      "bankId": "universal-shared-plan-session-theft",
+      "family": "Credential and session theft",
+      "familyId": "session_theft"
+    },
+    "it-u-shared-plan-session-theft-twin": {
+      "bankId": "universal-shared-plan-session-theft-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "it-u-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "it-u-signin-alert-lookalike-twin": {
+      "bankId": "universal-signin-alert-lookalike-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-sim-port-alert": {
+      "bankId": "universal-sim-port-alert",
+      "family": "SIM swap",
+      "familyId": "sim_swap"
+    },
+    "it-u-sim-port-alert-twin": {
+      "bankId": "universal-sim-port-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "sim_swap"
+    },
+    "it-u-staff-bonus-sheet": {
+      "bankId": "universal-staff-bonus-sheet",
+      "family": "Malicious file",
+      "familyId": "malicious_file"
+    },
+    "it-u-staff-bonus-sheet-twin": {
+      "bankId": "universal-staff-bonus-sheet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "it-u-task-job-offer-text": {
+      "bankId": "universal-task-job-offer-text",
+      "family": "Job scam",
+      "familyId": "job_scam"
+    },
+    "it-u-task-job-offer-text-twin": {
+      "bankId": "universal-task-job-offer-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "job_scam"
+    },
+    "it-u-team-policy-acknowledgement": {
+      "bankId": "universal-team-policy-acknowledgement",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "it-u-team-policy-acknowledgement-twin": {
+      "bankId": "universal-team-policy-acknowledgement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-u-teams-followup-same-lure": {
+      "bankId": "universal-teams-followup-same-lure",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "it-u-teams-followup-same-lure-twin": {
+      "bankId": "universal-teams-followup-same-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "it-u-unpaid-toll-text": {
+      "bankId": "universal-unpaid-toll-text",
+      "family": "Smishing",
+      "familyId": "smishing"
+    },
+    "it-u-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "it-u-verification-code-request": {
+      "bankId": "universal-verification-code-request",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "it-u-verification-code-request-twin": {
+      "bankId": "universal-verification-code-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "it-u-verify-human-page": {
+      "bankId": "universal-verify-human-page",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "it-u-verify-human-page-twin": {
+      "bankId": "universal-verify-human-page-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "it-u-voicemail-attachment": {
+      "bankId": "universal-voicemail-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "it-u-voicemail-attachment-twin": {
+      "bankId": "universal-voicemail-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "it-vendor-swag-usb": {
+      "bankId": "it-vendor-swag-usb",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "it-vendor-swag-usb-twin": {
+      "bankId": "it-vendor-swag-usb-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "software-engineer-admin-pc-alert": {
+      "bankId": "software-engineer-admin-pc-alert",
+      "family": "Token theft",
+      "familyId": "token_theft"
+    },
+    "software-engineer-admin-pc-alert-twin": {
+      "bankId": "software-engineer-admin-pc-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "token_theft"
+    },
+    "software-engineer-build-error-clickfix": {
+      "bankId": "software-engineer-build-error-clickfix",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "software-engineer-build-error-clickfix-twin": {
+      "bankId": "software-engineer-build-error-clickfix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "software-engineer-contributor-dependency": {
+      "bankId": "software-engineer-contributor-dependency",
+      "family": "Malicious dependency",
+      "familyId": "malicious_dependency"
+    },
+    "software-engineer-contributor-dependency-twin": {
+      "bankId": "software-engineer-contributor-dependency-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_dependency"
+    },
+    "software-engineer-dependency-confusion": {
+      "bankId": "software-engineer-dependency-confusion",
+      "family": "Malicious dependency",
+      "familyId": "malicious_dependency"
+    },
+    "software-engineer-dependency-confusion-twin": {
+      "bankId": "software-engineer-dependency-confusion-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_dependency"
+    },
+    "software-engineer-devops-key-call": {
+      "bankId": "software-engineer-devops-key-call",
+      "family": "Secret requests",
+      "familyId": "secret_request"
+    },
+    "software-engineer-devops-key-call-twin": {
+      "bankId": "software-engineer-devops-key-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "secret_request"
+    },
+    "software-engineer-editor-extension": {
+      "bankId": "software-engineer-editor-extension",
+      "family": "Malicious extension",
+      "familyId": "malicious_extension"
+    },
+    "software-engineer-editor-extension-twin": {
+      "bankId": "software-engineer-editor-extension-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_extension"
+    },
+    "software-engineer-oauth-security-alert": {
+      "bankId": "software-engineer-oauth-security-alert",
+      "family": "OAuth consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "software-engineer-oauth-security-alert-twin": {
+      "bankId": "software-engineer-oauth-security-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "software-engineer-recruiter-test-text": {
+      "bankId": "software-engineer-recruiter-test-text",
+      "family": "Fake recruiters",
+      "familyId": "fake_recruiter"
+    },
+    "software-engineer-recruiter-test-text-twin": {
+      "bankId": "software-engineer-recruiter-test-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "fake_recruiter"
+    },
+    "software-engineer-registry-maintainer-2fa": {
+      "bankId": "software-engineer-registry-maintainer-2fa",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-registry-maintainer-2fa-twin": {
+      "bankId": "software-engineer-registry-maintainer-2fa-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-take-home-repo": {
+      "bankId": "software-engineer-take-home-repo",
+      "family": "Fake recruiters",
+      "familyId": "fake_recruiter"
+    },
+    "software-engineer-take-home-repo-twin": {
+      "bankId": "software-engineer-take-home-repo-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "fake_recruiter"
+    },
+    "software-engineer-u-ai-voice-manager-call": {
+      "bankId": "universal-ai-voice-manager-call",
+      "family": "AI voice clone",
+      "familyId": "deepfake"
+    },
+    "software-engineer-u-ai-voice-manager-call-twin": {
+      "bankId": "universal-ai-voice-manager-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "software-engineer-u-asset-audit-call": {
+      "bankId": "universal-asset-audit-call",
+      "family": "Reconnaissance vishing",
+      "familyId": "recon_vishing"
+    },
+    "software-engineer-u-asset-audit-call-twin": {
+      "bankId": "universal-asset-audit-call-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "recon_vishing"
+    },
+    "software-engineer-u-bank-fraud-callback": {
+      "bankId": "universal-bank-fraud-callback",
+      "family": "Voice phishing",
+      "familyId": "vishing"
+    },
+    "software-engineer-u-bank-fraud-callback-twin": {
+      "bankId": "universal-bank-fraud-callback-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "vishing"
+    },
+    "software-engineer-u-calendar-invite-lure": {
+      "bankId": "universal-calendar-invite-lure",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-colleague-account-file-share": {
+      "bankId": "universal-colleague-account-file-share",
+      "family": "Internal spear-phishing",
+      "familyId": "internal_spearphishing"
+    },
+    "software-engineer-u-colleague-account-file-share-twin": {
+      "bankId": "universal-colleague-account-file-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "internal_spearphishing"
+    },
+    "software-engineer-u-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-courier-server-room-twin": {
+      "bankId": "universal-courier-server-room-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-deepfake-meeting-audio-fix-twin": {
+      "bankId": "universal-deepfake-meeting-audio-fix-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "deepfake"
+    },
+    "software-engineer-u-desk-help-offer": {
+      "bankId": "universal-desk-help-offer",
+      "family": "Quid pro quo",
+      "familyId": "quid_pro_quo"
+    },
+    "software-engineer-u-desk-help-offer-twin": {
+      "bankId": "universal-desk-help-offer-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "quid_pro_quo"
+    },
+    "software-engineer-u-desk-visit-password": {
+      "bankId": "universal-desk-visit-password",
+      "family": "Credential pretexting",
+      "familyId": "credential_pretext"
+    },
+    "software-engineer-u-desk-visit-password-twin": {
+      "bankId": "universal-desk-visit-password-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_pretext"
+    },
+    "software-engineer-u-device-code-compliance": {
+      "bankId": "universal-device-code-compliance",
+      "family": "Device code phishing",
+      "familyId": "device_code"
+    },
+    "software-engineer-u-device-code-compliance-twin": {
+      "bankId": "universal-device-code-compliance-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "device_code"
+    },
+    "software-engineer-u-esign-document-share": {
+      "bankId": "universal-esign-document-share",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-esign-document-share-twin": {
+      "bankId": "universal-esign-document-share-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "software-engineer-u-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "software-engineer-u-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "software-engineer-u-found-usb-lift-twin": {
+      "bankId": "universal-found-usb-lift-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "software-engineer-u-glass-door-tailgate": {
+      "bankId": "universal-glass-door-tailgate",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-glass-door-tailgate-twin": {
+      "bankId": "universal-glass-door-tailgate-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-group-chat-survey": {
+      "bankId": "universal-group-chat-survey",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "software-engineer-u-group-chat-survey-twin": {
+      "bankId": "universal-group-chat-survey-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "software-engineer-u-guest-wifi-login": {
+      "bankId": "universal-guest-wifi-login",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-guest-wifi-login-twin": {
+      "bankId": "universal-guest-wifi-login-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-hardware-refresh-form": {
+      "bankId": "universal-hardware-refresh-form",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-hardware-refresh-form-twin": {
+      "bankId": "universal-hardware-refresh-form-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-lift-visitor-unbooked": {
+      "bankId": "universal-lift-visitor-unbooked",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-lift-visitor-unbooked-twin": {
+      "bankId": "universal-lift-visitor-unbooked-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-mailbox-rule-after-takeover": {
+      "bankId": "universal-mailbox-rule-after-takeover",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "software-engineer-u-mailbox-rule-after-takeover-twin": {
+      "bankId": "universal-mailbox-rule-after-takeover-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "software-engineer-u-mailed-usb-parcel": {
+      "bankId": "universal-mailed-usb-parcel",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "software-engineer-u-mailed-usb-parcel-twin": {
+      "bankId": "universal-mailed-usb-parcel-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "removable_media"
+    },
+    "software-engineer-u-manager-new-number-text": {
+      "bankId": "universal-manager-new-number-text",
+      "family": "Executive impersonation",
+      "familyId": "executive_impersonation"
+    },
+    "software-engineer-u-manager-new-number-text-twin": {
+      "bankId": "universal-manager-new-number-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "executive_impersonation"
+    },
+    "software-engineer-u-parcel-qr-card": {
+      "bankId": "universal-parcel-qr-card",
+      "family": "QR phishing",
+      "familyId": "qr_phishing"
+    },
+    "software-engineer-u-parcel-qr-card-twin": {
+      "bankId": "universal-parcel-qr-card-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "qr_phishing"
+    },
+    "software-engineer-u-passkey-enrolment-vishing": {
+      "bankId": "universal-passkey-enrolment-vishing",
+      "family": "Help desk impersonation",
+      "familyId": "helpdesk_impersonation"
+    },
+    "software-engineer-u-passkey-enrolment-vishing-twin": {
+      "bankId": "universal-passkey-enrolment-vishing-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "helpdesk_impersonation"
+    },
+    "software-engineer-u-password-expiry-notice": {
+      "bankId": "universal-password-expiry-notice",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-reply-chain-hijack": {
+      "bankId": "universal-reply-chain-hijack",
+      "family": "Reply-chain hijack",
+      "familyId": "thread_hijack"
+    },
+    "software-engineer-u-reply-chain-hijack-twin": {
+      "bankId": "universal-reply-chain-hijack-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "thread_hijack"
+    },
+    "software-engineer-u-scheduling-app-consent": {
+      "bankId": "universal-scheduling-app-consent",
+      "family": "Consent phishing",
+      "familyId": "oauth_consent"
+    },
+    "software-engineer-u-scheduling-app-consent-twin": {
+      "bankId": "universal-scheduling-app-consent-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "oauth_consent"
+    },
+    "software-engineer-u-search-ad-download": {
+      "bankId": "universal-search-ad-download",
+      "family": "Malvertising",
+      "familyId": "malvertising"
+    },
+    "software-engineer-u-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malvertising"
+    },
+    "software-engineer-u-server-closet-contractor": {
+      "bankId": "universal-server-closet-contractor",
+      "family": "Physical pretexting",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-server-closet-contractor-twin": {
+      "bankId": "universal-server-closet-contractor-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "physical_pretext"
+    },
+    "software-engineer-u-shared-plan-session-theft": {
+      "bankId": "universal-shared-plan-session-theft",
+      "family": "Credential and session theft",
+      "familyId": "session_theft"
+    },
+    "software-engineer-u-shared-plan-session-theft-twin": {
+      "bankId": "universal-shared-plan-session-theft-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "session_theft"
+    },
+    "software-engineer-u-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-signin-alert-lookalike-twin": {
+      "bankId": "universal-signin-alert-lookalike-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-sim-port-alert": {
+      "bankId": "universal-sim-port-alert",
+      "family": "SIM swap",
+      "familyId": "sim_swap"
+    },
+    "software-engineer-u-sim-port-alert-twin": {
+      "bankId": "universal-sim-port-alert-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "sim_swap"
+    },
+    "software-engineer-u-staff-bonus-sheet": {
+      "bankId": "universal-staff-bonus-sheet",
+      "family": "Malicious file",
+      "familyId": "malicious_file"
+    },
+    "software-engineer-u-staff-bonus-sheet-twin": {
+      "bankId": "universal-staff-bonus-sheet-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "malicious_file"
+    },
+    "software-engineer-u-task-job-offer-text": {
+      "bankId": "universal-task-job-offer-text",
+      "family": "Job scam",
+      "familyId": "job_scam"
+    },
+    "software-engineer-u-task-job-offer-text-twin": {
+      "bankId": "universal-task-job-offer-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "job_scam"
+    },
+    "software-engineer-u-team-policy-acknowledgement": {
+      "bankId": "universal-team-policy-acknowledgement",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-team-policy-acknowledgement-twin": {
+      "bankId": "universal-team-policy-acknowledgement-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-teams-followup-same-lure": {
+      "bankId": "universal-teams-followup-same-lure",
+      "family": "Chat impersonation",
+      "familyId": "chat_impersonation"
+    },
+    "software-engineer-u-teams-followup-same-lure-twin": {
+      "bankId": "universal-teams-followup-same-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "chat_impersonation"
+    },
+    "software-engineer-u-unpaid-toll-text": {
+      "bankId": "universal-unpaid-toll-text",
+      "family": "Smishing",
+      "familyId": "smishing"
+    },
+    "software-engineer-u-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
+    },
+    "software-engineer-u-verification-code-request": {
+      "bankId": "universal-verification-code-request",
+      "family": "Account takeover",
+      "familyId": "account_takeover"
+    },
+    "software-engineer-u-verification-code-request-twin": {
+      "bankId": "universal-verification-code-request-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "account_takeover"
+    },
+    "software-engineer-u-verify-human-page": {
+      "bankId": "universal-verify-human-page",
+      "family": "ClickFix",
+      "familyId": "clickfix"
+    },
+    "software-engineer-u-verify-human-page-twin": {
+      "bankId": "universal-verify-human-page-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "software-engineer-u-voicemail-attachment": {
+      "bankId": "universal-voicemail-attachment",
+      "family": "Credential phishing",
+      "familyId": "credential_phishing"
+    },
+    "software-engineer-u-voicemail-attachment-twin": {
+      "bankId": "universal-voicemail-attachment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
+    "universal-courier-server-room": {
+      "bankId": "universal-courier-server-room",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "universal-fake-browser-update": {
+      "bankId": "universal-fake-browser-update",
+      "family": "Paste-and-run lures",
+      "familyId": "clickfix"
+    },
+    "universal-fake-browser-update-twin": {
+      "bankId": "universal-fake-browser-update-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "clickfix"
+    },
+    "universal-found-usb-lift": {
+      "bankId": "universal-found-usb-lift",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "universal-scan-popup-payment": {
+      "bankId": "universal-scan-popup-payment",
+      "family": "Tech support and fake alerts",
+      "familyId": "tech_support_scam"
+    },
+    "universal-scan-popup-payment-twin": {
+      "bankId": "universal-scan-popup-payment-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "tech_support_scam"
+    },
+    "universal-signin-alert-lookalike": {
+      "bankId": "universal-signin-alert-lookalike",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    }
+  }
 }

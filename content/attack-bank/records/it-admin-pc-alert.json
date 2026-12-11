@@ -371,7 +371,7 @@
     "onRightFallback": "universal-mailbox-rule-after-takeover",
     "importedFrom": "L1 ATK_008 (F template)",
     "reviewNotes": [
-      "Beat 1 plays only if A4 was a (ran the script on your PC); beat 2 only if D was a (plugged in the drive); if both, beat 1 only; otherwise the twin plays.",
+      "Beat 1 plays only if A4 was b (ran the script on your PC); beat 2 only if D was a (plugged in the drive); if both, beat 1 only; otherwise the twin plays.",
       "Beat 1 mirrors the twin's alert exactly; only 'started by' and 'destination' in the details differ.",
       "Difficulty high kept by decision (as general F): the details are the only in-band clue."
     ],

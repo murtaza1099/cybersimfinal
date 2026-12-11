@@ -234,7 +234,7 @@
     "onRightFallback": null,
     "importedFrom": "L1 ATK_008 (F template)",
     "reviewNotes": [
-      "Plays in slot F when neither A4 = a nor D = a.",
+      "Plays in slot F when neither A4 = b nor D = a.",
       "Isolating the PC and telling security are unbound (neutral) in the twin.",
       "Allow + link decide (one control, two args, accepted pattern).",
       "unsafe-in-attack by decision: work.action EDR-5531.allow (the twin's evidence makes the same act the right work)"

@@ -18,7 +18,7 @@ export interface DialogueNode { id: string; speaker?: string; text?: string; rep
 
 export interface ContentBeat {
   when?: string; host?: string; medium?: string; trigger?: string; notification?: string;
-  artifact?: unknown; npc?: unknown; records?: unknown; contacts?: unknown; files?: unknown; verify?: unknown;
+  artifact?: unknown; npc?: unknown; records?: unknown; contacts?: unknown; files?: unknown; page?: unknown; verify?: unknown;
   supportingData?: { key: string; label?: string; value?: string }[];
   inspect?: { field: string; find?: string; note?: string }[];
   dialogue?: { start: string; nodes: DialogueNode[] };
@@ -42,7 +42,7 @@ export interface AnswerKey { attackId: string; beat: number; choiceKey: string; 
 export interface BeatView {
   when?: string; host?: string; medium?: string; trigger?: string; notification?: string;
   artifact?: unknown; npc?: unknown; supportingData?: unknown; records?: unknown; contacts?: unknown; files?: unknown;
-  verify?: unknown; dialogue?: { start: string; nodes: DialogueNode[] };
+  page?: unknown; verify?: unknown; dialogue?: { start: string; nodes: DialogueNode[] };
   actions: { id: string; control: string; arg: string; label: string; lines: string[] }[];
 }
 export interface EventView { eventId: string; slot: string | null; setting: string; message: string; beat: BeatView | null }
@@ -122,7 +122,7 @@ function beatView(beat: ContentBeat, map: Record<string, string>): BeatView {
   const v: BeatView = {
     actions: beat.actions.map((a) => ({ id: publicId[a.id], control: a.control, arg: a.arg, label: a.label, lines: a.lines ?? [] })),
   };
-  for (const k of ["when", "host", "medium", "trigger", "notification", "artifact", "npc", "supportingData", "records", "contacts", "files", "verify"] as const) {
+  for (const k of ["when", "host", "medium", "trigger", "notification", "artifact", "npc", "supportingData", "records", "contacts", "files", "page", "verify"] as const) {
     if (beat[k] !== undefined) (v as unknown as Record<string, unknown>)[k] = beat[k];
   }
   if (beat.dialogue) {

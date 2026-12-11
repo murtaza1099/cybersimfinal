@@ -1,0 +1,418 @@
+// Task B4: turn the approved attack bank into
+//   - Level 1 role packs (docs/contracts/level1-pack.md): content/build/level1/<role>.json and the Edge Function copy
+//     supabase/functions/_shared/level1-packs.json;
+//   - Level 2 role packs for Unity (PackScenario v2 + bank block): content/attack-bank/build/level2/<role>.json;
+//   - content/build/families.json (docs/contracts/families.md);
+//   - answer-key rows for attack_answer_keys (seeded by scripts/bank/seed-answer-keys.ts);
+//   - content/attack-bank/build/REPORT.md (conditions, retimed twins, Unity compatibility findings).
+// CLI: npm run bank:build
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import type { BeatCondition, ContentBeat, ContentEvent, ContentRecord, KeyGrade, Level1RolePack } from '../../supabase/functions/level1-session/handlers';
+import { NEUTRAL, ROLES, VOCAB, validateRecords } from './validate';
+
+export type Rec = any;
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const RECORDS_DIR = join(ROOT, 'content/attack-bank/records');
+export const BLUEPRINT_PATH = join(ROOT, 'content/attack-bank/blueprints/level1.json');
+
+type Slot = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'B' | 'C' | 'D' | 'E' | 'F';
+export interface Blueprint {
+  version: number;
+  slots: Record<Slot, { scope: 'universal' | 'role'; difficulty: 'low' | 'medium' | 'high' }>;
+  F: { conditions: { beat: number; after: Slot; grade: 'unsafe' }[] };
+  roles: Record<string, { legit: { twinOf: Slot; at: string; as?: string }[] }>;
+  acceptedConditionGaps: Record<string, string>;
+}
+
+export interface AnswerKeyRow { attack_id: string; beat: number; choice_key: string; grade: KeyGrade; outcome: string }
+export interface FamilyMap { version: 1; ids: Record<string, { bankId: string; family: string; familyId: string }> }
+export interface Level2Pack {
+  contractVersion: 1; sessionId: string; level: 2; packVersion: string; saveKey: string;
+  player: { displayName: string; firstName: string; email: string; roleKey: string; roleLabel: string };
+  org: Record<string, unknown>; settings: Record<string, number>; scenarios: Rec[];
+}
+export interface BuildResult {
+  level1: Record<string, Level1RolePack>;
+  level2: Record<string, Level2Pack>;
+  families: FamilyMap;
+  answerKeys: AnswerKeyRow[];
+  /** Fatal: the CLI writes nothing when there is one. */
+  errors: string[];
+  /** Conditions and retimed twins, for REPORT.md. */
+  flags: string[];
+  /** Level 2 scenarios that Unity's PackValidator (CyberSimPack.cs, feat/level2-v2) would reject today. */
+  unity: string[];
+}
+
+const SLOT_ORDER: Slot[] = ['A1', 'A2', 'A3', 'A4', 'A5', 'B', 'C', 'D', 'E', 'F'];
+const TIER: Record<string, number> = { low: 1, medium: 2, high: 4 };
+const ROLE_LABEL: Record<string, string> = {
+  general: 'General Employee', finance: 'Finance Manager', hr: 'HR Manager', it: 'IT Support',
+  'software-engineer': 'Software Engineer', exec: 'C-Level Executive',
+};
+const LEVEL1_ONLY_HOSTS = new Set(['pc.popup']);
+const REF_FIELDS = ['twinId', 'twinOf', 'onWrong', 'onRight', 'onWrongFallback', 'onRightFallback'] as const;
+/** Beat fields that reach the Level 1 content (docs/contracts/level1-pack.md, plus `page` for browser beats). */
+const L1_BEAT_FIELDS = ['when', 'host', 'medium', 'trigger', 'notification', 'artifact', 'npc', 'supportingData', 'inspect',
+  'records', 'contacts', 'files', 'page', 'dialogue', 'verify', 'actions'] as const;
+
+const clone = <T>(v: T): T => structuredClone(v);
+const isTrigger = (row: Rec) => typeof row?.key === 'string' && row.key.startsWith('trigger.');
+
+export function loadRecords(dir = RECORDS_DIR): Rec[] {
+  return readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+}
+export function loadBlueprint(path = BLUEPRINT_PATH): Blueprint {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+export function emittedId(role: string, bankId: string): string {
+  return bankId.startsWith('universal-') ? `${role}-u-${bankId.slice('universal-'.length)}` : bankId;
+}
+
+/** Bank grade → answer-key grade: an unsafe choice with the right instinct (halfRight) is `partial`. */
+function keyGrade(c: Rec): KeyGrade {
+  if (c.grade === 'partial' || (c.grade === 'unsafe' && c.halfRight)) return 'partial';
+  return c.grade;
+}
+
+const fullyUnsafe = (beat: Rec): string[] => beat.choices.filter((c: Rec) => keyGrade(c) === 'unsafe').map((c: Rec) => c.key);
+
+/** `supportingData` row `{ key: "trigger.condition", value: "<slot|previous>:<key>[,<key>]" }`, e.g. `A4:b`. */
+function explicitCondition(beat: Rec, id: string, i: number, errors: string[]): BeatCondition | undefined {
+  const row = (beat.supportingData ?? []).find((r: Rec) => r.key === 'trigger.condition');
+  if (!row) return undefined;
+  const m = /^\s*(previous|A[1-5]|[B-F])\s*:\s*([a-z](?:\s*,\s*[a-z])*)\s*$/.exec(String(row.value ?? ''));
+  if (!m) { errors.push(`Bad trigger.condition in ${id} beat ${i + 1}: "${row.value}"`); return undefined; }
+  return { after: m[1], choiceKeys: m[2].split(',').map((k) => k.trim()) };
+}
+
+// ── Times (Level 1 legit events are twins moved to a free time) ────────────────────────────────────────────
+
+const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const toHhmm = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+const RECENT_WINDOW = 120;
+
+/** Moves every hh:mm in the strings of `v` that lies up to 2 h before `from` by (to − from). */
+function retime<T>(v: T, from: string, to: string, moved: Set<string>): T {
+  const f = toMin(from), delta = toMin(to) - f;
+  const walk = (x: unknown): unknown => {
+    if (typeof x === 'string') {
+      return x.replace(/\b([01]\d|2[0-3]):([0-5]\d)\b/g, (s) => {
+        const t = toMin(s);
+        if (t > f || f - t > RECENT_WINDOW) return s;
+        moved.add(`${s}→${toHhmm(t + delta)}`);
+        return toHhmm(t + delta);
+      });
+    }
+    if (Array.isArray(x)) return x.map(walk);
+    if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y)]));
+    return x;
+  };
+  return walk(v) as T;
+}
+
+// ── Level 1 ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+function l1Beat(beat: Rec, condition: BeatCondition | undefined): ContentBeat {
+  const out: Record<string, unknown> = {};
+  for (const k of L1_BEAT_FIELDS) if (beat[k] !== undefined) out[k] = clone(beat[k]);
+  out.supportingData = (beat.supportingData ?? []).filter((r: Rec) => !isTrigger(r)).map(clone);
+  out.choices = beat.choices.map((c: Rec) => ({ key: c.key, text: c.text, reaction: c.reaction ?? '' }));
+  if (condition) out.condition = condition;
+  return out as unknown as ContentBeat;
+}
+
+function l1Record(r: Rec, conditions: (BeatCondition | undefined)[]): ContentRecord {
+  return {
+    id: r.id, isAttack: r.isAttack, difficulty: r.bank.difficulty, title: r.title, debrief: r.debrief,
+    setting: r.setting ?? '', message: r.message ?? '',
+    beats: r.beats.map((b: Rec, i: number) => l1Beat(b, conditions[i])),
+  };
+}
+
+/** Conditions of every beat: explicit trigger.condition, else the F blueprint (slot F), else endsChain:false. */
+function conditionsOf(r: Rec, bp: Blueprint, slotRecords: Partial<Record<Slot, Rec>> | null, errors: string[]): (BeatCondition | undefined)[] {
+  return r.beats.map((beat: Rec, i: number) => {
+    const explicit = explicitCondition(beat, r.id, i, errors);
+    if (explicit) return explicit;
+    if (r.bank.level1Slot === 'F' && slotRecords) {
+      const rule = bp.F.conditions.find((c) => c.beat === i);
+      if (rule) {
+        const src = slotRecords[rule.after];
+        return src ? { after: rule.after, choiceKeys: fullyUnsafe(src.beats[0]) } : undefined;
+      }
+    }
+    if (i === 0) return undefined;
+    const keys = r.beats[i - 1].choices.filter((c: Rec) => c.endsChain === false).map((c: Rec) => c.key);
+    return keys.length ? { after: 'previous', choiceKeys: keys } : undefined;
+  });
+}
+
+/** Checks the reviewNotes of an F record (and its twin) against the computed conditions. */
+function checkFNotes(f: Rec, twin: Rec | undefined, conds: (BeatCondition | undefined)[], errors: string[]): void {
+  const say = (id: string, slot: string, said: string, keys: string[] | undefined) => {
+    if (keys && !(keys.length === 1 && keys[0] === said)) {
+      errors.push(`F condition differs from reviewNotes: ${id} says ${slot} = ${said}, data says ${keys.join(',')}`);
+    }
+  };
+  const byAfter = (slot: string) => conds.find((c) => c?.after === slot)?.choiceKeys;
+  for (const n of f.bank.reviewNotes ?? []) {
+    const a4 = /plays only if A4 was ([a-c])\b/.exec(n); if (a4) say(f.id, 'A4', a4[1], byAfter('A4'));
+    const d = /only if D was ([a-c])\b/.exec(n); if (d) say(f.id, 'D', d[1], byAfter('D'));
+  }
+  for (const n of twin?.bank.reviewNotes ?? []) {
+    const m = /neither A4 = ([a-c]) nor D = ([a-c])/.exec(n);
+    if (m) { say(twin.id, 'A4', m[1], byAfter('A4')); say(twin.id, 'D', m[2], byAfter('D')); }
+  }
+}
+
+function buildLevel1(role: string, approved: Map<string, Rec>, bp: Blueprint, errors: string[], flags: string[]): Level1RolePack {
+  const plan = bp.roles[role];
+  if (!plan) throw new Error(`Missing Level 1 blueprint for role "${role}"`);
+  const slotRecords: Partial<Record<Slot, Rec>> = {};
+  for (const slot of SLOT_ORDER) {
+    const spec = bp.slots[slot];
+    const found = [...approved.values()].filter((r) => r.isAttack && r.bank.level1Slot === slot
+      && (spec.scope === 'universal' ? r.bank.scope === 'universal' : r.bank.scope === 'role' && r.bank.roles?.includes(role)));
+    if (found.length !== 1) { errors.push(`Level 1 ${role} slot ${slot}: ${found.length} approved attacks (need 1)`); continue; }
+    if (found[0].bank.difficulty !== spec.difficulty) {
+      errors.push(`Level 1 ${role} slot ${slot}: ${found[0].id} is ${found[0].bank.difficulty}, blueprint says ${spec.difficulty}`);
+    }
+    slotRecords[slot] = found[0];
+  }
+
+  const events: ContentEvent[] = [];
+  for (const slot of SLOT_ORDER) {
+    const r = slotRecords[slot];
+    if (!r) continue;
+    const conds = conditionsOf(r, bp, slotRecords, errors);
+    const event: ContentEvent = { eventId: r.id, slot, record: l1Record(r, conds) };
+    if (slot === 'F') {
+      const twin = approved.get(r.bank.twinId);
+      if (!twin) errors.push(`Level 1 ${role} slot F: twin ${r.bank.twinId} of ${r.id} is not approved`);
+      else event.otherwise = l1Record(twin, conditionsOf(twin, bp, null, errors));
+      checkFNotes(r, twin, conds, errors);
+    }
+    events.push(event);
+  }
+
+  for (const legit of plan.legit) {
+    const attack = slotRecords[legit.twinOf];
+    const twin = attack && approved.get(attack.bank.twinId);
+    if (!attack || !twin || twin.isAttack) { errors.push(`Level 1 ${role} legit: no approved twin for slot ${legit.twinOf}`); continue; }
+    const from = twin.beats[0].when;
+    const moved = new Set<string>();
+    const record = retime(l1Record(twin, conditionsOf(twin, bp, null, errors)), from, legit.at, moved);
+    flags.push(`Retimed ${role} legit ${twin.id} (twin of ${legit.twinOf}): ${[...moved].join(', ')}`);
+    events.push({ eventId: twin.id, slot: null, record });
+  }
+
+  const legitCount = events.filter((e) => e.slot === null).length;
+  if (legitCount < 4 || legitCount > 6) errors.push(`Level 1 ${role}: ${legitCount} legit events (need 4–6)`);
+  events.sort((a, b) => toMin(a.record.beats[0].when!) - toMin(b.record.beats[0].when!));
+  const times = events.map((e) => e.record.beats[0].when!);
+  if (new Set(times).size !== times.length) errors.push(`Level 1 ${role}: two events at the same time (${times.join(' ')})`);
+  return { role, events };
+}
+
+// ── Conditions that exist only in reviewNotes ───────────────────────────────────────────────────────────────
+
+function conditionGaps(approved: Map<string, Rec>, bp: Blueprint, errors: string[], flags: string[]): void {
+  const fTwins = new Set([...approved.values()].filter((r) => r.bank.level1Slot === 'F' && r.isAttack).map((r) => r.bank.twinId));
+  for (const r of approved.values()) {
+    const conds = conditionsOf(r, bp, r.bank.level1Slot === 'F' ? {} : null, []);
+    const isF = r.bank.level1Slot === 'F' && r.isAttack;
+    const gaps: string[] = [];
+    for (const n of r.bank.reviewNotes ?? []) {
+      if (/\binstead of\b/i.test(n) && /\bwhen\b/i.test(n)) { gaps.push(n); continue; }
+      const m = /\bbeat (\d+) plays\b/i.exec(n);
+      if (m && !isF) {
+        const i = Number(m[1]) - 1;
+        if (i > 0 && i < r.beats.length && !conds[i]) gaps.push(n);
+      }
+      if (/plays in slot F when/i.test(n) && !fTwins.has(r.id)) gaps.push(n);
+    }
+    r.beats.forEach((_: Rec, i: number) => {
+      if (i > 0 && !isF && !conds[i] && !gaps.length) errors.push(`Unreachable beat ${i + 1}: ${r.id}`);
+    });
+    if (isF) flags.push(`Condition only in reviewNotes (machine-readable from blueprint F rule): ${r.id}`);
+    if (!gaps.length) continue;
+    const accepted = bp.acceptedConditionGaps?.[r.id];
+    if (accepted) flags.push(`Condition only in reviewNotes (accepted): ${r.id}: ${accepted}`);
+    else errors.push(`Condition only in reviewNotes: ${r.id}`);
+  }
+}
+
+// ── Level 2 ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+function l2Choice(c: Rec): Rec {
+  const out = clone(c);
+  if (out.grade === 'partial') { out.grade = 'unsafe'; out.halfRight = true; }
+  return out;
+}
+
+function l2Scenario(r: Rec, role: string, inPack: Set<string>): Rec {
+  const s = clone(r);
+  s.id = emittedId(role, r.id);
+  s.tier = TIER[r.bank.difficulty];
+  s.difficulty = TIER[r.bank.difficulty];
+  s.beats = r.beats.map((b: Rec) => ({
+    ...clone(b),
+    supportingData: (b.supportingData ?? []).filter((x: Rec) => !isTrigger(x)).map(clone),
+    choices: b.choices.map(l2Choice),
+  }));
+  const b0 = s.beats[0];
+  Object.assign(s, {
+    medium: b0.medium, trigger: b0.trigger, artifact: clone(b0.artifact), npc: clone(b0.npc),
+    supportingData: clone(b0.supportingData), choices: clone(b0.choices),
+  });
+  if (!s.isAttack) { s.leverTag = ''; s.leverLine = ''; }
+  const bank = clone(r.bank);
+  delete bank.reviewNotes;
+  bank.bankId = r.id;
+  for (const f of REF_FIELDS) {
+    const v = bank[f];
+    if (typeof v === 'string' && inPack.has(v)) bank[f] = emittedId(role, v);
+  }
+  s.bank = bank;
+  return s;
+}
+
+function buildLevel2(role: string, approved: Map<string, Rec>, flags: string[]): Level2Pack {
+  const picked = [...approved.values()]
+    .filter((r) => r.bank.scope === 'universal' || r.bank.roles?.includes(role))
+    .filter((r) => !r.beats.some((b: Rec) => LEVEL1_ONLY_HOSTS.has(b.host)));
+  const inPack = new Set(picked.map((r) => r.id));
+  const scenarios = picked.map((r) => l2Scenario(r, role, inPack)).sort((a, b) => a.id.localeCompare(b.id));
+  for (const s of scenarios) {
+    for (const f of REF_FIELDS) {
+      const v = s.bank[f];
+      if (typeof v === 'string' && v && approved.has(v) && !inPack.has(v)) {
+        flags.push(`Level 2 ${role}: ${s.id} bank.${f} = ${v} is Level 1 only (not in the pack); the composer uses the fallback`);
+      }
+    }
+  }
+  return {
+    contractVersion: 1, sessionId: `bank-${role}`, level: 2, packVersion: `bank-${role}-v1`, saveKey: '',
+    player: { displayName: '', firstName: '', email: '', roleKey: role, roleLabel: ROLE_LABEL[role] ?? role },
+    org: { name: '{{org.name}}', domain: '{{org.domain}}', emailSuite: 'microsoft', chatApp: 'Teams', externalTagging: true, currency: 'USD' },
+    settings: { difficulty: 2, firstEventDelaySeconds: 35, eventIntervalMinSeconds: 55, eventIntervalMaxSeconds: 85 },
+    scenarios,
+  };
+}
+
+// Port of the structural rules of Unity's PackValidator.RejectReason (CyberSimPack.cs on feat/level2-v2).
+const UNITY_TRIGGERS = new Set('Computer Email Report Spreadsheet Printer Coffee Phone Usb Door Package Meeting Seat'.split(' '));
+const UNITY_MEDIA = new Set('PC_EMAIL PC_FILE PC_CHAT PC_BROWSER VIDEO_CALL PHONE_CALL SMS USB DOOR_VISITOR PRINTED_MAIL PARCEL NPC_DIALOGUE PC_CALENDAR PC_WORKAPP MOBILE_CALL'.split(' '));
+const UNITY_VERIFY = new Set(['reception', 'finance', 'it']);
+
+function unityFindings(packs: Record<string, Level2Pack>): string[] {
+  const issues = new Map<string, Set<string>>();
+  const add = (what: string, id: string) => { if (!issues.has(what)) issues.set(what, new Set()); issues.get(what)!.add(id); };
+  for (const pack of Object.values(packs)) {
+    for (const s of pack.scenarios) {
+      const bankId = s.bank.bankId;
+      s.beats.forEach((b: Rec) => {
+        if (!UNITY_TRIGGERS.has(b.trigger)) add(`unknown trigger '${b.trigger}'`, bankId);
+        if (!UNITY_MEDIA.has(b.medium)) add(`unknown medium '${b.medium}'`, bankId);
+        if (b.choices.length !== 3) add(`beat has ${b.choices.length} choices (Unity expects 3)`, bankId);
+        for (const v of b.verify ?? []) if (!UNITY_VERIFY.has(v.who)) add(`verify.who '${v.who}' (Unity allows reception|finance|it)`, bankId);
+        for (const a of b.actions ?? []) {
+          if (NEUTRAL.has(a.control) || !VOCAB.has(a.control)) add(`control '${a.control}' is not decisive`, bankId);
+          if (a.control === 'browser.page.action' && !b.page) add(`browser.page.action on a beat without a page`, bankId);
+        }
+      });
+    }
+  }
+  return [...issues].sort(([a], [b]) => a.localeCompare(b))
+    .map(([what, ids]) => `${what}: ${ids.size} record(s): ${[...ids].sort().join(', ')}`);
+}
+
+// ── Whole build ─────────────────────────────────────────────────────────────────────────────────────────────
+
+export function buildBank(records: Rec[], bp: Blueprint, roles: readonly string[] = ROLES): BuildResult {
+  const errors: string[] = [];
+  const flags: string[] = [];
+  const approved = new Map<string, Rec>(records.filter((r) => r.bank?.status === 'approved').map((r) => [r.id, r]));
+
+  const level1: Record<string, Level1RolePack> = {};
+  for (const role of roles) level1[role] = buildLevel1(role, approved, bp, errors, flags);
+  conditionGaps(approved, bp, errors, flags);
+
+  const level2: Record<string, Level2Pack> = {};
+  for (const role of roles) level2[role] = buildLevel2(role, approved, flags);
+
+  const families: FamilyMap = { version: 1, ids: {} };
+  const addFamily = (id: string, bankId: string) => {
+    const r = approved.get(bankId)!;
+    families.ids[id] = { bankId, family: r.familyLabel, familyId: r.bank.family };
+  };
+  for (const role of roles) {
+    for (const e of level1[role].events) for (const x of [e.record, e.otherwise]) if (x) addFamily(x.id, x.id);
+    for (const s of level2[role].scenarios) addFamily(s.id, s.bank.bankId);
+  }
+  families.ids = Object.fromEntries(Object.entries(families.ids).sort(([a], [b]) => a.localeCompare(b)));
+
+  const answerKeys: AnswerKeyRow[] = [];
+  for (const r of [...approved.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+    r.beats.forEach((b: Rec, beat: number) => {
+      for (const c of b.choices) answerKeys.push({ attack_id: r.id, beat, choice_key: c.key, grade: keyGrade(c), outcome: c.outcome ?? '' });
+    });
+  }
+
+  return { level1, level2, families, answerKeys, errors, flags, unity: unityFindings(level2) };
+}
+
+const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`;
+function put(path: string, text: string) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+
+export function writeOutputs(res: BuildResult, root = ROOT): string[] {
+  const written: string[] = [];
+  const w = (rel: string, text: string) => { put(join(root, rel), text); written.push(rel); };
+  for (const [role, pack] of Object.entries(res.level1)) w(`content/build/level1/${role}.json`, json(pack));
+  w('supabase/functions/_shared/level1-packs.json', json({
+    version: 1,
+    note: 'Generated by npm run bank:build (Task B4) from content/build/level1/<role>.json. Do not edit.',
+    roles: res.level1,
+  }));
+  for (const [role, pack] of Object.entries(res.level2)) w(`content/attack-bank/build/level2/${role}.json`, json(pack));
+  w('content/build/families.json', json(res.families));
+  const counts = Object.entries(res.level2).map(([r, p]) => `| ${r} | ${res.level1[r].events.length} (${res.level1[r].events.filter((e) => e.slot === null).length} legit) | ${p.scenarios.length} |`);
+  w('content/attack-bank/build/REPORT.md', [
+    '# Bank build report (generated by `npm run bank:build`, Task B4)', '',
+    '| Role | Level 1 events | Level 2 scenarios |', '|---|---:|---:|', ...counts, '',
+    `Answer-key rows: ${res.answerKeys.length}.`, '',
+    '## Conditions and retimed twins', '', ...res.flags.map((f) => `- ${f}`), '',
+    '## Unity PackValidator findings (Level 2 packs; for D4-unity)', '',
+    res.unity.length ? res.unity.map((u) => `- ${u}`).join('\n') : '- none', '',
+  ].join('\n'));
+  return written;
+}
+
+function main() {
+  const records = loadRecords();
+  const validation = validateRecords(records.map((record) => ({ file: `${record.id}.json`, record })), { final: false });
+  if (validation.errors.length) {
+    console.error(validation.errors.join('\n'));
+    console.error(`bank:build: ${validation.errors.length} validator error(s); nothing written.`);
+    process.exit(1);
+  }
+  const res = buildBank(records, loadBlueprint());
+  if (res.errors.length) {
+    console.error(res.errors.join('\n'));
+    console.error(`bank:build: ${res.errors.length} error(s); nothing written.`);
+    process.exit(1);
+  }
+  const files = writeOutputs(res);
+  console.log(`bank:build: wrote ${files.length} files; ${res.answerKeys.length} answer-key rows; ${res.unity.length} Unity finding type(s).`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

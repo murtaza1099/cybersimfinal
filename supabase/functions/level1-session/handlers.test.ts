@@ -2,7 +2,7 @@
 // the server stamps every time, grades every decision and writes every result.
 import { describe, expect, it } from "vitest";
 import { decide, finish, HttpError, legacyResult, open, start, type Level1Pack } from "./handlers.ts";
-import { memoryStore, type MemoryStore } from "./handlers.fixture.ts";
+import { fixturePack, memoryStore, type MemoryStore } from "./handlers.fixture.ts";
 
 const U1 = "user-1";
 const U2 = "user-2";
@@ -34,6 +34,15 @@ describe("start", () => {
       expect(text, leak).not.toContain(leak);
     }
     expect(text).toContain("Acme Test");
+  });
+
+  it("sends a browser beat's page (B4 content), with tokens resolved", async () => {
+    const pack = fixturePack("finance");
+    (pack.events[0].record.beats[0] as Record<string, unknown>).page = { template: "login", url: "https://{{org.lookalike_domain}}/x", title: "{{org.name}} sign-in" };
+    const { pack: view } = await begin(memoryStore({ packs: { finance: pack } }));
+    const page = (view.events.find((e) => e.eventId === "fx-a4")!.beat as Record<string, unknown>).page as Record<string, string>;
+    expect(page).toMatchObject({ template: "login", title: "Acme Test sign-in" });
+    expect(JSON.stringify(page)).not.toContain("{{");
   });
 
   it("gives everyone in a role the same events in the same order", async () => {

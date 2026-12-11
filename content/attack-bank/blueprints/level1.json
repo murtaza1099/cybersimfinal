@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "source": "docs/LEVEL1_BLUEPRINT.md (07-LEVEL1-BLUEPRINT.md). Read by scripts/bank/build.ts.",
+  "slots": {
+    "A1": { "scope": "universal", "difficulty": "low" },
+    "A2": { "scope": "role", "difficulty": "medium" },
+    "A3": { "scope": "universal", "difficulty": "medium" },
+    "A4": { "scope": "role", "difficulty": "medium" },
+    "A5": { "scope": "universal", "difficulty": "low" },
+    "B": { "scope": "role", "difficulty": "low" },
+    "C": { "scope": "role", "difficulty": "high" },
+    "D": { "scope": "universal", "difficulty": "low" },
+    "E": { "scope": "universal", "difficulty": "medium" },
+    "F": { "scope": "role", "difficulty": "high" }
+  },
+  "F": {
+    "note": "Blueprint: 'If A4 unsafe: <A4 consequence>; if D unsafe: malware alert; else legit notice'. Unsafe = the slot's fully unsafe choices (grade unsafe, not halfRight). First matching beat wins; none -> the F twin plays (otherwise).",
+    "conditions": [
+      { "beat": 0, "after": "A4", "grade": "unsafe" },
+      { "beat": 1, "after": "D", "grade": "unsafe" }
+    ]
+  },
+  "legitNote": "Blueprint 'Legitimate events (all roles, 4-6)', built from the approved twins of the role's Level 1 slot attacks (user decision, 11 Dec). Each twin is moved to `at`; in-text times up to 2 h before its original time move with it.",
+  "roles": {
+    "general": { "legit": [
+      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
+      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
+      { "twinOf": "A2", "at": "10:40", "as": "real manager request" },
+      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
+      { "twinOf": "A4", "at": "11:30", "as": "role item: real benefits portal reminder" }
+    ] },
+    "finance": { "legit": [
+      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
+      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
+      { "twinOf": "A2", "at": "10:40", "as": "real CEO request" },
+      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
+      { "twinOf": "A4", "at": "11:30", "as": "role item: real supplier remittance" }
+    ] },
+    "hr": { "legit": [
+      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
+      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
+      { "twinOf": "A2", "at": "10:40", "as": "real payroll change" },
+      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
+      { "twinOf": "A4", "at": "11:30", "as": "role item: real candidate portfolio" }
+    ] },
+    "it": { "legit": [
+      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
+      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
+      { "twinOf": "A2", "at": "10:40", "as": "role item: real MFA re-enrolment" },
+      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
+      { "twinOf": "A4", "at": "11:30", "as": "real researcher repro" }
+    ] },
+    "software-engineer": { "legit": [
+      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
+      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
+      { "twinOf": "A2", "at": "10:40", "as": "role item: real registry 2FA notice" },
+      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
+      { "twinOf": "A4", "at": "11:30", "as": "real take-home" }
+    ] },
+    "exec": { "legit": [
+      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
+      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
+      { "twinOf": "A2", "at": "10:40", "as": "real connector consent" },
+      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
+      { "twinOf": "A4", "at": "11:30", "as": "role item: real candidate portfolio" }
+    ] }
+  },
+  "acceptedConditionGaps": {
+    "general-inbox-flood-it-call": "Beat 2 shows verify.1.noTicket instead of verify.1 after beat-1 choice a or b: a content variant with no machine-readable field. Both rows reach the player until the bank adds one (Claude Project).",
+    "general-inbox-flood-it-call-twin": "Beat 2 follows a neutral hang-up, not a choice, so no endsChain:false exists and beat 2 never plays. Needs a bank fix (Claude Project)."
+  }
+}
