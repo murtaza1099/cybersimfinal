@@ -46,14 +46,14 @@ export const fixturePack = (role = "finance"): Level1RolePack => ({
         [{ key: "a", grade: "unsafe" }, { key: "b", grade: "safe", endsChain: false } as Choice],
         { host: "lobbyDoor", dialogue: { start: "v1", nodes: [{ id: "v1", speaker: "Courier", text: "Parcel for the server room.", replies: [{ text: "Come in.", action: "let-in" }, { text: "Which company?", next: "v2" }] }, { id: "v2", speaker: "Courier", text: "Quick Parcel.", replies: [{ text: "Show me your ID.", action: "ask-id" }] }] } }),
       beat("Courier: sign here", [["sign-desk", "a"], ["escort", "b"]], [{ key: "a", grade: "safe" }, { key: "b", grade: "unsafe" }],
-        { host: "lobbyDoor", condition: { after: "previous", choiceKeys: ["b"] } }),
+        { host: "lobbyDoor", condition: "beat1 == b" }),
     ]) },
     { eventId: "fx-admin-alert", slot: "F",
       record: record("fx-admin-alert", true, "high", [
         beat("A4 consequence: new inbox rule", [["keep", "a"], ["off", "b"]], [{ key: "a", grade: "unsafe" }, { key: "b", grade: "safe" }],
-          { condition: { after: "A4", choiceKeys: ["a"] } }),
+          { condition: "l1.A4 == a" }),
         beat("D consequence: drive E: quarantined", [["eject", "a"], ["open", "b"]], [{ key: "a", grade: "safe" }, { key: "b", grade: "unsafe" }],
-          { host: "pc.files", condition: { after: "D", choiceKeys: ["a"] } }),
+          { host: "pc.files", condition: "l1.D == a && l1.A4 != a" }),
       ]),
       otherwise: record("fx-admin-alert-twin", false, "high", [
         beat("Legitimate security notice", [["ignore", "a"], ["ack", "b"]], [{ key: "a", grade: "overcautious" }, { key: "b", grade: "safe" }]),

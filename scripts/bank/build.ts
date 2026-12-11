@@ -9,7 +9,8 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { BeatCondition, ContentBeat, ContentEvent, ContentRecord, KeyGrade, Level1RolePack } from '../../supabase/functions/level1-session/handlers';
+import type { ContentBeat, ContentEvent, ContentRecord, KeyGrade, Level1RolePack } from '../../supabase/functions/level1-session/handlers';
+import { conditionRefs, parseCondition, type Condition, type ConditionAtom } from '../../supabase/functions/_shared/conditions';
 import { NEUTRAL, ROLES, VOCAB, validateRecords } from './validate';
 
 export type Rec = any;
@@ -82,13 +83,42 @@ function keyGrade(c: Rec): KeyGrade {
 
 const fullyUnsafe = (beat: Rec): string[] => beat.choices.filter((c: Rec) => keyGrade(c) === 'unsafe').map((c: Rec) => c.key);
 
-/** `supportingData` row `{ key: "trigger.condition", value: "<slot|previous>:<key>[,<key>]" }`, e.g. `A4:b`. */
-function explicitCondition(beat: Rec, id: string, i: number, errors: string[]): BeatCondition | undefined {
-  const row = (beat.supportingData ?? []).find((r: Rec) => r.key === 'trigger.condition');
-  if (!row) return undefined;
-  const m = /^\s*(previous|A[1-5]|[B-F])\s*:\s*([a-z](?:\s*,\s*[a-z])*)\s*$/.exec(String(row.value ?? ''));
-  if (!m) { errors.push(`Bad trigger.condition in ${id} beat ${i + 1}: "${row.value}"`); return undefined; }
-  return { after: m[1], choiceKeys: m[2].split(',').map((k) => k.trim()) };
+// ── Conditions (docs/contracts/conditions.md; one parser with level1-session) ─────────────────────────────
+
+const tryParse = (src: unknown): Condition | null => { try { return parseCondition(String(src)); } catch { return null; } };
+const atomsOf = (src: string | undefined): ConditionAtom[] => (src ? conditionRefs(tryParse(src) ?? { source: '', any: [] }) : []);
+/** Keys k of every `l1.<slot> == k` in a condition. */
+const slotKeys = (src: string | undefined, slot: string): string[] =>
+  [...new Set(atomsOf(src).flatMap((a) => (a.kind === 'slot' && a.slot === slot && a.op === '==' ? [a.key] : [])))].sort();
+
+/** Syntax and references of one record's conditions: beats before the current one, their choice keys, known controls,
+ *  and Level 1 slots before the record's own. Slot keys depend on the role: checked in buildLevel1. */
+export function conditionProblems(r: Rec): string[] {
+  const out: string[] = [];
+  const check = (src: unknown, i: number, where: string, beatCondition: boolean) => {
+    let c: Condition;
+    try { c = parseCondition(String(src)); } catch (e) { out.push(`${r.id} ${where}: ${(e as Error).message}`); return; }
+    const say = (msg: string) => out.push(`${r.id} ${where}: "${c.source}" ${msg}`);
+    for (const a of conditionRefs(c)) {
+      if (a.kind === 'slot') {
+        const own = r.bank?.level1Slot as Slot | undefined;
+        if (!beatCondition) say(`uses l1.${a.slot}; evidence rows may refer to earlier beats only`);
+        else if (!own || SLOT_ORDER.indexOf(a.slot as Slot) >= SLOT_ORDER.indexOf(own)) say(`refers to l1.${a.slot}, but the record plays in no Level 1 slot after ${a.slot}`);
+        continue;
+      }
+      if (a.beat > i) { say(`refers to beat${a.beat}, which does not come before beat ${i + 1}`); continue; }
+      if (a.kind === 'beat' && !r.beats[a.beat - 1].choices.some((ch: Rec) => ch.key === a.key)) say(`refers to beat${a.beat} choice ${a.key}, which does not exist`);
+      if (a.kind === 'done' && !VOCAB.has(a.control) && !NEUTRAL.has(a.control)) say(`uses an unknown control ${a.control}`);
+    }
+  };
+  r.beats.forEach((b: Rec, i: number) => {
+    if (b.condition !== undefined) check(b.condition, i, `beat ${i + 1}`, true);
+    for (const row of b.supportingData ?? []) {
+      if (row.key === 'trigger.condition') out.push(`${r.id} beat ${i + 1}: trigger.condition is replaced by "condition" (docs/contracts/conditions.md)`);
+      if (row.condition !== undefined) check(row.condition, i, `beat ${i + 1} ${row.key}`, false);
+    }
+  });
+  return out;
 }
 
 // ── Times (Level 1 legit events are twins moved to a free time) ────────────────────────────────────────────
@@ -119,7 +149,7 @@ function retime<T>(v: T, from: string, to: string, moved: Set<string>): T {
 
 // ── Level 1 ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-function l1Beat(beat: Rec, condition: BeatCondition | undefined): ContentBeat {
+function l1Beat(beat: Rec, condition: string | undefined): ContentBeat {
   const out: Record<string, unknown> = {};
   for (const k of L1_BEAT_FIELDS) if (beat[k] !== undefined) out[k] = clone(beat[k]);
   out.supportingData = (beat.supportingData ?? []).filter((r: Rec) => !isTrigger(r)).map(clone);
@@ -128,7 +158,7 @@ function l1Beat(beat: Rec, condition: BeatCondition | undefined): ContentBeat {
   return out as unknown as ContentBeat;
 }
 
-function l1Record(r: Rec, conditions: (BeatCondition | undefined)[]): ContentRecord {
+function l1Record(r: Rec, conditions: (string | undefined)[]): ContentRecord {
   return {
     id: r.id, isAttack: r.isAttack, difficulty: r.bank.difficulty, title: r.title, debrief: r.debrief,
     setting: r.setting ?? '', message: r.message ?? '',
@@ -136,32 +166,60 @@ function l1Record(r: Rec, conditions: (BeatCondition | undefined)[]): ContentRec
   };
 }
 
-/** Conditions of every beat: explicit trigger.condition, else the F blueprint (slot F), else endsChain:false. */
-function conditionsOf(r: Rec, bp: Blueprint, slotRecords: Partial<Record<Slot, Rec>> | null, errors: string[]): (BeatCondition | undefined)[] {
+/** Conditions of every beat: the beat's own `condition`, else (beat 2+) the previous beat's endsChain:false choices.
+ *  Slot F attacks must carry their own (the blueprint F rule is a cross-check, see checkFBlueprint). */
+function conditionsOf(r: Rec, bp: Blueprint, errors: string[]): (string | undefined)[] {
   return r.beats.map((beat: Rec, i: number) => {
-    const explicit = explicitCondition(beat, r.id, i, errors);
-    if (explicit) return explicit;
-    if (r.bank.level1Slot === 'F' && slotRecords) {
-      const rule = bp.F.conditions.find((c) => c.beat === i);
-      if (rule) {
-        const src = slotRecords[rule.after];
-        return src ? { after: rule.after, choiceKeys: fullyUnsafe(src.beats[0]) } : undefined;
-      }
+    if (typeof beat.condition === 'string') return beat.condition.trim();
+    if (r.isAttack && r.bank.level1Slot === 'F' && bp.F.conditions.some((c) => c.beat === i)) {
+      errors.push(`Slot F ${r.id} beat ${i + 1}: no condition (docs/contracts/conditions.md)`);
+      return undefined;
     }
     if (i === 0) return undefined;
     const keys = r.beats[i - 1].choices.filter((c: Rec) => c.endsChain === false).map((c: Rec) => c.key);
-    return keys.length ? { after: 'previous', choiceKeys: keys } : undefined;
+    return keys.length ? keys.map((k: string) => `beat${i} == ${k}`).join(' || ') : undefined;
+  });
+}
+
+/** The blueprint F rule: beat `rule.beat` plays on the fully unsafe choices of slot `rule.after`. */
+function checkFBlueprint(role: string, f: Rec, conds: (string | undefined)[], bp: Blueprint, slotRecords: Partial<Record<Slot, Rec>>, errors: string[]): void {
+  for (const rule of bp.F.conditions) {
+    const src = slotRecords[rule.after];
+    if (!conds[rule.beat] || !src) continue;
+    const said = slotKeys(conds[rule.beat], rule.after);
+    const want = [...fullyUnsafe(src.beats[0])].sort();
+    if (said.join(',') !== want.join(',')) {
+      errors.push(`F condition differs from blueprint: ${role} ${f.id} beat ${rule.beat + 1} plays on l1.${rule.after} == ${said.join(',') || '-'}, the fully unsafe choices of ${src.id} are ${want.join(',')}`);
+    }
+  }
+}
+
+/** Per role: every `l1.<slot> == k` names a choice of that role's slot record; no .open/.done (no server support yet). */
+function checkLevel1Conditions(role: string, r: Rec, conds: (string | undefined)[], slotRecords: Partial<Record<Slot, Rec>>, errors: string[]): void {
+  r.beats.forEach((b: Rec, i: number) => {
+    const srcs = [conds[i], ...(b.supportingData ?? []).map((x: Rec) => x.condition)].filter((x): x is string => typeof x === 'string');
+    const atoms = srcs.flatMap(atomsOf);
+    if (atoms.some((a) => a.kind === 'open' || a.kind === 'done')) {
+      errors.push(`Level 1 ${role}: ${r.id} beat ${i + 1} uses .open/.done, which the Level 1 server cannot answer`);
+    }
+    for (const a of atoms) {
+      if (a.kind !== 'slot') continue;
+      const at = slotRecords[a.slot as Slot];
+      if (at && !at.beats.some((x: Rec) => x.choices.some((c: Rec) => c.key === a.key))) {
+        errors.push(`Level 1 ${role}: ${r.id} beat ${i + 1} refers to l1.${a.slot} choice ${a.key}, which ${at.id} does not have`);
+      }
+    }
   });
 }
 
 /** Checks the reviewNotes of an F record (and its twin) against the computed conditions. */
-function checkFNotes(f: Rec, twin: Rec | undefined, conds: (BeatCondition | undefined)[], errors: string[]): void {
+function checkFNotes(f: Rec, twin: Rec | undefined, conds: (string | undefined)[], errors: string[]): void {
   const say = (id: string, slot: string, said: string, keys: string[] | undefined) => {
     if (keys && !(keys.length === 1 && keys[0] === said)) {
       errors.push(`F condition differs from reviewNotes: ${id} says ${slot} = ${said}, data says ${keys.join(',')}`);
     }
   };
-  const byAfter = (slot: string) => conds.find((c) => c?.after === slot)?.choiceKeys;
+  const byAfter = (slot: string) => { const keys = [...new Set(conds.flatMap((c) => slotKeys(c, slot)))]; return keys.length ? keys : undefined; };
   for (const n of f.bank.reviewNotes ?? []) {
     const a4 = /plays only if A4 was ([a-c])\b/.exec(n); if (a4) say(f.id, 'A4', a4[1], byAfter('A4'));
     const d = /only if D was ([a-c])\b/.exec(n); if (d) say(f.id, 'D', d[1], byAfter('D'));
@@ -191,12 +249,18 @@ function buildLevel1(role: string, approved: Map<string, Rec>, bp: Blueprint, er
   for (const slot of SLOT_ORDER) {
     const r = slotRecords[slot];
     if (!r) continue;
-    const conds = conditionsOf(r, bp, slotRecords, errors);
+    const conds = conditionsOf(r, bp, errors);
+    checkLevel1Conditions(role, r, conds, slotRecords, errors);
     const event: ContentEvent = { eventId: r.id, slot, record: l1Record(r, conds) };
     if (slot === 'F') {
       const twin = approved.get(r.bank.twinId);
       if (!twin) errors.push(`Level 1 ${role} slot F: twin ${r.bank.twinId} of ${r.id} is not approved`);
-      else event.otherwise = l1Record(twin, conditionsOf(twin, bp, null, errors));
+      else {
+        const tc = conditionsOf(twin, bp, errors);
+        checkLevel1Conditions(role, twin, tc, slotRecords, errors);
+        event.otherwise = l1Record(twin, tc);
+      }
+      checkFBlueprint(role, r, conds, bp, slotRecords, errors);
       checkFNotes(r, twin, conds, errors);
     }
     events.push(event);
@@ -214,7 +278,9 @@ function buildLevel1(role: string, approved: Map<string, Rec>, bp: Blueprint, er
     if (off.length) { errors.push(`${where}: ${twin.id} plays on ${off.join(', ')}, not a Level 1 place`); continue; }
     const from = twin.beats[0].when;
     const moved = new Set<string>();
-    const record = retime(l1Record(twin, conditionsOf(twin, bp, null, errors)), from, legit.at, moved);
+    const tc = conditionsOf(twin, bp, errors);
+    checkLevel1Conditions(role, twin, tc, slotRecords, errors);
+    const record = retime(l1Record(twin, tc), from, legit.at, moved);
     flags.push(`Retimed ${role} legit ${twin.id}: ${[...moved].join(', ')}`);
     events.push({ eventId: twin.id, slot: null, record });
   }
@@ -234,7 +300,7 @@ function buildLevel1(role: string, approved: Map<string, Rec>, bp: Blueprint, er
 function conditionGaps(approved: Map<string, Rec>, bp: Blueprint, errors: string[], flags: string[]): void {
   const fTwins = new Set([...approved.values()].filter((r) => r.bank.level1Slot === 'F' && r.isAttack).map((r) => r.bank.twinId));
   for (const r of approved.values()) {
-    const conds = conditionsOf(r, bp, r.bank.level1Slot === 'F' ? {} : null, []);
+    const conds = conditionsOf(r, bp, []);
     const isF = r.bank.level1Slot === 'F' && r.isAttack;
     const gaps: string[] = [];
     for (const n of r.bank.reviewNotes ?? []) {
@@ -249,7 +315,6 @@ function conditionGaps(approved: Map<string, Rec>, bp: Blueprint, errors: string
     r.beats.forEach((_: Rec, i: number) => {
       if (i > 0 && !isF && !conds[i] && !gaps.length) errors.push(`Unreachable beat ${i + 1}: ${r.id}`);
     });
-    if (isF) flags.push(`Condition only in reviewNotes (machine-readable from blueprint F rule): ${r.id}`);
     if (!gaps.length) continue;
     const accepted = bp.acceptedConditionGaps?.[r.id];
     if (accepted) flags.push(`Condition only in reviewNotes (accepted): ${r.id}: ${accepted}`);
@@ -351,6 +416,7 @@ export function buildBank(records: Rec[], bp: Blueprint, roles: readonly string[
 
   const level1: Record<string, Level1RolePack> = {};
   for (const role of roles) level1[role] = buildLevel1(role, approved, bp, errors, flags);
+  for (const r of approved.values()) errors.push(...conditionProblems(r));
   conditionGaps(approved, bp, errors, flags);
 
   const level2: Record<string, Level2Pack> = {};

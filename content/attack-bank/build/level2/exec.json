@@ -780,6 +780,7 @@
           "host": "pc.browser",
           "medium": "PC_BROWSER",
           "trigger": "Computer",
+          "condition": "l1.A4 == b",
           "notification": "My account — New sign-in to your mailbox",
           "artifact": {
             "from": "{{org.name}} My account",
@@ -971,6 +972,7 @@
           "host": "pc.files",
           "medium": "PC_FILES",
           "trigger": "Computer",
+          "condition": "l1.D == a && l1.A4 != b",
           "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
           "artifact": {
             "from": "",

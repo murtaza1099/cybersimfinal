@@ -159,6 +159,42 @@ describe("open and decide", () => {
     await decide(store, U1, { sessionId, eventId: "fx-courier", actionId: act(r1.nextBeat!, "sign-desk"), tells: [] });
     expect(store.rows[0]).toMatchObject({ beat: 1, choiceKey: "a", grade: "safe" });
   });
+
+  it("keeps the keys chosen so far in an open chain's row; finish still reads only the grade", async () => {
+    const store = memoryStore();
+    const { sessionId, pack } = await begin(store);
+    await decide(store, U1, { sessionId, eventId: "fx-courier", actionId: act(pack, "ask-id", "fx-courier"), tells: [] });
+    expect(store.rows[0]).toMatchObject({ beat: 1, choiceKey: "b", grade: null });
+  });
+
+  it("shows an evidence row only when its condition holds, and never sends the condition", async () => {
+    const content = fixturePack("finance");
+    const courier = content.events.find((e) => e.eventId === "fx-courier")!.record;
+    courier.beats[0].choices[0].endsChain = false; // both answers continue
+    courier.beats[1].condition = "beat1 == a || beat1 == b";
+    courier.beats[1].supportingData = [
+      { key: "verify.1", label: "Visitor log", value: "Booked by facilities", condition: "beat1 == b" },
+      { key: "verify.1.none", label: "Visitor log", value: "No booking", condition: "beat1 != b" },
+      { key: "badge", label: "Badge", value: "Quick Parcel" },
+    ];
+    const rows = async (answer: string) => {
+      const store = memoryStore({ packs: { finance: content } });
+      const { sessionId, pack } = await begin(store);
+      const r = await decide(store, U1, { sessionId, eventId: "fx-courier", actionId: act(pack, answer, "fx-courier"), tells: [] });
+      expect(JSON.stringify(r)).not.toContain("condition");
+      return (r.nextBeat!.supportingData as { value: string }[]).map((x) => x.value);
+    };
+    expect(await rows("ask-id")).toEqual(["Booked by facilities", "Quick Parcel"]);
+    expect(await rows("let-in")).toEqual(["No booking", "Quick Parcel"]);
+  });
+
+  it("answers content_error for a condition the server cannot evaluate", async () => {
+    const content = fixturePack("finance");
+    content.events.find((e) => e.eventId === "fx-courier")!.record.beats[1].condition = "beat1.done(phone.hangup)";
+    const store = memoryStore({ packs: { finance: content } });
+    const { sessionId, pack } = await begin(store);
+    await expectHttp(decide(store, U1, { sessionId, eventId: "fx-courier", actionId: act(pack, "ask-id", "fx-courier"), tells: [] }), 500, "content_error");
+  });
 });
 
 describe("slot F", () => {

@@ -1960,12 +1960,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "previous",
-              "choiceKeys": [
-                "b"
-              ]
-            }
+            "condition": "beat1 == b"
           }
         ]
       }
@@ -2146,12 +2141,14 @@
               {
                 "key": "verify.1",
                 "label": "IT ticket page",
-                "value": "INC-48302: mail flood. Assigned: Service Desk queue."
+                "value": "INC-48302: mail flood. Assigned: Service Desk queue.",
+                "condition": "beat1 == c"
               },
               {
                 "key": "verify.1.noTicket",
-                "label": "IT ticket page (no ticket raised in beat 1)",
-                "value": "No tickets from you today."
+                "label": "IT ticket page",
+                "value": "No tickets from you today.",
+                "condition": "beat1 != c"
               },
               {
                 "key": "verify.2",
@@ -2309,14 +2306,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "previous",
-              "choiceKeys": [
-                "a",
-                "b",
-                "c"
-              ]
-            }
+            "condition": "beat1 == a || beat1 == b || beat1 == c"
           }
         ]
       }
@@ -2565,12 +2555,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "A4",
-              "choiceKeys": [
-                "b"
-              ]
-            }
+            "condition": "l1.A4 == b"
           },
           {
             "when": "11:40",
@@ -2698,12 +2683,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "D",
-              "choiceKeys": [
-                "a"
-              ]
-            }
+            "condition": "l1.D == a && l1.A4 != b"
           }
         ]
       },

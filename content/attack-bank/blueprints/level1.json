@@ -14,7 +14,7 @@
     "F": { "scope": "role", "difficulty": "high" }
   },
   "F": {
-    "note": "Blueprint: 'If A4 unsafe: <A4 consequence>; if D unsafe: malware alert; else legit notice'. Unsafe = the slot's fully unsafe choices (grade unsafe, not halfRight). First matching beat wins; none -> the F twin plays (otherwise).",
+    "note": "Blueprint: 'If A4 unsafe: <A4 consequence>; if D unsafe: malware alert; else legit notice'. Unsafe = the slot's fully unsafe choices (grade unsafe, not halfRight). First matching beat wins; none -> the F twin plays (otherwise). Since 11 Dec each F attack carries its own beat conditions (docs/contracts/conditions.md); the build checks them against this rule.",
     "conditions": [
       { "beat": 0, "after": "A4", "grade": "unsafe" },
       { "beat": 1, "after": "D", "grade": "unsafe" }
@@ -65,8 +65,5 @@
       { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] }
   },
-  "acceptedConditionGaps": {
-    "general-inbox-flood-it-call": "Beat 2 shows verify.1.noTicket instead of verify.1 after beat-1 choice a or b: a content variant with no machine-readable field. Both rows reach the player until the bank adds one (Claude Project).",
-    "general-inbox-flood-it-call-twin": "Beat 2 follows a neutral hang-up, not a choice, so no endsChain:false exists and beat 2 never plays. Needs a bank fix (Claude Project)."
-  }
+  "acceptedConditionGaps": {}
 }

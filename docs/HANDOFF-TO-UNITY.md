@@ -86,3 +86,36 @@ beat 1, because none of its beat-1 choices continue the chain. If a record ever 
   these. Tell W in `HANDOFF-TO-WEB.md` which ones you want fixed in the bank and which ones the Unity checker should accept.
 
 **Unchanged for U:** the vocabulary (`handoff/LEVEL2_ACTION_MODEL.md`), decision A, `docs/contracts/fallback-people.json`.
+
+## 2026-12-11: beat and evidence conditions have a grammar (web, after B4)
+
+**Contract:** `docs/contracts/conditions.md`. The web parser is `supabase/functions/_shared/conditions.ts`; please
+port the same grammar to C# and do not write a second dialect. The 6 Level 2 packs (`content/attack-bank/build/level2/`)
+were rebuilt and carry the strings unchanged.
+
+```
+condition := and ( "||" and )*      and := atom ( "&&" atom )*      ("&&" binds tighter; no parentheses, no "!")
+atom := l1.<A1..A5|B..F> (==|!=) <key>    beat<N> (==|!=) <key>    beat<N>.open    beat<N>.done(<control>)
+```
+`x != k` is `not (x == k)`, so it is true when x is undecided. N counts beats from 1.
+
+**Where they are:** `beats[n].condition` (when the beat plays) and `beats[n].supportingData[].condition` (whether
+the row is shown). With no `condition`, beat N+1 still follows a beat-N choice with `endsChain: false` (unchanged).
+The flat `supportingData` copies beat 1, conditions included.
+
+**In the Level 2 packs today (9 bank records were corrected in the "content: bank condition fixes" commit):**
+- `general/finance/software-engineer/exec-admin-pc-alert`: beat 1 `l1.A4 == <key>`, beat 2
+  `l1.D == a && l1.A4 != <key>`. Level 2 has no Level 1 slots. **W proposes:** in Level 2, a beat whose condition uses
+  only `l1.*` atoms is a Level 1 rule and is ignored for beat 1 (beat 1 plays as now). A later beat with such a
+  condition never plays. That is the same behaviour as your Q2 answer on 11 Dec. If you would rather read the player's
+  Level 1 choices, tell W: `level1_results.details` stores the grade per event, not the choice key.
+- `general-inbox-flood-it-call` beat 2: rows `verify.1` (`beat1 == c`) and `verify.1.noTicket` (`beat1 != c`). Show
+  exactly one.
+- `general-inbox-flood-it-call-twin` beat 2: `beat1.open && beat1.done(phone.hangup)`. It plays 2 minutes after the
+  player hangs up on beat 1 without deciding (hang-up is a neutral control there). Opening beat 2 closes beat 1
+  ungraded, and any decision in beat 1 ends the chain. This needs Unity to track neutral controls per beat.
+- `software-engineer-contributor-dependency` beat 2 now uses `chat.reply.send` (`ci:…` args), not
+  `browser.page.action` without a page. This closes your Q3 first part.
+
+**Your Q2, superseded:** `trigger.condition` is gone. The build now fails on it.
+

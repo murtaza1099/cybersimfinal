@@ -60,6 +60,7 @@
           "host": "pc.mail",
           "medium": "PC_EMAIL",
           "trigger": "Computer",
+          "condition": "l1.A4 == a",
           "notification": "Mail — A new inbox rule was added to your mailbox",
           "artifact": {
             "from": "{{org.name}} Mail",
@@ -240,6 +241,7 @@
           "host": "pc.files",
           "medium": "PC_FILES",
           "trigger": "Computer",
+          "condition": "l1.D == a && l1.A4 != a",
           "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
           "artifact": {
             "from": "",

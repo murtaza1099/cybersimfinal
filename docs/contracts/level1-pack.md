@@ -21,17 +21,14 @@ test that it equals `content/build/level1/<role>.json`). `"version": 1` since B4
 - `ContentBeat`: the bank beat (`when, host, medium, trigger, notification, artifact, npc, supportingData, inspect,
   records, contacts, files, page, dialogue, verify, actions, choices`) plus an optional `condition`. `choices` keep
   only `key, text, reaction`. `page` (browser beats) was added in B4 and is sent like the other play fields.
-  - `{ "after": "previous", "choiceKeys": [...] }` on beat N>0 of a chain: it plays when beat N−1 was decided with
-    one of these keys (the bank's `endsChain: false` choices).
-  - `{ "after": "<slot>", "choiceKeys": [...] }` on slot F beats: it plays when the decision at that slot used one
-    of these keys. The first matching beat wins (A4 before D); none matches → `otherwise` plays.
-  - Sources, in order: a bank `supportingData` row `{ "key": "trigger.condition", "value": "<previous|A1..F>:<key>[,<key>]" }`
-    (e.g. `A4:b`; stripped from every output, so the player never sees it); for slot F, the blueprint rule
-    (beat 0 after A4, beat 1 after D, on that slot's fully unsafe choices = `grade: unsafe` without `halfRight`); else
-    the previous beat's `endsChain: false` choices. No bank record uses `trigger.condition` yet.
+  - `condition` is a string in the grammar of `docs/contracts/conditions.md` (one parser, `_shared/conditions.ts`):
+    `l1.A4 == b`, `beat1 == c`, `l1.D == a && l1.A4 != b`. With only `l1.*` atoms it picks the starting beat of a
+    deferred event (slot F; first match wins, none → `otherwise`). With `beat*` atoms it continues a chain.
+  - Sources: the bank beat's own `condition`; else, on beat N>1, the previous beat's `endsChain: false` choices
+    (`beat<N-1> == k || …`). Slot F attacks must carry their own; the blueprint F rule is a cross-check.
+  - `supportingData[].condition` (same grammar, `beat*` atoms only): the server sends the row only when it holds.
   - The build fails on `Condition only in reviewNotes: <id>` (a review note describes a condition no field carries)
-    unless `acceptedConditionGaps` in the blueprint names the record; accepted gaps are listed in
-    `content/attack-bank/build/REPORT.md`.
+    unless `acceptedConditionGaps` in the blueprint names the record. Since 11 Dec none is accepted.
 
 ## Events per role (B4)
 
@@ -54,4 +51,5 @@ halfRight: true` is seeded as `partial`.
 per session (dialogue `replies[].action` too). Never sent: choices, grades, outcomes, `inspect`, `condition`,
 `isAttack`, `difficulty`, `title`, `debrief`. Slot F has `beat: null` until `open` returns it.
 
-Real tells for the verify bonus: `inspect[].field` and `supportingData` keys starting with `verify.`.
+Real tells for the verify bonus: `inspect[].field` and the keys of the shown `supportingData` rows starting with `verify.`.
+While a chain is open, the decision row's `choice_key` holds the keys chosen at its earlier beats (`"c"`, `"c,a"`).

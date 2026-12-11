@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { validateRoleTemplate } from '../../src/pages/Level2/level2Contract';
-import { BLUEPRINT_PATH, RECORDS_DIR, buildBank, loadBlueprint, loadRecords, type Blueprint, type BuildResult, type Rec } from './build';
+import { conditionRefs, parseCondition } from '../../supabase/functions/_shared/conditions';
+import { BLUEPRINT_PATH, RECORDS_DIR, buildBank, conditionProblems, loadBlueprint, loadRecords, type Blueprint, type BuildResult, type Rec } from './build';
 import { ROLES } from './validate';
 
 const ROOT = join(__dirname, '..', '..');
@@ -74,22 +75,34 @@ describe('build: Level 1', () => {
     expect(text).not.toContain('"bank"');
   });
 
-  it('chain beats get condition { after: previous } from the previous beat\'s endsChain:false choices', () => {
+  it('chain beats without a condition get one from the previous beat\'s endsChain:false choices', () => {
     const e = out.level1.general.events.find((x) => x.slot === 'E')!;
     expect(e.record.beats[0].condition).toBeUndefined();
-    expect(e.record.beats[1].condition).toEqual({ after: 'previous', choiceKeys: ['b'] });
+    expect(e.record.beats[1].condition).toBe('beat1 == b');
     const c = out.level1.general.events.find((x) => x.slot === 'C')!;
-    expect(c.record.beats[1].condition).toEqual({ after: 'previous', choiceKeys: ['a', 'b', 'c'] });
+    expect(c.record.beats[1].condition).toBe('beat1 == a || beat1 == b || beat1 == c');
   });
 
-  it('slot F: beat 0 after A4, beat 1 after D, each on that slot\'s fully unsafe choices; the twin is `otherwise`', () => {
+  it('general C (inbox flood) carries its beat 2 evidence conditions into the pack', () => {
+    const c = out.level1.general.events.find((x) => x.slot === 'C')!;
+    expect(c.record.id).toBe('general-inbox-flood-it-call');
+    const rows = c.record.beats[1].supportingData!.filter((r) => r.condition).map((r) => [r.key, r.condition]);
+    expect(rows).toEqual([['verify.1', 'beat1 == c'], ['verify.1.noTicket', 'beat1 != c']]);
+  });
+
+  it('slot F: the records\' own conditions, beat 1 on A4\'s and beat 2 on D\'s fully unsafe choices; the twin is `otherwise`', () => {
     const d = fullyUnsafe(slotRecord('general', 'D'));
+    const on = (src: string | undefined, slot: string) =>
+      conditionRefs(parseCondition(src!)).filter((a) => a.kind === 'slot' && a.slot === slot && a.op === '==').map((a) => (a as { key: string }).key);
     for (const role of ROLES) {
       const f = out.level1[role].events.find((x) => x.slot === 'F')!;
       const a4 = fullyUnsafe(slotRecord(role, 'A4'));
       expect(a4.length).toBeGreaterThan(0);
-      expect(f.record.beats[0].condition).toEqual({ after: 'A4', choiceKeys: a4 });
-      expect(f.record.beats[1].condition).toEqual({ after: 'D', choiceKeys: d });
+      expect(f.record.beats[0].condition).toBe(byId(f.record.id).beats[0].condition);
+      expect(f.record.beats[1].condition).toBe(byId(f.record.id).beats[1].condition);
+      expect(on(f.record.beats[0].condition, 'A4')).toEqual(a4);
+      expect(on(f.record.beats[1].condition, 'D')).toEqual(d);
+      expect(f.record.beats[1].condition).toBe(`l1.D == a && l1.A4 != ${a4[0]}`); // the two never both play
       expect(f.otherwise?.id).toBe(`${f.record.id}-twin`);
       expect(f.otherwise?.isAttack).toBe(false);
     }
@@ -97,7 +110,7 @@ describe('build: Level 1', () => {
 
   it('it slot F triggers on A4 = b (ran the script), not a', () => {
     const f = out.level1.it.events.find((x) => x.slot === 'F')!;
-    expect(f.record.beats[0].condition).toEqual({ after: 'A4', choiceKeys: ['b'] });
+    expect(f.record.beats[0].condition).toBe('l1.A4 == b');
   });
 
   it('each role has 4–6 legit events: approved twins of attacks NOT in that role\'s Level 1 slots, so no item appears twice', () => {
@@ -286,6 +299,11 @@ describe('build: rules', () => {
     expect(buildBank(recs, blueprint).errors).toContain('F condition differs from reviewNotes: finance-admin-pc-alert says A4 = c, data says a');
   });
 
+  it('no condition gap is accepted any more: the bank carries them all', () => {
+    expect(blueprint.acceptedConditionGaps).toEqual({});
+    expect(out.flags.filter((f) => f.startsWith('Condition only in reviewNotes'))).toEqual([]);
+  });
+
   it('a beat whose condition exists only in reviewNotes is an error unless the blueprint accepts the gap', () => {
     const recs = structuredClone(records);
     const r = recs.find((x) => x.id === 'universal-glass-door-tailgate')!;
@@ -299,13 +317,55 @@ describe('build: rules', () => {
     expect(res.flags.some((f) => f.startsWith('Condition only in reviewNotes (accepted): universal-glass-door-tailgate'))).toBe(true);
   });
 
-  it('supportingData trigger.condition becomes a condition and never reaches the player', () => {
+  it('the old supportingData trigger.condition syntax is an error', () => {
     const recs = structuredClone(records);
-    const f = recs.find((x) => x.id === 'hr-admin-pc-alert')!;
-    f.beats[1].supportingData.push({ key: 'trigger.condition', label: '', value: 'D:a,b' });
-    const res = buildBank(recs, blueprint);
-    const e = res.level1.hr.events.find((x) => x.slot === 'F')!;
-    expect(e.record.beats[1].condition).toEqual({ after: 'D', choiceKeys: ['a', 'b'] });
-    expect(JSON.stringify(res.level1.hr)).not.toContain('trigger.condition');
+    recs.find((x) => x.id === 'hr-admin-pc-alert')!.beats[1].supportingData.push({ key: 'trigger.condition', label: '', value: 'D:a,b' });
+    expect(buildBank(recs, blueprint).errors).toContain('hr-admin-pc-alert beat 2: trigger.condition is replaced by "condition" (docs/contracts/conditions.md)');
+  });
+
+  it('an F record without its condition, or one that differs from the blueprint F rule, is an error', () => {
+    let recs = structuredClone(records);
+    delete recs.find((x) => x.id === 'hr-admin-pc-alert')!.beats[0].condition;
+    expect(buildBank(recs, blueprint).errors).toContain('Slot F hr-admin-pc-alert beat 1: no condition (docs/contracts/conditions.md)');
+    recs = structuredClone(records);
+    recs.find((x) => x.id === 'hr-admin-pc-alert')!.beats[0].condition = 'l1.A4 == c';
+    expect(buildBank(recs, blueprint).errors.some((e) => e.startsWith('F condition differs from blueprint: hr hr-admin-pc-alert beat 1 plays on l1.A4 == c'))).toBe(true);
+  });
+
+  it('a Level 1 pack cannot use .open/.done (the server has no neutral-control report yet)', () => {
+    const recs = structuredClone(records);
+    recs.find((x) => x.id === 'general-inbox-flood-it-call')!.beats[1].condition = 'beat1.open && beat1.done(phone.hangup)';
+    expect(buildBank(recs, blueprint).errors).toContain('Level 1 general: general-inbox-flood-it-call beat 2 uses .open/.done, which the Level 1 server cannot answer');
+  });
+});
+
+describe('build: conditions (docs/contracts/conditions.md)', () => {
+  it('every condition in the bank parses and refers to real slots, beats, keys and controls', () => {
+    const all = records.flatMap((r) => r.beats.flatMap((b: Rec) => [b.condition, ...(b.supportingData ?? []).map((x: Rec) => x.condition)]))
+      .filter((c: unknown) => c !== undefined);
+    expect(all.length).toBeGreaterThanOrEqual(15); // 6 F records × 2, the inbox-flood rows and twin
+    for (const c of all) expect(() => parseCondition(c)).not.toThrow();
+    expect(records.flatMap(conditionProblems)).toEqual([]);
+  });
+
+  it.each([
+    ['beat 1', 'beat1 == a', 'general-inbox-flood-it-call-twin beat 1: "beat1 == a" refers to beat1, which does not come before beat 1'],
+    ['beat 2', 'beat1 == z', 'general-inbox-flood-it-call-twin beat 2: "beat1 == z" refers to beat1 choice z, which does not exist'],
+    ['beat 2', 'beat1.done(phone.zap)', 'general-inbox-flood-it-call-twin beat 2: "beat1.done(phone.zap)" uses an unknown control phone.zap'],
+    ['beat 2', 'l1.A4 == a', 'general-inbox-flood-it-call-twin beat 2: "l1.A4 == a" refers to l1.A4, but the record plays in no Level 1 slot after A4'],
+    ['beat 2', 'beat1 = a', 'general-inbox-flood-it-call-twin beat 2: Bad condition "beat1 = a": cannot read "beat1 = a"'],
+  ])('%s condition %j is reported', (at, cond, problem) => {
+    const r = structuredClone(byId('general-inbox-flood-it-call-twin'));
+    r.beats[Number(at.slice(-1)) - 1].condition = cond;
+    expect(conditionProblems(r)).toEqual([problem]);
+  });
+
+  it('evidence rows may not use l1 slots, and an l1 key must exist at that slot for the role', () => {
+    const r = structuredClone(byId('general-inbox-flood-it-call'));
+    r.beats[1].supportingData[1].condition = 'l1.A1 == a';
+    expect(conditionProblems(r)).toEqual(['general-inbox-flood-it-call beat 2 verify.1: "l1.A1 == a" uses l1.A1; evidence rows may refer to earlier beats only']);
+    const recs = structuredClone(records);
+    recs.find((x) => x.id === 'general-admin-pc-alert')!.beats[0].condition = 'l1.A4 == q';
+    expect(buildBank(recs, blueprint).errors).toContain('Level 1 general: general-admin-pc-alert beat 1 refers to l1.A4 choice q, which general-benefits-pdf-qr does not have');
   });
 });

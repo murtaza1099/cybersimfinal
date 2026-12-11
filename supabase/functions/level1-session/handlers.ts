@@ -5,13 +5,11 @@
 import { scoreSession, type Band, type DecisionRecord, type Difficulty, type Grade } from "../_shared/scoring.ts";
 import { resolveTrainingRole, type TrainingRole } from "../_shared/roles.ts";
 import { buildWorld, resolveTokens, type WorldInput, type WorldState } from "../_shared/world.ts";
+import { ConditionError, conditionRefs, evaluateCondition, parseCondition, type Condition, type ConditionContext } from "../_shared/conditions.ts";
 
 // ── Content (Task B4 output, docs/contracts/level1-pack.md) ─────────────────────────────────────────────────
 
 export type KeyGrade = Exclude<Grade, "timeout">;
-
-/** When a beat plays: after the previous beat of the same record, or (slot F) after the decision made at a slot. */
-export interface BeatCondition { after: "previous" | string; choiceKeys: string[] }
 
 export interface ContentAction { id: string; control: string; arg: string; choiceKey: string; label: string; lines: string[] }
 export interface DialogueNode { id: string; speaker?: string; text?: string; replies: { text: string; next?: string; action?: string }[] }
@@ -19,12 +17,15 @@ export interface DialogueNode { id: string; speaker?: string; text?: string; rep
 export interface ContentBeat {
   when?: string; host?: string; medium?: string; trigger?: string; notification?: string;
   artifact?: unknown; npc?: unknown; records?: unknown; contacts?: unknown; files?: unknown; page?: unknown; verify?: unknown;
-  supportingData?: { key: string; label?: string; value?: string }[];
+  /** A row with a `condition` shows only when it holds (docs/contracts/conditions.md). */
+  supportingData?: { key: string; label?: string; value?: string; condition?: string }[];
   inspect?: { field: string; find?: string; note?: string }[];
   dialogue?: { start: string; nodes: DialogueNode[] };
   actions: ContentAction[];
   choices: { key: string; reaction?: string; [k: string]: unknown }[];
-  condition?: BeatCondition;
+  /** When the beat plays (docs/contracts/conditions.md). Only `l1.*` atoms: a starting beat (slot F).
+   *  With `beat<n>` atoms: it follows beat n of the same record. */
+  condition?: string;
 }
 
 export interface ContentRecord {
@@ -117,14 +118,56 @@ function records(e: ContentEvent): ContentRecord[] {
   return e.otherwise ? [e.record, e.otherwise] : [e.record];
 }
 
-function beatView(beat: ContentBeat, map: Record<string, string>): BeatView {
+// ── Conditions (docs/contracts/conditions.md) ──────────────────────────────────────────────────────────────
+
+function parsed(src: string): Condition {
+  try {
+    return parseCondition(src);
+  } catch {
+    throw new HttpError(500, "content_error");
+  }
+}
+
+function holds(src: string, ctx: ConditionContext): boolean {
+  try {
+    return evaluateCondition(parsed(src), ctx);
+  } catch (e) {
+    if (e instanceof ConditionError) throw new HttpError(500, "content_error");
+    throw e;
+  }
+}
+
+/** A starting condition refers to Level 1 slots only; anything else continues a chain. */
+const isStart = (src: string | undefined): src is string => !!src && conditionRefs(parsed(src)).every((a) => a.kind === "slot");
+
+/** Keys chosen at the earlier beats of an open chain. Stored in choice_key while grade is null, e.g. "c" or "c,a". */
+const pathOf = (row: DecisionRow | null | undefined): string[] =>
+  row && row.grade === null && row.choiceKey ? row.choiceKey.split(",") : [];
+
+/** `l1.<slot>`: the final decision at that slot in this session; `beat<n>`: the key chosen at beat n of this chain. */
+function contextOf(content: Level1RolePack, decided: DecisionRow[], path: string[]): ConditionContext {
+  return {
+    slot: (slot) => {
+      const at = content.events.find((x) => x.slot === slot);
+      const d = at && decided.find((r) => r.eventId === at.eventId && r.grade !== null);
+      return d?.choiceKey ?? null;
+    },
+    beat: (n) => path[n - 1] ?? null,
+  };
+}
+
+const visibleRows = (beat: ContentBeat, ctx: ConditionContext) =>
+  beat.supportingData?.filter((r) => !r.condition || holds(r.condition, ctx)).map(({ condition: _, ...row }) => row);
+
+function beatView(beat: ContentBeat, map: Record<string, string>, ctx: ConditionContext): BeatView {
   const publicId = Object.fromEntries(Object.entries(map).map(([pub, id]) => [id, pub]));
   const v: BeatView = {
     actions: beat.actions.map((a) => ({ id: publicId[a.id], control: a.control, arg: a.arg, label: a.label, lines: a.lines ?? [] })),
   };
-  for (const k of ["when", "host", "medium", "trigger", "notification", "artifact", "npc", "supportingData", "records", "contacts", "files", "page", "verify"] as const) {
+  for (const k of ["when", "host", "medium", "trigger", "notification", "artifact", "npc", "records", "contacts", "files", "page", "verify"] as const) {
     if (beat[k] !== undefined) (v as unknown as Record<string, unknown>)[k] = beat[k];
   }
+  if (beat.supportingData !== undefined) v.supportingData = visibleRows(beat, ctx);
   if (beat.dialogue) {
     v.dialogue = {
       start: beat.dialogue.start,
@@ -166,14 +209,11 @@ function eventOf(content: Level1RolePack, s: SessionRow, eventId: string): Conte
 
 /** Which record and beat an event starts with, given the decisions made so far (slot F rule). */
 function startingBeat(e: ContentEvent, content: Level1RolePack, decided: DecisionRow[]): { record: ContentRecord; beat: number } {
-  const first = e.record.beats[0]?.condition;
-  if (!first || first.after === "previous") return { record: e.record, beat: 0 };
+  if (!isStart(e.record.beats[0]?.condition)) return { record: e.record, beat: 0 };
+  const ctx = contextOf(content, decided, []);
   for (let i = 0; i < e.record.beats.length; i++) {
     const c = e.record.beats[i].condition;
-    if (!c || c.after === "previous") continue;
-    const at = content.events.find((x) => x.slot === c.after);
-    const d = at && decided.find((r) => r.eventId === at.eventId && r.grade !== null);
-    if (d?.choiceKey && c.choiceKeys.includes(d.choiceKey)) return { record: e.record, beat: i };
+    if (isStart(c) && holds(c, ctx)) return { record: e.record, beat: i };
   }
   if (e.otherwise) return { record: e.otherwise, beat: 0 };
   return { record: e.record, beat: 0 };
@@ -183,17 +223,18 @@ function recordById(e: ContentEvent, id: string): ContentRecord {
   return records(e).find((r) => r.id === id) ?? e.record;
 }
 
-/** The beat that follows `beat` after choosing `choiceKey`, if the chain continues. */
-function nextBeatIndex(r: ContentRecord, beat: number, choiceKey: string): number | null {
-  const next = r.beats[beat + 1];
-  return next?.condition?.after === "previous" && next.condition.choiceKeys.includes(choiceKey) ? beat + 1 : null;
+/** The beat that follows `beat` once `path` (keys chosen at beats 1..beat+1) is known, if the chain continues. */
+function nextBeatIndex(r: ContentRecord, beat: number, path: string[], content: Level1RolePack, decided: DecisionRow[]): number | null {
+  const c = r.beats[beat + 1]?.condition;
+  if (!c || isStart(c)) return null;
+  return holds(c, contextOf(content, decided, path)) ? beat + 1 : null;
 }
 
-function realTells(beat: ContentBeat, tells: unknown): number {
+function realTells(beat: ContentBeat, tells: unknown, ctx: ConditionContext): number {
   if (!Array.isArray(tells)) return 0;
   const real = new Set<string>([
     ...(beat.inspect ?? []).map((i) => i.field),
-    ...(beat.supportingData ?? []).map((d) => d.key).filter((k) => k.startsWith("verify.")),
+    ...(visibleRows(beat, ctx) ?? []).map((d) => d.key).filter((k) => k.startsWith("verify.")),
   ]);
   return new Set(tells.slice(0, MAX_TELLS).filter((t): t is string => typeof t === "string" && real.has(t))).size;
 }
@@ -218,14 +259,15 @@ export async function start(store: SessionStore, userId: string, _body: unknown)
       });
     }
   }
+  const none = contextOf(content, [], []);
   const events: EventView[] = content.events.map((e) => {
-    const deferred = e.record.beats[0]?.condition !== undefined && e.record.beats[0].condition.after !== "previous";
+    const deferred = isStart(e.record.beats[0]?.condition);
     return {
       eventId: e.eventId,
       slot: e.slot,
       setting: e.record.setting ?? "",
       message: e.record.message ?? "",
-      beat: deferred ? null : beatView(e.record.beats[0], keyMap[mapKey(e.record.id, 0)]),
+      beat: deferred ? null : beatView(e.record.beats[0], keyMap[mapKey(e.record.id, 0)], none),
     };
   });
   const pack = resolved<Level1Pack>({ version: 1, role, startedAt: new Date(now).toISOString(), events }, world);
@@ -256,7 +298,8 @@ export async function open(store: SessionStore, userId: string, raw: unknown): P
   // Deferred (slot F): send the beat chosen when it was first opened.
   const { content, world } = await loadContext(store, userId, s.roleKey, s.startedAt);
   const r = recordById(eventOf(content, s, b.eventId), row.attackId);
-  return { ok: true, beat: resolved(beatView(r.beats[row.beat], s.keyMap[mapKey(r.id, row.beat)]), world) };
+  const ctx = contextOf(content, await store.decisions(s.id), pathOf(row));
+  return { ok: true, beat: resolved(beatView(r.beats[row.beat], s.keyMap[mapKey(r.id, row.beat)], ctx), world) };
 }
 
 export async function decide(
@@ -277,7 +320,9 @@ export async function decide(
     : startingBeat(event, content, decided);
   const reactionOf = (r: ContentRecord, beat: number, key: string | null) =>
     r.beats[beat]?.choices.find((c) => c.key === key)?.reaction ?? "";
-  const viewOf = (r: ContentRecord, beat: number) => resolved(beatView(r.beats[beat], s.keyMap[mapKey(r.id, beat)]), world);
+  const viewOf = (r: ContentRecord, beat: number, path: string[]) =>
+    resolved(beatView(r.beats[beat], s.keyMap[mapKey(r.id, beat)], contextOf(content, decided, path)), world);
+  const path = pathOf(existing);
 
   // Already decided: idempotent, nothing changes.
   if (existing?.grade) return { reaction: resolved(reactionOf(current.record, existing.beat, existing.choiceKey), world) };
@@ -288,8 +333,9 @@ export async function decide(
     for (let i = current.beat - 1; i >= 0; i--) {
       const earlier = s.keyMap[mapKey(current.record.id, i)]?.[b.actionId];
       const key = earlier && current.record.beats[i].actions.find((a) => a.id === earlier)?.choiceKey;
-      if (key && nextBeatIndex(current.record, i, key) === i + 1) {
-        return { reaction: resolved(reactionOf(current.record, i, key), world), nextBeat: viewOf(current.record, i + 1) };
+      const upTo = key ? [...path.slice(0, i), key] : [];
+      if (key && nextBeatIndex(current.record, i, upTo, content, decided) === i + 1) {
+        return { reaction: resolved(reactionOf(current.record, i, key), world), nextBeat: viewOf(current.record, i + 1, upTo) };
       }
     }
     throw new HttpError(400, "unknown_action");
@@ -297,14 +343,15 @@ export async function decide(
   const beat = current.record.beats[current.beat];
   const choiceKey = beat.actions.find((a) => a.id === actionId)!.choiceKey;
   const now = store.now();
-  const tellCount = (existing?.tells ?? 0) + realTells(beat, tells);
-  const next = nextBeatIndex(current.record, current.beat, choiceKey);
+  const tellCount = (existing?.tells ?? 0) + realTells(beat, tells, contextOf(content, decided, path));
+  const nextPath = [...path, choiceKey];
+  const next = nextBeatIndex(current.record, current.beat, nextPath, content, decided);
 
   let row: DecisionRow;
   if (next !== null) {
     row = {
       sessionId: s.id, eventId: b.eventId, attackId: current.record.id, beat: next,
-      choiceKey: null, grade: null, tells: tellCount, openedAt: existing?.openedAt ?? now, decidedAt: null,
+      choiceKey: nextPath.join(","), grade: null, tells: tellCount, openedAt: existing?.openedAt ?? now, decidedAt: null,
     };
   } else {
     const keys = await store.answerKeys([current.record.id]);
@@ -319,7 +366,7 @@ export async function decide(
   if (!saved) return decide(store, userId, raw); // lost a race: answer from the stored row
 
   const reaction = resolved(reactionOf(current.record, current.beat, choiceKey), world);
-  return next !== null ? { reaction, nextBeat: viewOf(current.record, next) } : { reaction };
+  return next !== null ? { reaction, nextBeat: viewOf(current.record, next, nextPath) } : { reaction };
 }
 
 /** Level 1 places → attack_modules ids (the v1 hotspot mapping, until Task A6's taxonomy). */

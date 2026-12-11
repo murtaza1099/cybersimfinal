@@ -60,6 +60,7 @@
           "host": "pc.mail",
           "medium": "PC_EMAIL",
           "trigger": "Computer",
+          "condition": "l1.A4 == a",
           "notification": "CodeHost — A new personal access token was added",
           "artifact": {
             "from": "CodeHost",
@@ -212,6 +213,7 @@
           "host": "pc.files",
           "medium": "PC_FILES",
           "trigger": "Computer",
+          "condition": "l1.D == a && l1.A4 != a",
           "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
           "artifact": {
             "from": "",
@@ -1531,7 +1533,7 @@
             "from": "CI bot",
             "replyTo": "",
             "subject": "",
-            "body": "payments-api release #1190: during npm install, a postinstall script in tz-normalize 2.8.1 connected to 203.0.113.40 and was blocked after 1.2 MB was sent. Build passed.\n\n[Re-run pipeline]   [Revert #482]   [Pin to 2.8.0]",
+            "body": "payments-api release #1190: during npm install, a postinstall script in tz-normalize 2.8.1 connected to 203.0.113.40 and was blocked after 1.2 MB was sent. Build passed.",
             "finePrint": "",
             "attachment": "",
             "senderPhoneOrHandle": "",
@@ -1596,19 +1598,23 @@
           "actions": [
             {
               "id": "rerun",
-              "control": "browser.page.action",
-              "arg": "rerun-pipeline",
+              "control": "chat.reply.send",
+              "arg": "ci:rerun-pipeline",
               "choiceKey": "a",
               "label": "Re-run pipeline",
-              "lines": []
+              "lines": [
+                "CI bot: Re-running release #1190."
+              ]
             },
             {
               "id": "revert",
-              "control": "browser.page.action",
-              "arg": "revert-merge",
+              "control": "chat.reply.send",
+              "arg": "ci:revert-482",
               "choiceKey": "b",
               "label": "Revert #482",
-              "lines": []
+              "lines": [
+                "CI bot: Revert of #482 opened and merged to main."
+              ]
             },
             {
               "id": "rotate",
@@ -1620,11 +1626,13 @@
             },
             {
               "id": "pin",
-              "control": "browser.page.action",
-              "arg": "pin-2.8.0",
+              "control": "chat.reply.send",
+              "arg": "ci:pin-2.8.0",
               "choiceKey": "c",
               "label": "Pin to 2.8.0",
-              "lines": []
+              "lines": [
+                "CI bot: Opened a PR pinning tz-normalize to 2.8.0."
+              ]
             }
           ],
           "records": [

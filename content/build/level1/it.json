@@ -2035,12 +2035,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "previous",
-              "choiceKeys": [
-                "b"
-              ]
-            }
+            "condition": "beat1 == b"
           }
         ]
       }
@@ -2543,12 +2538,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "A4",
-              "choiceKeys": [
-                "b"
-              ]
-            }
+            "condition": "l1.A4 == b"
           },
           {
             "when": "11:40",
@@ -2676,12 +2666,7 @@
                 "reaction": ""
               }
             ],
-            "condition": {
-              "after": "D",
-              "choiceKeys": [
-                "a"
-              ]
-            }
+            "condition": "l1.D == a && l1.A4 != b"
           }
         ]
       },
