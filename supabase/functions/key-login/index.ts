@@ -1,15 +1,15 @@
 // key-login: public endpoint. Exchanges an ORG-/EMP- key for a one-time
 // verifyOtp token so the client can establish a Supabase session.
 // Never returns the service-role key.
-// Rate limit (Task A3): 5 failures from one IP hash within 10 min -> 429 for 15 min,
+// Rate limits (Task A3): per submitted key 5 failures / 10 min, per IP 50 failures / 10 min -> 429 for 15 min,
 // stored in public.login_attempts (service role only). Logic lives in handler.ts / limits.ts.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { handleKeyLogin, type KeyLoginDeps } from "./handler.ts";
-import { hashIp } from "./limits.ts";
+import { hashIp, hashKey } from "./limits.ts";
 
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-// Secret for hashing IPs; falls back to the service-role key so no extra setup is needed.
-const ipSecret = Deno.env.get("KEY_LOGIN_IP_SECRET") || serviceKey;
+// Secret for hashing IPs and keys; falls back to the service-role key so no extra setup is needed.
+const hashSecret = Deno.env.get("KEY_LOGIN_HASH_SECRET") || serviceKey;
 const PRUNE_AFTER_MS = 24 * 60 * 60_000;
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
@@ -18,24 +18,30 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
 
 const deps: KeyLoginDeps = {
   now: () => Date.now(),
-  hashIp: (ip) => hashIp(ip, ipSecret),
+  hashIp: (ip) => hashIp(ip, hashSecret),
+  hashKey: (key) => hashKey(key, hashSecret),
 
-  async recentFailures(ipHash, sinceMs) {
-    const { data, error } = await admin
-      .from("login_attempts")
-      .select("attempted_at")
-      .eq("ip_hash", ipHash)
-      .gte("attempted_at", new Date(sinceMs).toISOString())
-      .order("attempted_at", { ascending: false })
-      .limit(100);
-    if (error) throw error;
-    return (data ?? []).map((r: { attempted_at: string }) => Date.parse(r.attempted_at));
+  async recentFailures(ipHash, keyHash, sinceMs) {
+    const since = new Date(sinceMs).toISOString();
+    const times = async (column: "ip_hash" | "key_hash", value: string) => {
+      const { data, error } = await admin
+        .from("login_attempts")
+        .select("attempted_at")
+        .eq(column, value)
+        .gte("attempted_at", since)
+        .order("attempted_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []).map((r: { attempted_at: string }) => Date.parse(r.attempted_at));
+    };
+    const [ip, key] = await Promise.all([times("ip_hash", ipHash), times("key_hash", keyHash)]);
+    return { ip, key };
   },
 
-  async recordFailure(ipHash, keyPrefix, atMs) {
+  async recordFailure({ ipHash, keyHash, keyPrefix }, atMs) {
     const { error } = await admin
       .from("login_attempts")
-      .insert({ ip_hash: ipHash, key_prefix: keyPrefix, attempted_at: new Date(atMs).toISOString() });
+      .insert({ ip_hash: ipHash, key_hash: keyHash, key_prefix: keyPrefix, attempted_at: new Date(atMs).toISOString() });
     if (error) throw error;
     // Keep the table small; old rows can no longer affect a decision.
     await admin.from("login_attempts").delete().lt("attempted_at", new Date(atMs - PRUNE_AFTER_MS).toISOString());

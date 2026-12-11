@@ -1,12 +1,13 @@
 // Task A3: key-login request logic with injected dependencies (index.ts wires Supabase; tests use fakes).
-import { clientIp, lockedUntil, LOOKBACK_MS } from "./limits.ts";
+import { clientIp, IP_LIMIT, KEY_LIMIT, lockedUntil, LOOKBACK_MS } from "./limits.ts";
 
 export interface KeyLoginDeps {
   now(): number;
   hashIp(ip: string): Promise<string>;
-  /** Failure times (ms) for this IP hash at or after `sinceMs`. */
-  recentFailures(ipHash: string, sinceMs: number): Promise<number[]>;
-  recordFailure(ipHash: string, keyPrefix: string, atMs: number): Promise<void>;
+  hashKey(key: string): Promise<string>;
+  /** Failure times (ms) at or after `sinceMs`: for this IP hash, and for this key hash. */
+  recentFailures(ipHash: string, keyHash: string, sinceMs: number): Promise<{ ip: number[]; key: number[] }>;
+  recordFailure(f: { ipHash: string; keyHash: string; keyPrefix: string }, atMs: number): Promise<void>;
   /** Email of the account the ORG-/EMP- key logs into, or null. */
   findEmail(key: string): Promise<string | null>;
   issueOtp(email: string): Promise<{ token: string; token_hash: string } | null>;
@@ -29,14 +30,6 @@ export async function handleKeyLogin(req: Request, deps: KeyLoginDeps): Promise<
   if (req.method !== "POST") return deny();
 
   try {
-    const now = deps.now();
-    const ipHash = await deps.hashIp(clientIp(req));
-    const until = lockedUntil(await deps.recentFailures(ipHash, now - LOOKBACK_MS), now);
-    // Refused attempts are not recorded, so hammering does not extend the lock.
-    if (until !== null) {
-      return json(429, { error: "too_many_attempts" }, { "Retry-After": String(Math.ceil((until - now) / 1000)) });
-    }
-
     let key = "";
     try {
       const body = await req.json();
@@ -45,10 +38,22 @@ export async function handleKeyLogin(req: Request, deps: KeyLoginDeps): Promise<
       key = "";
     }
 
+    const now = deps.now();
+    const [ipHash, keyHash] = await Promise.all([deps.hashIp(clientIp(req)), deps.hashKey(key)]);
+    const recent = await deps.recentFailures(ipHash, keyHash, now - LOOKBACK_MS);
+    const locks = [lockedUntil(recent.key, now, KEY_LIMIT), lockedUntil(recent.ip, now, IP_LIMIT)].filter(
+      (t): t is number => t !== null,
+    );
+    // Refused attempts are not recorded, so hammering does not extend the lock.
+    if (locks.length) {
+      const until = Math.max(...locks);
+      return json(429, { error: "too_many_attempts" }, { "Retry-After": String(Math.ceil((until - now) / 1000)) });
+    }
+
     const email = key.startsWith("ORG-") || key.startsWith("EMP-") ? await deps.findEmail(key) : null;
     const otp = email ? await deps.issueOtp(email) : null;
     if (!email || !otp) {
-      await deps.recordFailure(ipHash, key.slice(0, 4), now);
+      await deps.recordFailure({ ipHash, keyHash, keyPrefix: key.slice(0, 4) }, now);
       return deny();
     }
     return json(200, { email, token: otp.token, token_hash: otp.token_hash, type: "magiclink" });

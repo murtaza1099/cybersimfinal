@@ -114,9 +114,9 @@ it('bands', () => { expect(bandFor(399)).toBe('Beginner'); expect(bandFor(400)).
 
 ### Task A3: Harden access-key login
 
-**Files:** Modify `supabase/functions/key-login/index.ts`; Create `supabase/migrations/0007_login_attempts.sql` (`login_attempts(ip_hash, key_prefix, attempted_at)`), `supabase/functions/key-login/limits.test.ts`
+**Files:** Modify `supabase/functions/key-login/index.ts`; Create `supabase/migrations/0007_login_attempts.sql` (`login_attempts(ip_hash, key_hash, key_prefix, attempted_at)`), `supabase/functions/key-login/limits.test.ts`
 
-- [x] **Step 1: Failing tests** for an exported `isRateLimited(attempts, now)`: 5 failures from one IP hash within 10 min → limited for 15 min; generic error text identical for unknown key and wrong key.
+- [x] **Step 1: Failing tests** for an exported `isRateLimited(attempts, now)`: 5 failures for one submitted key within 10 min → that key limited for 15 min; 50 failures from one IP hash within 10 min → that IP limited for 15 min (offices share one IP); client shows "Too many attempts. Try again in 15 minutes." on 429; generic error text identical for unknown key and wrong key.
 - [x] **Step 2–4:** implement the limiter in the function (service role writes `login_attempts`), deploy to the test project, `curl` 6 bad keys → 6th returns 429.
 - [x] **Step 5: Commit** `fix(auth): server-side rate limit on access-key login`
 

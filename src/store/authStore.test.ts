@@ -54,4 +54,20 @@ describe('authStore lockout', () => {
     expect(sixth.error).toMatch(/Too many attempts/i);
     expect(invoke).not.toHaveBeenCalled();
   });
+
+  it('shows the server lock message on 429 and does not count it as a bad key', async () => {
+    // supabase-js FunctionsHttpError keeps the HTTP response in `context`.
+    invoke.mockResolvedValue({
+      data: null,
+      error: { message: 'Edge Function returned a non-2xx status code', context: new Response('{"error":"too_many_attempts"}', { status: 429 }) },
+    });
+    const r = await useAuthStore.getState().login('EMP-BADKEY00');
+    expect(r).toEqual({ success: false, error: 'Too many attempts. Try again in 15 minutes.' });
+    expect(useAuthStore.getState().loginAttempts).toBe(0);
+  });
+
+  it('a 401 still says "Invalid access key"', async () => {
+    invoke.mockResolvedValue({ data: null, error: { message: 'x', context: new Response('{"error":"invalid_key"}', { status: 401 }) } });
+    expect((await useAuthStore.getState().login('EMP-BADKEY00')).error).toBe('Invalid access key');
+  });
 });

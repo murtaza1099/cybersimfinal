@@ -89,6 +89,12 @@ function lockGuard(state: AuthState): LoginResult | null {
   return null;
 }
 
+/** key-login answered 429 (supabase-js FunctionsHttpError keeps the Response in `context`). */
+function isRateLimitedResponse(error: unknown): boolean {
+  const ctx = (error as { context?: unknown } | null)?.context;
+  return ctx instanceof Response && ctx.status === 429;
+}
+
 function fail(set: SetFn, get: GetFn, error: string): LoginResult {
   const attempts = get().loginAttempts + 1;
   set({
@@ -142,6 +148,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { data, error } = await supabase.functions.invoke<KeyLoginResponse>('key-login', {
       body: { key: trimmed },
     });
+    if (isRateLimitedResponse(error)) {
+      // The server holds the real lock (per key / per IP); don't count this as another bad key.
+      return { success: false, error: 'Too many attempts. Try again in 15 minutes.' };
+    }
     if (error || !data?.email || !data?.token) {
       return fail(set, get, 'Invalid access key');
     }
