@@ -44,7 +44,7 @@ export const PC_TIMELINE: PcTimelineEvent[] = [
   { id: 'ceo_email', at: 19000, attackId: 'ceo_fraud', toast: { icon: 'mail', title: 'New email', body: 'David Walsh (CEO) — URGENT' } },
 
   // More benign noise.
-  { id: 'newsletter', at: 26000, legit: true, toast: { icon: 'mail', title: 'New email', body: 'TechCorp Weekly — March digest' } },
+  { id: 'newsletter', at: 26000, legit: true, toast: { icon: 'mail', title: 'New email', body: 'Internal Comms — Weekly digest' } },
 
   // Phase 2 — browser nudge; the fake update page itself is action-triggered (appears
   // shortly after the browser opens).

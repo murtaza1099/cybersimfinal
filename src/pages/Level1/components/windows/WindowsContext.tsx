@@ -1,13 +1,15 @@
 import { createContext, useContext, useReducer, useEffect, useState, type ReactNode, type Dispatch } from 'react'
 import type { OpenApp, WindowsAction } from '../../types'
+import { useWorldStore } from '@/world/useWorld'
 
 interface WinState { openApps: OpenApp[]; clock: string }
 interface WinCtx   { openApps: OpenApp[]; clock: string; dispatch: Dispatch<WindowsAction> }
 
 const Ctx = createContext<WinCtx | null>(null)
 
+/** The sim clock (Task C2), never device time. */
 function clock(): string {
-  return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return useWorldStore.getState().timeAt(Date.now())
 }
 
 function reducer(apps: OpenApp[], action: WindowsAction): OpenApp[] {

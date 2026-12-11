@@ -29,7 +29,9 @@ Work top-down. Items marked (plan Xn) are covered by a plan task; do them there.
 - [ ] Level 1 scene needs drei's "apartment" HDR from raw.githack.com at run time; when that host fails the scene shows "Simulation failed to load" (C1 repro on this machine). Ship the HDR in public/
 
 ## P2 — realism and learning
-- [ ] Remove spoilers: THREAT/INVESTIGATE tags, attack-named titles, "spoofable"/"Caller ID may be spoofed" labels, fake sites explaining their tells, External-sender banner only on phishing (plan C2 + bank)
+- [x] Remove spoilers: THREAT/INVESTIGATE tags, attack-named titles, "spoofable"/"Caller ID may be spoofed" labels, fake sites explaining their tells (C2, 11 Dec; also Task Manager red rows, look-alike verdict on link hover, red-flag briefings)
+- [ ] External-sender banner appears only on attacks, because v1 has no legitimate external mail: needs a legit external item (bank content, Level 1 v2 from C4)
+- [ ] Intro still frames the day as "Eight threat actors… 8 threats active": tells the player how many attacks there are (v1 narrative; Level 1 v2 has 10 slots + legit events, C4/C5)
 - [ ] Binary choices in USB/vishing/delivery → action model with partial + overcautious (bank + C4)
 - [ ] Legitimate items graded (overcautious costs) (plan A2)
 - [ ] Remove "decision time vs industry median" (plan C5)

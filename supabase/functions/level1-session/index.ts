@@ -1,10 +1,10 @@
-// level1-session (JWT required): POST /start | /open | /decide | /finish | /legacy-result (legacy-result removed in C5).
+// level1-session (JWT required): POST /start | /open | /decide | /finish | /world | /legacy-result (legacy-result removed in C5).
 // Runs with the service role: players cannot write sessions, decisions or results (migration 0009). Logic: handlers.ts.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import packs from "../_shared/level1-packs.json" with { type: "json" };
 import { loadWorldInput } from "../_shared/worldInput.ts";
 import {
-  decide, finish, HttpError, legacyResult, open, start,
+  decide, finish, HttpError, legacyResult, open, start, world,
   type DecisionRow, type Level1RolePack, type SessionRow, type SessionStore,
 } from "./handlers.ts";
 
@@ -114,7 +114,7 @@ const cors = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const routes = { start, open, decide, finish, "legacy-result": legacyResult } as const;
+const routes = { start, open, decide, finish, world, "legacy-result": legacyResult } as const;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });

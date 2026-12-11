@@ -129,6 +129,17 @@ describe("level1-session (local stack)", () => {
     console.log(`E2E finance: score ${done.body.score} (${done.body.band}), ${done.body.events.filter((x: { correct: boolean }) => x.correct).length}/${done.body.events.length} correct`);
   });
 
+  it("world returns the player's world and the 09:00 Monday sim clock, and creates no session (Task C2)", async () => {
+    const w = await makePlayer(orgId, "c2-world");
+    const res = await callAs("world", {}, w.token);
+    expect(res.status).toBe(200);
+    expect(res.body.clock).toMatchObject({ localTime: "09:00", weekday: "Monday" });
+    expect(typeof res.body.org.name).toBe("string");
+    expect(JSON.stringify(res.body)).not.toMatch(/people|lookalike|phone|\{\{/);
+    const { count } = await admin.from("level1_sessions").select("id", { count: "exact", head: true }).eq("user_id", w.id);
+    expect(count).toBe(0);
+  });
+
   it("legacy-result writes the v1 result, XP, modules, badges and the Level 2 unlock with the service role", async () => {
     const res = await call("legacy-result", { score: 9999, status: "completed", completedAttacks: 2, failedAttacks: 1 });
     expect(res).toEqual({ status: 200, body: { ok: true } });

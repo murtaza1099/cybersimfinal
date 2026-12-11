@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useGameStore } from '../stores/gameStore'
+import { useSimClock, useWorldStore } from '@/world/useWorld'
 import { useCameraStore } from '../stores/cameraStore'
 import { ATTACK_POINTS } from '../config/attacks'
 import { useAudioStore } from '../stores/audioStore'
@@ -30,7 +31,6 @@ export default function AttackPanel() {
   const activePoint     = useGameStore(s => s.activePoint)
   const activeLayer     = useGameStore(s => s.activeLayer)
   const reviewMode      = useGameStore(s => s.reviewMode)
-  const score           = useGameStore(s => s.score)
   const completedPoints = useGameStore(s => s.completedPoints)
   const attempts        = useGameStore(s => s.attempts)
   const eventLog        = useGameStore(s => s.eventLog)
@@ -65,6 +65,8 @@ export default function AttackPanel() {
     useCameraStore.getState().restoreInitial()
   }
 
+  useSimClock() // re-render with the sim clock
+  const timeAt = useWorldStore(s => s.timeAt)
   const pointLog   = eventLog.filter(e => e.pointId === activePoint).slice(-3)
   const attemptCount = attack ? (attempts[attack.id] ?? 0) : 0
   const showHint     = attemptCount >= 3
@@ -73,17 +75,13 @@ export default function AttackPanel() {
     <div style={{ ...glass, transform: shouldShow ? 'translateX(0)' : 'translateX(100%)' }}>
       {attack && <>
         <div style={{ fontFamily: fonts.mono, fontSize: 11, color: '#00f0ff66' }}>
-          [ {attack.tag} // {reviewMode ? 'REVIEW' : 'LEVEL_1'} ]
+          [ OBJ {ATTACK_POINTS.findIndex(a => a.id === attack.id) + 1} // {reviewMode ? 'REVIEW' : 'LEVEL_1'} ]
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, marginBottom: 0 }}>
           <div style={{ fontFamily: fonts.display, fontSize: 20, color: '#e5e7eb', lineHeight: 1.2 }}>
-            {attack.label}
+            {attack.displayName}
           </div>
-          {attack.isAttack
-            ? <span style={{ padding: '2px 8px', borderRadius: 4, background: 'rgba(255,51,85,0.12)', border: '1px solid #ff335566', color: '#ff6688', fontFamily: fonts.mono, fontSize: 10, whiteSpace: 'nowrap' }}>⚠ THREAT</span>
-            : <span style={{ padding: '2px 8px', borderRadius: 4, background: 'rgba(255,170,0,0.1)', border: '1px solid #ffaa0055', color: '#ffbb44', fontFamily: fonts.mono, fontSize: 10, whiteSpace: 'nowrap' }}>⚠ INVESTIGATE</span>
-          }
         </div>
 
         {/* Progress dots */}
@@ -105,15 +103,13 @@ export default function AttackPanel() {
         </div>
 
         <div style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.cyan, marginBottom: 16 }}>
-          {attack.isAttack
-            ? '▸ OBJECTIVE — Identify the threat vector and respond correctly.'
-            : '▸ OBJECTIVE — Assess the situation. Not everything is an attack.'}
+          ▸ OBJECTIVE — Deal with it as you would on a normal working day.
         </div>
 
         {/* Attempts counter */}
         {attemptCount > 0 && (
           <div style={{ fontFamily: fonts.mono, fontSize: 11, color: '#ff6688', marginBottom: 8 }}>
-            ATTEMPTS: {attemptCount} — each wrong answer costs 10 pts
+            ATTEMPTS: {attemptCount}
           </div>
         )}
 
@@ -134,7 +130,7 @@ export default function AttackPanel() {
           <div style={{ maxHeight: 72, overflowY: 'auto', marginBottom: 16 }}>
             {pointLog.map(e => (
               <div key={e.id} style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.border, marginBottom: 2 }}>
-                {new Date(e.ts).toLocaleTimeString()} — {e.type}
+                {timeAt(e.ts)} — {e.type}
               </div>
             ))}
           </div>
@@ -146,7 +142,7 @@ export default function AttackPanel() {
         </div>
 
         <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.border, marginTop: 14 }}>
-          SCORE: {score} // OBJ {completedPoints.filter(id => ATTACK_POINTS.some(a => a.id === id)).length}/{ATTACK_POINTS.length}
+          OBJ {completedPoints.filter(id => ATTACK_POINTS.some(a => a.id === id)).length}/{ATTACK_POINTS.length}
         </div>
       </>}
     </div>

@@ -5,6 +5,7 @@ import type { PcSubAttackResult } from '@/store/simulationStore'
 import { ATTACK_POINTS } from '../config/attacks'
 import { useAudioStore } from './audioStore'
 import { usePcStore } from './pcStore'
+import { useWorldStore } from '@/world/useWorld'
 import { recordObjectiveOutcome } from './analytics'
 
 function sfx(name: string) {
@@ -264,6 +265,7 @@ export const useGameStore = create<GameState & GameActions>()(
         // A new play re-arms every objective cue and ends any PC session left open (Task C1).
         useAudioStore.getState().resetCues()
         usePcStore.getState().resetSession()
+        useWorldStore.getState().reset() // the sim clock starts again at 09:00
       },
     }),
     {

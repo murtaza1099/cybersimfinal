@@ -105,7 +105,7 @@ export default function MessagesApp() {
           padding: '24px 28px', zIndex: 20,
         }}>
           <div className="pts-flash3" style={{ ...mono, fontSize: 22, color: '#ff3355', fontWeight: 700, marginBottom: 18, letterSpacing: '0.1em' }}>
-            −10 PTS
+            ✕ UNSAFE CHOICE
           </div>
           <div style={{ ...mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.18em', marginBottom: 14 }}>
             SECURITY FAILURE
@@ -124,14 +124,14 @@ export default function MessagesApp() {
       <div style={{ padding: '12px 16px', fontFamily: "'Orbitron',sans-serif", fontSize: 12, color: '#00f0ff', borderBottom: '1px solid #1a1f2a', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <span onClick={() => setDetail(false)} style={{ cursor: 'pointer', color: '#9ca3af', fontSize: 16 }}>◁</span>
         <span style={{ color: '#ff6688' }}>7726 NATBANK</span>
-        <span style={{ ...mono, fontSize: 9, color: '#3a3f4a', marginLeft: 4 }}>Bank shortcode — spoofable</span>
+
       </div>
 
       {/* Messages */}
       <div style={{ flex: 1, padding: '16px 14px', overflowY: 'auto' }}>
         {/* Sender info note */}
         <div style={{ textAlign: 'center', ...mono, fontSize: 10, color: '#3a3f4a', marginBottom: 16 }}>
-          Sender: 7726 shortcode · Delivery route not verified
+          Sender: 7726 shortcode
         </div>
 
         {/* SMS bubble */}
@@ -153,16 +153,11 @@ export default function MessagesApp() {
           <div style={{ marginTop: 8, ...mono, fontSize: 10, color: '#8b96a8' }}>
             Link preview: bit.ly/nb-case-4831 expands to national-bank-secure.com
           </div>
-          {hoverUrl && (
-            <div style={{ marginTop: 8, ...mono, fontSize: 10, color: '#ff6644', background: '#1a0808', padding: '3px 8px', borderRadius: 3 }}>
-              ⚠ Not nationalbank.com — suspicious lookalike domain
-            </div>
-          )}
         </div>
 
         {showLegacySmsChoices && succeeded && (
           <div style={{ padding: '12px 14px', border: '1px solid #00ff88', borderRadius: 8, ...mono, fontSize: 12, color: '#00ff88', lineHeight: 1.7 }}>
-            ✓ Correct! +120 pts<br />
+            ✓ Correct!<br />
             <span style={{ fontSize: 11, color: '#00cc66' }}>
               The shortcode can be spoofed. The URL reveals the truth —<br />
               it's not nationalbank.com. Never click links in bank texts.
@@ -172,7 +167,7 @@ export default function MessagesApp() {
 
         {succeeded && (
           <div style={{ padding: '12px 14px', border: '1px solid #00ff88', borderRadius: 8, ...mono, fontSize: 12, color: '#00ff88', lineHeight: 1.7 }}>
-            Correct! +120 pts<br />
+            Correct!<br />
             <span style={{ fontSize: 11, color: '#00cc66' }}>
               Threat neutralized. The clue was the shortened link expanding to an unofficial banking domain. Always verify through an official channel.
             </span>

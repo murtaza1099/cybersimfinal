@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
-  buildRoster, buildWorld, lookalikeOf, resolveTokens, UnresolvedTokenError,
+  buildRoster, buildWorld, level1SimStart, lookalikeOf, resolveTokens, UnresolvedTokenError,
   type WorldInput,
 } from "./world.ts";
 
@@ -192,3 +192,22 @@ describe("resolveTokens", () => {
     expect(() => resolveTokens("broken {{org.name", buildWorld(base(), SIM_START))).toThrow(UnresolvedTokenError);
   });
 });
+
+describe("level1SimStart (WORLD_BIBLE: Level 1 starts 09:00 Monday of the current week, org time zone)", () => {
+  const local = (d: Date, tz: string) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+  it.each([
+    ["Thursday afternoon in Karachi", "2026-12-10T12:00:00Z", "Asia/Karachi", "Monday, 7 December 2026 at 09:00"],
+    ["Monday, 06:00 in Karachi (before 09:00)", "2026-12-07T01:00:00Z", "Asia/Karachi", "Monday, 7 December 2026 at 09:00"],
+    ["Sunday late in Karachi", "2026-12-13T18:00:00Z", "Asia/Karachi", "Monday, 7 December 2026 at 09:00"],
+    ["UTC Sunday is already Monday in Karachi", "2026-12-13T20:00:00Z", "Asia/Karachi", "Monday, 14 December 2026 at 09:00"],
+    ["New York, DST week", "2026-03-11T15:00:00Z", "America/New_York", "Monday, 9 March 2026 at 09:00"],
+  ])("%s", (_label, at, tz, want) => {
+    expect(local(level1SimStart(tz, new Date(at)), tz)).toBe(want);
+  });
+
+  it("buildWorld at the sim start reads 09:00 Monday", () => {
+    const w = buildWorld({ org: { name: "Acme", timeZone: "Asia/Karachi" }, player: { profileId: "p", fullName: "Sara Khan" } }, level1SimStart("Asia/Karachi", new Date("2026-12-10T12:00:00Z")));
+    expect(w.now).toMatchObject({ localTime: "09:00", weekday: "Monday", date: "7 December 2026" });
+  });
+});
+

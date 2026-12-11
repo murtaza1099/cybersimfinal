@@ -239,9 +239,11 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 
 **Files:** Create `src/world/useWorld.ts` (world + sim clock from the session), `src/test/noSpoilers.test.tsx`; Modify `IntroSequence.tsx:81-89`, `hud/ScoreHUD.tsx`, `hud/ScoreToast.tsx` (remove from play), `AttackPanel.tsx` (no THREAT/INVESTIGATE tag, neutral titles), `game/ScenarioContextCard.tsx` (no red-flag summaries), `config/attacks.ts:39,69` (`isAttack: true`), Windows/Android apps that show time or company
 
-- [ ] **Step 1: Failing tests:** every Level 1 screen rendered with a fixture world contains no `{{`, `TechCorp`, `THREAT`, `INVESTIGATE`, `pts`, `+` score toasts or device time; greeting matches sim hour; weekday matches sim date; taskbar, phone and logs show the same `hh:mm`.
-- [ ] **Step 2–4:** run → fail → implement → pass.
-- [ ] **Step 5: Commit** `fix(level1): one world, one clock, no pre-decision hints`
+> **Done (11 Dec):** world from the server: `level1-session/world` (no session created; `WorldView` in handlers.ts) and `_shared/world.ts` `level1SimStart` (09:00 Monday of the current week, org time zone; session `{{now.*}}` now use it too). `src/world/useWorld.ts`: world store (offline fallback: signed-in names, same 09:00 rule) and one sim clock (ticks in real time, jumps forward to an objective's `time`, never back; persisted; reset by `resetGame`). v1 objective times moved 15:52–16:34 → 09:05–09:47 and the intro now says "Good morning … Monday … 09:00 … colleagues are not in yet". Removed during play: score/PTS from the HUD and resume toast, ScoreToast (deleted), "+N pts"/"−10 PTS" in result panels, THREAT/INVESTIGATE tags, attack names and ATK_ tags in the briefing (title = place), red-flag briefings and context narratives, spoof/lookalike/unverified labels, Task Manager red rows, browser padlock "Warning". TechCorp → world org name/domain (inbox, intranet, external banner). Tests: `src/test/noSpoilers.test.tsx` (rendered screens + a source scan for the 3D-only screens), `src/world/useWorld.test.ts`, world/handlers tests, int test for `world`. Screenshots `tmp/visual/C2/`.
+
+- [x] **Step 1: Failing tests:** every Level 1 screen rendered with a fixture world contains no `{{`, `TechCorp`, `THREAT`, `INVESTIGATE`, `pts`, `+` score toasts or device time; greeting matches sim hour; weekday matches sim date; taskbar, phone and logs show the same `hh:mm`.
+- [x] **Step 2–4:** run → fail → implement → pass.
+- [x] **Step 5: Commit** `fix(level1): one world, one clock, no pre-decision hints`
 
 ### Task C3: Windows 11 PC to the shared spec, with the action model
 

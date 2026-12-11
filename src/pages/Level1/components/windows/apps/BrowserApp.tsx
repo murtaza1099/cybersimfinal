@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { useGameStore } from '../../../stores/gameStore'
 import { usePcStore } from '../../../stores/pcStore'
 import { colors, fonts } from '../../../styles/theme'
+import { orgDomainOf, useWorld } from '@/world/useWorld'
 
 const mono: CSSProperties = { fontFamily: fonts.mono }
 
@@ -16,10 +17,11 @@ export default function BrowserApp() {
 }
 
 function CompanyPortal() {
+  const world = useWorld()
   return (
-    <BrowserShell url="https://portal.techcorp.local/home" status="Ready">
+    <BrowserShell url={`https://portal.${orgDomainOf(world)}/home`} status="Ready">
       <div style={{ padding: 24, color: '#d7dee9', fontFamily: fonts.body }}>
-        <div style={{ ...mono, fontSize: 10, color: colors.cyan, letterSpacing: '0.14em', marginBottom: 8 }}>TECHCORP INTRANET</div>
+        <div style={{ ...mono, fontSize: 10, color: colors.cyan, letterSpacing: '0.14em', marginBottom: 8 }}>{world.org.name.toUpperCase()} INTRANET</div>
         <h1 style={{ margin: 0, fontFamily: fonts.display, fontSize: 20, color: '#f3f4f6' }}>Company Portal</h1>
         <p style={{ margin: '10px 0 18px', maxWidth: 500, fontSize: 13, lineHeight: 1.7, color: '#aeb9c8' }}>
           Welcome back. Your security dashboard, HR links, and team notices are available below.
@@ -60,7 +62,7 @@ function ClickFix() {
 
   if (status === 'passed') {
     return (
-      <BrowserShell url="https://chrome-browser-security.com/update" status="Suspicious download reported">
+      <BrowserShell url="https://chrome-browser-security.com/update" status="Done">
         <ResultPanel
           tone="good"
           title="Threat Reported"
@@ -101,7 +103,7 @@ function ClickFix() {
             <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: '7px 10px', fontSize: 12 }}>
               <span style={{ color: '#5f6368' }}>File</span><strong>ChromeSetup.exe</strong>
               <span style={{ color: '#5f6368' }}>Source</span><code style={{ color: '#b42318', fontSize: 11 }}>download.chromesecurity-updates.com</code>
-              <span style={{ color: '#5f6368' }}>Publisher</span><span>Google LLC (unverified)</span>
+              <span style={{ color: '#5f6368' }}>Publisher</span><span>Google LLC</span>
             </div>
           </div>
 
@@ -109,7 +111,7 @@ function ClickFix() {
             Download ChromeSetup.exe
           </button>
           <button onClick={reportPage} style={safeButton}>
-            Report suspicious download
+            Report this download
           </button>
           <button onClick={inspect} style={inspectButton}>
             Inspect domain and certificate
@@ -117,7 +119,7 @@ function ClickFix() {
 
           {details && (
             <div style={{ ...mono, marginTop: 12, fontSize: 11, color: '#9a3412', lineHeight: 1.6, background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 5, padding: 9 }}>
-              Warning: the padlock belongs to chrome-browser-security.com, not google.com or chrome.google.com. The installer is downloaded from a second non-Google host.
+              Connection is secure. Certificate issued to chrome-browser-security.com. Download served from download.chromesecurity-updates.com.
             </div>
           )}
         </div>

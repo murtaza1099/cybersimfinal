@@ -1,7 +1,7 @@
 // Task A5: server-run Level 1 sessions. The browser sends event ids, action ids and inspected fields only;
 // the server stamps every time, grades every decision and writes every result.
 import { describe, expect, it } from "vitest";
-import { decide, finish, HttpError, legacyResult, open, start, type Level1Pack } from "./handlers.ts";
+import { decide, finish, HttpError, legacyResult, open, start, world, type Level1Pack } from "./handlers.ts";
 import { fixturePack, memoryStore, type MemoryStore } from "./handlers.fixture.ts";
 
 const U1 = "user-1";
@@ -83,6 +83,27 @@ describe("start", () => {
   it("maps the job role to a training role and refuses when there is no content", async () => {
     const store = memoryStore({ jobRoles: { [U1]: "Software Developer" } });
     await expectHttp(begin(store), 503, "content_unavailable");
+  });
+});
+
+describe("world (Task C2: one world, one clock)", () => {
+  it("returns the player's world and the Level 1 sim start (09:00 Monday, org time zone) without creating a session", async () => {
+    const store = memoryStore(); // clock: Friday 11 Dec 2026 10:00 Karachi
+    const w = await world(store, U1, {});
+    expect(store.sessions).toHaveLength(0);
+    expect(w).toEqual({
+      org: { name: "Acme Test", domain: "acme.example", officeCity: "Head office", timeZone: "Asia/Karachi", emailSuite: "microsoft", chatApp: "Teams" },
+      player: { firstName: "Sara", displayName: "Sara Khan", department: "Finance" },
+      clock: { simStart: "2026-12-07T04:00:00.000Z", timeZone: "Asia/Karachi", localTime: "09:00", weekday: "Monday", date: "7 December 2026" },
+    });
+    expect(JSON.stringify(w)).not.toMatch(/people|lookalike|phone/);
+  });
+
+  it("session packs resolve now.* to the sim start, not the real time", async () => {
+    const pack = fixturePack("finance");
+    pack.events[0].record.beats[0].notification = "{{now.weekday}} {{now.local_time}}";
+    const { pack: view } = await begin(memoryStore({ packs: { finance: pack } }));
+    expect(view.events[0].beat?.notification).toBe("Monday 09:00");
   });
 });
 

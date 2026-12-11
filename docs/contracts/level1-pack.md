@@ -53,3 +53,15 @@ per session (dialogue `replies[].action` too). Never sent: choices, grades, outc
 
 Real tells for the verify bonus: `inspect[].field` and the keys of the shown `supportingData` rows starting with `verify.`.
 While a chain is open, the decision row's `choice_key` holds the keys chosen at its earlier beats (`"c"`, `"c,a"`).
+
+## World and clock (Task C2)
+
+`world` → `{ org: { name, domain, officeCity, timeZone, emailSuite, chatApp }, player: { firstName, displayName,
+department }, clock: { simStart, timeZone, localTime, weekday, date } }`. Read-only, creates no session; for the UI
+chrome (intro, inbox, intranet, taskbar). No people, look-alike domain or phone numbers.
+
+`simStart` follows WORLD_BIBLE: 09:00 on Monday of the current week, org time zone (of the open session's start,
+else now); `_shared/world.ts` `level1SimStart`. Since C2 the `{{now.*}}` tokens of a session pack resolve to the
+same instant, not the server's real time. The browser's one clock (`src/world/useWorld.ts`) starts there, ticks in
+real time and only jumps forward to an objective's time; taskbar, phone, HUD and logs all read it.
+

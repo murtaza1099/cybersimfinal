@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useGameStore } from '../../stores/gameStore'
 
 export default function SessionResumeToast() {
-  const score           = useGameStore(s => s.score)
+  const score           = useGameStore(s => s.score) // only to detect a saved game; never shown
   const completedPoints = useGameStore(s => s.completedPoints)
   const currentPointId  = useGameStore(s => s.currentPointId)
   const [visible, setVisible] = useState(false)
@@ -25,7 +25,7 @@ export default function SessionResumeToast() {
       fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: '#00f0ff',
       whiteSpace: 'nowrap', animation: 'slideUp 0.25s ease',
     }}>
-      [ SESSION RESTORED ] OBJ {currentPointId}/8 — SCORE: {score} pts
+      [ SESSION RESTORED ] OBJ {currentPointId}/8
     </div>
   )
 }

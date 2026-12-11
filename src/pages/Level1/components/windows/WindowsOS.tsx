@@ -12,6 +12,7 @@ import OutlookApp      from './apps/OutlookApp'
 import BrowserApp      from './apps/BrowserApp'
 import FileExplorerApp from './apps/FileExplorerApp'
 import FakeDefenderApp from './apps/FakeDefenderApp'
+import { useSimClock } from '@/world/useWorld'
 
 // ─── CSS injection ────────────────────────────────────────────────────────────
 if (typeof document !== 'undefined' && !document.getElementById('win-os-styles')) {
@@ -352,11 +353,10 @@ function Desktop({ isPcSession }: { isPcSession: boolean }) {
   )
 }
 
+/** Taskbar and title-bar clock: the sim clock (Task C2), never device time. */
 function useClock() {
-  const fmt = () => { const d = new Date(); return { time: d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), date: d.toLocaleDateString('en-GB') } }
-  const [c, setC] = useState(fmt)
-  useEffect(() => { const id = setInterval(() => setC(fmt()), 1000); return () => clearInterval(id) }, [])
-  return c
+  const c = useSimClock()
+  return { time: c.time, date: c.dateShort }
 }
 
 // ─── End-of-session debrief ───────────────────────────────────────────────────
@@ -387,7 +387,7 @@ function Debrief({ onExit }: { onExit: () => void }) {
       <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.cyan, letterSpacing: '0.2em', marginBottom: 6 }}>WORKSTATION SECURED</div>
       <div style={{ fontFamily: fonts.display, fontSize: 24, fontWeight: 700, color: '#e5e7eb' }}>SESSION DEBRIEF</div>
       <div style={{ fontFamily: fonts.display, fontSize: 14, color: passed === ids.length ? colors.green : colors.amber, margin: '4px 0 8px' }}>
-        {passed}/{ids.length} handled correctly · +{breakdown.total} pts
+        {passed}/{ids.length} handled correctly
       </div>
       <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted, marginBottom: 16, textAlign: 'center' }}>
         ⏱ Your avg decision: <span style={{ color: avgSecs != null && avgSecs < MEDIAN_CLICK_S ? colors.red : colors.green }}>{avgSecs != null ? `${avgSecs.toFixed(1)}s` : '—'}</span>

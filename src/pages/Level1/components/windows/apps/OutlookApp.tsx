@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { lookalikeOf } from '../../../../../../supabase/functions/_shared/world'
+import { orgDomainOf, useWorld, type WorldView } from '@/world/useWorld'
 import { usePcStore } from '../../../stores/pcStore'
 import { colors, fonts } from '../../../styles/theme'
 import type { PcSubAttackId } from '../../../types'
@@ -50,7 +52,13 @@ interface Mail {
   safeLabel: string          // safe action-bar button (attack)
 }
 
-const MAILS: Mail[] = [
+/** Task C2: the inbox lives in the player's company (world), on the sim day. */
+function mailsFor(w: WorldView): Mail[] {
+  const org = w.org.name
+  const domain = orgDomainOf(w)
+  const fake = lookalikeOf(domain)
+  const [day, month] = w.clock.date.split(' ')
+  return [
   {
     key: 'phish', firedKey: 'phish_email', attackId: 'email_phish',
     from: 'IT-Security@micros0ft-helpdesk.net', display: 'Microsoft Account Team',
@@ -69,8 +77,8 @@ const MAILS: Mail[] = [
   },
   {
     key: 'manager', firedKey: 'manager_email', legit: true, reportEventId: 'manager',
-    from: 'priya.sharma@techcorp.com', display: 'Priya Sharma',
-    realDomain: 'techcorp.com', domainOk: true, domainTip: 'matches the company domain',
+    from: `priya.sharma@${domain}`, display: 'Priya Sharma',
+    realDomain: domain, domainOk: true, domainTip: 'matches the company domain',
     subject: 'RE: 1:1 agenda for today',
     body: [
       { t: 'text', text: 'Hi,\n\nFor our 1:1 at 15:00 — let’s cover the Q2 roadmap, your training plan, and the new starter onboarding. No prep needed.\n\nSee you then,\nPriya' },
@@ -79,14 +87,14 @@ const MAILS: Mail[] = [
   },
   {
     key: 'ceo', firedKey: 'ceo_email', attackId: 'ceo_fraud',
-    from: 'david.walsh@techc0rp-hq.com', display: 'David Walsh (CEO)',
+    from: `david.walsh@${fake}`, display: 'David Walsh (CEO)',
     external: true,
-    realDomain: 'techc0rp-hq.com', domainOk: false,
-    domainTip: '“techc0rp-hq.com” — a zero and a hyphen. The real domain is techcorp.com',
+    realDomain: fake, domainOk: false,
+    domainTip: `“${fake}” is one letter off. The real domain is ${domain}`,
     subject: 'URGENT — Confidential transfer request',
     body: [
       { t: 'text', text: 'I’m in back-to-back meetings and can’t talk. I need you to process a supplier payment of £12,500 in the next 30 minutes — new vendor, details below.\n\nKeep this between us for now, don’t loop in finance until it’s done. I’m counting on you.\n\nSent from my iPhone\n\n' },
-      { t: 'info', text: '---------- Forwarded message ---------\nFrom: Megan Patel <megan.patel@northbridge-supplies.co>\nDate: Tue, 14 Mar, 14:57\nSubject: Updated remittance details' },
+      { t: 'info', text: `---------- Forwarded message ---------\nFrom: Megan Patel <megan.patel@northbridge-supplies.co>\nDate: ${w.clock.weekday.slice(0, 3)}, ${day} ${(month ?? '').slice(0, 3)}, 08:52\nSubject: Updated remittance details` },
       { t: 'text', text: '\n\nDavid,\n\nAs discussed, please use the revised beneficiary account for today’s settlement. The previous invoice reference still applies.\n\nMegan' },
     ],
     maliciousLabel: 'Reply — I’ll process this',
@@ -94,9 +102,9 @@ const MAILS: Mail[] = [
   },
   {
     key: 'newsletter', firedKey: 'newsletter', legit: true, reportEventId: 'newsletter',
-    from: 'news@techcorp.com', display: 'TechCorp Comms',
-    realDomain: 'techcorp.com', domainOk: true, domainTip: 'matches the company domain',
-    subject: 'TechCorp Weekly — March digest',
+    from: `news@${domain}`, display: `${org} Comms`,
+    realDomain: domain, domainOk: true, domainTip: 'matches the company domain',
+    subject: `${org} Weekly — digest`,
     body: [
       { t: 'text', text: 'This week: the new café menu, a reminder about hybrid days, and three open roles in Engineering. Have a great week!\n\n— Internal Comms' },
     ],
@@ -106,8 +114,8 @@ const MAILS: Mail[] = [
     // CALIBRATION TRAP — looks alarming (urgency, deadline, a typo) but is a real
     // internal notice: correct domain, no link, points to the known portal.
     key: 'it_policy', firedKey: 'it_policy', legit: true, calibration: true, reportEventId: 'it_policy',
-    from: 'it-helpdesk@techcorp.com', display: 'IT Helpdesk',
-    realDomain: 'techcorp.com', domainOk: true, domainTip: 'matches the company domain',
+    from: `it-helpdesk@${domain}`, display: 'IT Helpdesk',
+    realDomain: domain, domainOk: true, domainTip: 'matches the company domain',
     subject: '⚠ ACTION REQUIRED: Password policy update — reset by Friday',
     body: [
       { t: 'text', text: 'Hi all,\n\nAs part of our quarterly security review, all staff must update there password before Friday 17:00. Please do this via the usual Company Portal (Settings → Security → Change Password).\n\n' },
@@ -117,6 +125,7 @@ const MAILS: Mail[] = [
     safeLabel: '[ REPORT PHISHING ]',
   },
 ]
+}
 
 export default function OutlookApp() {
   const recordInspection = usePcStore(s => s.recordInspection)
@@ -126,7 +135,8 @@ export default function OutlookApp() {
   // Seeded inbox: every message (phish, manager, ceo, digest/newsletter,
   // helpdesk/it_policy) is present the moment Outlook opens — nothing waits on a
   // timeline trigger, so the inbox is never empty or half-loaded.
-  const visible = MAILS
+  const world = useWorld()
+  const visible = useMemo(() => mailsFor(world), [world])
   const [selected, setSelected] = useState<string>('phish')
   const [expanded, setExpanded] = useState(false)
   const [hoverLink, setHoverLink] = useState(false)
@@ -206,7 +216,7 @@ export default function OutlookApp() {
 
           {mail.external && (
             <div style={{ ...mono, fontSize: 10.5, color: colors.amber, background: 'rgba(255,170,0,0.08)', border: '1px solid rgba(255,170,0,0.24)', borderRadius: 5, padding: '7px 10px', marginBottom: 10 }}>
-              External sender: this message originated outside TechCorp. Verify sender and reply-to before acting.
+              External sender: this message originated outside {world.org.name}. Verify sender and reply-to before acting.
             </div>
           )}
 
@@ -277,7 +287,7 @@ function FeedbackBar({ mail, outcome }: { mail: Mail; outcome: Outcome }) {
   return (
     <div style={{ padding: '12px 22px', borderTop: `1px solid ${good ? 'rgba(0,255,136,0.3)' : 'rgba(255,51,85,0.3)'}`, background: good ? 'rgba(0,255,136,0.05)' : 'rgba(255,51,85,0.05)', flexShrink: 0 }}>
       <div style={{ ...mono, fontSize: 10, letterSpacing: '0.12em', color: good ? colors.green : colors.red, marginBottom: 5 }}>
-        {outcome === 'pass' ? '✓ THREAT REPORTED' : outcome === 'archived' ? '✓ NO ACTION NEEDED' : outcome === 'fp' ? '⚠ FALSE POSITIVE' : '✕ SECURITY FAILURE'}
+        {outcome === 'pass' ? '✓ REPORTED' : outcome === 'archived' ? '✓ NO ACTION NEEDED' : outcome === 'fp' ? '⚠ FALSE POSITIVE' : '✕ SECURITY FAILURE'}
       </div>
       <div style={{ fontFamily: fonts.body, fontSize: 12.5, color: good ? '#a7f3d0' : '#ffb3bf', lineHeight: 1.6 }}>{msg}</div>
     </div>

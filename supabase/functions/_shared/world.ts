@@ -136,6 +136,26 @@ function validTimeZone(tz: string | null | undefined): string {
   }
 }
 
+/** Offset (ms) of `timeZone` from UTC at instant `at`. */
+function offsetAt(timeZone: string, at: number): number {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+  }).formatToParts(new Date(at)).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(at / 1000) * 1000;
+}
+
+/** WORLD_BIBLE time rule: the Level 1 sim clock starts at 09:00 on Monday of the current week, in the org's time zone. */
+export function level1SimStart(timeZone: string, at: Date): Date {
+  const tz = validTimeZone(timeZone);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", weekday: "short" })
+    .formatToParts(at).map((x) => [x.type, x.value]));
+  const back = (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday));
+  const wall = Date.UTC(+p.year, +p.month - 1, +p.day - back, 9, 0); // 09:00 Monday as if it were UTC
+  let t = wall - offsetAt(tz, wall);
+  t = wall - offsetAt(tz, t); // second pass settles a DST change between the two instants
+  return new Date(t);
+}
+
 export function buildWorld(input: WorldInput, simStart: Date): WorldState {
   const name = clean(input.org.name);
   const domain = clean(input.org.domain).toLowerCase() || slugDomain(name);

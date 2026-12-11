@@ -1,7 +1,8 @@
 import { useGameStore } from '../../stores/gameStore'
 import { ATTACK_POINTS } from '../../config/attacks'
 import { colors, fonts } from '../../styles/theme'
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect } from 'react'
+import { useSimClock, useWorldStore } from '@/world/useWorld'
 
 // One-time keyframes for the clock value fade
 if (typeof document !== 'undefined' && !document.getElementById('hud-kf')) {
@@ -11,45 +12,18 @@ if (typeof document !== 'undefined' && !document.getElementById('hud-kf')) {
   document.head.appendChild(s)
 }
 
-// In-world clock: snapshots to the current attack's time. Falls back to the intro time.
-function currentSceneTime(currentPointId: number): string {
-  const lookupId = currentPointId > 8 ? 8 : currentPointId
-  return ATTACK_POINTS.find(a => a.id === lookupId)?.time ?? '15:47'
-}
-
-// Best possible score: every reward, no failed deductions (= 1040).
-const MAX_SCORE = ATTACK_POINTS.reduce((sum, a) => sum + a.scoreReward, 0)
-
-// Hook: Animated counter for score
-function useCountUp(target: number, duration: number) {
-  const [display, setDisplay] = useState(target)
-  const prev = useRef(target)
-  useEffect(() => {
-    const start = prev.current
-    const diff = target - start
-    if (diff === 0) return
-    const startTime = performance.now()
-    let frameId: number
-    const tick = () => {
-      const elapsed = performance.now() - startTime
-      const progress = Math.min(elapsed / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)  // easeOutCubic
-      setDisplay(Math.round(start + diff * eased))
-      if (progress < 1) frameId = requestAnimationFrame(tick)
-      else prev.current = target
-    }
-    frameId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frameId)
-  }, [target, duration])
-  return display
-}
-
+// Task C2: the in-world clock and objectives only. No score during play (CLAUDE.md); C5 adds the elapsed timer.
 export default function ScoreHUD() {
-  const score           = useGameStore(s => s.score)
   const completedPoints = useGameStore(s => s.completedPoints)
   const currentPointId  = useGameStore(s => s.currentPointId)
-  const displayScore    = useCountUp(score, 600)
-  const sceneTime       = useMemo(() => currentSceneTime(currentPointId), [currentPointId])
+  const { time: sceneTime } = useSimClock()
+
+  // One clock: it starts at 09:00 (sim) and jumps forward to each objective's time.
+  useEffect(() => { useWorldStore.getState().startClock() }, [])
+  useEffect(() => {
+    const t = ATTACK_POINTS.find(a => a.id === currentPointId)?.time
+    if (t) useWorldStore.getState().advanceTo(t)
+  }, [currentPointId])
 
   return (
     <div style={{
@@ -65,7 +39,7 @@ export default function ScoreHUD() {
       {/* In-world clock — snapshots forward as objectives advance */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
         <span
-          key={sceneTime}
+          key={sceneTime.slice(0, 2)}
           style={{
             fontFamily: fonts.mono, fontSize: 13, color: colors.cyan,
             letterSpacing: '0.15em', padding: '4px 10px', borderRadius: 4,
@@ -75,30 +49,6 @@ export default function ScoreHUD() {
         >
           [ {sceneTime} ]
         </span>
-      </div>
-      <div style={{ fontFamily: fonts.mono, fontSize: 9, color: 'rgba(0,240,255,0.5)', letterSpacing: 2, marginBottom: 8 }}>
-        [ SCORE ]
-      </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-        <span style={{ fontFamily: fonts.display, fontSize: 26, color: colors.cyan, fontWeight: 700, lineHeight: 1 }}>
-          {displayScore}
-        </span>
-        <span style={{ fontFamily: fonts.mono, fontSize: 13, color: 'rgba(0,240,255,0.45)', fontWeight: 600 }}>
-          / {MAX_SCORE}
-        </span>
-      </div>
-      <div style={{ fontFamily: fonts.mono, fontSize: 9, color: 'rgba(0,240,255,0.4)', marginTop: 2, marginBottom: 8 }}>
-        PTS
-      </div>
-      {/* Score progress toward the maximum */}
-      <div style={{ width: '100%', height: 3, borderRadius: 2, background: '#1a1f2e', overflow: 'hidden', marginBottom: 10 }}>
-        <div style={{
-          height: '100%', borderRadius: 2,
-          width: `${Math.min(100, (score / MAX_SCORE) * 100)}%`,
-          background: `linear-gradient(90deg, ${colors.cyan}, ${colors.green})`,
-          boxShadow: '0 0 6px rgba(0,240,255,0.4)',
-          transition: 'width 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-        }} />
       </div>
       <div style={{ fontFamily: fonts.mono, fontSize: 9, color: 'rgba(156,163,175,0.7)', marginBottom: 6 }}>
         OBJ: {completedPoints.filter(id => ATTACK_POINTS.some(a => a.id === id)).length} / {ATTACK_POINTS.length}

@@ -105,7 +105,7 @@ function Point6() {
       : 'The file name was chosen to feel routine.'
       failAttempt(6, `opened_${f.reason}`)
       setConsequence({
-        pts: '−10 PTS',
+        pts: '✕ UNSAFE CHOICE',
         text: `You opened a file from an unknown USB. The file could launch macros, shortcuts, or firmware-level payloads before you see anything useful.\n\n${curiosityNote}\n\nAttackers leave these drives in lobbies, carparks, and bathrooms. Real attack consequence: workstation compromise within seconds.`,
       })
     }
@@ -193,13 +193,13 @@ function Point6() {
         {succeeded && (
           <div style={{ margin: 18, padding: '12px 16px', borderRadius: 6, border: '1px solid #00ff88', color: '#00ff88', ...mono, fontSize: 12, lineHeight: 1.7 }}>
             {succeeded === 'eject' ? (
-              <>✓ Correct! Drive ejected safely. +150 pts<br />
+              <>✓ Correct! Drive ejected safely.<br />
               <span style={{ fontSize: 11, color: '#00cc66' }}>
                 The only safe action. This USB likely contained a malicious shortcut, macro, or BadUSB payload.<br />
                 Rule: Never plug in a USB you didn't buy yourself.
               </span></>
             ) : (
-              <>✓ Even better. +150 pts<br />
+              <>✓ Even better.<br />
               <span style={{ fontSize: 11, color: '#00cc66' }}>
                 Reporting means IT can check if other drives were planted around the building.
               </span></>
@@ -238,7 +238,7 @@ function Point8() {
   const handleIgnore = () => {
     failAttempt(8, 'ignored_malware')
     setConsequence({
-      pts: '−10 PTS',
+      pts: '✕ UNSAFE CHOICE',
       text: 'Malware continued running. Within 3 minutes it had:\n1. Exfiltrated your email contacts\n2. Installed a persistent keylogger\n3. Added your machine to a botnet\n\nWhen an unknown process uses 34% CPU — act immediately. "Looks fine" is never an acceptable response.',
     })
   }
@@ -246,7 +246,7 @@ function Point8() {
   const handleKill = () => {
     failAttempt(8, 'killed_processes_only')
     setConsequence({
-      pts: '−10 PTS',
+      pts: '✕ UNSAFE CHOICE',
       text: 'Killing processes doesn\'t remove malware. It restarts on the next reboot via registry persistence.\n\nYou need to isolate the machine from the network AND involve the IT/security team immediately. Speed of network isolation is everything.',
     })
   }
@@ -291,19 +291,15 @@ function Point8() {
           </thead>
           <tbody>
             {PROCESSES.map(p => (
-              <tr key={p.pid} style={{ background: p.suspicious ? '#1a0408' : 'transparent', borderBottom: '1px solid #1a1f2a' }}>
-                <td style={{ padding: '8px 16px', color: p.suspicious ? '#ff9966' : '#9ca3af' }}>
-                  {p.suspicious ? <span className="proc-warn">⚠ {p.name}</span> : p.name}
-                </td>
+              <tr key={p.pid} style={{ background: 'transparent', borderBottom: '1px solid #1a1f2a' }}>
+                <td style={{ padding: '8px 16px', color: '#9ca3af' }}>{p.name}</td>
                 <td style={{ padding: '8px 16px', color: '#3a3f4a' }}>{p.pid}</td>
-                <td style={{ padding: '8px 16px', color: p.suspicious ? '#ff6644' : '#6c7280', fontWeight: p.suspicious ? 700 : 400 }}>{p.cpu}</td>
+                <td style={{ padding: '8px 16px', color: '#6c7280' }}>{p.cpu}</td>
                 <td style={{ padding: '8px 16px', color: '#6c7280' }}>{p.mem}</td>
-                <td style={{ padding: '8px 16px', color: p.suspicious ? '#ff9966' : '#6c7280' }}>{p.parent}</td>
-                <td style={{ padding: '8px 16px', color: p.suspicious ? '#ff9966' : '#3a3f4a', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.path}</td>
+                <td style={{ padding: '8px 16px', color: '#6c7280' }}>{p.parent}</td>
+                <td style={{ padding: '8px 16px', color: '#3a3f4a', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.path}</td>
                 <td style={{ padding: '8px 16px', fontSize: 10 }}>
-                  {p.suspicious
-                    ? <span style={{ color: '#ff3355', background: '#1a0408', padding: '2px 6px', borderRadius: 3, border: '1px solid #ff335544' }}>UNKNOWN</span>
-                    : <span style={{ color: '#00ff8877' }}>OK</span>}
+                  <span style={{ color: '#6c7280' }}>Running</span>
                 </td>
               </tr>
             ))}
@@ -313,7 +309,7 @@ function Point8() {
 
       {succeeded && (
         <div style={{ margin: 16, padding: '12px 16px', borderRadius: 6, border: '1px solid #00ff88', color: '#00ff88', ...mono, fontSize: 12, lineHeight: 1.7, flexShrink: 0 }}>
-          ✓ Correct! +200 pts<br />
+          ✓ Correct!<br />
           <span style={{ fontSize: 11, color: '#00cc66' }}>
             Isolation prevents lateral movement. Every second a compromised machine stays connected, the attacker reaches further into your network.
           </span>

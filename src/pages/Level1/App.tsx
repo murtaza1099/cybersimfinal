@@ -16,7 +16,6 @@ import { useAudioStore }         from './stores/audioStore'
 import type { PcSubAttackResult } from '@/store/simulationStore'
 import AnnotationPoint           from './components/AnnotationPoint'
 import AttackPanel               from './components/AttackPanel'
-import ScoreToast                from './components/hud/ScoreToast'
 import WindowsOS                 from './components/windows/WindowsOS'
 import AndroidOS                 from './components/android/AndroidOS'
 import ScoreHUD                  from './components/hud/ScoreHUD'
@@ -106,7 +105,7 @@ function DeliveryCard({ onDone }: { onDone: () => void }) {
     return (
       <div style={{ ...cardStyle, border: '1px solid #ff335566' }}>
         <div style={{ fontFamily: fonts.mono, fontSize: 22, color: colors.red, fontWeight: 700, marginBottom: 14, letterSpacing: '0.1em', textAlign: 'center' }}>
-          −10 PTS
+          ✕ UNSAFE CHOICE
         </div>
         <div style={{ fontFamily: fonts.mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.15em', marginBottom: 12, textAlign: 'center' }}>
           SECURITY FAILURE
@@ -127,7 +126,7 @@ function DeliveryCard({ onDone }: { onDone: () => void }) {
     return (
       <div style={cardStyle}>
         <div style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.green, textAlign: 'center', lineHeight: 1.8 }}>
-          ✓ Correct! +150 pts<br />
+          ✓ Correct!<br />
           <span style={{ fontSize: 11, color: '#00cc66' }}>
             Courier has left. Legitimate couriers deliver to reception.<br />
             They never need access to server rooms or network equipment.
@@ -635,7 +634,6 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
       {showLoader && <SceneLoader ready={sceneReady} />}
 
       <AudioReactor />
-      <ScoreToast />
       <ScoreHUD />
       {/* Once the mission is complete, the CompletionScreen owns the exit — hide the
           EXIT button so it can't pop the "abort?" confirm over the results. */}
@@ -691,7 +689,7 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
             color: colors.cyan, letterSpacing: '0.25em',
             opacity: 0.5,
           }}>
-            THREAT DETECTION ACTIVE
+            WORKDAY IN PROGRESS
           </div>
 
           {/* Thin cyan corner brackets — no full rectangle */}

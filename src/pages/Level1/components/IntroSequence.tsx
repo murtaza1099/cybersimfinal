@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuthStore } from '@/store/authStore'
 import { useDataStore } from '@/store/dataStore'
 import { useAudioStore } from '../stores/audioStore'
+import { greetingFor, useWorld } from '@/world/useWorld'
 import { colors, fonts } from '../styles/theme'
 
 // ─── One-time keyframes / hover styles ───────────────────────────────────────
@@ -47,12 +48,13 @@ export default function IntroSequence({ onComplete }: Props) {
   // Normalise raw store strings — never render them raw. First name is title-cased,
   // the org name has its first letter capitalised, and the surname is whatever
   // words follow the first.
-  const rawFullName    = userName ?? employee?.name ?? 'Agent'
-  const rawFirst       = rawFullName.split(' ')[0]
-  const firstName      = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase()
+  // Task C2: names and the clock come from the world (server), not from the device or local strings.
+  const world          = useWorld()
+  const rawFullName    = world.player.displayName || userName || employee?.name || 'Agent'
+  const firstName      = world.player.firstName
   const lastName       = rawFullName.split(' ').slice(1).join(' ')
   const designation    = employee?.jobRole ?? 'ANALYST'
-  const rawOrg         = org?.name ?? 'your organisation'
+  const rawOrg         = world.org.name || org?.name || 'your organisation'
   const orgNameDisplay = rawOrg.charAt(0).toUpperCase() + rawOrg.slice(1)
 
   // "MURTAZA HASNAT" (or just "MURTAZA" when there's no surname — no stray space).
@@ -78,7 +80,7 @@ export default function IntroSequence({ onComplete }: Props) {
         pauseAfter: 400,
         style: { fontFamily: fonts.display, fontSize: 12, color: colors.cyan, letterSpacing: '0.28em', fontWeight: 700 } },
       // BLOCK 5
-      { text: `Good afternoon, ${firstName}.`,
+      { text: `${greetingFor(Number(world.clock.localTime.slice(0, 2)))}, ${firstName}.`,
         pauseAfter: 500,
         style: { fontFamily: fonts.body, fontSize: 18, color: colors.textPrimary, fontWeight: 500, lineHeight: 1.6, marginTop: 18 } },
       // BLOCK 6
@@ -86,7 +88,7 @@ export default function IntroSequence({ onComplete }: Props) {
         pauseAfter: 200,
         style: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted, lineHeight: 1.85, marginTop: 6 } },
       // BLOCK 7
-      { text: 'Today is Tuesday. The time is 15:47. Most of your colleagues have already left.',
+      { text: `Today is ${world.clock.weekday}. The time is ${world.clock.localTime}. Most of your colleagues are not in yet.`,
         pauseAfter: 400,
         style: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted, lineHeight: 1.85 } },
       // BLOCK 8
@@ -115,7 +117,7 @@ export default function IntroSequence({ onComplete }: Props) {
         style: { fontFamily: fonts.display, fontSize: 12, color: colors.green, letterSpacing: '0.14em', fontWeight: 700, lineHeight: 1.6, marginTop: 16 } },
     ]
     return blocks.map((b, i) => ({ i, ...b }))
-  }, [agentName, designation, firstName, orgNameDisplay])
+  }, [agentName, designation, firstName, orgNameDisplay, world.clock.localTime, world.clock.weekday])
 
   const [typed, setTyped]             = useState<Block[]>([])
   const [showButton, setShowButton]   = useState(false)

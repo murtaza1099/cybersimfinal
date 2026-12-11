@@ -5,6 +5,7 @@ import DialerApp   from './apps/DialerApp'
 import { ATTACK_POINTS } from '../../config/attacks'
 import { useGameStore } from '../../stores/gameStore'
 import CenteredOverlay from '../ui/CenteredOverlay'
+import { useSimClock } from '@/world/useWorld'
 
 if (typeof document !== 'undefined' && !document.getElementById('android-animation')) {
   const s = document.createElement('style')
@@ -132,6 +133,7 @@ function AndroidAutoOpen() {
 
 export default function AndroidOS() {
   const activePoint = useGameStore(s => s.activePoint)
+  const simTime = useSimClock().time
   const attack = useMemo(
     () => ATTACK_POINTS.find(a => a.id === activePoint) ?? null,
     [activePoint]
@@ -186,7 +188,7 @@ export default function AndroidOS() {
           <div style={{ height: 24, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', padding: '0 12px', flexShrink: 0 }}>
             <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: '#9ca3af' }}>▮▮▮▮</span>
             <span style={{ marginLeft: 'auto', fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: '#9ca3af' }}>
-              🔋 {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
+              🔋 {simTime}
             </span>
           </div>
 

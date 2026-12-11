@@ -81,7 +81,7 @@ describe('Level 1 realism content', () => {
 
     resetStores(5)
     rerender(<DialerApp />)
-    expect(screen.getByText(/Spoofed caller ID/i)).toBeInTheDocument()
+    expect(screen.queryByText(/spoof/i)).toBeNull() // Task C2: the tells are in the call, never a label
     expect(screen.getByText(/Do not call back/i)).toBeInTheDocument()
   })
 })

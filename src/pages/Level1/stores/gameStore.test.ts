@@ -59,3 +59,13 @@ describe('gameStore analytics writes', () => {
     expect(recordObjectiveOutcome).not.toHaveBeenCalled()
   })
 })
+
+describe('gameStore resetGame (Task C2)', () => {
+  it('a new play restarts the sim clock at 09:00', async () => {
+    const { useWorldStore } = await import('@/world/useWorld')
+    useWorldStore.getState().startClock()
+    expect(useWorldStore.getState().clock).not.toBeNull()
+    useGameStore.getState().resetGame()
+    expect(useWorldStore.getState().clock).toBeNull()
+  })
+})

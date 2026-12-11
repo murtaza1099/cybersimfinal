@@ -157,7 +157,6 @@ export default function DialerApp() {
         <div className="phone-ring" style={{ fontSize: 52, marginBottom: 4 }}>📞</div>
         <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 15, color: '#e5e7eb', letterSpacing: '0.06em' }}>IT HELPDESK — EXT 4471</div>
         <div style={{ ...mono, fontSize: 12, color: '#6c7280' }}>Internal Extension</div>
-        <div style={{ ...mono, fontSize: 10, color: '#ffaa44', marginTop: 2 }}>Spoofed caller ID: internal labels can be faked</div>
         <div style={{ ...mono, fontSize: 10, color: '#ff6688' }}>Do not call back, says caller</div>
         <div style={{ ...mono, fontSize: 10, color: '#3a3f4a', marginTop: 4 }}>Incoming call...</div>
         <div style={{ display: 'flex', gap: 28, marginTop: 24 }}>
@@ -184,7 +183,7 @@ export default function DialerApp() {
     return (
       <div style={{ height: '100%', background: 'rgba(18,2,6,0.98)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '28px 24px' }}>
         <div className="pts-flash5" style={{ ...mono, fontSize: 22, color: '#ff3355', fontWeight: 700, marginBottom: 20, letterSpacing: '0.1em' }}>
-          −10 PTS
+          ✕ UNSAFE CHOICE
         </div>
         <div style={{ ...mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.18em', marginBottom: 14 }}>
           SECURITY FAILURE
@@ -209,7 +208,7 @@ export default function DialerApp() {
     return (
       <div style={{ height: '100%', background: '#06080f', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ ...mono, fontSize: 13, color: '#00ff88', textAlign: 'center', lineHeight: 1.9 }}>
-          ✓ Correct! +120 pts<br />
+          ✓ Correct!<br />
           <span style={{ fontSize: 11, color: '#00cc66' }}>
             Red flags: unexpected call asking for remote access,<br />
             pressure to act fast, requesting you to run commands,<br />
@@ -227,7 +226,6 @@ export default function DialerApp() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 20 }}>
         <div style={{ fontSize: 44 }}>👤</div>
         <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 13, color: '#e5e7eb' }}>IT HELPDESK — EXT 4471</div>
-        <div style={{ ...mono, fontSize: 10, color: '#ffaa44' }}>Caller ID may be spoofed</div>
         <div style={{ ...mono, fontSize: 11, color: '#00ff88' }}>● Connected</div>
 
         {subtitle && (

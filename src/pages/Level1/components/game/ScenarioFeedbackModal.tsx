@@ -59,10 +59,10 @@ export default function ScenarioFeedbackModal() {
         fontFamily: "'DM Sans',sans-serif",
       }}>
         <div style={{ ...mono, fontSize: 11, color: failed ? '#ff6688' : '#00ff88', letterSpacing: '.18em', marginBottom: 12 }}>
-          {attack.tag} // {attack.displayName}
+          {attack.displayName}
         </div>
         <h1 style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 28, margin: '0 0 14px', color: failed ? '#ff6688' : '#00ff88', letterSpacing: '.08em' }}>
-          {failed ? 'SECURITY FAILURE' : 'THREAT NEUTRALIZED'}
+          {failed ? 'SECURITY FAILURE' : 'HANDLED SAFELY'}
         </h1>
         <p style={{ color: failed ? '#ffb3bf' : '#a7f3d0', fontSize: 15, lineHeight: 1.75, maxWidth: 680, margin: '0 0 28px' }}>
           {failed ? failureCopy(attack.id) : successCopy(attack.id)}

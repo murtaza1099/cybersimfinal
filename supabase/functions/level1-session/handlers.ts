@@ -4,7 +4,7 @@
 // Pure: all I/O goes through SessionStore (index.ts = Supabase, handlers.fixture.ts = memory).
 import { scoreSession, type Band, type DecisionRecord, type Difficulty, type Grade } from "../_shared/scoring.ts";
 import { resolveTrainingRole, type TrainingRole } from "../_shared/roles.ts";
-import { buildWorld, resolveTokens, type WorldInput, type WorldState } from "../_shared/world.ts";
+import { buildWorld, level1SimStart, resolveTokens, type WorldInput, type WorldState } from "../_shared/world.ts";
 import { ConditionError, conditionRefs, evaluateCondition, parseCondition, type Condition, type ConditionContext } from "../_shared/conditions.ts";
 
 // ── Content (Task B4 output, docs/contracts/level1-pack.md) ─────────────────────────────────────────────────
@@ -192,7 +192,12 @@ async function loadContext(store: SessionStore, userId: string, role: TrainingRo
   const [content, input] = await Promise.all([store.rolePack(role), store.worldInput(userId)]);
   if (!content || content.events.length === 0) throw new HttpError(503, "content_unavailable");
   if (!input) throw new HttpError(403, "no_org");
-  return { content, world: buildWorld(input, new Date(at)) };
+  return { content, world: buildWorld(input, simStartFor(input, at)) };
+}
+
+/** The Level 1 sim clock of a session started at `at` (WORLD_BIBLE): 09:00 Monday of that week, org time zone. */
+function simStartFor(input: WorldInput, at: number): Date {
+  return level1SimStart(input.org.timeZone ?? "", new Date(at));
 }
 
 async function ownSession(store: SessionStore, userId: string, sessionId: string): Promise<SessionRow> {
@@ -240,6 +245,30 @@ function realTells(beat: ContentBeat, tells: unknown, ctx: ConditionContext): nu
 }
 
 // ── Endpoints ───────────────────────────────────────────────────────────────────────────────────────────────
+
+/** What the browser may know of the world (Task C2): names for the UI chrome and the sim clock. No people, no
+ *  look-alike domain (those exist only inside content). Creates nothing. */
+export interface WorldView {
+  org: { name: string; domain: string; officeCity: string; timeZone: string; emailSuite: string; chatApp: string };
+  player: { firstName: string; displayName: string; department: string };
+  clock: { simStart: string; timeZone: string; localTime: string; weekday: string; date: string };
+}
+
+export async function world(store: SessionStore, userId: string, _body: unknown): Promise<WorldView> {
+  const profile = await store.profile(userId);
+  if (!profile) throw new HttpError(403, "no_profile");
+  const input = await store.worldInput(userId);
+  if (!input) throw new HttpError(403, "no_org");
+  const open = await store.openSession(userId);
+  const simStart = simStartFor(input, open?.startedAt ?? store.now());
+  const w = buildWorld({ ...input, player: { ...input.player, role: input.player.role ?? resolveTrainingRole(profile.jobRole) } }, simStart);
+  const { name, domain, officeCity, timeZone, emailSuite, chatApp } = w.org;
+  return {
+    org: { name, domain, officeCity, timeZone, emailSuite, chatApp },
+    player: { firstName: w.player.firstName, displayName: w.player.displayName, department: w.player.department },
+    clock: { simStart: simStart.toISOString(), timeZone, localTime: w.now.localTime, weekday: w.now.weekday, date: w.now.date },
+  };
+}
 
 export async function start(store: SessionStore, userId: string, _body: unknown): Promise<{ sessionId: string; pack: Level1Pack }> {
   const existing = await store.openSession(userId);

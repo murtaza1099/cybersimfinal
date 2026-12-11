@@ -9,12 +9,14 @@ import { useAuthStore } from '@/store/authStore'
 import { useDataStore } from '@/store/dataStore'
 import { useSimulationStore } from '@/store/simulationStore'
 import { useGameStore } from './stores/gameStore'
+import { supabase } from '@/lib/supabase'
+import { useWorldStore } from '@/world/useWorld'
 import { recordLevelComplete } from './stores/analytics'
 
 const STEPS = [
   { icon: Cpu,    label: 'LOADING ENVIRONMENT',      t: 0 },
   { icon: Wifi,   label: 'CONNECTING NETWORK',        t: 1200 },
-  { icon: Lock,   label: 'ARMING THREAT VECTORS',     t: 2600 },
+  { icon: Lock,   label: 'PREPARING YOUR WORKDAY',     t: 2600 },
   { icon: Shield, label: 'READY — ENTERING SIMULATION', t: 4000 },
 ]
 function Level1Loader({ ready }: { ready: boolean }) {
@@ -97,6 +99,17 @@ export default function Level1Route() {
   useLayoutEffect(() => {
     useGameStore.getState().ensureOwner(userId)
   }, [userId])
+
+  // Task C2: one world and one clock, from the server (level1-session/world). Offline: signed-in names, 09:00 Monday.
+  const userName = useAuthStore(s => s.userName)
+  const orgId = useAuthStore(s => s.orgId)
+  const orgName = useDataStore(s => s.getOrg(orgId ?? '')?.name)
+  useEffect(() => {
+    void useWorldStore.getState().load(
+      (name, options) => supabase.functions.invoke(name, options),
+      { orgName: orgName ?? '', userName: userName ?? '' },
+    )
+  }, [userId, orgName, userName])
 
   const handleExit = useCallback(async (result?: Level1ExitResult, destination: 'dashboard' | 'level-2' = 'dashboard'): Promise<boolean> => {
     if (destination === 'level-2' && (!userId || result?.status !== 'completed')) {
