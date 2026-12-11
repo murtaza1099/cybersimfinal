@@ -53,7 +53,7 @@ describe('WorldSettingsForm', () => {
     expect(screen.getByLabelText('CEO job title')).toHaveValue('Chief Executive');
     expect(screen.getByLabelText('Manager of Zara Malik')).toHaveValue('e2');
     expect(loadWorld).toHaveBeenCalledWith('org-1');
-  });
+  }, 15_000); // many userEvent keystrokes: > 5 s when the whole suite runs in parallel
 
   it('shows validation errors and does not save', async () => {
     render(<WorldSettingsForm orgId="org-1" />);

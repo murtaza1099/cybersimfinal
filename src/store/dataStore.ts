@@ -299,49 +299,10 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   completeLevel1: async (empId, result) => {
-    const { completedCount, failedCount, normalizedScore, earnedBadgeIds } = deriveLevel1Progress(result);
-    const completedAt = result.completedAt ?? new Date().toISOString();
-
-    const { error: l1Err } = await supabase.from('level1_results').insert({
-      user_id: empId,
-      score: result.score,
-      details: {
-        status: result.status,
-        completedAttacks: completedCount,
-        failedAttacks: failedCount,
-        pcSubAttackResults: result.pcSubAttackResults ?? [],
-      } as unknown as Json,
-      completed_at: completedAt,
-    });
-    if (l1Err) throw new Error(l1Err.message);
-
-    const progressRows = ATTACK_MODULES.map((m) => ({
-      user_id: empId,
-      module_id: m.id,
-      score: normalizedScore,
-      completed_at: completedAt,
-    }));
-    const { error: mpErr } = await supabase
-      .from('module_progress')
-      .upsert(progressRows, { onConflict: 'user_id,module_id' });
-    if (mpErr) throw new Error(mpErr.message);
-
-    if (earnedBadgeIds.length > 0) {
-      const badgeRows = earnedBadgeIds.map((id) => ({ user_id: empId, badge_id: id }));
-      const { error: bErr } = await supabase
-        .from('badges_earned')
-        .upsert(badgeRows, { onConflict: 'user_id,badge_id' });
-      if (bErr) throw new Error(bErr.message);
-    }
-
-    if (result.status === 'completed') {
-      const { error: lvlErr } = await supabase
-        .from('profiles')
-        .update({ level: 2 })
-        .eq('id', empId)
-        .lt('level', 2);
-      if (lvlErr) throw new Error(lvlErr.message);
-    }
+    // After A1 the browser cannot write results. The server re-checks the v1 result and writes
+    // level1_results, module_progress, badges, XP and the Level 2 unlock (Task A5; removed in C5).
+    const { error } = await supabase.functions.invoke('level1-session/legacy-result', { method: 'POST', body: result });
+    if (error) throw new Error(error.message);
 
     await get().refreshEmployee(empId);
   },

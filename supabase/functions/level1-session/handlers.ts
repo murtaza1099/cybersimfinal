@@ -1,0 +1,418 @@
+// Task A5: Level 1 assessment sessions, run on the server.
+// The browser sends event ids, (re-mapped) action ids and the fields it inspected. The server stamps every time,
+// grades every decision against attack_answer_keys, scores with _shared/scoring.ts and writes every result.
+// Pure: all I/O goes through SessionStore (index.ts = Supabase, handlers.fixture.ts = memory).
+import { scoreSession, type Band, type DecisionRecord, type Difficulty, type Grade } from "../_shared/scoring.ts";
+import { resolveTrainingRole, type TrainingRole } from "../_shared/roles.ts";
+import { buildWorld, resolveTokens, type WorldInput, type WorldState } from "../_shared/world.ts";
+
+// ── Content (Task B4 output, docs/contracts/level1-pack.md) ─────────────────────────────────────────────────
+
+export type KeyGrade = Exclude<Grade, "timeout">;
+
+/** When a beat plays: after the previous beat of the same record, or (slot F) after the decision made at a slot. */
+export interface BeatCondition { after: "previous" | string; choiceKeys: string[] }
+
+export interface ContentAction { id: string; control: string; arg: string; choiceKey: string; label: string; lines: string[] }
+export interface DialogueNode { id: string; speaker?: string; text?: string; replies: { text: string; next?: string; action?: string }[] }
+
+export interface ContentBeat {
+  when?: string; host?: string; medium?: string; trigger?: string; notification?: string;
+  artifact?: unknown; npc?: unknown; records?: unknown; contacts?: unknown; files?: unknown; verify?: unknown;
+  supportingData?: { key: string; label?: string; value?: string }[];
+  inspect?: { field: string; find?: string; note?: string }[];
+  dialogue?: { start: string; nodes: DialogueNode[] };
+  actions: ContentAction[];
+  choices: { key: string; reaction?: string; [k: string]: unknown }[];
+  condition?: BeatCondition;
+}
+
+export interface ContentRecord {
+  id: string; isAttack: boolean; difficulty: Difficulty; title: string; debrief: string;
+  setting?: string; message?: string; beats: ContentBeat[];
+}
+
+/** One Level 1 event. `otherwise` (slot F only) plays when no conditional beat of `record` applies. */
+export interface ContentEvent { eventId: string; slot: string | null; record: ContentRecord; otherwise?: ContentRecord }
+export interface Level1RolePack { role: string; events: ContentEvent[] }
+export interface AnswerKey { attackId: string; beat: number; choiceKey: string; grade: KeyGrade }
+
+// ── What the browser sees ───────────────────────────────────────────────────────────────────────────────────
+
+export interface BeatView {
+  when?: string; host?: string; medium?: string; trigger?: string; notification?: string;
+  artifact?: unknown; npc?: unknown; supportingData?: unknown; records?: unknown; contacts?: unknown; files?: unknown;
+  verify?: unknown; dialogue?: { start: string; nodes: DialogueNode[] };
+  actions: { id: string; control: string; arg: string; label: string; lines: string[] }[];
+}
+export interface EventView { eventId: string; slot: string | null; setting: string; message: string; beat: BeatView | null }
+export interface Level1Pack { version: 1; role: TrainingRole; startedAt: string; events: EventView[] }
+
+/** "<recordId>#<beat>" → public action id → content action id. Server-only (never selectable by the player). */
+export type KeyMap = Record<string, Record<string, string>>;
+
+// ── Storage ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface SessionRow {
+  id: string; userId: string; roleKey: TrainingRole; pack: Level1Pack; keyMap: KeyMap;
+  startedAt: number; finishedAt: number | null; score: number | null; band: Band | null;
+}
+export interface DecisionRow {
+  sessionId: string; eventId: string; attackId: string; beat: number;
+  choiceKey: string | null; grade: KeyGrade | null; tells: number; openedAt: number | null; decidedAt: number | null;
+}
+export interface ModuleScore { moduleId: string; score: number }
+export interface FinishWrite {
+  userId: string; sessionId: string; score: number; band: Band; finishedAt: number;
+  details: { version: 2; sessionId: string; role: TrainingRole; totalSeconds: number; events: { eventId: string; attackId: string; grade: Grade; points: number; correct: boolean }[] };
+  modules: ModuleScore[];
+}
+export interface LegacyWrite {
+  userId: string; score: number; details: Record<string, unknown>; modules: ModuleScore[]; badges: string[]; unlockLevel2: boolean;
+}
+
+export interface SessionStore {
+  now(): number;
+  randomId(): string;
+  profile(userId: string): Promise<{ jobRole: string | null } | null>;
+  rolePack(role: TrainingRole): Promise<Level1RolePack | null>;
+  worldInput(userId: string): Promise<WorldInput | null>;
+  answerKeys(attackIds: string[]): Promise<AnswerKey[]>;
+  openSession(userId: string): Promise<SessionRow | null>;
+  /** Inserts, or returns the player's existing unfinished session (one per player). */
+  createSession(row: Omit<SessionRow, "id" | "finishedAt" | "score" | "band">): Promise<SessionRow>;
+  session(id: string): Promise<SessionRow | null>;
+  decisions(sessionId: string): Promise<DecisionRow[]>;
+  /** false when a row for (session, event) already exists. */
+  insertDecision(row: DecisionRow): Promise<boolean>;
+  /** Replaces the row only if it is still undecided at `expectedBeat`; false otherwise. */
+  updateDecision(row: DecisionRow, expectedBeat: number): Promise<boolean>;
+  /** Atomically claims an unfinished session and writes results; false if it was already finished. */
+  recordResult(w: FinishWrite): Promise<boolean>;
+  recordLegacy(w: LegacyWrite): Promise<void>;
+}
+
+export class HttpError extends Error {
+  constructor(public readonly status: number, public readonly code: string) {
+    super(code);
+    this.name = "HttpError";
+  }
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+const MAX_TELLS = 50;
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown, max = 128): v is string => typeof v === "string" && v.length > 0 && v.length <= max;
+
+function body<T extends string>(raw: unknown, fields: T[]): Record<T, string> {
+  if (!isObj(raw)) throw new HttpError(400, "bad_request");
+  for (const f of fields) if (!str(raw[f])) throw new HttpError(400, "bad_request");
+  return raw as Record<T, string>;
+}
+
+const mapKey = (recordId: string, beat: number) => `${recordId}#${beat}`;
+
+function records(e: ContentEvent): ContentRecord[] {
+  return e.otherwise ? [e.record, e.otherwise] : [e.record];
+}
+
+function beatView(beat: ContentBeat, map: Record<string, string>): BeatView {
+  const publicId = Object.fromEntries(Object.entries(map).map(([pub, id]) => [id, pub]));
+  const v: BeatView = {
+    actions: beat.actions.map((a) => ({ id: publicId[a.id], control: a.control, arg: a.arg, label: a.label, lines: a.lines ?? [] })),
+  };
+  for (const k of ["when", "host", "medium", "trigger", "notification", "artifact", "npc", "supportingData", "records", "contacts", "files", "verify"] as const) {
+    if (beat[k] !== undefined) (v as unknown as Record<string, unknown>)[k] = beat[k];
+  }
+  if (beat.dialogue) {
+    v.dialogue = {
+      start: beat.dialogue.start,
+      nodes: beat.dialogue.nodes.map((n) => ({
+        ...n,
+        replies: n.replies.map((r) => (r.action ? { ...r, action: publicId[r.action] } : r)),
+      })),
+    };
+  }
+  return v;
+}
+
+function resolved<T>(value: T, world: WorldState): T {
+  try {
+    return resolveTokens(value, world);
+  } catch {
+    throw new HttpError(500, "content_error");
+  }
+}
+
+async function loadContext(store: SessionStore, userId: string, role: TrainingRole, at: number) {
+  const [content, input] = await Promise.all([store.rolePack(role), store.worldInput(userId)]);
+  if (!content || content.events.length === 0) throw new HttpError(503, "content_unavailable");
+  if (!input) throw new HttpError(403, "no_org");
+  return { content, world: buildWorld(input, new Date(at)) };
+}
+
+async function ownSession(store: SessionStore, userId: string, sessionId: string): Promise<SessionRow> {
+  const s = await store.session(sessionId);
+  if (!s || s.userId !== userId) throw new HttpError(404, "session_not_found");
+  return s;
+}
+
+function eventOf(content: Level1RolePack, s: SessionRow, eventId: string): ContentEvent {
+  const e = s.pack.events.some((v) => v.eventId === eventId) ? content.events.find((c) => c.eventId === eventId) : undefined;
+  if (!e) throw new HttpError(400, "unknown_event");
+  return e;
+}
+
+/** Which record and beat an event starts with, given the decisions made so far (slot F rule). */
+function startingBeat(e: ContentEvent, content: Level1RolePack, decided: DecisionRow[]): { record: ContentRecord; beat: number } {
+  const first = e.record.beats[0]?.condition;
+  if (!first || first.after === "previous") return { record: e.record, beat: 0 };
+  for (let i = 0; i < e.record.beats.length; i++) {
+    const c = e.record.beats[i].condition;
+    if (!c || c.after === "previous") continue;
+    const at = content.events.find((x) => x.slot === c.after);
+    const d = at && decided.find((r) => r.eventId === at.eventId && r.grade !== null);
+    if (d?.choiceKey && c.choiceKeys.includes(d.choiceKey)) return { record: e.record, beat: i };
+  }
+  if (e.otherwise) return { record: e.otherwise, beat: 0 };
+  return { record: e.record, beat: 0 };
+}
+
+function recordById(e: ContentEvent, id: string): ContentRecord {
+  return records(e).find((r) => r.id === id) ?? e.record;
+}
+
+/** The beat that follows `beat` after choosing `choiceKey`, if the chain continues. */
+function nextBeatIndex(r: ContentRecord, beat: number, choiceKey: string): number | null {
+  const next = r.beats[beat + 1];
+  return next?.condition?.after === "previous" && next.condition.choiceKeys.includes(choiceKey) ? beat + 1 : null;
+}
+
+function realTells(beat: ContentBeat, tells: unknown): number {
+  if (!Array.isArray(tells)) return 0;
+  const real = new Set<string>([
+    ...(beat.inspect ?? []).map((i) => i.field),
+    ...(beat.supportingData ?? []).map((d) => d.key).filter((k) => k.startsWith("verify.")),
+  ]);
+  return new Set(tells.slice(0, MAX_TELLS).filter((t): t is string => typeof t === "string" && real.has(t))).size;
+}
+
+// ── Endpoints ───────────────────────────────────────────────────────────────────────────────────────────────
+
+export async function start(store: SessionStore, userId: string, _body: unknown): Promise<{ sessionId: string; pack: Level1Pack }> {
+  const existing = await store.openSession(userId);
+  if (existing) return { sessionId: existing.id, pack: existing.pack };
+
+  const profile = await store.profile(userId);
+  if (!profile) throw new HttpError(403, "no_profile");
+  const role = resolveTrainingRole(profile.jobRole);
+  const now = store.now();
+  const { content, world } = await loadContext(store, userId, role, now);
+
+  const keyMap: KeyMap = {};
+  for (const e of content.events) {
+    for (const r of records(e)) {
+      r.beats.forEach((b, i) => {
+        keyMap[mapKey(r.id, i)] = Object.fromEntries(b.actions.map((a) => [store.randomId(), a.id]));
+      });
+    }
+  }
+  const events: EventView[] = content.events.map((e) => {
+    const deferred = e.record.beats[0]?.condition !== undefined && e.record.beats[0].condition.after !== "previous";
+    return {
+      eventId: e.eventId,
+      slot: e.slot,
+      setting: e.record.setting ?? "",
+      message: e.record.message ?? "",
+      beat: deferred ? null : beatView(e.record.beats[0], keyMap[mapKey(e.record.id, 0)]),
+    };
+  });
+  const pack = resolved<Level1Pack>({ version: 1, role, startedAt: new Date(now).toISOString(), events }, world);
+  const s = await store.createSession({ userId, roleKey: role, pack, keyMap, startedAt: now });
+  return { sessionId: s.id, pack: s.pack };
+}
+
+export async function open(store: SessionStore, userId: string, raw: unknown): Promise<{ ok: true; beat?: BeatView }> {
+  const b = body(raw, ["sessionId", "eventId"]);
+  const s = await ownSession(store, userId, b.sessionId);
+  if (s.finishedAt !== null) throw new HttpError(409, "session_finished");
+  const view = s.pack.events.find((v) => v.eventId === b.eventId);
+  if (!view) throw new HttpError(400, "unknown_event");
+
+  const decided = await store.decisions(s.id);
+  let row = decided.find((r) => r.eventId === b.eventId);
+  if (!row) {
+    const { content } = await loadContext(store, userId, s.roleKey, s.startedAt);
+    const first = startingBeat(eventOf(content, s, b.eventId), content, decided);
+    const fresh: DecisionRow = {
+      sessionId: s.id, eventId: b.eventId, attackId: first.record.id, beat: first.beat,
+      choiceKey: null, grade: null, tells: 0, openedAt: store.now(), decidedAt: null,
+    };
+    if (!(await store.insertDecision(fresh))) row = (await store.decisions(s.id)).find((r) => r.eventId === b.eventId);
+    else row = fresh;
+  }
+  if (view.beat !== null || !row) return { ok: true };
+  // Deferred (slot F): send the beat chosen when it was first opened.
+  const { content, world } = await loadContext(store, userId, s.roleKey, s.startedAt);
+  const r = recordById(eventOf(content, s, b.eventId), row.attackId);
+  return { ok: true, beat: resolved(beatView(r.beats[row.beat], s.keyMap[mapKey(r.id, row.beat)]), world) };
+}
+
+export async function decide(
+  store: SessionStore, userId: string, raw: unknown,
+): Promise<{ reaction: string; nextBeat?: BeatView }> {
+  const b = body(raw, ["sessionId", "eventId", "actionId"]);
+  const tells = (raw as Record<string, unknown>).tells;
+  const s = await ownSession(store, userId, b.sessionId);
+  if (s.finishedAt !== null) throw new HttpError(409, "session_finished");
+  if (!s.pack.events.some((v) => v.eventId === b.eventId)) throw new HttpError(400, "unknown_event");
+
+  const { content, world } = await loadContext(store, userId, s.roleKey, s.startedAt);
+  const event = eventOf(content, s, b.eventId);
+  const decided = await store.decisions(s.id);
+  const existing = decided.find((r) => r.eventId === b.eventId) ?? null;
+  const current = existing
+    ? { record: recordById(event, existing.attackId), beat: existing.beat }
+    : startingBeat(event, content, decided);
+  const reactionOf = (r: ContentRecord, beat: number, key: string | null) =>
+    r.beats[beat]?.choices.find((c) => c.key === key)?.reaction ?? "";
+  const viewOf = (r: ContentRecord, beat: number) => resolved(beatView(r.beats[beat], s.keyMap[mapKey(r.id, beat)]), world);
+
+  // Already decided: idempotent, nothing changes.
+  if (existing?.grade) return { reaction: resolved(reactionOf(current.record, existing.beat, existing.choiceKey), world) };
+
+  const actionId = s.keyMap[mapKey(current.record.id, current.beat)]?.[b.actionId];
+  if (!actionId) {
+    // A retried request for an earlier beat of this chain: answer as before.
+    for (let i = current.beat - 1; i >= 0; i--) {
+      const earlier = s.keyMap[mapKey(current.record.id, i)]?.[b.actionId];
+      const key = earlier && current.record.beats[i].actions.find((a) => a.id === earlier)?.choiceKey;
+      if (key && nextBeatIndex(current.record, i, key) === i + 1) {
+        return { reaction: resolved(reactionOf(current.record, i, key), world), nextBeat: viewOf(current.record, i + 1) };
+      }
+    }
+    throw new HttpError(400, "unknown_action");
+  }
+  const beat = current.record.beats[current.beat];
+  const choiceKey = beat.actions.find((a) => a.id === actionId)!.choiceKey;
+  const now = store.now();
+  const tellCount = (existing?.tells ?? 0) + realTells(beat, tells);
+  const next = nextBeatIndex(current.record, current.beat, choiceKey);
+
+  let row: DecisionRow;
+  if (next !== null) {
+    row = {
+      sessionId: s.id, eventId: b.eventId, attackId: current.record.id, beat: next,
+      choiceKey: null, grade: null, tells: tellCount, openedAt: existing?.openedAt ?? now, decidedAt: null,
+    };
+  } else {
+    const keys = await store.answerKeys([current.record.id]);
+    const key = keys.find((k) => k.beat === current.beat && k.choiceKey === choiceKey);
+    if (!key) throw new HttpError(500, "answer_key_missing");
+    row = {
+      sessionId: s.id, eventId: b.eventId, attackId: current.record.id, beat: current.beat,
+      choiceKey, grade: key.grade, tells: tellCount, openedAt: existing?.openedAt ?? now, decidedAt: now,
+    };
+  }
+  const saved = existing ? await store.updateDecision(row, existing.beat) : await store.insertDecision(row);
+  if (!saved) return decide(store, userId, raw); // lost a race: answer from the stored row
+
+  const reaction = resolved(reactionOf(current.record, current.beat, choiceKey), world);
+  return next !== null ? { reaction, nextBeat: viewOf(current.record, next) } : { reaction };
+}
+
+/** Level 1 places → attack_modules ids (the v1 hotspot mapping, until Task A6's taxonomy). */
+const SLOT_MODULE: Record<string, string> = {
+  A1: "password", A2: "password", A3: "password", A4: "password", A5: "password",
+  B: "phishing", C: "vishing", D: "usbDrop", E: "tailgating", F: "data",
+};
+
+export interface FinishResult {
+  score: number; band: Band; totalSeconds: number;
+  events: { eventId: string; title: string; correct: boolean; debrief: string }[];
+}
+
+export async function finish(store: SessionStore, userId: string, raw: unknown): Promise<FinishResult> {
+  const b = body(raw, ["sessionId"]);
+  const s = await ownSession(store, userId, b.sessionId);
+  const { content, world } = await loadContext(store, userId, s.roleKey, s.startedAt);
+  const decided = await store.decisions(s.id);
+  const finishedAt = s.finishedAt ?? store.now();
+
+  const played = s.pack.events.map((v) => {
+    const e = eventOf(content, s, v.eventId);
+    const row = decided.find((r) => r.eventId === v.eventId);
+    const record = row ? recordById(e, row.attackId) : startingBeat(e, content, decided).record;
+    const final = row?.grade ? row : null;
+    const d: DecisionRecord = {
+      eventId: v.eventId, isAttack: record.isAttack, difficulty: record.difficulty,
+      grade: final?.grade ?? "timeout",
+      openedAtMs: final?.openedAt ?? 0, decidedAtMs: final?.decidedAt ?? 0, tellsInspected: final?.tells ?? 0,
+    };
+    return { slot: e.slot, record, d };
+  });
+  const scored = scoreSession(played.map((p) => p.d));
+
+  const modules = new Map<string, { points: number; max: number }>();
+  played.forEach((p, i) => {
+    const id = p.slot ? SLOT_MODULE[p.slot] : undefined;
+    if (!id) return;
+    const m = modules.get(id) ?? { points: 0, max: 0 };
+    m.points += scored.events[i].points;
+    m.max += scored.events[i].maxPoints;
+    modules.set(id, m);
+  });
+
+  const result: FinishResult = {
+    score: scored.score,
+    band: scored.band,
+    totalSeconds: Math.max(0, Math.round((finishedAt - s.startedAt) / 1000)),
+    events: played.map((p, i) => resolved({
+      eventId: p.d.eventId, title: p.record.title, correct: scored.events[i].correct, debrief: p.record.debrief,
+    }, world)),
+  };
+  if (s.finishedAt !== null) return result;
+
+  await store.recordResult({
+    userId, sessionId: s.id, score: result.score, band: result.band, finishedAt,
+    details: {
+      version: 2, sessionId: s.id, role: s.roleKey, totalSeconds: result.totalSeconds,
+      events: played.map((p, i) => ({ eventId: p.d.eventId, attackId: p.record.id, grade: p.d.grade, points: scored.events[i].points, correct: scored.events[i].correct })),
+    },
+    modules: [...modules].map(([moduleId, m]) => ({
+      moduleId, score: m.max > 0 ? Math.max(0, Math.min(100, Math.round((100 * m.points) / m.max))) : 0,
+    })),
+  });
+  // If another finish won the race, both computed the same result from the same rows.
+  return result;
+}
+
+// ── v1 bridge (removed in Task C5) ──────────────────────────────────────────────────────────────────────────
+
+/** v1 order of attack_modules and their badges (src/data/mockData.ts; a test keeps them equal). */
+export const V1_MODULES = ["phishing", "vishing", "quidProQuo", "tailgating", "usbDrop", "password", "data"] as const;
+export const V1_BADGES = ["phishing_spotter", "call_screener", "deal_refuser", "access_guardian", "usb_warrior", "password_keeper", "data_protector"] as const;
+const V1_MAX_SCORE = 940;
+
+export async function legacyResult(store: SessionStore, userId: string, raw: unknown): Promise<{ ok: true }> {
+  if (!isObj(raw)) throw new HttpError(400, "bad_request");
+  const { score, status } = raw;
+  if (typeof score !== "number" || !Number.isFinite(score) || (status !== "completed" && status !== "failed")) {
+    throw new HttpError(400, "bad_request");
+  }
+  const count = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.trunc(v))) : 0);
+  const clamped = Math.max(0, Math.min(V1_MAX_SCORE, Math.round(score)));
+  const completed = count(raw.completedAttacks, V1_MODULES.length);
+  const normalized = Math.round((clamped / V1_MAX_SCORE) * 100);
+  const sub = Array.isArray(raw.pcSubAttackResults) ? raw.pcSubAttackResults.slice(0, 50) : [];
+  await store.recordLegacy({
+    userId,
+    score: clamped,
+    details: { version: 1, legacy: true, status, completedAttacks: completed, failedAttacks: count(raw.failedAttacks, 100), pcSubAttackResults: sub },
+    modules: V1_MODULES.map((moduleId) => ({ moduleId, score: normalized })),
+    badges: V1_BADGES.slice(0, completed),
+    unlockLevel2: status === "completed",
+  });
+  return { ok: true };
+}

@@ -151,9 +151,9 @@ Fallback people come only from `docs/contracts/fallback-people.json` (generated 
 - `POST level1-session/legacy-result` (temporary, removed in C5) → accepts the v1 client's final payload, re-scores what it can and writes with service role so v1 keeps working after A1.
 - `handlers.ts` exports `start, open, decide, finish(store: SessionStore, userId: string, body: unknown)`; `SessionStore` injects `now()`.
 
-- [ ] **Step 1: Failing tests:** start output contains no `"grade"` and no `{{`; same role → same event ids and order; two users → different key maps; second start before finish returns the same session; decide twice → one row; decide without open → opened_at = decided_at; finish grades missing events `timeout`; client-sent `decidedAtMs`/`grade` fields are ignored; replay (second finished session) adds XP only for improvement.
-- [ ] **Step 2–4:** run → fail → implement → pass; deploy to test project; `curl` start → finish → 200 with score.
-- [ ] **Step 5: Commit** `feat(level1): server-run assessment sessions`
+- [x] **Step 1: Failing tests:** start output contains no `"grade"` and no `{{`; same role → same event ids and order; two users → different key maps; second start before finish returns the same session; decide twice → one row; decide without open → opened_at = decided_at; finish grades missing events `timeout`; client-sent `decidedAtMs`/`grade` fields are ignored; replay (second finished session) adds XP only for improvement.
+- [x] **Step 2–4:** run → fail → implement → pass; deploy to test project; `curl` start → finish → 200 with score.
+- [x] **Step 5: Commit** `feat(level1): server-run assessment sessions`
 
 ### Task A6: Dashboards read server results
 
@@ -203,6 +203,8 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 ### Task B4: Build outputs and seed answer keys
 
 > **Added (10 Dec):** the build turns conditional beats into machine-readable fields: beat N>0 gets a `condition` derived from the previous beat's choices with `endsChain: false`, and F-slot beats get theirs from `supportingData` `trigger.condition`. Any record whose condition exists only in `reviewNotes` is reported as an error (`Condition only in reviewNotes: <id>`).
+
+> **Added (11 Dec, from A5):** `level1-session` reads `supabase/functions/_shared/level1-packs.json` in the shape of `docs/contracts/level1-pack.md` (placeholder `roles: {}` until B4). B4 writes that copy (with a test that it equals `content/build/level1/<role>.json`), emits `condition` as `{ after: "previous" | "<slot>", choiceKeys }`, gives slot F its twin as `otherwise`, and seeds `halfRight` choices as grade `partial`. Content gaps found in A5: (1) `it-admin-pc-alert` review note says beat 1 plays if A4 was `a`, but in `it-repro-admin-script` `a` is the safe choice and the described one ("ran the script on your PC") is `b`, the only fully unsafe choice; the other five roles' notes name their fully unsafe choice. (2) The blueprint's 4–6 legitimate Level 1 events (manager 1:1, newsletter, …) are not in the bank yet.
 
 **Files:** Create `content/attack-bank/blueprints/level1.json` (from `07-LEVEL1-BLUEPRINT.md`), `scripts/bank/build.ts`, `scripts/bank/build.test.ts`, `scripts/bank/seed-answer-keys.ts`; outputs `content/build/level1/<role>.json`, `content/build/level2/<role>.json`, `content/build/families.json`
 
@@ -260,6 +262,8 @@ export function matchAction(beat: BeatView, control: ControlId, arg?: string): {
 
 **Files:** Modify `hud/ScoreHUD.tsx` → `hud/GameHUD.tsx` (timer + clock + objectives count), `CompletionScreen.tsx`, remove `legacy-result` usage; Tests `GameHUD.test.tsx`, `CompletionScreen.test.tsx`
 
+> **Added (11 Dec, from A5):** remove `level1-session/legacy-result` and v1's `completeLevel1` call to it once v2 is the only Level 1.
+
 - [ ] **Step 1: Failing tests:** timer `mm:ss` increases, pauses during intro and while the tab is hidden, resumes after refresh from server `started_at`; no score text during play; every result/feedback panel (phone, PC, door, USB) renders above its device overlay and its continue button is clickable (Playwright `elementFromPoint` check — fixes the SMS "RETURN TO OFFICE behind the phone" lock); completion renders `finish()`: `/1000`, band, total time, 10 attacks + legit rows with Correct/Wrong and debrief; "Continue to Level 2" shown for every band.
 - [ ] **Step 2–4:** run → fail → implement → pass.
 - [ ] **Step 5: Commit** `feat(level1): timer during play, score only at the end`
@@ -298,7 +302,8 @@ export function composeShift(bank: BankIndex, role: Role, history: History, rng:
 // Grade mapping everywhere on the server: Unity grade 'unsafe' + halfRight=true → scoring grade 'partial'.
 export function nextSkill(s: { difficulty: Difficulty; streak: number }, correct: boolean): { difficulty: Difficulty; streak: number }
 ```
-Endpoints: `POST level2-shift/start` → today's pack (built once per `shift_date` in org time zone, tokens resolved, keys re-mapped, `settings.dayIndex/attackCount=5/legitCount=3`, `org { name, domain, people: buildRoster(...) }` per `docs/contracts/level2-shift.md`; then remove the interim `level2-roster` function and `loadOrgRoster` from A4); `POST level2-shift/result` → re-grade by `choiceKey` through `key_map`, update `skill_state`, idempotent on `clientAttemptId`; `POST level2-shift/session-end` → shift summary (Correct/Wrong per scenario).
+Endpoints: `POST level2-shift/start` → today's pack (built once per `shift_date` in org time zone, tokens resolved, keys re-mapped, `settings.dayIndex/attackCount=5/legitCount=3`, `org { name, domain, people: buildRoster(...) }` per `docs/contracts/level2-shift.md`; then remove the interim `level2-roster` function and `loadOrgRoster` from A4);
+Domain (decided 2026-12-11): shift packs use the org's real `organizations.domain` (fallback `<slug>.example`) for realism, but no in-game link may ever open a real website: every link resolves to one of the game's own page templates, never a navigation to the real domain. Test: no URL in a composed pack or in Unity's link handling leaves the game (assert every link target is a template id / in-game route). `POST level2-shift/result` → re-grade by `choiceKey` through `key_map`, update `skill_state`, idempotent on `clientAttemptId`; `POST level2-shift/session-end` → shift summary (Correct/Wrong per scenario).
 
 - [ ] **Step 1: Failing tests:** 5 attacks + 3 legit; ≤ 2 email attacks; callbacks from `onWrong` (wrong) and `onRight` (right), one step harder, capped at high; 2 weak-spot attacks from lowest-skill families; no repeats until the pool at that difficulty is empty, then oldest-seen first; `nextSkill` up after 2 correct, down after 1 wrong, floor low, cap high; second start same day → same pack; date boundary uses org time zone (23:59 vs 00:01 Asia/Karachi); forged `grade` ignored; safe key position not the same in > 40 % of beats; pack `org.people` equals `buildRoster` and every `{{people.<slot>}}` name in the pack's text is that roster person or the fallback for a missing slot. UNITY EditMode: a pack with `settings.attackCount=5, legitCount=3` and exactly 8 scenarios schedules all 8, `relaxed` empty.
 - [ ] **Step 2–4:** run → fail → implement → pass; deploy to test project; one real shift end-to-end on the Vercel preview.

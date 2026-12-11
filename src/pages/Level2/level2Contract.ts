@@ -6,29 +6,14 @@
  * Host -> Unity:  cybersim:pack | result-ack | session-end-ack
  */
 
-export const TRAINING_ROLES = ['general', 'finance', 'hr', 'it', 'software-engineer', 'exec'] as const;
-export type TrainingRole = (typeof TRAINING_ROLES)[number];
+import { resolveTrainingRole, TRAINING_ROLES, type TrainingRole } from '../../../supabase/functions/_shared/roles';
+
+// Training roles now live with the server (Task A5); re-exported so existing imports keep working.
+export { resolveTrainingRole, TRAINING_ROLES, type TrainingRole };
 
 export const LEVEL2_BASE_PATH = '/level2/';
 export const LEVEL2_FRAME_URL = `${LEVEL2_BASE_PATH}index.html`;
 export const PACK_ACK_TIMEOUT_MS = 15_000;
-
-/**
- * Maps the organisation's free-text profile job role onto exactly one training
- * role. This is the TRAINING role; it is unrelated to the application permission
- * role (employee / org_admin / super_admin).
- */
-export function resolveTrainingRole(jobRole?: string | null): TrainingRole {
-  const v = (jobRole ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
-  if (!v) return 'general';
-  if ((TRAINING_ROLES as readonly string[]).includes(v)) return v as TrainingRole;
-  if (/(software|engineer|developer|devops|programmer|swe)/.test(v)) return 'software-engineer';
-  if (/(^|-)(hr|human-resources|people|recruit)/.test(v)) return 'hr';
-  if (/(^|-)(it|information-technology|helpdesk|help-desk|sysadmin|security)(-|$)/.test(v)) return 'it';
-  if (/(finance|accounting|accounts|treasury|payroll|procurement)/.test(v)) return 'finance';
-  if (/(exec|management|manager|director|ceo|cfo|cto|c-level|leadership|president)/.test(v)) return 'exec';
-  return 'general';
-}
 
 /** saveKey permits 1-64 of letters, digits, '.', '_' and '-'. It is scoped to the signed-in account. */
 export function level2SaveKey(userId: string): string {

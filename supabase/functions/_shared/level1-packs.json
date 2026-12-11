@@ -1,0 +1,5 @@
+{
+  "version": 0,
+  "note": "Placeholder until Task B4 writes the Level 1 role packs here (docs/contracts/level1-pack.md). No roles = level1-session/start returns 503 content_unavailable.",
+  "roles": {}
+}
