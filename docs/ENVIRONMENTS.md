@@ -113,7 +113,8 @@ names are dropped only if present). On production every statement is a no-op.
 - The client (`src/store/authStore.ts`) shows "Too many attempts. Try again in 15 minutes." on 429 (not counted by its
   own 5-try lockout).
 - Local stack: after editing a function, `docker restart supabase_edge_runtime_cybersimfinal-1`; the runtime kept
-  serving the old code otherwise.
+  serving the old code otherwise. A **new** function is only registered by `npx supabase stop && npx supabase start`
+  (data is kept); the runtime container mounts only `supabase/functions`.
 
 ## Baseline screenshots (P1 step 5)
 

@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { Level2Host, type Level2Phase } from './level2Host';
 import { hasLevel2Access } from './level2Access';
 import { persistLevel2Result, persistLevel2SessionEnd } from './level2Storage';
-import { LEVEL2_BASE_PATH, LEVEL2_FRAME_URL, resolveTrainingRole, type SessionPackLike, type TrainingRole } from './level2Contract';
+import { LEVEL2_BASE_PATH, LEVEL2_FRAME_URL, loadOrgRoster, resolveTrainingRole, type Level2Person, type SessionPackLike, type TrainingRole } from './level2Contract';
 
 export async function loadRoleTemplate(role: TrainingRole): Promise<SessionPackLike> {
   const res = await fetch(`${LEVEL2_BASE_PATH}StreamingAssets/Packs/${role}.json`, { cache: 'no-store' });
@@ -31,6 +31,8 @@ export default function Level2Route() {
   const userName = useAuthStore((s) => s.userName);
   const { employee, isError } = useEmployee(userId || '');
   const [orgName, setOrgName] = useState<string | null>(null);
+  // undefined = still loading; null = unavailable (Unity then uses its fallbacks).
+  const [orgPeople, setOrgPeople] = useState<Level2Person[] | null | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Level2Phase>('loading');
   const [message, setMessage] = useState<string>('');
@@ -53,7 +55,15 @@ export default function Level2Route() {
     return () => { cancelled = true; };
   }, [employee?.orgId]);
 
-  const ready = Boolean(userId && employee && orgName);
+  useEffect(() => {
+    if (!employee?.orgId) return;
+    let cancelled = false;
+    void loadOrgRoster((name, options) => supabase.functions.invoke(name, options))
+      .then((people) => { if (!cancelled) setOrgPeople(people ?? null); });
+    return () => { cancelled = true; };
+  }, [employee?.orgId]);
+
+  const ready = Boolean(userId && employee && orgName && orgPeople !== undefined);
   const unlocked = hasLevel2Access(employee);
 
   // The host listener is registered in this effect, which runs before the iframe below is rendered.
@@ -71,6 +81,7 @@ export default function Level2Route() {
         email: empEmail,
         orgName: orgName as string,
         role,
+        ...(orgPeople ? { orgPeople } : {}),
       },
       loadTemplate: loadRoleTemplate,
       persistResult: (payload, pack) => persistLevel2Result(userId, payload, pack),
@@ -90,7 +101,7 @@ export default function Level2Route() {
       frameRef.current.contentWindow.postMessage({ type: 'cybersim:retry', payload: null }, window.location.origin);
     }
     return () => { host.dispose(); };
-  }, [ready, unlocked, userId, empName, empEmail, orgName, role, userName, attempt, queryClient]);
+  }, [ready, unlocked, userId, empName, empEmail, orgName, orgPeople, role, userName, attempt, queryClient]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const focusFrame = useCallback(() => frameRef.current?.focus(), []);

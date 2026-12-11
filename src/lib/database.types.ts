@@ -325,27 +325,93 @@ export type Database = {
           },
         ]
       }
-      organizations: {
+      organization_people: {
         Row: {
-          created_at: string
+          display_name: string
           id: string
-          name: string
-          org_key: string
-          status: string
+          job_title: string
+          org_id: string
+          phone: string
+          profile_id: string | null
+          slot: string
+          updated_at: string
         }
         Insert: {
-          created_at?: string
+          display_name: string
           id?: string
-          name: string
-          org_key: string
-          status?: string
+          job_title?: string
+          org_id: string
+          phone?: string
+          profile_id?: string | null
+          slot: string
+          updated_at?: string
         }
         Update: {
-          created_at?: string
+          display_name?: string
           id?: string
+          job_title?: string
+          org_id?: string
+          phone?: string
+          profile_id?: string | null
+          slot?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_people_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_people_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          chat_app: string
+          created_at: string
+          domain: string | null
+          email_suite: string
+          id: string
+          locale: string
+          name: string
+          office_city: string | null
+          org_key: string
+          status: string
+          time_zone: string
+        }
+        Insert: {
+          chat_app?: string
+          created_at?: string
+          domain?: string | null
+          email_suite?: string
+          id?: string
+          locale?: string
+          name: string
+          office_city?: string | null
+          org_key: string
+          status?: string
+          time_zone?: string
+        }
+        Update: {
+          chat_app?: string
+          created_at?: string
+          domain?: string | null
+          email_suite?: string
+          id?: string
+          locale?: string
           name?: string
+          office_city?: string | null
           org_key?: string
           status?: string
+          time_zone?: string
         }
         Relationships: []
       }
@@ -399,13 +465,16 @@ export type Database = {
           access_key: string | null
           age: number | null
           created_at: string
+          department: string | null
           email: string | null
           full_name: string
           gender: string | null
           id: string
           job_role: string | null
+          job_title: string | null
           last_active: string | null
           level: number
+          manager_id: string | null
           org_id: string | null
           role: Database["public"]["Enums"]["user_role"]
           status: string
@@ -415,13 +484,16 @@ export type Database = {
           access_key?: string | null
           age?: number | null
           created_at?: string
+          department?: string | null
           email?: string | null
           full_name?: string
           gender?: string | null
           id: string
           job_role?: string | null
+          job_title?: string | null
           last_active?: string | null
           level?: number
+          manager_id?: string | null
           org_id?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           status?: string
@@ -431,13 +503,16 @@ export type Database = {
           access_key?: string | null
           age?: number | null
           created_at?: string
+          department?: string | null
           email?: string | null
           full_name?: string
           gender?: string | null
           id?: string
           job_role?: string | null
+          job_title?: string | null
           last_active?: string | null
           level?: number
+          manager_id?: string | null
           org_id?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           status?: string

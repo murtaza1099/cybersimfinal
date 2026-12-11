@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { LayoutDashboard, Users, BarChart3, Download, CheckCircle, Trophy, Target, Search, Plus, X, ChevronDown, AlertCircle, AlertTriangle, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Users, BarChart3, Download, Globe2, CheckCircle, Trophy, Target, Search, Plus, X, ChevronDown, AlertCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useDataStore, type Employee, type CreatedEmployee } from '@/store/dataStore';
 import { useOrganizations, useEmployees } from '@/hooks/useOrgData';
@@ -20,12 +20,14 @@ import { ThreatRadarChart } from '@/components/charts/ThreatRadarChart';
 import { LiveActivityPanel } from '@/components/analytics/LiveActivityPanel';
 import { ATTACK_MODULES } from '@/data/mockData';
 import { timeAgo } from '@/utils/formatters';
+import { WorldSettingsForm } from '@/components/admin/WorldSettingsForm';
 
 const tabs = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'employees', label: 'Employees', icon: Users },
   { id: 'analytics', label: 'Training Analytics', icon: BarChart3 },
   { id: 'export', label: 'Export', icon: Download },
+  { id: 'world', label: 'World Settings', icon: Globe2 },
 ];
 
 export default function OrgAdminDashboard() {
@@ -93,6 +95,7 @@ export default function OrgAdminDashboard() {
               {activeTab === 'employees' && <EmployeesTab employees={orgEmployees} orgId={orgId || ''} />}
               {activeTab === 'analytics' && <AnalyticsTab employees={orgEmployees} orgId={orgId || ''} />}
               {activeTab === 'export' && <ExportTab employees={orgEmployees} />}
+              {activeTab === 'world' && orgId && <WorldSettingsForm orgId={orgId} />}
             </>
           )}
         </div>

@@ -349,3 +349,145 @@ export const useDataStore = create<DataState>((set, get) => ({
   getOrg: (orgId) => get().organizations.find((o) => o.id === orgId),
   getEmployee: (empId) => get().employees.find((e) => e.id === empId),
 }));
+
+// ── World settings (Task A4) ───────────────────────────────────────────────────────────────────
+// Org settings, key people (organization_people) and reporting lines that the server renders into the
+// player's world (docs/WORLD_BIBLE.md) and the Level 2 org roster. Org admins edit their own org only (RLS).
+
+export type EmailSuite = 'microsoft' | 'google';
+export type ChatApp = 'Teams' | 'Slack' | 'Google Chat';
+export type KeySlot = 'ceo' | 'cfo' | 'hr_partner' | 'it_service_desk' | 'finance_approver' | 'reception';
+export const KEY_SLOTS: { slot: KeySlot; label: string }[] = [
+  { slot: 'ceo', label: 'CEO' },
+  { slot: 'cfo', label: 'CFO' },
+  { slot: 'hr_partner', label: 'HR partner' },
+  { slot: 'it_service_desk', label: 'IT service desk' },
+  { slot: 'finance_approver', label: 'Finance approver' },
+  { slot: 'reception', label: 'Reception' },
+];
+
+export interface WorldSettings { domain: string; officeCity: string; timeZone: string; emailSuite: EmailSuite; chatApp: ChatApp }
+export interface KeyPerson { slot: KeySlot; displayName: string; jobTitle: string; phone: string; profileId: string | null }
+export interface StaffMember { id: string; name: string; jobTitle: string; department: string; managerId: string | null }
+export interface WorldData { settings: WorldSettings; people: KeyPerson[]; staff: StaffMember[] }
+
+export function emptyWorld(): WorldData {
+  return {
+    settings: { domain: '', officeCity: '', timeZone: 'Asia/Karachi', emailSuite: 'microsoft', chatApp: 'Teams' },
+    people: KEY_SLOTS.map(({ slot }) => ({ slot, displayName: '', jobTitle: '', phone: '', profileId: null })),
+    staff: [],
+  };
+}
+
+const squash = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
+const orNull = (s: string) => (s === '' ? null : s);
+const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const DESK_LINE_RE = /^555-01[0-4][0-9]$/;
+
+/** Field errors keyed by `domain`, `officeCity`, `people.<slot>.<field>`, `staff.<id>.<field>`; {} when valid. */
+export function validateWorld(w: WorldData): Record<string, string> {
+  const errors: Record<string, string> = {};
+  const long = (key: string, v: string, max = 80) => { if (squash(v).length > max) errors[key] = `At most ${max} characters`; };
+  const domain = squash(w.settings.domain).toLowerCase();
+  if (domain && !DOMAIN_RE.test(domain)) errors.domain = 'Use a domain like acme.com';
+  long('officeCity', w.settings.officeCity);
+  for (const p of w.people) {
+    long(`people.${p.slot}.displayName`, p.displayName, 120);
+    long(`people.${p.slot}.jobTitle`, p.jobTitle);
+    const phone = squash(p.phone);
+    if (phone && !DESK_LINE_RE.test(phone)) errors[`people.${p.slot}.phone`] = 'Use a desk line from 555-0100 to 555-0149';
+  }
+  for (const s of w.staff) {
+    long(`staff.${s.id}.jobTitle`, s.jobTitle);
+    long(`staff.${s.id}.department`, s.department);
+    if (s.managerId && s.managerId === s.id) errors[`staff.${s.id}.managerId`] = 'Nobody can be their own manager';
+  }
+  return errors;
+}
+
+export interface WorldSavePlan {
+  org: { domain: string | null; office_city: string | null; time_zone: string; email_suite: EmailSuite; chat_app: ChatApp };
+  /** Every column is sent: in a multi-row upsert PostgREST sends a missing column as null, not its default. */
+  upsertPeople: { slot: KeySlot; display_name: string; job_title: string; phone: string; profile_id: string | null }[];
+  deleteSlots: KeySlot[];
+  staff: { id: string; manager_id: string | null; department: string | null; job_title: string | null }[];
+}
+
+export function planWorldSave(prev: WorldData, next: WorldData): WorldSavePlan {
+  const upsertPeople: WorldSavePlan['upsertPeople'] = [];
+  const deleteSlots: KeySlot[] = [];
+  for (const p of next.people) {
+    const name = squash(p.displayName);
+    if (name) {
+      upsertPeople.push({ slot: p.slot, display_name: name, job_title: squash(p.jobTitle), phone: squash(p.phone), profile_id: p.profileId });
+    } else if (prev.people.some((q) => q.slot === p.slot && squash(q.displayName))) {
+      deleteSlots.push(p.slot);
+    }
+  }
+  const staff: WorldSavePlan['staff'] = [];
+  for (const s of next.staff) {
+    const row = { id: s.id, manager_id: s.managerId || null, department: orNull(squash(s.department)), job_title: orNull(squash(s.jobTitle)) };
+    const before = prev.staff.find((q) => q.id === s.id);
+    const was = before && { manager_id: before.managerId || null, department: orNull(squash(before.department)), job_title: orNull(squash(before.jobTitle)) };
+    if (!was || was.manager_id !== row.manager_id || was.department !== row.department || was.job_title !== row.job_title) staff.push(row);
+  }
+  return {
+    org: {
+      domain: orNull(squash(next.settings.domain).toLowerCase()),
+      office_city: orNull(squash(next.settings.officeCity)),
+      time_zone: next.settings.timeZone,
+      email_suite: next.settings.emailSuite,
+      chat_app: next.settings.chatApp,
+    },
+    upsertPeople,
+    deleteSlots,
+    staff,
+  };
+}
+
+export async function loadWorld(orgId: string): Promise<WorldData> {
+  const [org, people, staff] = await Promise.all([
+    supabase.from('organizations').select('domain, office_city, time_zone, email_suite, chat_app').eq('id', orgId).single(),
+    supabase.from('organization_people').select('slot, display_name, job_title, phone, profile_id').eq('org_id', orgId),
+    supabase.from('profiles').select('id, full_name, job_title, department, manager_id')
+      .eq('org_id', orgId).in('role', ['employee', 'org_admin']).order('full_name'),
+  ]);
+  for (const r of [org, people, staff]) if (r.error) throw r.error;
+  const w = emptyWorld();
+  w.settings = {
+    domain: org.data!.domain ?? '',
+    officeCity: org.data!.office_city ?? '',
+    timeZone: org.data!.time_zone,
+    emailSuite: org.data!.email_suite as EmailSuite,
+    chatApp: org.data!.chat_app as ChatApp,
+  };
+  w.people = w.people.map((p) => {
+    const row = (people.data ?? []).find((r) => r.slot === p.slot);
+    return row ? { slot: p.slot, displayName: row.display_name, jobTitle: row.job_title, phone: row.phone, profileId: row.profile_id } : p;
+  });
+  w.staff = (staff.data ?? []).map((s) => ({
+    id: s.id, name: s.full_name, jobTitle: s.job_title ?? '', department: s.department ?? '', managerId: s.manager_id,
+  }));
+  return w;
+}
+
+/** Writes only what changed against `prev` (loaded first when not given). */
+export async function saveWorld(orgId: string, next: WorldData, prev?: WorldData): Promise<void> {
+  const plan = planWorldSave(prev ?? (await loadWorld(orgId)), next);
+  const org = await supabase.from('organizations').update(plan.org).eq('id', orgId);
+  if (org.error) throw org.error;
+  if (plan.upsertPeople.length) {
+    const r = await supabase.from('organization_people')
+      .upsert(plan.upsertPeople.map((p) => ({ ...p, org_id: orgId })), { onConflict: 'org_id,slot' });
+    if (r.error) throw r.error;
+  }
+  if (plan.deleteSlots.length) {
+    const r = await supabase.from('organization_people').delete().eq('org_id', orgId).in('slot', plan.deleteSlots);
+    if (r.error) throw r.error;
+  }
+  for (const s of plan.staff) {
+    const { id, ...fields } = s;
+    const r = await supabase.from('profiles').update(fields).eq('id', id).eq('org_id', orgId);
+    if (r.error) throw r.error;
+  }
+}

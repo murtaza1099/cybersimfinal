@@ -3,6 +3,10 @@
 Status: **draft**. Only the `org` block below is agreed (2026-12-11, Unity hand-off D1 G). The full request/response of
 `level2-shift/start`, `/result` and `/session-end` is written in Task D3.
 
+Until D3: the web host adds `org.people` to the static pack from the Edge Function `level2-roster`
+(`POST`, JWT required, response `{ "org": { "name", "domain", "people" } }`); `org.domain` stays `<name>.example`.
+If that call fails, `org.people` is left out.
+
 ## `org` (on every Level 2 session/shift pack)
 
 ```json

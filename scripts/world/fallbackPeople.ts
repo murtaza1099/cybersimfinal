@@ -1,5 +1,6 @@
 // Generates docs/contracts/fallback-people.json from the "Fallback people" table in docs/WORLD_BIBLE.md.
-// Run: npm run world:fallbacks. The JSON is read by the server's {{people.*}} resolver and copied to Unity in D4.
+// Run: npm run world:fallbacks. Also writes supabase/functions/_shared/fallback-people.json: Edge Functions can only
+// bundle files inside supabase/functions (the local runtime mounts only that folder). Unity copies the contract file in D4.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,6 +42,9 @@ export function parseFallbackPeople(markdown: string): FallbackPerson[] {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const people = parseFallbackPeople(readFileSync(path.join(root, "docs/WORLD_BIBLE.md"), "utf8"));
-  writeFileSync(path.join(root, "docs/contracts/fallback-people.json"), JSON.stringify(people, null, 2) + "\n");
-  console.log(`wrote ${people.length} fallback people`);
+  const json = JSON.stringify(people, null, 2) + "\n";
+  for (const out of ["docs/contracts/fallback-people.json", "supabase/functions/_shared/fallback-people.json"]) {
+    writeFileSync(path.join(root, out), json);
+  }
+  console.log(`wrote ${people.length} fallback people to docs/contracts and supabase/functions/_shared`);
 }

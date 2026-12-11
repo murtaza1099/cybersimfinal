@@ -7,6 +7,9 @@ import {
   resolveTrainingRole,
   resultBelongsTo,
   validateRoleTemplate,
+  sanitizeRoster,
+  loadOrgRoster,
+  type Level2Person,
   type SessionPackLike,
 } from './level2Contract';
 import { Level2Host, type Level2Phase } from './level2Host';
@@ -58,6 +61,51 @@ describe('buildSessionPack', () => {
   it('rejects unknown placeholders instead of showing them to the player', () => {
     const t = template('finance'); (t.scenarios![0] as { body: string }).body = 'Hi {{first_name}}';
     expect(() => buildSessionPack(t, ctx)).toThrow(/unfilled/);
+  });
+});
+
+describe('org roster in the pack (docs/contracts/level2-shift.md)', () => {
+  const ctx = { userId: 'user-1', displayName: 'Ada Lovelace', email: 'ada@acme.test', orgName: 'Acme', role: 'finance' as const, sessionId: 's-1' };
+  const people = [
+    { slot: 'manager', fullName: 'Hannah Ortiz', firstName: 'Hannah', jobTitle: 'Operations Manager' },
+    { slot: 'colleague', fullName: 'Tom Reid', firstName: 'Tom', jobTitle: '' },
+  ] satisfies Level2Person[];
+  it('puts the server roster into org.people unchanged', () => {
+    expect(buildSessionPack(template('finance'), { ...ctx, orgPeople: people }).org?.people).toEqual(people);
+  });
+  it('no roster -> no org.people, so Unity uses its fallbacks', () => {
+    expect(buildSessionPack(template('finance'), ctx).org).not.toHaveProperty('people');
+  });
+  it('keeps only contract fields and drops malformed people', () => {
+    const messy = [
+      { slot: 'cfo', fullName: ' Lena Fischer ', jobTitle: 'CFO', phone: '555-0102', email: 'x@y' },
+      { slot: 'cto', fullName: 'Unknown Slot' },
+      { slot: 'ceo', fullName: '   ' },
+      { slot: 'reception', fullName: 'Front Desk', firstName: 7 },
+      'nonsense',
+    ] as unknown as Level2Person[];
+    expect(sanitizeRoster(messy)).toEqual([
+      { slot: 'cfo', fullName: 'Lena Fischer', firstName: 'Lena', jobTitle: 'CFO' },
+      { slot: 'reception', fullName: 'Front Desk', firstName: 'Front', jobTitle: '' },
+    ]);
+    expect(sanitizeRoster(null)).toEqual([]);
+  });
+  it('a roster name can never inject a placeholder', () => {
+    const pack = buildSessionPack(template('finance'), { ...ctx, orgPeople: [{ slot: 'ceo', fullName: '{{org_name}} Boss', firstName: 'x', jobTitle: '' }] });
+    expect(pack.org?.people).toEqual([]);
+  });
+});
+
+describe('loadOrgRoster', () => {
+  it('returns the people from level2-roster', async () => {
+    const invoke = vi.fn().mockResolvedValue({ data: { org: { name: 'Acme', domain: 'acme.example', people: [{ slot: 'ceo', fullName: 'Omar Siddiqui', firstName: 'Omar', jobTitle: '' }] } }, error: null });
+    expect(await loadOrgRoster(invoke)).toEqual([{ slot: 'ceo', fullName: 'Omar Siddiqui', firstName: 'Omar', jobTitle: '' }]);
+    expect(invoke).toHaveBeenCalledWith('level2-roster', { method: 'POST' });
+  });
+  it('returns undefined on an error, a throw or a malformed answer (Level 2 still starts)', async () => {
+    expect(await loadOrgRoster(vi.fn().mockResolvedValue({ data: null, error: { message: 'x' } }))).toBeUndefined();
+    expect(await loadOrgRoster(vi.fn().mockRejectedValue(new Error('offline')))).toBeUndefined();
+    expect(await loadOrgRoster(vi.fn().mockResolvedValue({ data: { org: {} }, error: null }))).toBeUndefined();
   });
 });
 

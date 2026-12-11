@@ -45,6 +45,62 @@ export interface PackContext {
   role: TrainingRole;
   /** Unique per launch. */
   sessionId: string;
+  /** Real org people from the level2-roster Edge Function; omitted -> Unity uses its world-bible fallbacks. */
+  orgPeople?: Level2Person[];
+}
+
+/** One entry of org.people (docs/contracts/level2-shift.md). */
+export interface Level2Person {
+  slot: 'manager' | 'ceo' | 'cfo' | 'hr_partner' | 'it_service_desk' | 'finance_approver' | 'reception' | 'colleague';
+  fullName: string;
+  firstName: string;
+  jobTitle: string;
+}
+
+const ROSTER_SLOTS = new Set<string>(['manager', 'ceo', 'cfo', 'hr_partner', 'it_service_desk', 'finance_approver', 'reception', 'colleague']);
+const MAX_COLLEAGUES = 9;
+const tidy = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+
+/** Keeps only contract fields of well-formed people: known slot, a name, named slots once, at most 9 colleagues. */
+export function sanitizeRoster(raw: unknown): Level2Person[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Level2Person[] = [];
+  const seen = new Set<string>();
+  let colleagues = 0;
+  for (const p of raw) {
+    if (!p || typeof p !== 'object') continue;
+    const r = p as Record<string, unknown>;
+    const slot = typeof r.slot === 'string' ? r.slot : '';
+    const fullName = tidy(r.fullName);
+    if (!ROSTER_SLOTS.has(slot) || !fullName) continue;
+    const firstName = tidy(r.firstName) || fullName.split(' ')[0];
+    const jobTitle = tidy(r.jobTitle);
+    // Names reach the player verbatim; never let one carry a placeholder.
+    if ([fullName, firstName, jobTitle].some((v) => v.includes('{{'))) continue;
+    if (slot === 'colleague') {
+      if (colleagues >= MAX_COLLEAGUES) continue;
+      colleagues++;
+    } else {
+      if (seen.has(slot)) continue;
+      seen.add(slot);
+    }
+    out.push({ slot: slot as Level2Person['slot'], fullName, firstName, jobTitle });
+  }
+  return out;
+}
+
+type InvokeFn = (name: string, options: { method: 'POST' }) => Promise<{ data: unknown; error: unknown }>;
+
+/** The player's org roster from the level2-roster Edge Function, or undefined when it is unavailable. */
+export async function loadOrgRoster(invoke: InvokeFn): Promise<Level2Person[] | undefined> {
+  try {
+    const { data, error } = await invoke('level2-roster', { method: 'POST' });
+    const people = (data as { org?: { people?: unknown } } | null)?.org?.people;
+    if (error || !Array.isArray(people)) return undefined;
+    return sanitizeRoster(people);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Derives a harmless, never-routable domain for the pack's mail addresses. */
@@ -96,6 +152,7 @@ export function buildSessionPack(template: SessionPackLike, ctx: PackContext): S
   pack.saveKey = level2SaveKey(ctx.userId);
   pack.player = { ...(pack.player ?? {}), roleKey: ctx.role, displayName: ctx.displayName, firstName: first, email: ctx.email };
   pack.org = { ...(pack.org ?? {}), name: ctx.orgName, domain };
+  if (ctx.orgPeople) pack.org.people = sanitizeRoster(ctx.orgPeople);
   return pack;
 }
 
