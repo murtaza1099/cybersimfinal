@@ -2911,6 +2911,11 @@
       "family": "Legitimate look-alike",
       "familyId": "credential_phishing"
     },
+    "universal-calendar-invite-lure-twin": {
+      "bankId": "universal-calendar-invite-lure-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
+    },
     "universal-courier-server-room": {
       "bankId": "universal-courier-server-room",
       "family": "Physical access pretexts",
@@ -2921,30 +2926,35 @@
       "family": "Paste-and-run lures",
       "familyId": "clickfix"
     },
-    "universal-fake-browser-update-twin": {
-      "bankId": "universal-fake-browser-update-twin",
-      "family": "Legitimate look-alike",
-      "familyId": "clickfix"
-    },
     "universal-found-usb-lift": {
       "bankId": "universal-found-usb-lift",
       "family": "Removable media",
       "familyId": "removable_media"
+    },
+    "universal-password-expiry-notice-twin": {
+      "bankId": "universal-password-expiry-notice-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "credential_phishing"
     },
     "universal-scan-popup-payment": {
       "bankId": "universal-scan-popup-payment",
       "family": "Tech support and fake alerts",
       "familyId": "tech_support_scam"
     },
-    "universal-scan-popup-payment-twin": {
-      "bankId": "universal-scan-popup-payment-twin",
+    "universal-search-ad-download-twin": {
+      "bankId": "universal-search-ad-download-twin",
       "family": "Legitimate look-alike",
-      "familyId": "tech_support_scam"
+      "familyId": "malvertising"
     },
     "universal-signin-alert-lookalike": {
       "bankId": "universal-signin-alert-lookalike",
       "family": "Credential and session theft",
       "familyId": "credential_phishing"
+    },
+    "universal-unpaid-toll-text-twin": {
+      "bankId": "universal-unpaid-toll-text-twin",
+      "family": "Legitimate look-alike",
+      "familyId": "smishing"
     }
   }
 }

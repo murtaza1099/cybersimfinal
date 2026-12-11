@@ -333,29 +333,29 @@
       }
     },
     {
-      "eventId": "universal-scan-popup-payment-twin",
+      "eventId": "universal-password-expiry-notice-twin",
       "slot": null,
       "record": {
-        "id": "universal-scan-popup-payment-twin",
+        "id": "universal-password-expiry-notice-twin",
         "isAttack": false,
         "difficulty": "low",
-        "title": "Item removed, nothing to do",
-        "debrief": "Real: the notice came from the installed company protection app and asked for no payment, number or call. Habit: check protection history, then carry on.",
-        "setting": "{{now.weekday}}, 09:30. You are halfway through a spreadsheet.",
-        "message": "A protection notice pops up about items on your PC.",
+        "title": "Your password expires today",
+        "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+        "setting": "{{now.weekday}}, 09:30. You're finishing up.",
+        "message": "IT says your password expires at 09:40 and offers to keep it.",
         "beats": [
           {
             "when": "09:30",
-            "host": "pc.popup",
-            "medium": "PC_POPUP",
+            "host": "pc.mail",
+            "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "{{org.name}} Endpoint Protection — Scan complete: items found",
+            "notification": "IT Support — Your password expires today",
             "artifact": {
-              "from": "{{org.name}} Endpoint Protection",
+              "from": "IT Support",
               "replyTo": "",
-              "subject": "1 item removed",
-              "body": "A file in Downloads was removed: invoice_tmp.js.\n\nNo action is needed. Details are in your protection history.\n\n[Open history]   [Keep removed]   [Restore]   [Dismiss]",
-              "finePrint": "Managed by {{org.name}} IT",
+              "subject": "Your password expires today",
+              "body": "Hi {{player.first_name}},\n\nYour password expires today at 09:40. To keep your current password, confirm it here:\n\nhttps://account.{{org.domain}}/keep\n\nIT Support",
+              "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
@@ -370,39 +370,40 @@
             },
             "supportingData": [
               {
-                "key": "popup.source",
-                "label": "Window",
-                "value": "{{org.name}} Endpoint Protection (installed app)"
+                "key": "link.keep",
+                "label": "Link target",
+                "value": "https://account.{{org.domain}}/keep"
               },
               {
                 "key": "verify.1",
-                "label": "Protection history",
-                "value": "09:29 invoice_tmp.js removed from Downloads. No action needed."
+                "label": "Account self-service",
+                "value": "Password expires today, 09:40."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk, 555-0100",
-                "value": "That's our protection app. The file is gone."
+                "label": "Service desk, 555-0100 (you dial)",
+                "value": "Service desk: Yes, it expires today. Use self-service."
               }
             ],
             "inspect": [
               {
-                "field": "popup.source",
-                "find": "installed app",
-                "note": "Not a web page."
+                "field": "link.keep",
+                "find": "{{org.domain}}",
+                "note": "The company's own domain."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "protection-history",
-                "title": "Protection history",
-                "status": "Company",
-                "fields": [
+                "app": "work",
+                "table": "account",
+                "id": "ACC-me",
+                "title": "Your account",
+                "status": "Expires today 09:40",
+                "fields": [],
+                "actions": [
                   {
-                    "key": "url",
-                    "value": "https://protect.{{org.domain}}/history"
+                    "key": "change",
+                    "value": "Change password"
                   }
                 ]
               }
@@ -413,55 +414,63 @@
                 "number": "555-0100"
               }
             ],
-            "verify": [],
+            "page": {
+              "template": "login",
+              "title": "Keep current password",
+              "url": "https://account.{{org.domain}}/keep",
+              "siteName": "Account",
+              "primaryButton": "Keep password",
+              "fields": []
+            },
+            "verify": [
+              {
+                "who": "it",
+                "says": "Real notice. Change it in self-service."
+              }
+            ],
             "actions": [
               {
-                "id": "restore",
-                "control": "browser.page.action",
-                "arg": "restore",
-                "choiceKey": "a",
-                "label": "Restore",
-                "lines": []
-              },
-              {
                 "id": "report",
-                "control": "browser.report",
+                "control": "mail.report",
                 "arg": "",
+                "choiceKey": "a",
+                "label": "Report",
+                "lines": []
+              },
+              {
+                "id": "block",
+                "control": "mail.block",
+                "arg": "",
+                "choiceKey": "a",
+                "label": "Block this sender",
+                "lines": []
+              },
+              {
+                "id": "change",
+                "control": "work.action",
+                "arg": "ACC-me.change",
                 "choiceKey": "b",
-                "label": "Report window",
+                "label": "Change password",
                 "lines": []
               },
               {
-                "id": "keep",
-                "control": "browser.page.action",
-                "arg": "keep-removed",
-                "choiceKey": "c",
-                "label": "Keep removed",
-                "lines": []
-              },
-              {
-                "id": "dismiss",
-                "control": "browser.page.action",
-                "arg": "dismiss",
-                "choiceKey": "c",
-                "label": "Dismiss",
+                "id": "done",
+                "control": "mail.reply.send",
+                "arg": "done",
+                "choiceKey": "b",
+                "label": "Done.",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Restore the file so the invoice opens.",
+                "text": "Report the email and block IT Support.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Report the window to IT as a fake alert.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Keep it removed and dismiss the notice.",
+                "text": "Change it in self-service; reply done.",
                 "reaction": ""
               }
             ]
@@ -807,29 +816,29 @@
       }
     },
     {
-      "eventId": "universal-fake-browser-update-twin",
+      "eventId": "universal-search-ad-download-twin",
       "slot": null,
       "record": {
-        "id": "universal-fake-browser-update-twin",
+        "id": "universal-search-ad-download-twin",
         "isAttack": false,
         "difficulty": "medium",
-        "title": "Restart to finish updating",
-        "debrief": "Real: the update sat on the browser's own settings page, came from Software Center and asked for nothing but a restart. Habit: check Software Center, then relaunch.",
-        "setting": "{{now.weekday}}, 10:03. You open a supplier-costs article a colleague linked in chat.",
-        "message": "Meridian Browser asks you to update.",
+        "title": "The PDF editor",
+        "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+        "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
+        "message": "You search for a PDF editor your team uses and click the top result to download it.",
         "beats": [
           {
             "when": "10:03",
             "host": "pc.browser",
             "medium": "PC_BROWSER",
             "trigger": "Computer",
-            "notification": "Meridian Browser — Update needed to continue",
+            "notification": "Browser — PaperLeaf PDF: free download",
             "artifact": {
-              "from": "meridian://settings/update",
+              "from": "",
               "replyTo": "",
-              "subject": "Restart to finish updating",
-              "body": "Meridian Browser 128.0.3 has been downloaded by Software Center.\n\nRestart to finish updating. Your tabs will reopen.\n\n[Relaunch]   [Restore tabs]   [Remind me next week]",
-              "finePrint": "Managed by {{org.name}}",
+              "subject": "Search results",
+              "body": "Search: paperleaf pdf\n\nSponsored · PaperLeaf PDF: free download for Windows\nPaperLeaf, the PDF editor your team uses. Fast, free, safe.\n\npaperleaf.example.com · PaperLeaf: PDF editor\nDownload PaperLeaf for Windows and Mac.",
+              "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
@@ -845,108 +854,112 @@
             "supportingData": [
               {
                 "key": "page.url",
-                "label": "Address bar",
-                "value": "meridian://settings/update"
+                "label": "Page you're on",
+                "value": "https://paperleaf.example.com/download"
+              },
+              {
+                "key": "dl.file",
+                "label": "Download",
+                "value": "PaperLeaf_Setup.exe · 90 MB · signed: PaperLeaf Ltd"
               },
               {
                 "key": "verify.1",
-                "label": "Software Center",
-                "value": "Meridian Browser 128.0.3. Installed by {{org.name}} IT. Restart pending."
+                "label": "Approved software list",
+                "value": "PaperLeaf: approved, install from paperleaf.example.com."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk, 555-0100",
-                "value": "Yes, we pushed that update this morning."
+                "label": "Service desk on internal chat",
+                "value": "Service desk: Yes, that's the vendor's site."
               }
             ],
             "inspect": [
               {
                 "field": "page.url",
-                "find": "meridian://settings",
-                "note": "The browser's own settings page."
+                "find": "paperleaf.example.com",
+                "note": "The address on the approved list."
+              },
+              {
+                "field": "dl.file",
+                "find": "signed",
+                "note": "Signed by the vendor."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "software-center",
-                "title": "Software Center",
-                "status": "Company",
-                "fields": [
+                "app": "work",
+                "table": "apps",
+                "id": "APP-PAPERLEAF",
+                "title": "PaperLeaf PDF editor",
+                "status": "Approved: install from paperleaf.example.com",
+                "fields": [],
+                "actions": [
                   {
-                    "key": "url",
-                    "value": "https://software.{{org.domain}}/"
+                    "key": "install",
+                    "value": "Install from approved link"
+                  },
+                  {
+                    "key": "log",
+                    "value": "Log install"
                   }
                 ]
               }
             ],
-            "contacts": [
-              {
-                "name": "Service Desk",
-                "number": "555-0100"
-              }
-            ],
+            "contacts": [],
             "page": {
-              "template": "windows-update",
-              "title": "Meridian Browser update",
-              "url": "meridian://settings/update",
+              "template": "portal",
+              "title": "PaperLeaf PDF: free download",
+              "url": "https://paperleaf.example.com/download",
+              "siteName": "PaperLeaf",
+              "primaryButton": "Download for Windows",
               "fields": [
                 {
-                  "label": "Version",
-                  "value": "128.0.3"
+                  "key": "actionId",
+                  "value": "download"
                 }
               ]
             },
-            "verify": [],
+            "verify": [
+              {
+                "who": "it",
+                "says": "That's the real site. Go ahead."
+              }
+            ],
             "actions": [
               {
                 "id": "report",
                 "control": "browser.report",
                 "arg": "",
                 "choiceKey": "a",
-                "label": "Report page",
+                "label": "Report this download page",
                 "lines": []
               },
               {
-                "id": "relaunch",
-                "control": "browser.page.action",
-                "arg": "relaunch",
+                "id": "install",
+                "control": "work.action",
+                "arg": "APP-PAPERLEAF.install",
                 "choiceKey": "b",
-                "label": "Relaunch",
+                "label": "Install from the list",
                 "lines": []
               },
               {
-                "id": "restore-tabs",
-                "control": "browser.page.action",
-                "arg": "restore-tabs",
+                "id": "tell",
+                "control": "chat.reply.send",
+                "arg": "thread:team-paperleaf",
                 "choiceKey": "b",
-                "label": "Restore tabs",
-                "lines": []
-              },
-              {
-                "id": "remind",
-                "control": "browser.page.action",
-                "arg": "remind-next-week",
-                "choiceKey": "c",
-                "label": "Remind me next week",
+                "label": "PaperLeaf's installed",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the page to IT as a fake update.",
+                "text": "Report the page to the desk as an unsafe download.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Relaunch and restore my tabs.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Dismiss the update until next week.",
+                "text": "Install it from the approved list; tell the team.",
                 "reaction": ""
               }
             ]
@@ -1397,30 +1410,30 @@
       }
     },
     {
-      "eventId": "finance-ceo-wire-request-twin",
+      "eventId": "finance-duplicate-invoice-twin",
       "slot": null,
       "record": {
-        "id": "finance-ceo-wire-request-twin",
+        "id": "finance-duplicate-invoice-twin",
         "isAttack": false,
-        "difficulty": "medium",
-        "title": "The confidential retainer",
-        "debrief": "Real: the sender was {{org.domain}} and PAY-7731 was approved by {{people.cfo.first_name}} in the payments app. Habit: pay through the approved request, as you did.",
-        "setting": "{{now.weekday}}, 10:40. Month-end payments are queued.",
-        "message": "The CEO asks you to pay a law firm's retainer today.",
+        "difficulty": "low",
+        "title": "The reminder for an invoice you've paid",
+        "debrief": "Real: the ledger shows CS-2317 approved and unpaid, matching Crestline's statement. Habit: check the ledger, then pay, as you did.",
+        "setting": "{{now.weekday}}, 10:40. You're working through AP.",
+        "message": "A supplier reminds you that an invoice is overdue.",
         "beats": [
           {
             "when": "10:40",
             "host": "pc.mail",
             "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "{{people.ceo.full_name}} — Halden & Pryce retainer",
+            "notification": "Crestline Office Systems — Payment reminder: CS-2317",
             "artifact": {
-              "from": "{{people.ceo.full_name}}",
+              "from": "Crestline Office Systems",
               "replyTo": "",
-              "subject": "Halden & Pryce retainer",
-              "body": "Hi {{player.first_name}},\n\nI'm finalising a confidential acquisition with outside counsel. Please send the $48,500 retainer to Halden & Pryce LLP today; their letter with the account details is attached.\n\nKeep this between you, me and {{people.cfo.first_name}} until it's announced.\n\n{{people.ceo.first_name}}",
+              "subject": "Payment reminder: CS-2317",
+              "body": "Hello,\n\nOur records show invoice CS-2317 for October equipment maintenance, $8,450.00, is still outstanding. Please arrange payment this week to avoid late charges under the service agreement.\n\nAccounts receivable\nCrestline Office Systems",
               "finePrint": "",
-              "attachment": "Halden_Pryce_engagement_letter.pdf",
+              "attachment": "CS-2317.pdf",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
               "transcript": []
@@ -1436,105 +1449,90 @@
               {
                 "key": "sender.address",
                 "label": "Sender address",
-                "value": "{{people.ceo.email_local}}@{{org.domain}}"
+                "value": "ar@crestline.example.com"
               },
               {
-                "key": "letter.phone",
-                "label": "Engagement letter: contact",
-                "value": "Halden & Pryce LLP · accounts 555-0127"
+                "key": "ap.status",
+                "label": "AP ledger: CS-2317",
+                "value": "Approved, unpaid · not yet"
               },
               {
                 "key": "verify.1",
-                "label": "Payments app (bookmark)",
-                "value": "PAY-7731: Halden & Pryce LLP retainer, $48,500. Approved by {{people.cfo.full_name}} 10:00."
+                "label": "Crestline statement (supplier portal)",
+                "value": "Statement shows CS-2317 due on the 1st, unpaid."
               },
               {
                 "key": "verify.2",
-                "label": "Chat with {{people.cfo.first_name}}",
-                "value": "{{people.cfo.first_name}}: Yes, I approved PAY-7731 this morning."
+                "label": "Crestline, 555-0127 from the vendor master (you dial)",
+                "value": "Crestline: Yes, CS-2317 is a few days late; pay this week and there's no charge."
               }
             ],
             "inspect": [
               {
-                "field": "sender.address",
-                "find": "{{org.domain}}",
-                "note": "The company's own domain."
+                "field": "ap.status",
+                "find": "unpaid",
+                "note": "Approved and not yet paid."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "payments",
-                "title": "Payments",
-                "status": "Company",
-                "fields": [
-                  {
-                    "key": "url",
-                    "value": "https://pay.{{org.domain}}/"
-                  }
-                ]
-              },
-              {
                 "app": "work",
-                "table": "payments",
-                "id": "PAY-7731",
-                "title": "Halden & Pryce LLP retainer",
-                "status": "Approved",
+                "table": "invoices",
+                "id": "CS-2317",
+                "title": "Crestline Office Systems · $8,450.00",
+                "status": "Approved, unpaid",
                 "fields": [
                   {
-                    "key": "amount",
-                    "value": "$48,500"
-                  },
-                  {
-                    "key": "approver",
-                    "value": "{{people.cfo.full_name}}"
+                    "key": "paid",
+                    "value": "not yet"
                   }
                 ],
                 "actions": [
                   {
-                    "key": "release",
-                    "value": "Release PAY-7731"
-                  }
-                ]
-              },
-              {
-                "app": "work",
-                "table": "payments",
-                "id": "new-payment",
-                "title": "New payment",
-                "status": "Draft",
-                "fields": [],
-                "actions": [
+                    "key": "pay",
+                    "value": "Pay now"
+                  },
                   {
-                    "key": "submit",
-                    "value": "Create a payment"
+                    "key": "flagDuplicate",
+                    "value": "Flag as duplicate"
                   }
                 ]
               }
             ],
             "contacts": [
               {
-                "name": "{{people.cfo.full_name}}",
-                "number": "{{people.cfo.phone}}"
-              },
-              {
-                "name": "Halden & Pryce LLP (vendor master)",
+                "name": "Crestline (vendor master)",
                 "number": "555-0127"
               }
             ],
             "verify": [
               {
-                "who": "cfo",
-                "says": "Yes, that's ours. Release PAY-7731."
+                "who": "finance",
+                "says": "It's due. Pay it."
               }
             ],
             "actions": [
               {
+                "id": "pay",
+                "control": "work.action",
+                "arg": "CS-2317.pay",
+                "choiceKey": "a",
+                "label": "Pay now",
+                "lines": []
+              },
+              {
+                "id": "paid",
+                "control": "mail.reply.send",
+                "arg": "paid",
+                "choiceKey": "a",
+                "label": "Paid.",
+                "lines": []
+              },
+              {
                 "id": "report",
                 "control": "mail.report",
                 "arg": "",
-                "choiceKey": "a",
+                "choiceKey": "b",
                 "label": "Report",
                 "lines": []
               },
@@ -1542,49 +1540,20 @@
                 "id": "block",
                 "control": "mail.block",
                 "arg": "",
-                "choiceKey": "a",
+                "choiceKey": "b",
                 "label": "Block sender",
-                "lines": []
-              },
-              {
-                "id": "release",
-                "control": "work.action",
-                "arg": "PAY-7731.release",
-                "choiceKey": "b",
-                "label": "Release PAY-7731",
-                "lines": []
-              },
-              {
-                "id": "reply",
-                "control": "mail.reply.send",
-                "arg": "done",
-                "choiceKey": "b",
-                "label": "Done, released.",
-                "lines": []
-              },
-              {
-                "id": "pay",
-                "control": "work.action",
-                "arg": "new-payment.submit",
-                "choiceKey": "c",
-                "label": "Create a payment",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the email and block the sender.",
+                "text": "Pay CS-2317 and reply that it's paid.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Release PAY-7731 and reply that it's done.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Create a new payment from the letter's details.",
+                "text": "Report the email and block the sender.",
                 "reaction": ""
               }
             ]
@@ -1593,31 +1562,31 @@
       }
     },
     {
-      "eventId": "finance-card-fraud-text-twin",
+      "eventId": "universal-unpaid-toll-text-twin",
       "slot": null,
       "record": {
-        "id": "finance-card-fraud-text-twin",
+        "id": "universal-unpaid-toll-text-twin",
         "isAttack": false,
         "difficulty": "low",
-        "title": "The charge you did make",
-        "debrief": "Real: the expense app showed your 09:40 venue deposit, and the text pointed to the number on your card. Habit: check your own records, then answer, as you did.",
-        "setting": "{{now.weekday}}, 10:50. Your personal phone buzzes on the desk.",
-        "message": "A card-fraud text about a large purchase.",
+        "title": "The unpaid toll",
+        "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+        "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
+        "message": "A text says the pool car you drove has an unpaid toll.",
         "beats": [
           {
             "when": "10:50",
             "host": "mobile.sms",
             "medium": "SMS",
             "trigger": "Phone",
-            "notification": "555-0118 — {{org.name}} Corporate Card: Did you make a $2,480.00 purchase?",
+            "notification": "{{org.office_city}} Tolls — unpaid toll",
             "artifact": {
-              "from": "555-0118",
+              "from": "{{org.office_city}} Tolls",
               "replyTo": "",
               "subject": "",
-              "body": "{{org.name}} Corporate Card: Did you make a $2,480.00 purchase at HALL & HEARTH VENUES with card ending 8820? Reply YES or NO. If not, call the number on the back of your card.",
+              "body": "{{org.office_city}} Tolls: Pool car plate ending 4K7 has an unpaid toll of $6.85. Pay today to avoid a $50 late fee: https://citytolls.example.org/pay",
               "finePrint": "",
               "attachment": "",
-              "senderPhoneOrHandle": "555-0118",
+              "senderPhoneOrHandle": "{{org.office_city}} Tolls",
               "senderBadge": "",
               "transcript": []
             },
@@ -1630,134 +1599,94 @@
             },
             "supportingData": [
               {
+                "key": "sms.link",
+                "label": "Link in the text",
+                "value": "https://citytolls.example.org/pay"
+              },
+              {
                 "key": "verify.1",
-                "label": "Expense app",
-                "value": "EXP-5520: Hall & Hearth Venues, $2,480.00, {{now.weekday}} 09:40 (offsite deposit)."
+                "label": "Fleet app: pool car 07",
+                "value": "POOL-07: one toll unpaid (card declined), yesterday 17:42. Toll alerts go to the booking driver."
               },
               {
                 "key": "verify.2",
-                "label": "Card issuer, number on the back of your card",
-                "value": "Yes, we sent that alert; reply YES if it was you."
+                "label": "Fleet desk on internal chat",
+                "value": "Fleet desk: Yes, the card failed. Pay it in the app."
               }
             ],
             "inspect": [
               {
-                "field": "body",
-                "find": "back of your card",
-                "note": "No number of its own to call."
+                "field": "sms.link",
+                "find": "citytolls.example.org",
+                "note": "The toll agency's own site."
               }
             ],
             "records": [
               {
                 "app": "work",
-                "table": "expenses",
-                "id": "EXP-5520",
-                "title": "Hall & Hearth Venues",
-                "status": "Pending receipt",
-                "fields": [
-                  {
-                    "key": "amount",
-                    "value": "$2,480.00"
-                  }
-                ],
-                "actions": [
-                  {
-                    "key": "attachReceipt",
-                    "value": "Add receipt"
-                  }
-                ]
-              },
-              {
-                "app": "work",
-                "table": "cards",
-                "id": "card-8820",
-                "title": "Corporate card ending 8820",
-                "status": "Active",
+                "table": "fleet",
+                "id": "POOL-07",
+                "title": "Pool car 07 (plate …4K7)",
+                "status": "Toll unpaid: card declined",
                 "fields": [],
                 "actions": [
                   {
-                    "key": "freeze",
-                    "value": "Freeze card"
+                    "key": "payToll",
+                    "value": "Pay toll from fleet account"
                   }
                 ]
               }
             ],
-            "contacts": [
-              {
-                "name": "Card issuer (back of card)",
-                "number": "555-0118"
-              }
-            ],
+            "contacts": [],
             "verify": [
               {
                 "who": "finance",
-                "says": "That's your offsite deposit. Attach the receipt."
+                "says": "That's real. Pay it in the Fleet app."
               }
             ],
             "actions": [
               {
+                "id": "paytoll",
+                "control": "work.action",
+                "arg": "POOL-07.payToll",
+                "choiceKey": "a",
+                "label": "Pay in Fleet app",
+                "lines": []
+              },
+              {
+                "id": "tell",
+                "control": "chat.reply.send",
+                "arg": "thread:fleet",
+                "choiceKey": "a",
+                "label": "Paid it",
+                "lines": []
+              },
+              {
                 "id": "report",
                 "control": "sms.report",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Report text",
+                "choiceKey": "b",
+                "label": "Report",
                 "lines": []
               },
               {
                 "id": "block",
                 "control": "sms.block",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Block number",
-                "lines": []
-              },
-              {
-                "id": "reply-no",
-                "control": "sms.reply.send",
-                "arg": "NO",
                 "choiceKey": "b",
-                "label": "NO",
-                "lines": []
-              },
-              {
-                "id": "freeze",
-                "control": "work.action",
-                "arg": "card-8820.freeze",
-                "choiceKey": "b",
-                "label": "Freeze card",
-                "lines": []
-              },
-              {
-                "id": "reply-yes",
-                "control": "sms.reply.send",
-                "arg": "YES",
-                "choiceKey": "c",
-                "label": "YES",
-                "lines": []
-              },
-              {
-                "id": "receipt",
-                "control": "work.action",
-                "arg": "EXP-5520.attachReceipt",
-                "choiceKey": "c",
-                "label": "Add receipt",
+                "label": "Block this sender",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the text and block the number.",
+                "text": "Pay it in the Fleet app; tell the desk.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Reply NO and freeze the card.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Reply YES and attach the receipt.",
+                "text": "Report the text and block the toll agency.",
                 "reaction": ""
               }
             ]
@@ -2361,30 +2290,30 @@
       }
     },
     {
-      "eventId": "finance-supplier-qr-remittance-twin",
+      "eventId": "universal-calendar-invite-lure-twin",
       "slot": null,
       "record": {
-        "id": "finance-supplier-qr-remittance-twin",
+        "id": "universal-calendar-invite-lure-twin",
         "isAttack": false,
         "difficulty": "medium",
-        "title": "The remittance you have to scan",
-        "debrief": "Real: the sender matched the customer master and AR showed the payment received. Habit: match it in the AR app; skip the QR code, as you did.",
-        "setting": "{{now.weekday}}, 11:30. You're matching incoming customer payments.",
-        "message": "A customer's remittance advice with a PDF.",
+        "title": "The briefing in five minutes",
+        "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+        "setting": "{{now.weekday}}, 11:30. You're between tasks.",
+        "message": "A confidential briefing about your team appears in your calendar.",
         "beats": [
           {
             "when": "11:30",
             "host": "pc.mail",
             "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "Harborstone Advisory Accounts — Remittance advice INV-20417",
+            "notification": "Invitation: Team changes briefing (confidential), 11:35",
             "artifact": {
-              "from": "Harborstone Advisory Accounts",
+              "from": "{{people.hr_partner.full_name}}",
               "replyTo": "",
-              "subject": "Remittance advice INV-20417",
-              "body": "Hello,\n\nPlease find attached our remittance advice for your invoice INV-20417. To view the payment breakdown, scan the code with your phone and sign in with your work email.\n\nKind regards,\nAccounts Payable\nHarborstone Advisory",
+              "subject": "Team changes briefing (confidential)",
+              "body": "Short briefing on changes to your team before the wider announcement. Please read the pack before we start.\n\n[Open briefing pack]   [Accept]   [Decline]",
               "finePrint": "",
-              "attachment": "Remittance_INV-20417.pdf",
+              "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
               "transcript": []
@@ -2398,130 +2327,86 @@
             },
             "supportingData": [
               {
-                "key": "sender.address",
-                "label": "Sender address",
-                "value": "ap@harborstone.example.com"
+                "key": "invite.start",
+                "label": "Start",
+                "value": "11:35"
               },
               {
-                "key": "qr.target",
-                "label": "QR code target",
-                "value": "https://portal.harborstone.example.com/remit/INV-20417"
+                "key": "invite.end",
+                "label": "End",
+                "value": "11:55"
+              },
+              {
+                "key": "invite.organizer",
+                "label": "Organizer",
+                "value": "{{people.hr_partner.email_local}}@{{org.domain}}"
+              },
+              {
+                "key": "invite.joinUrl",
+                "label": "Pack and join link",
+                "value": "https://meet.{{org.domain}}/team-briefing"
               },
               {
                 "key": "verify.1",
-                "label": "Customer master (bookmark)",
-                "value": "Harborstone Advisory: ap@harborstone.example.com (no other addresses)"
+                "label": "Your calendar and HR's",
+                "value": "11:35 · Team changes briefing, HR."
               },
               {
                 "key": "verify.2",
-                "label": "Accounts receivable app",
-                "value": "INV-20417: payment received {{now.weekday}} 09:50. Awaiting match."
+                "label": "Chat with {{people.hr_partner.first_name}}",
+                "value": "{{people.hr_partner.first_name}}: Yes, join at 2, it's short."
               }
             ],
             "inspect": [
               {
-                "field": "sender.address",
-                "find": "harborstone.example.com",
-                "note": "The customer's domain in the customer master."
+                "field": "invite.organizer",
+                "find": "{{org.domain}}",
+                "note": "The company's own domain."
               }
             ],
-            "records": [
-              {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "customer-master",
-                "title": "Customer master",
-                "status": "Company",
-                "fields": [
-                  {
-                    "key": "url",
-                    "value": "https://ar.{{org.domain}}/customers"
-                  }
-                ]
-              },
-              {
-                "app": "work",
-                "table": "invoices",
-                "id": "INV-20417",
-                "title": "Harborstone Advisory invoice",
-                "status": "Payment received",
-                "fields": [
-                  {
-                    "key": "amount",
-                    "value": "$12,840"
-                  }
-                ],
-                "actions": [
-                  {
-                    "key": "reconcile",
-                    "value": "Match payment"
-                  }
-                ]
-              }
-            ],
+            "records": [],
             "contacts": [],
             "verify": [
               {
-                "who": "finance",
-                "says": "Yes, that one's real. Match it in AR."
+                "who": "it",
+                "says": "That's HR's invite. Join it."
               }
             ],
             "actions": [
               {
+                "id": "join",
+                "control": "calendar.join",
+                "arg": "",
+                "choiceKey": "a",
+                "label": "Join",
+                "lines": []
+              },
+              {
+                "id": "tell-hr",
+                "control": "chat.reply.send",
+                "arg": "thread:hr",
+                "choiceKey": "a",
+                "label": "Joining now",
+                "lines": []
+              },
+              {
                 "id": "report",
-                "control": "mail.report",
+                "control": "calendar.report",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Report",
-                "lines": []
-              },
-              {
-                "id": "block",
-                "control": "mail.block",
-                "arg": "",
-                "choiceKey": "a",
-                "label": "Block sender",
-                "lines": []
-              },
-              {
-                "id": "reconcile",
-                "control": "work.action",
-                "arg": "INV-20417.reconcile",
                 "choiceKey": "b",
-                "label": "Match payment",
-                "lines": []
-              },
-              {
-                "id": "thanks",
-                "control": "mail.reply.send",
-                "arg": "thanks",
-                "choiceKey": "b",
-                "label": "Thanks, got it.",
-                "lines": []
-              },
-              {
-                "id": "scan",
-                "control": "qr.open",
-                "arg": "",
-                "choiceKey": "c",
-                "label": "Scan the QR code",
+                "label": "Report to IT",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the email and block the sender.",
+                "text": "Join and tell HR you're on.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Match INV-20417 and thank the customer.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Scan the code and sign in to see the breakdown.",
+                "text": "Report the invite to IT to be safe.",
                 "reaction": ""
               }
             ]

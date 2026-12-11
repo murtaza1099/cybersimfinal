@@ -35,9 +35,11 @@ test that it equals `content/build/level1/<role>.json`). `"version": 1` since B4
 
 ## Events per role (B4)
 
-15 events in time order: the 10 slots A1–F plus 5 legitimate events built from the approved twins of the role's A2,
-A3, A4, A5 and B attacks (user decision, 11 Dec), each moved to a free time (09:30, 10:03, 10:40, 10:50, 11:30); hh:mm
-values in a moved twin's text up to 2 h before its original time move by the same amount. Event id = bank id.
+15 events in time order: the 10 slots A1–F plus 5 legitimate events. These are approved twins of **other** attacks
+(universal or the same role, never a twin of one of the role's slot attacks, so no item appears twice; user decision,
+11 Dec), each playing on its own channel, which must be a Level 1 place. They are listed per role in the blueprint and
+moved to a free time (09:30, 10:03, 10:40, 10:50, 11:30). hh:mm values in a moved twin's text from 2 h before to 1 h
+after its original time move by the same amount. Event id = bank id.
 
 ## Answer keys
 

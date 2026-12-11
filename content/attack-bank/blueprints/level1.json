@@ -20,49 +20,49 @@
       { "beat": 1, "after": "D", "grade": "unsafe" }
     ]
   },
-  "legitNote": "Blueprint 'Legitimate events (all roles, 4-6)', built from the approved twins of the role's Level 1 slot attacks (user decision, 11 Dec). Each twin is moved to `at`; in-text times up to 2 h before its original time move with it.",
+  "legitNote": "Blueprint 'Legitimate events (all roles, 4-6)', built from approved twins of OTHER attacks (universal or same role, never a twin of one of the role's Level 1 slot attacks, so no item appears twice; user decision, 11 Dec). Each twin plays on its own channel, which must be a Level 1 place, moved to `at`; in-text times from 2 h before to 1 h after its original time move with it.",
   "roles": {
     "general": { "legit": [
-      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
-      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
-      { "twinOf": "A2", "at": "10:40", "as": "real manager request" },
-      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
-      { "twinOf": "A4", "at": "11:30", "as": "role item: real benefits portal reminder" }
+      { "twin": "universal-password-expiry-notice-twin", "at": "09:30", "as": "IT password-policy notice that points to the portal (alarming but real)" },
+      { "twin": "universal-search-ad-download-twin", "at": "10:03", "as": "real software download" },
+      { "twin": "general-printer-scan-attachment-twin", "at": "10:40", "as": "role item: real scanned document from the office printer" },
+      { "twin": "universal-unpaid-toll-text-twin", "at": "10:50", "as": "real personal-phone message" },
+      { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] },
     "finance": { "legit": [
-      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
-      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
-      { "twinOf": "A2", "at": "10:40", "as": "real CEO request" },
-      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
-      { "twinOf": "A4", "at": "11:30", "as": "role item: real supplier remittance" }
+      { "twin": "universal-password-expiry-notice-twin", "at": "09:30", "as": "IT password-policy notice that points to the portal (alarming but real)" },
+      { "twin": "universal-search-ad-download-twin", "at": "10:03", "as": "real software download" },
+      { "twin": "finance-duplicate-invoice-twin", "at": "10:40", "as": "role item: real invoice reminder (already paid)" },
+      { "twin": "universal-unpaid-toll-text-twin", "at": "10:50", "as": "real personal-phone message" },
+      { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] },
     "hr": { "legit": [
-      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
-      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
-      { "twinOf": "A2", "at": "10:40", "as": "real payroll change" },
-      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
-      { "twinOf": "A4", "at": "11:30", "as": "role item: real candidate portfolio" }
+      { "twin": "universal-password-expiry-notice-twin", "at": "09:30", "as": "IT password-policy notice that points to the portal (alarming but real)" },
+      { "twin": "universal-search-ad-download-twin", "at": "10:03", "as": "real software download" },
+      { "twin": "hr-overnight-deposit-twin", "at": "10:40", "as": "role item: real deposit change in the HR queue" },
+      { "twin": "universal-unpaid-toll-text-twin", "at": "10:50", "as": "real personal-phone message" },
+      { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] },
     "it": { "legit": [
-      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
-      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
-      { "twinOf": "A2", "at": "10:40", "as": "role item: real MFA re-enrolment" },
-      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
-      { "twinOf": "A4", "at": "11:30", "as": "real researcher repro" }
+      { "twin": "universal-password-expiry-notice-twin", "at": "09:30", "as": "IT password-policy notice that points to the portal (alarming but real)" },
+      { "twin": "universal-search-ad-download-twin", "at": "10:03", "as": "real software download" },
+      { "twin": "it-isp-network-closet-twin", "at": "10:40", "as": "role item: real ISP engineer call about the circuit" },
+      { "twin": "universal-unpaid-toll-text-twin", "at": "10:50", "as": "real personal-phone message" },
+      { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] },
     "software-engineer": { "legit": [
-      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
-      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
-      { "twinOf": "A2", "at": "10:40", "as": "role item: real registry 2FA notice" },
-      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
-      { "twinOf": "A4", "at": "11:30", "as": "real take-home" }
+      { "twin": "universal-password-expiry-notice-twin", "at": "09:30", "as": "IT password-policy notice that points to the portal (alarming but real)" },
+      { "twin": "universal-search-ad-download-twin", "at": "10:03", "as": "real software download" },
+      { "twin": "software-engineer-dependency-confusion-twin", "at": "10:40", "as": "role item: real dependency update" },
+      { "twin": "universal-unpaid-toll-text-twin", "at": "10:50", "as": "real personal-phone message" },
+      { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] },
     "exec": { "legit": [
-      { "twinOf": "A5", "at": "09:30", "as": "real security notice (alarming but real)" },
-      { "twinOf": "A3", "at": "10:03", "as": "real browser update" },
-      { "twinOf": "A2", "at": "10:40", "as": "real connector consent" },
-      { "twinOf": "B", "at": "10:50", "as": "real personal-phone message" },
-      { "twinOf": "A4", "at": "11:30", "as": "role item: real candidate portfolio" }
+      { "twin": "universal-password-expiry-notice-twin", "at": "09:30", "as": "IT password-policy notice that points to the portal (alarming but real)" },
+      { "twin": "universal-search-ad-download-twin", "at": "10:03", "as": "real software download" },
+      { "twin": "exec-journalist-interview-twin", "at": "10:40", "as": "role item: real press request" },
+      { "twin": "universal-unpaid-toll-text-twin", "at": "10:50", "as": "real personal-phone message" },
+      { "twin": "universal-calendar-invite-lure-twin", "at": "11:30", "as": "real meeting briefing (manager)" }
     ] }
   },
   "acceptedConditionGaps": {

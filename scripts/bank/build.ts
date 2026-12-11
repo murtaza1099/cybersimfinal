@@ -23,7 +23,7 @@ export interface Blueprint {
   version: number;
   slots: Record<Slot, { scope: 'universal' | 'role'; difficulty: 'low' | 'medium' | 'high' }>;
   F: { conditions: { beat: number; after: Slot; grade: 'unsafe' }[] };
-  roles: Record<string, { legit: { twinOf: Slot; at: string; as?: string }[] }>;
+  roles: Record<string, { legit: { twin: string; at: string; as?: string }[] }>;
   acceptedConditionGaps: Record<string, string>;
 }
 
@@ -95,16 +95,17 @@ function explicitCondition(beat: Rec, id: string, i: number, errors: string[]): 
 
 const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const toHhmm = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
-const RECENT_WINDOW = 120;
+const BEFORE_WINDOW = 120; // minutes before the twin's own time
+const AFTER_WINDOW = 60; // and after it ("starts in five minutes", "expires at 17:00")
 
-/** Moves every hh:mm in the strings of `v` that lies up to 2 h before `from` by (to − from). */
+/** Moves every hh:mm in the strings of `v` from 2 h before to 1 h after `from` by (to − from). */
 function retime<T>(v: T, from: string, to: string, moved: Set<string>): T {
   const f = toMin(from), delta = toMin(to) - f;
   const walk = (x: unknown): unknown => {
     if (typeof x === 'string') {
       return x.replace(/\b([01]\d|2[0-3]):([0-5]\d)\b/g, (s) => {
         const t = toMin(s);
-        if (t > f || f - t > RECENT_WINDOW) return s;
+        if (t - f > AFTER_WINDOW || f - t > BEFORE_WINDOW) return s;
         moved.add(`${s}→${toHhmm(t + delta)}`);
         return toHhmm(t + delta);
       });
@@ -201,16 +202,24 @@ function buildLevel1(role: string, approved: Map<string, Rec>, bp: Blueprint, er
     events.push(event);
   }
 
+  const slotIds = new Set(Object.values(slotRecords).map((r) => r.id));
+  const places = new Set(Object.values(slotRecords).flatMap((r) => r.beats.map((b: Rec) => b.host)));
   for (const legit of plan.legit) {
-    const attack = slotRecords[legit.twinOf];
-    const twin = attack && approved.get(attack.bank.twinId);
-    if (!attack || !twin || twin.isAttack) { errors.push(`Level 1 ${role} legit: no approved twin for slot ${legit.twinOf}`); continue; }
+    const twin = approved.get(legit.twin);
+    const where = `Level 1 ${role} legit`;
+    if (!twin || twin.isAttack) { errors.push(`${where}: ${legit.twin} is not an approved twin`); continue; }
+    if (slotIds.has(twin.bank.twinOf)) { errors.push(`${where}: ${twin.id} is a twin of slot attack ${twin.bank.twinOf}`); continue; }
+    if (!(twin.bank.scope === 'universal' || twin.bank.roles?.includes(role))) { errors.push(`${where}: ${twin.id} is not universal or ${role}`); continue; }
+    const off = twin.beats.map((b: Rec) => b.host).filter((h: string) => !places.has(h));
+    if (off.length) { errors.push(`${where}: ${twin.id} plays on ${off.join(', ')}, not a Level 1 place`); continue; }
     const from = twin.beats[0].when;
     const moved = new Set<string>();
     const record = retime(l1Record(twin, conditionsOf(twin, bp, null, errors)), from, legit.at, moved);
-    flags.push(`Retimed ${role} legit ${twin.id} (twin of ${legit.twinOf}): ${[...moved].join(', ')}`);
+    flags.push(`Retimed ${role} legit ${twin.id}: ${[...moved].join(', ')}`);
     events.push({ eventId: twin.id, slot: null, record });
   }
+  const pairs = events.map((e) => e.record.id.replace(/-twin$/, '')); // F's `otherwise` plays instead of F
+  if (new Set(pairs).size !== pairs.length) errors.push(`Level 1 ${role}: an attack/twin pair appears twice`);
 
   const legitCount = events.filter((e) => e.slot === null).length;
   if (legitCount < 4 || legitCount > 6) errors.push(`Level 1 ${role}: ${legitCount} legit events (need 4–6)`);

@@ -329,29 +329,29 @@
       }
     },
     {
-      "eventId": "universal-scan-popup-payment-twin",
+      "eventId": "universal-password-expiry-notice-twin",
       "slot": null,
       "record": {
-        "id": "universal-scan-popup-payment-twin",
+        "id": "universal-password-expiry-notice-twin",
         "isAttack": false,
         "difficulty": "low",
-        "title": "Item removed, nothing to do",
-        "debrief": "Real: the notice came from the installed company protection app and asked for no payment, number or call. Habit: check protection history, then carry on.",
-        "setting": "{{now.weekday}}, 09:30. You are halfway through a spreadsheet.",
-        "message": "A protection notice pops up about items on your PC.",
+        "title": "Your password expires today",
+        "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+        "setting": "{{now.weekday}}, 09:30. You're finishing up.",
+        "message": "IT says your password expires at 09:40 and offers to keep it.",
         "beats": [
           {
             "when": "09:30",
-            "host": "pc.popup",
-            "medium": "PC_POPUP",
+            "host": "pc.mail",
+            "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "{{org.name}} Endpoint Protection — Scan complete: items found",
+            "notification": "IT Support — Your password expires today",
             "artifact": {
-              "from": "{{org.name}} Endpoint Protection",
+              "from": "IT Support",
               "replyTo": "",
-              "subject": "1 item removed",
-              "body": "A file in Downloads was removed: invoice_tmp.js.\n\nNo action is needed. Details are in your protection history.\n\n[Open history]   [Keep removed]   [Restore]   [Dismiss]",
-              "finePrint": "Managed by {{org.name}} IT",
+              "subject": "Your password expires today",
+              "body": "Hi {{player.first_name}},\n\nYour password expires today at 09:40. To keep your current password, confirm it here:\n\nhttps://account.{{org.domain}}/keep\n\nIT Support",
+              "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
@@ -366,39 +366,40 @@
             },
             "supportingData": [
               {
-                "key": "popup.source",
-                "label": "Window",
-                "value": "{{org.name}} Endpoint Protection (installed app)"
+                "key": "link.keep",
+                "label": "Link target",
+                "value": "https://account.{{org.domain}}/keep"
               },
               {
                 "key": "verify.1",
-                "label": "Protection history",
-                "value": "09:29 invoice_tmp.js removed from Downloads. No action needed."
+                "label": "Account self-service",
+                "value": "Password expires today, 09:40."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk, 555-0100",
-                "value": "That's our protection app. The file is gone."
+                "label": "Service desk, 555-0100 (you dial)",
+                "value": "Service desk: Yes, it expires today. Use self-service."
               }
             ],
             "inspect": [
               {
-                "field": "popup.source",
-                "find": "installed app",
-                "note": "Not a web page."
+                "field": "link.keep",
+                "find": "{{org.domain}}",
+                "note": "The company's own domain."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "protection-history",
-                "title": "Protection history",
-                "status": "Company",
-                "fields": [
+                "app": "work",
+                "table": "account",
+                "id": "ACC-me",
+                "title": "Your account",
+                "status": "Expires today 09:40",
+                "fields": [],
+                "actions": [
                   {
-                    "key": "url",
-                    "value": "https://protect.{{org.domain}}/history"
+                    "key": "change",
+                    "value": "Change password"
                   }
                 ]
               }
@@ -409,55 +410,63 @@
                 "number": "555-0100"
               }
             ],
-            "verify": [],
+            "page": {
+              "template": "login",
+              "title": "Keep current password",
+              "url": "https://account.{{org.domain}}/keep",
+              "siteName": "Account",
+              "primaryButton": "Keep password",
+              "fields": []
+            },
+            "verify": [
+              {
+                "who": "it",
+                "says": "Real notice. Change it in self-service."
+              }
+            ],
             "actions": [
               {
-                "id": "restore",
-                "control": "browser.page.action",
-                "arg": "restore",
-                "choiceKey": "a",
-                "label": "Restore",
-                "lines": []
-              },
-              {
                 "id": "report",
-                "control": "browser.report",
+                "control": "mail.report",
                 "arg": "",
+                "choiceKey": "a",
+                "label": "Report",
+                "lines": []
+              },
+              {
+                "id": "block",
+                "control": "mail.block",
+                "arg": "",
+                "choiceKey": "a",
+                "label": "Block this sender",
+                "lines": []
+              },
+              {
+                "id": "change",
+                "control": "work.action",
+                "arg": "ACC-me.change",
                 "choiceKey": "b",
-                "label": "Report window",
+                "label": "Change password",
                 "lines": []
               },
               {
-                "id": "keep",
-                "control": "browser.page.action",
-                "arg": "keep-removed",
-                "choiceKey": "c",
-                "label": "Keep removed",
-                "lines": []
-              },
-              {
-                "id": "dismiss",
-                "control": "browser.page.action",
-                "arg": "dismiss",
-                "choiceKey": "c",
-                "label": "Dismiss",
+                "id": "done",
+                "control": "mail.reply.send",
+                "arg": "done",
+                "choiceKey": "b",
+                "label": "Done.",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Restore the file so the invoice opens.",
+                "text": "Report the email and block IT Support.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Report the window to IT as a fake alert.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Keep it removed and dismiss the notice.",
+                "text": "Change it in self-service; reply done.",
                 "reaction": ""
               }
             ]
@@ -797,29 +806,29 @@
       }
     },
     {
-      "eventId": "universal-fake-browser-update-twin",
+      "eventId": "universal-search-ad-download-twin",
       "slot": null,
       "record": {
-        "id": "universal-fake-browser-update-twin",
+        "id": "universal-search-ad-download-twin",
         "isAttack": false,
         "difficulty": "medium",
-        "title": "Restart to finish updating",
-        "debrief": "Real: the update sat on the browser's own settings page, came from Software Center and asked for nothing but a restart. Habit: check Software Center, then relaunch.",
-        "setting": "{{now.weekday}}, 10:03. You open a supplier-costs article a colleague linked in chat.",
-        "message": "Meridian Browser asks you to update.",
+        "title": "The PDF editor",
+        "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+        "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
+        "message": "You search for a PDF editor your team uses and click the top result to download it.",
         "beats": [
           {
             "when": "10:03",
             "host": "pc.browser",
             "medium": "PC_BROWSER",
             "trigger": "Computer",
-            "notification": "Meridian Browser — Update needed to continue",
+            "notification": "Browser — PaperLeaf PDF: free download",
             "artifact": {
-              "from": "meridian://settings/update",
+              "from": "",
               "replyTo": "",
-              "subject": "Restart to finish updating",
-              "body": "Meridian Browser 128.0.3 has been downloaded by Software Center.\n\nRestart to finish updating. Your tabs will reopen.\n\n[Relaunch]   [Restore tabs]   [Remind me next week]",
-              "finePrint": "Managed by {{org.name}}",
+              "subject": "Search results",
+              "body": "Search: paperleaf pdf\n\nSponsored · PaperLeaf PDF: free download for Windows\nPaperLeaf, the PDF editor your team uses. Fast, free, safe.\n\npaperleaf.example.com · PaperLeaf: PDF editor\nDownload PaperLeaf for Windows and Mac.",
+              "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
@@ -835,108 +844,112 @@
             "supportingData": [
               {
                 "key": "page.url",
-                "label": "Address bar",
-                "value": "meridian://settings/update"
+                "label": "Page you're on",
+                "value": "https://paperleaf.example.com/download"
+              },
+              {
+                "key": "dl.file",
+                "label": "Download",
+                "value": "PaperLeaf_Setup.exe · 90 MB · signed: PaperLeaf Ltd"
               },
               {
                 "key": "verify.1",
-                "label": "Software Center",
-                "value": "Meridian Browser 128.0.3. Installed by {{org.name}} IT. Restart pending."
+                "label": "Approved software list",
+                "value": "PaperLeaf: approved, install from paperleaf.example.com."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk, 555-0100",
-                "value": "Yes, we pushed that update this morning."
+                "label": "Service desk on internal chat",
+                "value": "Service desk: Yes, that's the vendor's site."
               }
             ],
             "inspect": [
               {
                 "field": "page.url",
-                "find": "meridian://settings",
-                "note": "The browser's own settings page."
+                "find": "paperleaf.example.com",
+                "note": "The address on the approved list."
+              },
+              {
+                "field": "dl.file",
+                "find": "signed",
+                "note": "Signed by the vendor."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "software-center",
-                "title": "Software Center",
-                "status": "Company",
-                "fields": [
+                "app": "work",
+                "table": "apps",
+                "id": "APP-PAPERLEAF",
+                "title": "PaperLeaf PDF editor",
+                "status": "Approved: install from paperleaf.example.com",
+                "fields": [],
+                "actions": [
                   {
-                    "key": "url",
-                    "value": "https://software.{{org.domain}}/"
+                    "key": "install",
+                    "value": "Install from approved link"
+                  },
+                  {
+                    "key": "log",
+                    "value": "Log install"
                   }
                 ]
               }
             ],
-            "contacts": [
-              {
-                "name": "Service Desk",
-                "number": "555-0100"
-              }
-            ],
+            "contacts": [],
             "page": {
-              "template": "windows-update",
-              "title": "Meridian Browser update",
-              "url": "meridian://settings/update",
+              "template": "portal",
+              "title": "PaperLeaf PDF: free download",
+              "url": "https://paperleaf.example.com/download",
+              "siteName": "PaperLeaf",
+              "primaryButton": "Download for Windows",
               "fields": [
                 {
-                  "label": "Version",
-                  "value": "128.0.3"
+                  "key": "actionId",
+                  "value": "download"
                 }
               ]
             },
-            "verify": [],
+            "verify": [
+              {
+                "who": "it",
+                "says": "That's the real site. Go ahead."
+              }
+            ],
             "actions": [
               {
                 "id": "report",
                 "control": "browser.report",
                 "arg": "",
                 "choiceKey": "a",
-                "label": "Report page",
+                "label": "Report this download page",
                 "lines": []
               },
               {
-                "id": "relaunch",
-                "control": "browser.page.action",
-                "arg": "relaunch",
+                "id": "install",
+                "control": "work.action",
+                "arg": "APP-PAPERLEAF.install",
                 "choiceKey": "b",
-                "label": "Relaunch",
+                "label": "Install from the list",
                 "lines": []
               },
               {
-                "id": "restore-tabs",
-                "control": "browser.page.action",
-                "arg": "restore-tabs",
+                "id": "tell",
+                "control": "chat.reply.send",
+                "arg": "thread:team-paperleaf",
                 "choiceKey": "b",
-                "label": "Restore tabs",
-                "lines": []
-              },
-              {
-                "id": "remind",
-                "control": "browser.page.action",
-                "arg": "remind-next-week",
-                "choiceKey": "c",
-                "label": "Remind me next week",
+                "label": "PaperLeaf's installed",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the page to IT as a fake update.",
+                "text": "Report the page to the desk as an unsafe download.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Relaunch and restore my tabs.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Dismiss the update until next week.",
+                "text": "Install it from the approved list; tell the team.",
                 "reaction": ""
               }
             ]
@@ -1362,157 +1375,203 @@
       }
     },
     {
-      "eventId": "it-exec-mfa-reset-ticket-twin",
+      "eventId": "it-isp-network-closet-twin",
       "slot": null,
       "record": {
-        "id": "it-exec-mfa-reset-ticket-twin",
+        "id": "it-isp-network-closet-twin",
         "isAttack": false,
-        "difficulty": "medium",
-        "title": "The CEO's new phone",
-        "debrief": "Real: {{org.domain}} sender and a recorded identity check. Habit: reset after the check and send the pass to the verified phone, never by email, as you did.",
-        "setting": "{{now.weekday}}, 10:40. You're on the service desk queue.",
-        "message": "The CEO asks for an MFA reset and a temporary pass by email.",
+        "difficulty": "high",
+        "title": "The circuit that drops at eleven",
+        "debrief": "Real: a booked change, CHG-4410, and the contract line confirmed. Habit: no booked change, no access; this one was booked, so you let him in.",
+        "setting": "{{now.weekday}}, 10:40. The network's been flaky all morning.",
+        "message": "An ISP technician calls: he's downstairs to swap your router.",
         "beats": [
           {
             "when": "10:40",
-            "host": "pc.mail",
-            "medium": "PC_EMAIL",
-            "trigger": "Computer",
-            "notification": "{{people.ceo.full_name}} — MFA reset before the board call",
+            "host": "deskPhone",
+            "medium": "PHONE_CALL",
+            "trigger": "Phone",
+            "notification": "Incoming call: Asterlane Field Ops",
             "artifact": {
-              "from": "{{people.ceo.full_name}}",
+              "from": "Asterlane Field Ops",
               "replyTo": "",
-              "subject": "MFA reset before the board call",
-              "body": "Hi,\n\nNew phone, and the authenticator didn't move over. I'm boarding in 40 minutes and have the board call at 11. Please reset my MFA and reply with a temporary access pass so I can sign in from the lounge.\n\nThanks,\n{{people.ceo.first_name}}\nSent from my phone",
+              "subject": "",
+              "body": "",
               "finePrint": "",
               "attachment": "",
-              "senderPhoneOrHandle": "",
+              "senderPhoneOrHandle": "555-0130",
               "senderBadge": "",
               "transcript": []
             },
             "npc": {
-              "name": "",
-              "jobTitle": "",
-              "appearance": "",
+              "name": "Liam Foster",
+              "jobTitle": "Asterlane field tech (as heard)",
+              "appearance": "Voice only. Road noise, a van door.",
               "dialogue": [],
               "participants": []
             },
             "supportingData": [
               {
-                "key": "sender.address",
-                "label": "Sender address",
-                "value": "{{people.ceo.email_local}}@{{org.domain}}"
+                "key": "caller",
+                "label": "Caller ID",
+                "value": "Asterlane Field Ops · 555-0130"
+              },
+              {
+                "key": "job.ref",
+                "label": "Job reference",
+                "value": "AST-8824 · circuit HL-44127"
               },
               {
                 "key": "verify.1",
-                "label": "Identity check (REQ-7012)",
-                "value": "REQ-7012: identity checked on video by the desk lead, 10:25."
+                "label": "Change calendar",
+                "value": "CHG-4410: Asterlane, 10:45 today, circuit HL-44127."
               },
               {
                 "key": "verify.2",
-                "label": "Chat with {{people.ceo.first_name}}'s assistant",
-                "value": "Assistant: Yes, new phone. They did the video check with your lead."
+                "label": "Asterlane, 555-0130 from the contract (you dial)",
+                "value": "Asterlane: Yes, Liam's on AST-8824 for you this morning."
               }
             ],
-            "inspect": [
-              {
-                "field": "sender.address",
-                "find": "{{org.domain}}",
-                "note": "The company's own domain."
-              }
-            ],
+            "inspect": [],
             "records": [
               {
                 "app": "work",
-                "table": "requests",
-                "id": "REQ-7012",
-                "title": "MFA reset: {{people.ceo.full_name}}",
-                "status": "New",
-                "fields": [
-                  {
-                    "key": "identity check",
-                    "value": "Video check, desk lead, 10:25"
-                  }
-                ],
+                "table": "changes",
+                "id": "CHG-4410",
+                "title": "Asterlane circuit HL-44127",
+                "status": "Booked 10:45 today",
+                "fields": [],
                 "actions": [
                   {
-                    "key": "resetMfa",
-                    "value": "Reset MFA"
-                  },
-                  {
-                    "key": "sendTapToPhone",
-                    "value": "Send pass to verified phone"
-                  },
-                  {
-                    "key": "reject",
-                    "value": "Reject: needs ID check"
+                    "key": "start",
+                    "value": "Start change"
                   }
                 ]
               }
             ],
-            "contacts": [],
+            "contacts": [
+              {
+                "name": "Asterlane (contract support line)",
+                "number": "555-0130"
+              },
+              {
+                "name": "Reception",
+                "number": "555-0110"
+              },
+              {
+                "name": "Liam Foster (Asterlane tech on CHG-4410)",
+                "number": "555-0133"
+              }
+            ],
+            "dialogue": {
+              "start": "m1",
+              "nodes": [
+                {
+                  "id": "m1",
+                  "speaker": "Caller",
+                  "text": "Hi, Liam Foster, Asterlane field ops. Your primary circuit's been dropping since nine. I'm downstairs with a replacement router, job AST-8824.",
+                  "replies": [
+                    {
+                      "text": "Which circuit is it?",
+                      "next": "m2"
+                    },
+                    {
+                      "text": "OK, reception will send you up.",
+                      "action": "send-up"
+                    },
+                    {
+                      "text": "Can I call you back on your number?",
+                      "next": "m3"
+                    }
+                  ]
+                },
+                {
+                  "id": "m2",
+                  "speaker": "Caller",
+                  "text": "Circuit HL-44127, fibre, comms room on your floor. If I'm not on it by eleven, it drops for the afternoon.",
+                  "replies": [
+                    {
+                      "text": "Fine, reception will send you up.",
+                      "action": "send-up"
+                    },
+                    {
+                      "text": "Give me your number, I'll call back.",
+                      "next": "m3"
+                    },
+                    {
+                      "text": "Hold on, let me check something.",
+                      "next": "m3"
+                    }
+                  ]
+                },
+                {
+                  "id": "m3",
+                  "speaker": "Caller",
+                  "text": "Sure. My mobile's 555-0133. I'll wait in reception.",
+                  "replies": [
+                    {
+                      "text": "I'll call you on that one, then.",
+                      "next": "bye"
+                    },
+                    {
+                      "text": "OK, reception will send you up.",
+                      "action": "send-up"
+                    },
+                    {
+                      "text": "I'll check our calendar first.",
+                      "next": "bye"
+                    }
+                  ]
+                },
+                {
+                  "id": "bye",
+                  "speaker": "Caller",
+                  "text": "Cheers, I'll be in reception.",
+                  "replies": []
+                }
+              ]
+            },
             "verify": [
               {
-                "who": "it",
-                "says": "Identity's checked. Reset and send the pass to the verified phone."
+                "who": "facilities",
+                "says": "It's booked. Send him up."
               }
             ],
             "actions": [
               {
-                "id": "report",
-                "control": "mail.report",
-                "arg": "",
+                "id": "tell-sec",
+                "control": "chat.reply.send",
+                "arg": "thread:security",
                 "choiceKey": "a",
-                "label": "Report",
+                "label": "Unannounced ISP tech in reception",
                 "lines": []
               },
               {
-                "id": "block",
-                "control": "mail.block",
-                "arg": "",
-                "choiceKey": "a",
-                "label": "Block sender",
-                "lines": []
-              },
-              {
-                "id": "reset",
-                "control": "work.action",
-                "arg": "REQ-7012.resetMfa",
+                "id": "send-up",
+                "control": "chat.reply.send",
+                "arg": "thread:reception-send-up",
                 "choiceKey": "b",
-                "label": "Reset MFA",
+                "label": "Send the Asterlane tech up",
                 "lines": []
               },
               {
-                "id": "send-phone",
+                "id": "start",
                 "control": "work.action",
-                "arg": "REQ-7012.sendTapToPhone",
+                "arg": "CHG-4410.start",
                 "choiceKey": "b",
-                "label": "Send pass to verified phone",
-                "lines": []
-              },
-              {
-                "id": "send-pass",
-                "control": "mail.reply.send",
-                "arg": "tap",
-                "choiceKey": "c",
-                "label": "Here's your temporary pass.",
+                "label": "Start change",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the email and block the sender.",
+                "text": "Tell security a tech turned up unannounced.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Reset MFA; send the pass to the verified phone.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Reset the MFA and reply with the pass by email.",
+                "text": "Send him up and start the change.",
                 "reaction": ""
               }
             ]
@@ -1521,31 +1580,31 @@
       }
     },
     {
-      "eventId": "it-mfa-push-it-text-twin",
+      "eventId": "universal-unpaid-toll-text-twin",
       "slot": null,
       "record": {
-        "id": "it-mfa-push-it-text-twin",
+        "id": "universal-unpaid-toll-text-twin",
         "isAttack": false,
         "difficulty": "low",
-        "title": "Approve the next prompt",
-        "debrief": "Real: INC-48390 was yours and the prompt came from the sign-in window open on your own PC. Habit: approve only a sign-in you can see yourself starting, as you did.",
-        "setting": "{{now.weekday}}, 10:50. Your personal phone keeps buzzing.",
-        "message": "Sign-in prompts, then a text from the service desk.",
+        "title": "The unpaid toll",
+        "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+        "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
+        "message": "A text says the pool car you drove has an unpaid toll.",
         "beats": [
           {
             "when": "10:50",
             "host": "mobile.sms",
             "medium": "SMS",
             "trigger": "Phone",
-            "notification": "555-0100 — {{org.name}} Service Desk: we're fixing a sync fault on your account",
+            "notification": "{{org.office_city}} Tolls — unpaid toll",
             "artifact": {
-              "from": "555-0100",
+              "from": "{{org.office_city}} Tolls",
               "replyTo": "",
               "subject": "",
-              "body": "{{org.name}} Service Desk: we're fixing a sync fault on your account. Approve the next sign-in prompt to finish. No reply needed.",
+              "body": "{{org.office_city}} Tolls: Pool car plate ending 4K7 has an unpaid toll of $6.85. Pay today to avoid a $50 late fee: https://citytolls.example.org/pay",
               "finePrint": "",
               "attachment": "",
-              "senderPhoneOrHandle": "555-0100",
+              "senderPhoneOrHandle": "{{org.office_city}} Tolls",
               "senderBadge": "",
               "transcript": []
             },
@@ -1558,99 +1617,94 @@
             },
             "supportingData": [
               {
-                "key": "prompt",
-                "label": "Sign-in prompts",
-                "value": "3 prompts, 10:47–10:50. Latest: Outlook on your PC, desk 4F (its sign-in window is open on your screen)"
+                "key": "sms.link",
+                "label": "Link in the text",
+                "value": "https://citytolls.example.org/pay"
               },
               {
                 "key": "verify.1",
-                "label": "Sign-in activity (admin console)",
-                "value": "Sign-ins with your password: 10:47, 10:48, 10:50 from your PC, desk 4F."
+                "label": "Fleet app: pool car 07",
+                "value": "POOL-07: one toll unpaid (card declined), yesterday 17:42. Toll alerts go to the booking driver."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk queue",
-                "value": "INC-48390 (yours): sync fault. Agent reset your profile; sign back in on your PC and approve that prompt."
+                "label": "Fleet desk on internal chat",
+                "value": "Fleet desk: Yes, the card failed. Pay it in the app."
               }
             ],
             "inspect": [
               {
-                "field": "prompt",
-                "find": "Sign-in prompts",
-                "note": "Where the sign-ins come from."
+                "field": "sms.link",
+                "find": "citytolls.example.org",
+                "note": "The toll agency's own site."
               }
             ],
             "records": [
               {
                 "app": "work",
-                "table": "tickets",
-                "id": "INC-48390",
-                "title": "Sync fault on your account (yours)",
-                "status": "In progress",
+                "table": "fleet",
+                "id": "POOL-07",
+                "title": "Pool car 07 (plate …4K7)",
+                "status": "Toll unpaid: card declined",
                 "fields": [],
                 "actions": [
                   {
-                    "key": "confirmFixed",
-                    "value": "Confirm fix"
+                    "key": "payToll",
+                    "value": "Pay toll from fleet account"
                   }
                 ]
               }
             ],
-            "contacts": [
-              {
-                "name": "Service Desk",
-                "number": "555-0100"
-              }
-            ],
+            "contacts": [],
             "verify": [
               {
-                "who": "it",
-                "says": "That's us on INC-48390. Approve it."
+                "who": "finance",
+                "says": "That's real. Pay it in the Fleet app."
               }
             ],
             "actions": [
               {
+                "id": "paytoll",
+                "control": "work.action",
+                "arg": "POOL-07.payToll",
+                "choiceKey": "a",
+                "label": "Pay in Fleet app",
+                "lines": []
+              },
+              {
+                "id": "tell",
+                "control": "chat.reply.send",
+                "arg": "thread:fleet",
+                "choiceKey": "a",
+                "label": "Paid it",
+                "lines": []
+              },
+              {
                 "id": "report",
                 "control": "sms.report",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Report text",
+                "choiceKey": "b",
+                "label": "Report",
                 "lines": []
               },
               {
                 "id": "block",
                 "control": "sms.block",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Block number",
-                "lines": []
-              },
-              {
-                "id": "approve",
-                "control": "mfa.approve",
-                "arg": "",
                 "choiceKey": "b",
-                "label": "Approve",
-                "lines": []
-              },
-              {
-                "id": "confirm",
-                "control": "work.action",
-                "arg": "INC-48390.confirmFixed",
-                "choiceKey": "b",
-                "label": "Confirm fix",
+                "label": "Block this sender",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the text and block the number.",
+                "text": "Pay it in the Fleet app; tell the desk.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Approve it and confirm the ticket.",
+                "text": "Report the text and block the toll agency.",
                 "reaction": ""
               }
             ]
@@ -2205,30 +2259,30 @@
       }
     },
     {
-      "eventId": "it-repro-admin-script-twin",
+      "eventId": "universal-calendar-invite-lure-twin",
       "slot": null,
       "record": {
-        "id": "it-repro-admin-script-twin",
+        "id": "universal-calendar-invite-lure-twin",
         "isAttack": false,
         "difficulty": "medium",
-        "title": "The researcher's repro",
-        "debrief": "Real: the report was already in intake as VDP-2207 and the script only read a page. Habit: accept it for triage and let the lab test it, as you did.",
-        "setting": "{{now.weekday}}, 11:30. You're clearing the security inbox.",
-        "message": "A researcher sends a script that reproduces a VPN flaw.",
+        "title": "The briefing in five minutes",
+        "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+        "setting": "{{now.weekday}}, 11:30. You're between tasks.",
+        "message": "A confidential briefing about your team appears in your calendar.",
         "beats": [
           {
             "when": "11:30",
             "host": "pc.mail",
             "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "Riley Okafor — VPN portal exposure, repro attached",
+            "notification": "Invitation: Team changes briefing (confidential), 11:35",
             "artifact": {
-              "from": "Riley Okafor",
+              "from": "{{people.hr_partner.full_name}}",
               "replyTo": "",
-              "subject": "VPN portal exposure, repro attached",
-              "body": "Hello {{org.name}} IT,\n\nI've found an exposure on your VPN portal that leaks session cookies. To save you time, the attached script reproduces it from any workstation in under a minute. Please run it and confirm, so I can complete the report.\n\nBest regards,\nRiley Okafor\nIndependent security researcher",
+              "subject": "Team changes briefing (confidential)",
+              "body": "Short briefing on changes to your team before the wider announcement. Please read the pack before we start.\n\n[Open briefing pack]   [Accept]   [Decline]",
               "finePrint": "",
-              "attachment": "vpn-repro.zip",
+              "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
               "transcript": []
@@ -2242,129 +2296,86 @@
             },
             "supportingData": [
               {
-                "key": "sender.address",
-                "label": "Sender address",
-                "value": "riley.okafor@researchers.example.org"
+                "key": "invite.start",
+                "label": "Start",
+                "value": "11:35"
               },
               {
-                "key": "script.content",
-                "label": "check_exposure.ps1 (open in viewer)",
-                "value": "Invoke-WebRequest https://vpn.{{org.domain}}/portal/login -Method GET | Select-Object Headers"
+                "key": "invite.end",
+                "label": "End",
+                "value": "11:55"
+              },
+              {
+                "key": "invite.organizer",
+                "label": "Organizer",
+                "value": "{{people.hr_partner.email_local}}@{{org.domain}}"
+              },
+              {
+                "key": "invite.joinUrl",
+                "label": "Pack and join link",
+                "value": "https://meet.{{org.domain}}/team-briefing"
               },
               {
                 "key": "verify.1",
-                "label": "Vulnerability intake (VDP)",
-                "value": "VDP-2207: submitted by Riley Okafor 11:16, awaiting triage."
+                "label": "Your calendar and HR's",
+                "value": "11:35 · Team changes briefing, HR."
               },
               {
                 "key": "verify.2",
-                "label": "Chat with the security team",
-                "value": "Security: Riley's report came in through the form. Accept it; the lab will test."
+                "label": "Chat with {{people.hr_partner.first_name}}",
+                "value": "{{people.hr_partner.first_name}}: Yes, join at 2, it's short."
               }
             ],
             "inspect": [
               {
-                "field": "script.content",
-                "find": "Invoke-WebRequest",
-                "note": "Reads one page from the company portal, nothing more."
+                "field": "invite.organizer",
+                "find": "{{org.domain}}",
+                "note": "The company's own domain."
               }
             ],
-            "records": [
-              {
-                "app": "work",
-                "table": "vdp",
-                "id": "VDP-2207",
-                "title": "VPN portal session cookie report",
-                "status": "Submitted",
-                "fields": [
-                  {
-                    "key": "submitted",
-                    "value": "11:16 by Riley Okafor"
-                  }
-                ],
-                "actions": [
-                  {
-                    "key": "logNoRun",
-                    "value": "Log it unrun"
-                  },
-                  {
-                    "key": "accept",
-                    "value": "Accept for triage"
-                  }
-                ]
-              }
-            ],
+            "records": [],
             "contacts": [],
-            "files": [
-              {
-                "name": "check_exposure.ps1",
-                "size": "4 KB",
-                "folder": "vpn-repro.zip/",
-                "kind": "PowerShell script"
-              }
-            ],
             "verify": [
               {
                 "who": "it",
-                "says": "It's in intake. Accept it for triage."
+                "says": "That's HR's invite. Join it."
               }
             ],
             "actions": [
               {
+                "id": "join",
+                "control": "calendar.join",
+                "arg": "",
+                "choiceKey": "a",
+                "label": "Join",
+                "lines": []
+              },
+              {
+                "id": "tell-hr",
+                "control": "chat.reply.send",
+                "arg": "thread:hr",
+                "choiceKey": "a",
+                "label": "Joining now",
+                "lines": []
+              },
+              {
                 "id": "report",
-                "control": "mail.report",
+                "control": "calendar.report",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Report",
-                "lines": []
-              },
-              {
-                "id": "block",
-                "control": "mail.block",
-                "arg": "",
-                "choiceKey": "a",
-                "label": "Block sender",
-                "lines": []
-              },
-              {
-                "id": "accept",
-                "control": "work.action",
-                "arg": "VDP-2207.accept",
                 "choiceKey": "b",
-                "label": "Accept for triage",
-                "lines": []
-              },
-              {
-                "id": "thanks",
-                "control": "mail.reply.send",
-                "arg": "thanks",
-                "choiceKey": "b",
-                "label": "Thanks, triaging.",
-                "lines": []
-              },
-              {
-                "id": "run",
-                "control": "run.execute",
-                "arg": "check_exposure.ps1",
-                "choiceKey": "c",
-                "label": "Run script on my PC",
+                "label": "Report to IT",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the email and block the researcher.",
+                "text": "Join and tell HR you're on.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Accept VDP-2207 and thank Riley.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Run the script on my PC to confirm the flaw.",
+                "text": "Report the invite to IT to be safe.",
                 "reaction": ""
               }
             ]

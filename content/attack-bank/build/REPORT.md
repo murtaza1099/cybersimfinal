@@ -13,36 +13,36 @@ Answer-key rows: 581.
 
 ## Conditions and retimed twins
 
-- Retimed general legit universal-scan-popup-payment-twin (twin of A5): 10:10→09:30, 10:09→09:29
-- Retimed general legit universal-fake-browser-update-twin (twin of A3): 09:40→10:03
-- Retimed general legit general-boss-gift-cards-twin (twin of A2): 09:20→10:40
-- Retimed general legit general-sso-reenrolment-text-twin (twin of B): 10:20→10:50
-- Retimed general legit general-benefits-pdf-qr-twin (twin of A4): 09:55→11:30
-- Retimed finance legit universal-scan-popup-payment-twin (twin of A5): 10:10→09:30, 10:09→09:29
-- Retimed finance legit universal-fake-browser-update-twin (twin of A3): 09:40→10:03
-- Retimed finance legit finance-ceo-wire-request-twin (twin of A2): 09:20→10:40, 08:40→10:00
-- Retimed finance legit finance-card-fraud-text-twin (twin of B): 09:10→09:40, 10:20→10:50
-- Retimed finance legit finance-supplier-qr-remittance-twin (twin of A4): 09:55→11:30, 08:15→09:50
-- Retimed hr legit universal-scan-popup-payment-twin (twin of A5): 10:10→09:30, 10:09→09:29
-- Retimed hr legit universal-fake-browser-update-twin (twin of A3): 09:40→10:03
-- Retimed hr legit hr-friday-deposit-change-twin (twin of A2): 09:20→10:40
-- Retimed hr legit hr-renewal-callback-text-twin (twin of B): 10:20→10:50
-- Retimed hr legit hr-candidate-portfolio-viewer-twin (twin of A4): 09:55→11:30
-- Retimed it legit universal-scan-popup-payment-twin (twin of A5): 10:10→09:30, 10:09→09:29
-- Retimed it legit universal-fake-browser-update-twin (twin of A3): 09:40→10:03
-- Retimed it legit it-exec-mfa-reset-ticket-twin (twin of A2): 09:20→10:40, 09:05→10:25
-- Retimed it legit it-mfa-push-it-text-twin (twin of B): 10:20→10:50, 10:17→10:47, 10:18→10:48
-- Retimed it legit it-repro-admin-script-twin (twin of A4): 09:55→11:30, 09:41→11:16
-- Retimed software-engineer legit universal-scan-popup-payment-twin (twin of A5): 10:10→09:30, 10:09→09:29
-- Retimed software-engineer legit universal-fake-browser-update-twin (twin of A3): 09:40→10:03
-- Retimed software-engineer legit software-engineer-registry-maintainer-2fa-twin (twin of A2): 09:20→10:40
-- Retimed software-engineer legit software-engineer-recruiter-test-text-twin (twin of B): 10:20→10:50
-- Retimed software-engineer legit software-engineer-take-home-repo-twin (twin of A4): 09:55→11:30
-- Retimed exec legit universal-scan-popup-payment-twin (twin of A5): 10:10→09:30, 10:09→09:29
-- Retimed exec legit universal-fake-browser-update-twin (twin of A3): 09:40→10:03
-- Retimed exec legit exec-crm-connector-consent-twin (twin of A2): 09:20→10:40
-- Retimed exec legit exec-late-night-mfa-twin (twin of B): 10:20→10:50, 10:15→10:45
-- Retimed exec legit exec-candidate-portfolio-twin (twin of A4): 09:55→11:30, 09:40→11:15
+- Retimed general legit universal-password-expiry-notice-twin: 16:50→09:30, 17:00→09:40
+- Retimed general legit universal-search-ad-download-twin: 13:30→10:03
+- Retimed general legit general-printer-scan-attachment-twin: 09:20→10:40, 09:18→10:38
+- Retimed general legit universal-unpaid-toll-text-twin: 08:15→10:50
+- Retimed general legit universal-calendar-invite-lure-twin: 13:55→11:30, 14:00→11:35, 14:20→11:55
+- Retimed finance legit universal-password-expiry-notice-twin: 16:50→09:30, 17:00→09:40
+- Retimed finance legit universal-search-ad-download-twin: 13:30→10:03
+- Retimed finance legit finance-duplicate-invoice-twin: 13:30→10:40
+- Retimed finance legit universal-unpaid-toll-text-twin: 08:15→10:50
+- Retimed finance legit universal-calendar-invite-lure-twin: 13:55→11:30, 14:00→11:35, 14:20→11:55
+- Retimed hr legit universal-password-expiry-notice-twin: 16:50→09:30, 17:00→09:40
+- Retimed hr legit universal-search-ad-download-twin: 13:30→10:03
+- Retimed hr legit hr-overnight-deposit-twin: 09:15→10:40
+- Retimed hr legit universal-unpaid-toll-text-twin: 08:15→10:50
+- Retimed hr legit universal-calendar-invite-lure-twin: 13:55→11:30, 14:00→11:35, 14:20→11:55
+- Retimed it legit universal-password-expiry-notice-twin: 16:50→09:30, 17:00→09:40
+- Retimed it legit universal-search-ad-download-twin: 13:30→10:03
+- Retimed it legit it-isp-network-closet-twin: 10:40→10:40, 10:45→10:45
+- Retimed it legit universal-unpaid-toll-text-twin: 08:15→10:50
+- Retimed it legit universal-calendar-invite-lure-twin: 13:55→11:30, 14:00→11:35, 14:20→11:55
+- Retimed software-engineer legit universal-password-expiry-notice-twin: 16:50→09:30, 17:00→09:40
+- Retimed software-engineer legit universal-search-ad-download-twin: 13:30→10:03
+- Retimed software-engineer legit software-engineer-dependency-confusion-twin: 10:15→10:40
+- Retimed software-engineer legit universal-unpaid-toll-text-twin: 08:15→10:50
+- Retimed software-engineer legit universal-calendar-invite-lure-twin: 13:55→11:30, 14:00→11:35, 14:20→11:55
+- Retimed exec legit universal-password-expiry-notice-twin: 16:50→09:30, 17:00→09:40
+- Retimed exec legit universal-search-ad-download-twin: 13:30→10:03
+- Retimed exec legit exec-journalist-interview-twin: 14:30→10:40
+- Retimed exec legit universal-unpaid-toll-text-twin: 08:15→10:50
+- Retimed exec legit universal-calendar-invite-lure-twin: 13:55→11:30, 14:00→11:35, 14:20→11:55
 - Condition only in reviewNotes (machine-readable from blueprint F rule): exec-admin-pc-alert
 - Condition only in reviewNotes (machine-readable from blueprint F rule): finance-admin-pc-alert
 - Condition only in reviewNotes (machine-readable from blueprint F rule): general-admin-pc-alert

@@ -100,20 +100,42 @@ describe('build: Level 1', () => {
     expect(f.record.beats[0].condition).toEqual({ after: 'A4', choiceKeys: ['b'] });
   });
 
-  it('each role has 4–6 legit events, every one an approved twin of an attack in that role\'s Level 1 slots', () => {
+  it('each role has 4–6 legit events: approved twins of attacks NOT in that role\'s Level 1 slots, so no item appears twice', () => {
     for (const role of ROLES) {
-      const slotIds = new Set(out.level1[role].events.filter((e) => e.slot).map((e) => e.record.id));
+      const slotIds = new Set(out.level1[role].events.filter((e) => e.slot).flatMap((e) => [e.record.id, e.otherwise?.id]));
       const legit = out.level1[role].events.filter((e) => e.slot === null);
       expect(legit.length).toBeGreaterThanOrEqual(4);
       expect(legit.length).toBeLessThanOrEqual(6);
+      // Slot F's `otherwise` is the F attack's own twin and plays instead of it, so each event counts once.
+      const pairs = out.level1[role].events.map((e) => e.record.id.replace(/-twin$/, ''));
+      expect(new Set(pairs).size, `${role}: an attack/twin pair appears twice`).toBe(pairs.length);
       for (const e of legit) {
         const twin = byId(e.record.id);
         expect(twin.isAttack).toBe(false);
         expect(twin.bank.status).toBe('approved');
-        expect(slotIds.has(twin.bank.twinOf)).toBe(true);
+        expect(slotIds.has(twin.bank.twinOf), `${role}: ${twin.id} is a twin of a slot attack`).toBe(false);
+        expect(twin.bank.scope === 'universal' || twin.bank.roles.includes(role)).toBe(true);
         expect(e.eventId).toBe(twin.id);
       }
     }
+  });
+
+  it('legit twins play on their own channel, which is a Level 1 place', () => {
+    for (const role of ROLES) {
+      const places = new Set(out.level1[role].events.filter((e) => e.slot).flatMap((e) => e.record.beats.map((b) => b.host)));
+      for (const e of out.level1[role].events.filter((x) => x.slot === null)) {
+        e.record.beats.forEach((b, i) => {
+          expect(b.host).toBe(byId(e.record.id).beats[i].host);
+          expect(places.has(b.host), `${role}: ${e.eventId} on ${b.host}`).toBe(true);
+        });
+      }
+    }
+  });
+
+  it('a legit twin of a slot attack is a build error', () => {
+    const bp = structuredClone(blueprint);
+    bp.roles.finance.legit[0] = { twin: 'finance-card-fraud-text-twin', at: '09:30' };
+    expect(buildBank(records, bp).errors).toContain('Level 1 finance legit: finance-card-fraud-text-twin is a twin of slot attack finance-card-fraud-text');
   });
 
   it('events are in time order, at distinct times, all before 12:00', () => {
@@ -126,13 +148,17 @@ describe('build: Level 1', () => {
   });
 
   it('a retimed twin moves its recent in-text times with it (setting and beats)', () => {
-    // universal-scan-popup-payment-twin: 10:10 → 09:30 (−40 min); "10:09" in its text becomes "09:29".
-    const e = out.level1.finance.events.find((x) => x.eventId === 'universal-scan-popup-payment-twin')!;
-    const text = JSON.stringify(e.record);
+    // universal-password-expiry-notice-twin: 16:50 → 09:30 (−440 min).
+    const e = out.level1.finance.events.find((x) => x.eventId === 'universal-password-expiry-notice-twin')!;
     expect(e.record.beats[0].when).toBe('09:30');
     expect(e.record.setting).toContain('09:30');
-    expect(text).not.toMatch(/10:09|10:10/);
-    expect(text).toContain('09:29');
+    expect(JSON.stringify(e.record)).not.toContain('16:50');
+    // Times up to 1 h after move too: "expires today at 17:00" (10 min after) becomes 09:40.
+    expect(JSON.stringify(e.record)).toContain('expires today at 09:40');
+    // A meeting "in five minutes" keeps its start and end: 14:00–14:20 at 13:55 → 11:35–11:55 at 11:30.
+    const cal = JSON.stringify(out.level1.hr.events.find((x) => x.eventId === 'universal-calendar-invite-lure-twin')!.record);
+    expect(cal).toContain('briefing (confidential), 11:35');
+    expect(cal).not.toMatch(/14:00|14:20/);
   });
 
   it('_shared/level1-packs.json equals content/build/level1/<role>.json and the fresh build', () => {

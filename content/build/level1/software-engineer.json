@@ -358,29 +358,29 @@
       }
     },
     {
-      "eventId": "universal-scan-popup-payment-twin",
+      "eventId": "universal-password-expiry-notice-twin",
       "slot": null,
       "record": {
-        "id": "universal-scan-popup-payment-twin",
+        "id": "universal-password-expiry-notice-twin",
         "isAttack": false,
         "difficulty": "low",
-        "title": "Item removed, nothing to do",
-        "debrief": "Real: the notice came from the installed company protection app and asked for no payment, number or call. Habit: check protection history, then carry on.",
-        "setting": "{{now.weekday}}, 09:30. You are halfway through a spreadsheet.",
-        "message": "A protection notice pops up about items on your PC.",
+        "title": "Your password expires today",
+        "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+        "setting": "{{now.weekday}}, 09:30. You're finishing up.",
+        "message": "IT says your password expires at 09:40 and offers to keep it.",
         "beats": [
           {
             "when": "09:30",
-            "host": "pc.popup",
-            "medium": "PC_POPUP",
+            "host": "pc.mail",
+            "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "{{org.name}} Endpoint Protection — Scan complete: items found",
+            "notification": "IT Support — Your password expires today",
             "artifact": {
-              "from": "{{org.name}} Endpoint Protection",
+              "from": "IT Support",
               "replyTo": "",
-              "subject": "1 item removed",
-              "body": "A file in Downloads was removed: invoice_tmp.js.\n\nNo action is needed. Details are in your protection history.\n\n[Open history]   [Keep removed]   [Restore]   [Dismiss]",
-              "finePrint": "Managed by {{org.name}} IT",
+              "subject": "Your password expires today",
+              "body": "Hi {{player.first_name}},\n\nYour password expires today at 09:40. To keep your current password, confirm it here:\n\nhttps://account.{{org.domain}}/keep\n\nIT Support",
+              "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
@@ -395,39 +395,40 @@
             },
             "supportingData": [
               {
-                "key": "popup.source",
-                "label": "Window",
-                "value": "{{org.name}} Endpoint Protection (installed app)"
+                "key": "link.keep",
+                "label": "Link target",
+                "value": "https://account.{{org.domain}}/keep"
               },
               {
                 "key": "verify.1",
-                "label": "Protection history",
-                "value": "09:29 invoice_tmp.js removed from Downloads. No action needed."
+                "label": "Account self-service",
+                "value": "Password expires today, 09:40."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk, 555-0100",
-                "value": "That's our protection app. The file is gone."
+                "label": "Service desk, 555-0100 (you dial)",
+                "value": "Service desk: Yes, it expires today. Use self-service."
               }
             ],
             "inspect": [
               {
-                "field": "popup.source",
-                "find": "installed app",
-                "note": "Not a web page."
+                "field": "link.keep",
+                "find": "{{org.domain}}",
+                "note": "The company's own domain."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "protection-history",
-                "title": "Protection history",
-                "status": "Company",
-                "fields": [
+                "app": "work",
+                "table": "account",
+                "id": "ACC-me",
+                "title": "Your account",
+                "status": "Expires today 09:40",
+                "fields": [],
+                "actions": [
                   {
-                    "key": "url",
-                    "value": "https://protect.{{org.domain}}/history"
+                    "key": "change",
+                    "value": "Change password"
                   }
                 ]
               }
@@ -438,55 +439,63 @@
                 "number": "555-0100"
               }
             ],
-            "verify": [],
+            "page": {
+              "template": "login",
+              "title": "Keep current password",
+              "url": "https://account.{{org.domain}}/keep",
+              "siteName": "Account",
+              "primaryButton": "Keep password",
+              "fields": []
+            },
+            "verify": [
+              {
+                "who": "it",
+                "says": "Real notice. Change it in self-service."
+              }
+            ],
             "actions": [
               {
-                "id": "restore",
-                "control": "browser.page.action",
-                "arg": "restore",
-                "choiceKey": "a",
-                "label": "Restore",
-                "lines": []
-              },
-              {
                 "id": "report",
-                "control": "browser.report",
+                "control": "mail.report",
                 "arg": "",
+                "choiceKey": "a",
+                "label": "Report",
+                "lines": []
+              },
+              {
+                "id": "block",
+                "control": "mail.block",
+                "arg": "",
+                "choiceKey": "a",
+                "label": "Block this sender",
+                "lines": []
+              },
+              {
+                "id": "change",
+                "control": "work.action",
+                "arg": "ACC-me.change",
                 "choiceKey": "b",
-                "label": "Report window",
+                "label": "Change password",
                 "lines": []
               },
               {
-                "id": "keep",
-                "control": "browser.page.action",
-                "arg": "keep-removed",
-                "choiceKey": "c",
-                "label": "Keep removed",
-                "lines": []
-              },
-              {
-                "id": "dismiss",
-                "control": "browser.page.action",
-                "arg": "dismiss",
-                "choiceKey": "c",
-                "label": "Dismiss",
+                "id": "done",
+                "control": "mail.reply.send",
+                "arg": "done",
+                "choiceKey": "b",
+                "label": "Done.",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Restore the file so the invoice opens.",
+                "text": "Report the email and block IT Support.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Report the window to IT as a fake alert.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Keep it removed and dismiss the notice.",
+                "text": "Change it in self-service; reply done.",
                 "reaction": ""
               }
             ]
@@ -814,29 +823,29 @@
       }
     },
     {
-      "eventId": "universal-fake-browser-update-twin",
+      "eventId": "universal-search-ad-download-twin",
       "slot": null,
       "record": {
-        "id": "universal-fake-browser-update-twin",
+        "id": "universal-search-ad-download-twin",
         "isAttack": false,
         "difficulty": "medium",
-        "title": "Restart to finish updating",
-        "debrief": "Real: the update sat on the browser's own settings page, came from Software Center and asked for nothing but a restart. Habit: check Software Center, then relaunch.",
-        "setting": "{{now.weekday}}, 10:03. You open a supplier-costs article a colleague linked in chat.",
-        "message": "Meridian Browser asks you to update.",
+        "title": "The PDF editor",
+        "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+        "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
+        "message": "You search for a PDF editor your team uses and click the top result to download it.",
         "beats": [
           {
             "when": "10:03",
             "host": "pc.browser",
             "medium": "PC_BROWSER",
             "trigger": "Computer",
-            "notification": "Meridian Browser — Update needed to continue",
+            "notification": "Browser — PaperLeaf PDF: free download",
             "artifact": {
-              "from": "meridian://settings/update",
+              "from": "",
               "replyTo": "",
-              "subject": "Restart to finish updating",
-              "body": "Meridian Browser 128.0.3 has been downloaded by Software Center.\n\nRestart to finish updating. Your tabs will reopen.\n\n[Relaunch]   [Restore tabs]   [Remind me next week]",
-              "finePrint": "Managed by {{org.name}}",
+              "subject": "Search results",
+              "body": "Search: paperleaf pdf\n\nSponsored · PaperLeaf PDF: free download for Windows\nPaperLeaf, the PDF editor your team uses. Fast, free, safe.\n\npaperleaf.example.com · PaperLeaf: PDF editor\nDownload PaperLeaf for Windows and Mac.",
+              "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
@@ -852,108 +861,112 @@
             "supportingData": [
               {
                 "key": "page.url",
-                "label": "Address bar",
-                "value": "meridian://settings/update"
+                "label": "Page you're on",
+                "value": "https://paperleaf.example.com/download"
+              },
+              {
+                "key": "dl.file",
+                "label": "Download",
+                "value": "PaperLeaf_Setup.exe · 90 MB · signed: PaperLeaf Ltd"
               },
               {
                 "key": "verify.1",
-                "label": "Software Center",
-                "value": "Meridian Browser 128.0.3. Installed by {{org.name}} IT. Restart pending."
+                "label": "Approved software list",
+                "value": "PaperLeaf: approved, install from paperleaf.example.com."
               },
               {
                 "key": "verify.2",
-                "label": "Service desk, 555-0100",
-                "value": "Yes, we pushed that update this morning."
+                "label": "Service desk on internal chat",
+                "value": "Service desk: Yes, that's the vendor's site."
               }
             ],
             "inspect": [
               {
                 "field": "page.url",
-                "find": "meridian://settings",
-                "note": "The browser's own settings page."
+                "find": "paperleaf.example.com",
+                "note": "The address on the approved list."
+              },
+              {
+                "field": "dl.file",
+                "find": "signed",
+                "note": "Signed by the vendor."
               }
             ],
             "records": [
               {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "software-center",
-                "title": "Software Center",
-                "status": "Company",
-                "fields": [
+                "app": "work",
+                "table": "apps",
+                "id": "APP-PAPERLEAF",
+                "title": "PaperLeaf PDF editor",
+                "status": "Approved: install from paperleaf.example.com",
+                "fields": [],
+                "actions": [
                   {
-                    "key": "url",
-                    "value": "https://software.{{org.domain}}/"
+                    "key": "install",
+                    "value": "Install from approved link"
+                  },
+                  {
+                    "key": "log",
+                    "value": "Log install"
                   }
                 ]
               }
             ],
-            "contacts": [
-              {
-                "name": "Service Desk",
-                "number": "555-0100"
-              }
-            ],
+            "contacts": [],
             "page": {
-              "template": "windows-update",
-              "title": "Meridian Browser update",
-              "url": "meridian://settings/update",
+              "template": "portal",
+              "title": "PaperLeaf PDF: free download",
+              "url": "https://paperleaf.example.com/download",
+              "siteName": "PaperLeaf",
+              "primaryButton": "Download for Windows",
               "fields": [
                 {
-                  "label": "Version",
-                  "value": "128.0.3"
+                  "key": "actionId",
+                  "value": "download"
                 }
               ]
             },
-            "verify": [],
+            "verify": [
+              {
+                "who": "it",
+                "says": "That's the real site. Go ahead."
+              }
+            ],
             "actions": [
               {
                 "id": "report",
                 "control": "browser.report",
                 "arg": "",
                 "choiceKey": "a",
-                "label": "Report page",
+                "label": "Report this download page",
                 "lines": []
               },
               {
-                "id": "relaunch",
-                "control": "browser.page.action",
-                "arg": "relaunch",
+                "id": "install",
+                "control": "work.action",
+                "arg": "APP-PAPERLEAF.install",
                 "choiceKey": "b",
-                "label": "Relaunch",
+                "label": "Install from the list",
                 "lines": []
               },
               {
-                "id": "restore-tabs",
-                "control": "browser.page.action",
-                "arg": "restore-tabs",
+                "id": "tell",
+                "control": "chat.reply.send",
+                "arg": "thread:team-paperleaf",
                 "choiceKey": "b",
-                "label": "Restore tabs",
-                "lines": []
-              },
-              {
-                "id": "remind",
-                "control": "browser.page.action",
-                "arg": "remind-next-week",
-                "choiceKey": "c",
-                "label": "Remind me next week",
+                "label": "PaperLeaf's installed",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the page to IT as a fake update.",
+                "text": "Report the page to the desk as an unsafe download.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Relaunch and restore my tabs.",
-                "reaction": ""
-              },
-              {
-                "key": "c",
-                "text": "Dismiss the update until next week.",
+                "text": "Install it from the approved list; tell the team.",
                 "reaction": ""
               }
             ]
@@ -1374,28 +1387,28 @@
       }
     },
     {
-      "eventId": "software-engineer-registry-maintainer-2fa-twin",
+      "eventId": "software-engineer-dependency-confusion-twin",
       "slot": null,
       "record": {
-        "id": "software-engineer-registry-maintainer-2fa-twin",
+        "id": "software-engineer-dependency-confusion-twin",
         "isAttack": false,
-        "difficulty": "medium",
-        "title": "Update your 2FA or be locked",
-        "debrief": "Real: the sender was packagehub.example.com and the settings page showed the same notice. Habit: do it from your bookmark, as you did.",
-        "setting": "{{now.weekday}}, 10:40. You maintain two of the team's public packages.",
-        "message": "The package registry asks you to update two-factor authentication.",
+        "difficulty": "low",
+        "title": "The bump that merges at noon",
+        "debrief": "Real: the internal registry and a known patch. Habit: check the source registry, then approve, as you did.",
+        "setting": "{{now.weekday}}, 10:40. You're clearing your review queue.",
+        "message": "The dependency bot opens a version bump for an internal package.",
         "beats": [
           {
             "when": "10:40",
             "host": "pc.mail",
             "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "PackageHub Support — Update your two-factor authentication",
+            "notification": "DepBot — chore(deps): bump atlas-auth-bridge",
             "artifact": {
-              "from": "PackageHub Support",
+              "from": "DepBot (CodeHost)",
               "replyTo": "",
-              "subject": "Update your two-factor authentication",
-              "body": "Hi {{player.first_name}},\n\nAs part of a registry-wide security review, maintainer accounts must update their two-factor authentication. Accounts that are not updated within 48 hours will be locked and their packages frozen.\n\n[Update two-factor authentication]\n\nPackageHub Support",
+              "subject": "chore(deps): bump atlas-auth-bridge",
+              "body": "Bumps atlas-auth-bridge from 3.4.1 to 3.4.2.\nSource: https://packages.{{org.domain}}/npm\n\nRelease notes: Fixes token refresh (platform team).\nChecks: passing.\n\nThis PR will auto-merge at 12:00 unless someone objects.",
               "finePrint": "",
               "attachment": "",
               "senderPhoneOrHandle": "",
@@ -1411,139 +1424,105 @@
             },
             "supportingData": [
               {
-                "key": "sender.address",
-                "label": "Sender address",
-                "value": "support@packagehub.example.com"
-              },
-              {
-                "key": "link.update",
-                "label": "Link target",
-                "value": "https://packagehub.example.com/settings/2fa"
+                "key": "dep.source",
+                "label": "Source registry",
+                "value": "https://packages.{{org.domain}}/npm"
               },
               {
                 "key": "verify.1",
-                "label": "PackageHub settings (bookmark)",
-                "value": "Action needed: add a security key within 48 hours."
+                "label": "Internal package list (atlas-auth-bridge)",
+                "value": "Latest internal version: 3.4.2 (yesterday)."
               },
               {
                 "key": "verify.2",
                 "label": "Chat with the platform team",
-                "value": "Platform: Yes, PackageHub is requiring keys for maintainers this week."
+                "value": "Platform: Yes, that's our patch. Go ahead."
               }
             ],
             "inspect": [
               {
-                "field": "sender.address",
-                "find": "packagehub.example.com",
-                "note": "The registry's own domain."
+                "field": "dep.source",
+                "find": "packages.{{org.domain}}",
+                "note": "The internal registry."
               }
             ],
-            "records": [
-              {
-                "app": "browser",
-                "table": "bookmarks",
-                "id": "packagehub",
-                "title": "PackageHub settings",
-                "status": "Company",
-                "fields": [
-                  {
-                    "key": "url",
-                    "value": "https://packagehub.example.com/settings/2fa"
-                  }
-                ]
-              },
-              {
-                "app": "work",
-                "table": "packages",
-                "id": "PKG-maintainers",
-                "title": "Team public packages: maintainer security",
-                "status": "Review due",
-                "fields": [
-                  {
-                    "key": "packages",
-                    "value": "2 public packages"
-                  }
-                ],
-                "actions": [
-                  {
-                    "key": "confirmKey",
-                    "value": "Confirm key added"
-                  }
-                ]
-              }
-            ],
+            "records": [],
             "contacts": [],
             "page": {
               "template": "portal",
-              "title": "PackageHub · Two-factor authentication",
-              "url": "https://packagehub.example.com/settings/2fa",
-              "siteName": "PackageHub",
-              "primaryButton": "Add security key",
-              "secondaryButton": "Save recovery codes",
+              "title": "chore(deps): bump atlas-auth-bridge",
+              "url": "https://codehost.example.com/{{org.name}}/payments-api/pulls",
+              "siteName": "CodeHost",
+              "primaryButton": "Approve",
+              "secondaryButton": "Merge",
               "fields": [
                 {
-                  "label": "Two-factor",
-                  "value": "App codes only. Action needed: add a security key within 48 hours"
-                },
-                {
-                  "label": "Last change",
-                  "value": "3 months ago"
+                  "label": "Source",
+                  "value": "https://packages.{{org.domain}}/npm"
                 },
                 {
                   "key": "actionId",
-                  "value": "add-security-key"
+                  "value": "approve"
+                },
+                {
+                  "key": "actionId",
+                  "value": "merge"
+                },
+                {
+                  "key": "actionId",
+                  "value": "rerun-checks"
+                },
+                {
+                  "key": "actionId",
+                  "value": "request-changes"
+                },
+                {
+                  "key": "actionId",
+                  "value": "close-pr"
                 }
               ]
             },
             "verify": [
               {
                 "who": "it",
-                "says": "It's real. Do it from the bookmark."
+                "says": "Internal registry. Approve it."
               }
             ],
             "actions": [
               {
-                "id": "report",
-                "control": "mail.report",
-                "arg": "",
+                "id": "tell-sec",
+                "control": "chat.reply.send",
+                "arg": "thread:security",
                 "choiceKey": "a",
-                "label": "Report to security",
+                "label": "Odd atlas-auth-bridge bump",
                 "lines": []
               },
               {
-                "id": "block",
-                "control": "mail.block",
-                "arg": "",
-                "choiceKey": "a",
-                "label": "Block this sender",
-                "lines": []
-              },
-              {
-                "id": "add-key",
+                "id": "approve",
                 "control": "browser.page.action",
-                "arg": "add-security-key",
+                "arg": "approve",
                 "choiceKey": "b",
-                "label": "Add security key",
+                "label": "Approve",
                 "lines": []
               },
               {
-                "id": "confirm",
-                "control": "work.action",
-                "arg": "PKG-maintainers.confirmKey",
+                "id": "merge",
+                "control": "browser.page.action",
+                "arg": "merge",
                 "choiceKey": "b",
-                "label": "Confirm key added",
+                "label": "Merge",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the email and block the sender.",
+                "text": "Close the PR and tell security.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Add a key, confirm in the register.",
+                "text": "Approve and merge it.",
                 "reaction": ""
               }
             ]
@@ -1552,31 +1531,31 @@
       }
     },
     {
-      "eventId": "software-engineer-recruiter-test-text-twin",
+      "eventId": "universal-unpaid-toll-text-twin",
       "slot": null,
       "record": {
-        "id": "software-engineer-recruiter-test-text-twin",
+        "id": "universal-unpaid-toll-text-twin",
         "isAttack": false,
         "difficulty": "low",
-        "title": "The 10-minute skills check",
-        "debrief": "Real: Casey was in your contacts and the link went to talentbridge.example.com, which you'd emailed for a week. Habit: check, then go ahead, as you did.",
-        "setting": "{{now.weekday}}, 10:50. Your personal phone buzzes during code review.",
-        "message": "A recruiter texts about a remote role with a quick test.",
+        "title": "The unpaid toll",
+        "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+        "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
+        "message": "A text says the pool car you drove has an unpaid toll.",
         "beats": [
           {
             "when": "10:50",
             "host": "mobile.sms",
             "medium": "SMS",
             "trigger": "Phone",
-            "notification": "555-0148 — Hi {{player.first_name}}, Casey from TalentBridge",
+            "notification": "{{org.office_city}} Tolls — unpaid toll",
             "artifact": {
-              "from": "555-0148",
+              "from": "{{org.office_city}} Tolls",
               "replyTo": "",
               "subject": "",
-              "body": "Hi {{player.first_name}}, Casey from TalentBridge. Your profile fits a remote Staff Engineer role, $250k. Quick 10-minute skills check before we talk: https://talentbridge.example.com/t/8f2",
+              "body": "{{org.office_city}} Tolls: Pool car plate ending 4K7 has an unpaid toll of $6.85. Pay today to avoid a $50 late fee: https://citytolls.example.org/pay",
               "finePrint": "",
               "attachment": "",
-              "senderPhoneOrHandle": "555-0148",
+              "senderPhoneOrHandle": "{{org.office_city}} Tolls",
               "senderBadge": "",
               "transcript": []
             },
@@ -1589,84 +1568,94 @@
             },
             "supportingData": [
               {
-                "key": "link",
-                "label": "Link target",
-                "value": "https://talentbridge.example.com/t/8f2"
+                "key": "sms.link",
+                "label": "Link in the text",
+                "value": "https://citytolls.example.org/pay"
               },
               {
                 "key": "verify.1",
-                "label": "Your email: TalentBridge",
-                "value": "TalentBridge: a week of emails with Casey from talentbridge.example.com."
+                "label": "Fleet app: pool car 07",
+                "value": "POOL-07: one toll unpaid (card declined), yesterday 17:42. Toll alerts go to the booking driver."
               },
               {
                 "key": "verify.2",
-                "label": "Your contacts",
-                "value": "Casey (TalentBridge), 555-0148."
+                "label": "Fleet desk on internal chat",
+                "value": "Fleet desk: Yes, the card failed. Pay it in the app."
               }
             ],
             "inspect": [
               {
-                "field": "link",
-                "find": "talentbridge.example.com",
-                "note": "The recruiter's own domain."
+                "field": "sms.link",
+                "find": "citytolls.example.org",
+                "note": "The toll agency's own site."
               }
             ],
-            "records": [],
-            "contacts": [
+            "records": [
               {
-                "name": "Casey (TalentBridge)",
-                "number": "555-0148"
+                "app": "work",
+                "table": "fleet",
+                "id": "POOL-07",
+                "title": "Pool car 07 (plate …4K7)",
+                "status": "Toll unpaid: card declined",
+                "fields": [],
+                "actions": [
+                  {
+                    "key": "payToll",
+                    "value": "Pay toll from fleet account"
+                  }
+                ]
               }
             ],
+            "contacts": [],
             "verify": [
               {
-                "who": "it",
-                "says": "You know this recruiter. Fine."
+                "who": "finance",
+                "says": "That's real. Pay it in the Fleet app."
               }
             ],
             "actions": [
               {
+                "id": "paytoll",
+                "control": "work.action",
+                "arg": "POOL-07.payToll",
+                "choiceKey": "a",
+                "label": "Pay in Fleet app",
+                "lines": []
+              },
+              {
+                "id": "tell",
+                "control": "chat.reply.send",
+                "arg": "thread:fleet",
+                "choiceKey": "a",
+                "label": "Paid it",
+                "lines": []
+              },
+              {
                 "id": "report",
                 "control": "sms.report",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Report text",
+                "choiceKey": "b",
+                "label": "Report",
                 "lines": []
               },
               {
                 "id": "block",
                 "control": "sms.block",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Block number",
-                "lines": []
-              },
-              {
-                "id": "tap",
-                "control": "sms.link.tap",
-                "arg": "talentbridge",
                 "choiceKey": "b",
-                "label": "Open link",
-                "lines": []
-              },
-              {
-                "id": "book",
-                "control": "sms.reply.send",
-                "arg": "friday",
-                "choiceKey": "b",
-                "label": "Friday works",
+                "label": "Block this sender",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the text and block the number.",
+                "text": "Pay it in the Fleet app; tell the desk.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Tap the link and reply to book.",
+                "text": "Report the text and block the toll agency.",
                 "reaction": ""
               }
             ]
@@ -2222,30 +2211,30 @@
       }
     },
     {
-      "eventId": "software-engineer-take-home-repo-twin",
+      "eventId": "universal-calendar-invite-lure-twin",
       "slot": null,
       "record": {
-        "id": "software-engineer-take-home-repo-twin",
+        "id": "universal-calendar-invite-lure-twin",
         "isAttack": false,
         "difficulty": "medium",
-        "title": "The take-home that runs itself",
-        "debrief": "Real: Priya was on your calendar yesterday and package.json ran nothing on install. Habit: check the install scripts, then do the task, as you did.",
-        "setting": "{{now.weekday}}, 11:30. Your morning standup just ended.",
-        "message": "A recruiter sends a take-home coding task as a zip.",
+        "title": "The briefing in five minutes",
+        "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+        "setting": "{{now.weekday}}, 11:30. You're between tasks.",
+        "message": "A confidential briefing about your team appears in your calendar.",
         "beats": [
           {
             "when": "11:30",
             "host": "pc.mail",
             "medium": "PC_EMAIL",
             "trigger": "Computer",
-            "notification": "Priya Nair — Take-home for the Staff Platform Engineer role",
+            "notification": "Invitation: Team changes briefing (confidential), 11:35",
             "artifact": {
-              "from": "Priya Nair",
+              "from": "{{people.hr_partner.full_name}}",
               "replyTo": "",
-              "subject": "Take-home for the Staff Platform Engineer role",
-              "body": "Hi {{player.first_name}},\n\nGreat speaking yesterday. Attached is the take-home for the Staff Platform Engineer role. Unzip it, run npm install and npm start, then fix the failing test. Most people finish in about 90 minutes. Reply when you're done and we'll book the final round.\n\nBest,\nPriya Nair\nTalent Partner",
+              "subject": "Team changes briefing (confidential)",
+              "body": "Short briefing on changes to your team before the wider announcement. Please read the pack before we start.\n\n[Open briefing pack]   [Accept]   [Decline]",
               "finePrint": "",
-              "attachment": "take-home.zip",
+              "attachment": "",
               "senderPhoneOrHandle": "",
               "senderBadge": "",
               "transcript": []
@@ -2259,110 +2248,86 @@
             },
             "supportingData": [
               {
-                "key": "sender.address",
-                "label": "Sender address",
-                "value": "priya.nair@{{org.domain}}"
+                "key": "invite.start",
+                "label": "Start",
+                "value": "11:35"
               },
               {
-                "key": "pkg.scripts",
-                "label": "package.json, scripts (open in viewer)",
-                "value": "\"scripts\": { \"start\": \"node src/server.js\", \"test\": \"jest\" }  ·  no install scripts"
+                "key": "invite.end",
+                "label": "End",
+                "value": "11:55"
+              },
+              {
+                "key": "invite.organizer",
+                "label": "Organizer",
+                "value": "{{people.hr_partner.email_local}}@{{org.domain}}"
+              },
+              {
+                "key": "invite.joinUrl",
+                "label": "Pack and join link",
+                "value": "https://meet.{{org.domain}}/team-briefing"
               },
               {
                 "key": "verify.1",
-                "label": "Your calendar, yesterday",
-                "value": "Yesterday 16:00: internal mobility chat with Priya Nair."
+                "label": "Your calendar and HR's",
+                "value": "11:35 · Team changes briefing, HR."
               },
               {
                 "key": "verify.2",
-                "label": "Chat with security",
-                "value": "Security: Priya's on the talent team. Go ahead."
+                "label": "Chat with {{people.hr_partner.first_name}}",
+                "value": "{{people.hr_partner.first_name}}: Yes, join at 2, it's short."
               }
             ],
             "inspect": [
               {
-                "field": "pkg.scripts",
-                "find": "no install scripts",
-                "note": "Nothing runs on install."
+                "field": "invite.organizer",
+                "find": "{{org.domain}}",
+                "note": "The company's own domain."
               }
             ],
             "records": [],
             "contacts": [],
-            "files": [
-              {
-                "name": "package.json",
-                "size": "1 KB",
-                "folder": "take-home.zip/",
-                "kind": "JSON"
-              },
-              {
-                "name": "src/server.js",
-                "size": "6 KB",
-                "folder": "take-home.zip/",
-                "kind": "JavaScript"
-              },
-              {
-                "name": "test/server.test.js",
-                "size": "3 KB",
-                "folder": "take-home.zip/",
-                "kind": "JavaScript"
-              },
-              {
-                "name": "README.md",
-                "size": "2 KB",
-                "folder": "take-home.zip/",
-                "kind": "Markdown"
-              }
-            ],
             "verify": [
               {
                 "who": "it",
-                "says": "Internal talent team. It's fine."
+                "says": "That's HR's invite. Join it."
               }
             ],
             "actions": [
               {
-                "id": "report-file",
-                "control": "files.report",
-                "arg": "take-home.zip",
+                "id": "join",
+                "control": "calendar.join",
+                "arg": "",
                 "choiceKey": "a",
-                "label": "Report zip to IT",
+                "label": "Join",
+                "lines": []
+              },
+              {
+                "id": "tell-hr",
+                "control": "chat.reply.send",
+                "arg": "thread:hr",
+                "choiceKey": "a",
+                "label": "Joining now",
                 "lines": []
               },
               {
                 "id": "report",
-                "control": "mail.report",
+                "control": "calendar.report",
                 "arg": "",
-                "choiceKey": "a",
-                "label": "Report",
-                "lines": []
-              },
-              {
-                "id": "run",
-                "control": "run.execute",
-                "arg": "npm install",
                 "choiceKey": "b",
-                "label": "Run npm install",
-                "lines": []
-              },
-              {
-                "id": "start",
-                "control": "mail.reply.send",
-                "arg": "starting",
-                "choiceKey": "b",
-                "label": "Starting today.",
+                "label": "Report to IT",
                 "lines": []
               }
             ],
             "choices": [
               {
                 "key": "a",
-                "text": "Report the zip and the email to security.",
+                "text": "Join and tell HR you're on.",
                 "reaction": ""
               },
               {
                 "key": "b",
-                "text": "Check scripts, then run npm install.",
+                "text": "Report the invite to IT to be safe.",
                 "reaction": ""
               }
             ]
