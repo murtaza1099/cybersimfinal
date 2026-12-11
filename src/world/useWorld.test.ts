@@ -74,3 +74,13 @@ describe('loadWorld', () => {
     expect(w.clock.weekday).toBe('Monday')
   })
 })
+
+describe('isExternalSender (C3)', () => {
+  it('compares the sender domain with the org domain only', async () => {
+    const { isExternalSender } = await import('./useWorld')
+    expect(isExternalSender('Priya <priya@acme.test>', 'acme.test')).toBe(false)
+    expect(isExternalSender('ACCOUNTS@Northbridge-Supplies.co', 'acme.test')).toBe(true)
+    expect(isExternalSender('ceo@acrne.test', 'acme.test')).toBe(true)
+    expect(isExternalSender('Device Protection', 'acme.test')).toBe(false) // no address, no banner
+  })
+})

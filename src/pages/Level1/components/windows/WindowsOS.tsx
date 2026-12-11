@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, useRef, useCallback, type ReactNode, type FC } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, useRef, useCallback, type ReactNode, type FC, type RefObject } from 'react'
+import { useToastPlacement } from '@/pc/useToastPlacement'
 import { WindowsProvider, useWindowsCtx } from './WindowsContext'
 import { useGameStore } from '../../stores/gameStore'
 import { usePcStore, PC_ATTACK_IDS } from '../../stores/pcStore'
@@ -73,10 +74,15 @@ const APP_ICONS: Record<AppName, FC> = {
 
 // ─── Windows toast ─────────────────────────────────────────────────────────────
 interface ToastData { id: number; eventId: string; icon: ReactNode; title: string; body: string; actionLabel?: string; onAction?: () => void }
-interface WindowsToastProps { icon: ReactNode; title: string; body: string; actionLabel?: string; onAction?: () => void; onDismiss: () => void }
+interface WindowsToastProps { icon: ReactNode; title: string; body: string; actionLabel?: string; onAction?: () => void; onDismiss: () => void; areaRef: RefObject<HTMLDivElement> }
 
-function WindowsToast({ icon, title, body, actionLabel, onAction, onDismiss }: WindowsToastProps) {
+function WindowsToast({ icon, title, body, actionLabel, onAction, onDismiss, areaRef }: WindowsToastProps) {
   const [shown, setShown] = useState(false)
+  // Task C3: docked bottom-right, but never over a [data-primary] button (e.g. Report phishing).
+  const self = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(0)
+  useLayoutEffect(() => { setHeight(self.current?.offsetHeight ?? 0) }, [title, body, actionLabel])
+  const spot = useToastPlacement(areaRef, height ? [{ width: 300, height }] : [], 0)?.[0]
   const [leaving, setLeaving] = useState(false)
   const close = useCallback(() => { setLeaving(true); setTimeout(onDismiss, 300) }, [onDismiss])
   useEffect(() => {
@@ -86,7 +92,7 @@ function WindowsToast({ icon, title, body, actionLabel, onAction, onDismiss }: W
   }, [close])
   const offset = leaving || !shown ? 'translateX(320px)' : 'translateX(0)'
   return (
-    <div style={{ position: 'absolute', bottom: 48, right: 12, width: 300, zIndex: 60, background: 'rgba(28,32,44,0.98)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, boxShadow: '0 8px 32px rgba(0,0,0,0.5)', transform: offset, transition: 'transform 300ms ease', padding: '12px 12px 12px 14px' }}>
+    <div ref={self} data-toast style={{ position: 'absolute', ...(spot ? { left: spot.left, top: spot.top } : { bottom: 12, right: 12 }), width: 300, zIndex: 60, background: 'rgba(28,32,44,0.98)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, boxShadow: '0 8px 32px rgba(0,0,0,0.5)', transform: offset, transition: 'transform 300ms ease', padding: '12px 12px 12px 14px' }}>
       <div style={{ display: 'flex', gap: 10 }}>
         <div style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 6, background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -123,7 +129,7 @@ function AppWindow({ app, children }: { app: OpenApp; children: ReactNode }) {
 
   const style: React.CSSProperties = app.maximized
     ? { position: 'absolute', inset: 0, zIndex: app.zIndex, background: 'rgba(8,12,20,0.97)', overflow: 'hidden' }
-    : { position: 'absolute', left: pos.x, top: pos.y, width: 680, height: 420, zIndex: app.zIndex, background: 'rgba(8,12,20,0.97)', border: '1px solid rgba(76,194,255,0.18)', borderRadius: 8, overflow: 'hidden', boxShadow: '0 8px 40px rgba(0,0,0,0.6)' }
+    : { position: 'absolute', left: pos.x, top: pos.y, width: 'min(680px, calc(100% - 16px))', height: `min(420px, calc(100% - ${Math.max(0, pos.y)}px - 8px))`, zIndex: app.zIndex, background: 'rgba(8,12,20,0.97)', border: '1px solid rgba(76,194,255,0.18)', borderRadius: 8, overflow: 'hidden', boxShadow: '0 8px 40px rgba(0,0,0,0.6)' }
   const Icon = APP_ICONS[app.appName]
 
   return (
@@ -271,10 +277,11 @@ function Desktop({ isPcSession }: { isPcSession: boolean }) {
   }
 
   const clock = useClock()
+  const areaRef = useRef<HTMLDivElement>(null)
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-      <div style={{
+      <div ref={areaRef} style={{
         flex: 1, position: 'relative', overflow: 'hidden',
         backgroundColor: '#0a1326',
         // Windows 11 "Bloom"-style abstract wallpaper — layered soft glows (no copyrighted asset).
@@ -291,7 +298,7 @@ function Desktop({ isPcSession }: { isPcSession: boolean }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{col1.map(renderIcon)}</div>
         </div>
         {openApps.map(app => (<AppWindow key={app.id} app={app}><AppContent appName={app.appName} /></AppWindow>))}
-        {active && <WindowsToast key={active.id} icon={active.icon} title={active.title} body={active.body} actionLabel={active.actionLabel} onAction={active.onAction} onDismiss={dismissToast} />}
+        {active && <WindowsToast key={active.id} icon={active.icon} title={active.title} body={active.body} actionLabel={active.actionLabel} onAction={active.onAction} onDismiss={dismissToast} areaRef={areaRef} />}
 
         {/* Start menu */}
         {startOpen && (
@@ -485,8 +492,9 @@ export default function WindowsOS() {
     pc.resetSession()
   }
 
-  const modalWidth  = outerMax ? '90vw' : 920
-  const modalHeight = 580
+  // Task C3: the frame fits the viewport (1366×768 at 150 % is 911×512 CSS px).
+  const modalWidth  = outerMax ? '90vw' : 'min(920px, calc(100vw - 16px))'
+  const modalHeight = outerMax ? 'calc(100vh - 16px)' : 'min(580px, calc(100vh - 16px))'
   const sessionTimer = `${String(Math.floor(sessionSecs / 60)).padStart(2, '0')}:${String(sessionSecs % 60).padStart(2, '0')}`
   const progressRatio = isPcSession ? resolvedCount / 5 : 0
 

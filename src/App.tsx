@@ -17,12 +17,15 @@ import { PageTransition } from "./components/layout/PageTransition";
 
 const queryClient = new QueryClient();
 const EditorApp = import.meta.env.DEV ? lazy(() => import(/* @vite-ignore */ "./editor/EditorApp")) : null;
+// Task C3: the shared PC on real bank beats, for the visual suite (DEV only, never in a production build).
+const PcHarness = import.meta.env.DEV ? lazy(() => import("./pc/PcHarness")) : null;
 
 function AnimatedRoutes() {
   const location = useLocation();
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
+        {PcHarness && <Route path="/dev/pc" element={<Suspense fallback={null}><PcHarness /></Suspense>} />}
         {EditorApp && <Route path="/editor" element={<Suspense fallback={null}><EditorApp /></Suspense>} />}
         <Route path="/" element={<PageTransition><LoginPage /></PageTransition>} />
         <Route path="/super-admin/login" element={<Navigate to="/super-admin" replace />} />

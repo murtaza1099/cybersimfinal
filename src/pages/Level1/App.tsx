@@ -601,7 +601,7 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
         </mesh>
 
         <SceneLights />
-        <Environment preset="apartment" environmentIntensity={0.5} />
+        <Environment files="/hdri/lebombo_1k.hdr" environmentIntensity={0.5} />{/* drei "apartment" (Poly Haven lebombo, CC0), served locally: C3 */}
 
         <CameraControls
           ref={controlsRef}

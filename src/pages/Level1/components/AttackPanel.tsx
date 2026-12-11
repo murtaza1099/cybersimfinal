@@ -137,8 +137,8 @@ export default function AttackPanel() {
         )}
 
         <div style={{ marginTop: 'auto', display: 'flex', gap: 10 }}>
-          <button style={btn(true)}  onClick={handleBegin}>{reviewMode ? '[ BEGIN REVIEW ]' : '[ BEGIN ]'}</button>
-          <button style={btn(false)} onClick={handleAbort}>[ ABORT ]</button>
+          <button data-primary style={btn(true)}  onClick={handleBegin}>{reviewMode ? '[ BEGIN REVIEW ]' : '[ BEGIN ]'}</button>
+          <button data-primary style={btn(false)} onClick={handleAbort}>[ ABORT ]</button>
         </div>
 
         <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.border, marginTop: 14 }}>

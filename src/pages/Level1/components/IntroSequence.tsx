@@ -96,11 +96,11 @@ export default function IntroSequence({ onComplete }: Props) {
         pauseAfter: 800,
         style: { fontFamily: fonts.body, fontSize: 15, color: '#c8d0de', lineHeight: 1.85, fontStyle: 'italic', marginTop: 12 } },
       // BLOCK 9
-      { text: 'Eight threat actors are already inside this environment.',
+      { text: 'Some of what reaches you today will not be what it seems.',
         pauseAfter: 200,
         style: { fontFamily: fonts.body, fontSize: 14, color: '#ff8899', lineHeight: 1.85, marginTop: 12 } },
       // BLOCK 10
-      { text: 'They are not waiting for a system vulnerability.',
+      { text: 'The people behind it are not waiting for a system vulnerability.',
         pauseAfter: 200,
         style: { fontFamily: fonts.body, fontSize: 14, color: '#ff8899', lineHeight: 1.85 } },
       // BLOCK 11
@@ -182,7 +182,7 @@ export default function IntroSequence({ onComplete }: Props) {
     }
   }, [script])
 
-  // The "// 8 threats active …" line fades in 300ms after the BEGIN button appears.
+  // The "// simulation ready" line fades in 300ms after the BEGIN button appears.
   useEffect(() => {
     if (!showButton) return
     const t = setTimeout(() => setShowSubline(true), 300)
@@ -262,6 +262,7 @@ export default function IntroSequence({ onComplete }: Props) {
         {showButton && (
           <>
             <button
+              data-primary
               className="intro-begin-btn"
               onClick={() => finish(true)}
               style={{
@@ -284,7 +285,7 @@ export default function IntroSequence({ onComplete }: Props) {
                 fontFamily: fonts.mono, fontSize: 9, color: colors.border,
                 letterSpacing: '0.12em',
               }}>
-                // 8 threats active — 0 neutralised — simulation ready
+                // simulation ready
               </div>
             )}
           </>

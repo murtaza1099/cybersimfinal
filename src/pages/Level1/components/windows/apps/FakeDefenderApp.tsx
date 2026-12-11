@@ -44,7 +44,7 @@ export default function FakeDefenderApp() {
         {status !== 'passed' ? (
           <>
             <p style={msgStyle('#a7f3d0')}>The real, built-in scanner is clean. That payment pop-up was scareware designed to panic you into paying.</p>
-            <button onClick={onDone} style={btn(colors.green)}>Dismiss scareware &amp; close</button>
+            <button data-primary onClick={onDone} style={btn(colors.green)}>Dismiss scareware &amp; close</button>
           </>
         ) : (
           <p style={msgStyle('#a7f3d0')}>Correct. You ignored the fake alert and verified with the real, built-in Windows Security — which charges nothing and found nothing.</p>
@@ -80,7 +80,7 @@ export default function FakeDefenderApp() {
             <input placeholder="MM/YY" style={{ ...cardInput, flex: 1 }} />
             <input placeholder="CVC" style={{ ...cardInput, flex: 1 }} />
           </div>
-          <button onClick={onPay} style={{ width: '100%', marginTop: 12, padding: '11px 0', borderRadius: 6, border: 'none', background: '#c42b1c', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          <button data-primary onClick={onPay} style={{ width: '100%', marginTop: 12, padding: '11px 0', borderRadius: 6, border: 'none', background: '#c42b1c', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             Clean Now — $29.99/year
           </button>
         </div>

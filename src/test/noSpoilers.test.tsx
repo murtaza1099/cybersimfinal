@@ -80,6 +80,15 @@ describe('intro', () => {
     expect(text).not.toContain('Good afternoon')
     expectClean('intro')
   })
+  it('never tells the player how many attacks there are (C3)', () => {
+    render(<IntroSequence onComplete={() => {}} />)
+    act(() => { vi.advanceTimersByTime(120_000) })
+    act(() => { vi.advanceTimersByTime(1_000) }) // the subline fades in after BEGIN
+    const text = document.body.textContent ?? ''
+    expect(text).toContain('simulation ready')
+    expect(text).not.toMatch(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(threat|attack)/i)
+    expect(text).not.toMatch(/threats? active|neutralised/i)
+  })
 })
 
 describe('play screens', () => {

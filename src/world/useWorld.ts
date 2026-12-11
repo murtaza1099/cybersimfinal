@@ -138,3 +138,10 @@ export function useSimClock(): SimClockView {
     dateShort: fmt(tz, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(now),
   }
 }
+
+/** Task C3: the "External sender" banner follows the sender's domain only (attacks and legitimate mail alike). */
+export function isExternalSender(from: string | undefined, orgDomain: string): boolean {
+  const m = /<([^>]+)>\s*$/.exec(from ?? '')
+  const domain = (m ? m[1] : from ?? '').split('@')[1]?.trim().toLowerCase() ?? ''
+  return domain !== '' && domain !== orgDomain.trim().toLowerCase()
+}

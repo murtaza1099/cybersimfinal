@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { lookalikeOf } from '../../../../../../supabase/functions/_shared/world'
-import { orgDomainOf, useWorld, type WorldView } from '@/world/useWorld'
+import { isExternalSender, orgDomainOf, useWorld, type WorldView } from '@/world/useWorld'
 import { usePcStore } from '../../../stores/pcStore'
 import { colors, fonts } from '../../../styles/theme'
 import type { PcSubAttackId } from '../../../types'
@@ -41,7 +41,6 @@ interface Mail {
   from: string
   replyTo?: string
   display: string
-  external?: boolean
   realDomain: string         // revealed when the sender is expanded
   domainTip: string
   domainOk: boolean
@@ -62,7 +61,7 @@ function mailsFor(w: WorldView): Mail[] {
   {
     key: 'phish', firedKey: 'phish_email', attackId: 'email_phish',
     from: 'IT-Security@micros0ft-helpdesk.net', display: 'Microsoft Account Team',
-    replyTo: 'security-notice@account-microsoft-verify.com', external: true,
+    replyTo: 'security-notice@account-microsoft-verify.com',
     realDomain: 'micros0ft-helpdesk.net', domainOk: false,
     domainTip: '“micros0ft” uses a zero (0), and the domain is not microsoft.com',
     subject: '⚠ Unusual sign-in — verify within 24h or lose access',
@@ -88,7 +87,6 @@ function mailsFor(w: WorldView): Mail[] {
   {
     key: 'ceo', firedKey: 'ceo_email', attackId: 'ceo_fraud',
     from: `david.walsh@${fake}`, display: 'David Walsh (CEO)',
-    external: true,
     realDomain: fake, domainOk: false,
     domainTip: `“${fake}” is one letter off. The real domain is ${domain}`,
     subject: 'URGENT — Confidential transfer request',
@@ -107,6 +105,17 @@ function mailsFor(w: WorldView): Mail[] {
     subject: `${org} Weekly — digest`,
     body: [
       { t: 'text', text: 'This week: the new café menu, a reminder about hybrid days, and three open roles in Engineering. Have a great week!\n\n— Internal Comms' },
+    ],
+    safeLabel: '[ REPORT PHISHING ]',
+  },
+  {
+    // Task C3: an ordinary mail from outside the company, so the external-sender banner is never a tell.
+    key: 'supplier', legit: true, reportEventId: 'supplier',
+    from: 'accounts@northbridge-supplies.co', display: 'Northbridge Supplies Accounts',
+    realDomain: 'northbridge-supplies.co', domainOk: true, domainTip: 'the supplier’s own domain',
+    subject: `Remittance advice — invoice NS-20418 paid`,
+    body: [
+      { t: 'text', text: `Hello ${org} team,\n\nThank you: we have received your payment for invoice NS-20418. No action is needed; this is for your records.\n\nKind regards,\nAccounts Receivable\nNorthbridge Supplies` },
     ],
     safeLabel: '[ REPORT PHISHING ]',
   },
@@ -214,7 +223,7 @@ export default function OutlookApp() {
         <div style={{ flex: 1, overflowY: 'auto', padding: '18px 22px 12px', minHeight: 0 }}>
           <div style={{ fontFamily: fonts.display, fontSize: 14, color: '#f3f4f6', marginBottom: 8 }}>{mail.subject}</div>
 
-          {mail.external && (
+          {isExternalSender(mail.from, orgDomainOf(world)) && (
             <div style={{ ...mono, fontSize: 10.5, color: colors.amber, background: 'rgba(255,170,0,0.08)', border: '1px solid rgba(255,170,0,0.24)', borderRadius: 5, padding: '7px 10px', marginBottom: 10 }}>
               External sender: this message originated outside {world.org.name}. Verify sender and reply-to before acting.
             </div>
@@ -254,13 +263,13 @@ export default function OutlookApp() {
         {!outcome ? (
           <div style={{ padding: '12px 22px', borderTop: '1px solid #2a2a2a', display: 'flex', gap: 10, background: '#202020', flexShrink: 0 }}>
             {mail.maliciousLabel && (
-              <button onClick={handleMalicious} style={neutralDecisionButton}>{mail.maliciousLabel}</button>
+              <button data-primary onClick={handleMalicious} style={neutralDecisionButton}>{mail.maliciousLabel}</button>
             )}
             {mail.attackId
-              ? <button onClick={handleSafe} style={neutralDecisionButton}>{mail.safeLabel}</button>
+              ? <button data-primary onClick={handleSafe} style={neutralDecisionButton}>{mail.safeLabel}</button>
               : <>
-                  <button onClick={handleSafe} style={neutralDecisionButton}>Report as phishing</button>
-                  <button onClick={handleArchive} style={neutralDecisionButton}>{mail.calibration ? 'Verify with IT & proceed' : 'Looks fine — archive'}</button>
+                  <button data-primary onClick={handleSafe} style={neutralDecisionButton}>Report as phishing</button>
+                  <button data-primary onClick={handleArchive} style={neutralDecisionButton}>{mail.calibration ? 'Verify with IT & proceed' : 'Looks fine — archive'}</button>
                 </>}
           </div>
         ) : (

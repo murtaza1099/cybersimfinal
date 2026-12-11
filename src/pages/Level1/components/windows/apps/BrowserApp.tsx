@@ -107,10 +107,10 @@ function ClickFix() {
             </div>
           </div>
 
-          <button onClick={runCommand} style={primaryButton}>
+          <button data-primary onClick={runCommand} style={primaryButton}>
             Download ChromeSetup.exe
           </button>
-          <button onClick={reportPage} style={safeButton}>
+          <button data-primary onClick={reportPage} style={safeButton}>
             Report this download
           </button>
           <button onClick={inspect} style={inspectButton}>

@@ -162,7 +162,7 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
           transition: 'opacity 400ms ease, transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)',
         }}
       >
-        <div className="ap-marker" style={{ position: 'relative', display: 'inline-block' }} onClick={handleClick}>
+        <div className="ap-marker" data-hotspot={id} data-current={state === 'current' ? 'true' : undefined} style={{ position: 'relative', display: 'inline-block' }} onClick={handleClick}>
           {locate && <span className="ap-locate-ring" />}
           <div style={bubble} className={isUnlocking ? 'ap-unlocking' : locate ? 'ap-locating' : ''}>
             {displayLabel}

@@ -181,10 +181,10 @@ function Point6() {
         {/* Action bar */}
         {!succeeded && !consequence && (
           <div style={{ padding: '12px 18px', borderTop: '1px solid #1a1f2a', display: 'flex', gap: 10, flexShrink: 0 }}>
-            <button onClick={handleEject} style={neutralDecisionButton}>
+            <button data-primary onClick={handleEject} style={neutralDecisionButton}>
               ⏏ Eject Drive Without Opening
             </button>
-            <button onClick={handleReport} style={neutralDecisionButton}>
+            <button data-primary onClick={handleReport} style={neutralDecisionButton}>
               📋 Report to IT
             </button>
           </div>
@@ -318,9 +318,9 @@ function Point8() {
 
       {!succeeded && !consequence && (
         <div style={{ padding: '12px 16px', borderTop: '1px solid #1a1f2a', display: 'flex', gap: 8, flexShrink: 0 }}>
-          <button onClick={handleIgnore} style={neutralDecisionButtonSmall}>Ignore, Looks Fine</button>
-          <button onClick={handleKill} style={neutralDecisionButtonSmall}>Kill The Processes</button>
-          <button onClick={handleDisconnect} style={neutralDecisionButtonSmall}>Disconnect + Call IT</button>
+          <button data-primary onClick={handleIgnore} style={neutralDecisionButtonSmall}>Ignore, Looks Fine</button>
+          <button data-primary onClick={handleKill} style={neutralDecisionButtonSmall}>Kill The Processes</button>
+          <button data-primary onClick={handleDisconnect} style={neutralDecisionButtonSmall}>Disconnect + Call IT</button>
         </div>
       )}
 

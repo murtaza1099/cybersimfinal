@@ -247,6 +247,8 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 
 ### Task C3: Windows 11 PC to the shared spec, with the action model
 
+> **Added (11 Dec, user, after C2):** remove the intro's attack count ("Eight threat actors… 8 threats active"); show the "External sender" banner for every email whose sender domain is not the org domain (attacks and legit alike), never based on `isAttack`; backlog: a toast never covers "Report phishing", the PC frame fits at 1366×768 / 150 %, the scene HDR is served from `public/`.
+
 **Files:** Create `src/pc/` (move `components/windows/*` here): `Desktop.tsx, Taskbar.tsx, StartMenu.tsx, NotificationCenter.tsx, WindowFrame.tsx, actions.ts, apps/{Mail,Browser,FileExplorer,Security,Chat}.tsx`, `docs/PC_SPEC.md` (created in P1 from spec §7a; C3 updates it), `tests/visual/pc.spec.ts`; Tests `src/pc/actions.test.ts`
 
 **Interfaces:**
@@ -256,9 +258,11 @@ export interface PcDecision { eventId: string; actionId: string; tells: string[]
 export function matchAction(beat: BeatView, control: ControlId, arg?: string): { matched: boolean; actionId?: string } // same rules as Unity ActionMatcher: empty authored arg matches any; phone numbers match last 7 digits; neutral controls never match
 <PcDesktop level={1|2} world={WorldState} beats={BeatView[]} onInspect={(eventId, field) => void} onDecision={(d: PcDecision) => void} />
 ```
-- [ ] **Step 1: Failing tests:** `matchAction` parity cases copied from UNITY `CyberSimActionTests.cs` (same inputs → same matched/actionId); neutral controls (`mail.headers`, `files.properties`, `browser.padlock`) call `onInspect` and never `onDecision`; visual suite at 3 sizes × 3 scales: desktop fits, no overlap with `[data-primary]`, toasts dock above the taskbar ≤ 3 stacked and never cover the active window's primary action, text ≥ 14 px, Alt-Tab works, Properties shows full file name with extension. In the 3D scene, the current objective's hotspot marker is inside the viewport (with 24 px margin) in all 9 viewport projects; the ARIA bubble never overlaps a `[data-primary]` button.
-- [ ] **Step 2–4:** run → fail → implement → pass; review screenshots against `docs/PC_SPEC.md`; update baselines.
-- [ ] **Step 5: Commit** `feat(pc): Windows 11 PC with the shared action model`
+- [x] **Step 1: Failing tests:** `matchAction` parity cases copied from UNITY `CyberSimActionTests.cs` (same inputs → same matched/actionId); neutral controls (`mail.headers`, `files.properties`, `browser.padlock`) call `onInspect` and never `onDecision`; visual suite at 3 sizes × 3 scales: desktop fits, no overlap with `[data-primary]`, toasts dock above the taskbar ≤ 3 stacked and never cover the active window's primary action, text ≥ 14 px, Alt-Tab works, Properties shows full file name with extension. In the 3D scene, the current objective's hotspot marker is inside the viewport (with 24 px margin) in all 9 viewport projects; the ARIA bubble never overlaps a `[data-primary]` button.
+- [x] **Step 2–4:** run → fail → implement → pass; review screenshots against `docs/PC_SPEC.md`; update baselines.
+- [x] **Step 5: Commit** `feat(pc): Windows 11 PC with the shared action model`
+
+> **Done (11 Dec):** `src/pc/` is new and data-driven (BeatView in, `onInspect` / `onDecision` out); v1's `components/windows` stays as it is until E1 (v1 must keep working), with the backlog fixes applied to it too. `PcDesktop` takes `items` (event id + beat) rather than bare beats, because a decision needs its event id. No pixel baselines: the suite asserts geometry (fit, overlap, ≥ 14 px) and saves screenshots to tmp/visual/C3. The PC is mounted on DEV-only `/dev/pc` with real bank beats (`scripts/pc/make-fixture.ts`); C4 mounts it in Level 1 behind `VITE_LEVEL1_V2`.
 
 ### Task C4: Level 1 v2 runs from the server session
 
@@ -271,6 +275,8 @@ export function matchAction(beat: BeatView, control: ControlId, arg?: string): {
 - [ ] **Step 5: Commit** `feat(level1): role slots from server session (flagged)`
 
 ### Task C5: Elapsed timer and end screen
+
+> **Added (11 Dec, user, after C2):** no per-decision debrief during play: all feedback only on the end screen.
 
 **Files:** Modify `hud/ScoreHUD.tsx` → `hud/GameHUD.tsx` (timer + clock + objectives count), `CompletionScreen.tsx`, remove `legacy-result` usage; Tests `GameHUD.test.tsx`, `CompletionScreen.test.tsx`
 

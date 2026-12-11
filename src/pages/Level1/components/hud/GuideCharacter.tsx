@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGameStore } from '../../stores/gameStore'
 import { ATTACK_POINTS } from '../../config/attacks'
+import { liftAbove } from '@/pc/placeToast'
 
 // One-time keyframes for the avatar pulse
 if (typeof document !== 'undefined' && !document.getElementById('aria-kf')) {
@@ -43,6 +44,27 @@ export default function GuideCharacter({ introComplete }: Props) {
 
   const [message, setMessage] = useState<string | null>(null)
   const [visible, setVisible] = useState(false)
+  // Task C3: ARIA never covers a primary button ([data-primary]): she moves up past it, or steps aside.
+  const box = useRef<HTMLDivElement>(null)
+  const [lift, setLift] = useState<number | null>(0)
+  const liftRef = useRef<number>(0)
+  useEffect(() => {
+    const measure = () => {
+      const el = box.current
+      if (!el) return
+      const b = el.getBoundingClientRect()
+      if (!b.width) return
+      const base = { left: b.left, right: b.right, top: b.top + liftRef.current, bottom: b.bottom + liftRef.current }
+      const primaries = Array.from(document.querySelectorAll<HTMLElement>('[data-primary]'))
+        .filter((p) => !el.contains(p)).map((p) => p.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+      const next = liftAbove(base, primaries, 8)
+      liftRef.current = next ?? 0
+      setLift((prev) => (prev === next ? prev : next))
+    }
+    measure()
+    const t = setInterval(measure, 250)
+    return () => clearInterval(t)
+  }, [])
   const hideTimer = useRef<ReturnType<typeof setTimeout>>()
 
   // Speak a line; new lines interrupt old ones and reset the 4s display timer.
@@ -136,10 +158,10 @@ export default function GuideCharacter({ introComplete }: Props) {
   }, [allComplete, speak])
 
   return (
-    <div style={{
-      position: 'fixed', left: 20, bottom: 20, zIndex: 185,
+    <div ref={box} data-aria style={{
+      position: 'fixed', left: 20, bottom: 20 + (lift ?? 0), zIndex: 185,
       display: 'flex', alignItems: 'flex-end', gap: 12,
-      pointerEvents: 'none',
+      pointerEvents: 'none', visibility: lift === null ? 'hidden' : 'visible', // no transition: measured position = rendered position
     }}>
       {/* Avatar */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
@@ -160,7 +182,7 @@ export default function GuideCharacter({ introComplete }: Props) {
       </div>
 
       {/* Speech bubble */}
-      <div style={{
+      <div data-aria-bubble style={{
         position: 'relative', maxWidth: 260, marginBottom: 16,
         background: 'rgba(8,12,20,0.95)', backdropFilter: 'blur(8px)',
         border: '1px solid #00f0ff33', borderRadius: 10,
