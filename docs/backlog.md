@@ -23,7 +23,10 @@ Work top-down. Items marked (plan Xn) are covered by a plan task; do them there.
 - [ ] Unity joystick on touch laptops (plan D1)
 - [ ] Dashboard: "Mission active Level 1" after Level 2; Level 3 state; "Data Handling ✓" but badge locked; blank panel; right panel clipped (plan A6)
 - [ ] Locked desktop icons (Chrome) give no feedback (plan C3)
-- [ ] Notifications replay on PC reopen; phone buzz 3–4 times (plan C1)
+- [x] Notifications replay on PC reopen; phone buzz 3–4 times (plan C1, 11 Dec: PC session survives close/reopen, toast latch in pcStore, objective cues one-shot per play; prop buzz already latched in gameStore)
+- [ ] PC toast covers the primary button of the open app ("REPORT PHISHING" in Outlook) at every size (seen in C1 screenshots, tmp/visual/C1)
+- [ ] PC frame is a fixed 580 px tall: at 1366×768 / 150 % its title bar and taskbar are off-screen (seen in C1 screenshots)
+- [ ] Level 1 scene needs drei's "apartment" HDR from raw.githack.com at run time; when that host fails the scene shows "Simulation failed to load" (C1 repro on this machine). Ship the HDR in public/
 
 ## P2 — realism and learning
 - [ ] Remove spoilers: THREAT/INVESTIGATE tags, attack-named titles, "spoofable"/"Caller ID may be spoofed" labels, fake sites explaining their tells, External-sender banner only on phishing (plan C2 + bank)

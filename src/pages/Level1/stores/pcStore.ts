@@ -37,8 +37,12 @@ interface PcState {
   firedAt: Record<string, number>
   attacks: Record<PcSubAttackId, PcAttackState>
   falsePositives: string[]
+  /** Timeline events whose toast has been shown this session; survives the PC overlay closing and reopening. */
+  shownToastIds: string[]
 
+  /** Starts the workstation session, or resumes it if one is already active (PC reopened). */
   startSession: () => void
+  markToastShown: (id: string) => void
   fireEvent: (id: string) => void
   trigger: (action: string) => void
   recordInspection: (id: PcSubAttackId, kind: string) => void
@@ -63,15 +67,21 @@ export const usePcStore = create<PcState>()((set, get) => ({
   firedAt: {},
   attacks: freshAttacks(),
   falsePositives: [],
+  shownToastIds: [],
 
   startSession() {
+    if (get().sessionActive) return
     clearTimers()
     const startedAt = Date.now()
-    set({ sessionActive: true, startedAt, fired: {}, firedAt: {}, attacks: freshAttacks(), falsePositives: [] })
+    set({ sessionActive: true, startedAt, fired: {}, firedAt: {}, attacks: freshAttacks(), falsePositives: [], shownToastIds: [] })
     // Schedule all time-triggered events. Action-triggered ones wait for trigger().
     PC_TIMELINE.filter(e => e.at != null).forEach(e => {
       timers.push(setTimeout(() => get().fireEvent(e.id), e.at ?? 0))
     })
+  },
+
+  markToastShown(id) {
+    set(s => (s.shownToastIds.includes(id) ? s : { shownToastIds: [...s.shownToastIds, id] }))
   },
 
   fireEvent(id) {
@@ -141,7 +151,7 @@ export const usePcStore = create<PcState>()((set, get) => ({
 
   resetSession() {
     clearTimers()
-    set({ sessionActive: false, startedAt: 0, fired: {}, firedAt: {}, attacks: freshAttacks(), falsePositives: [] })
+    set({ sessionActive: false, startedAt: 0, fired: {}, firedAt: {}, attacks: freshAttacks(), falsePositives: [], shownToastIds: [] })
   },
 
   cleanup() { clearTimers() },

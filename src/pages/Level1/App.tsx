@@ -552,11 +552,7 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
     audio.fadeOut('ambient_office_loop', 600)
     audio.fadeIn('scenario_tension_loop', 0.13, 700)
     if (attack.triggerOS !== 'scene') game.openOS(attack.triggerOS as 'windows' | 'android')
-    if (attack.audioCue === 'phone_ring_landline') {
-      audio.startLoop('phone_ring_landline')
-    } else {
-      audio.play(attack.audioCue)
-    }
+    audio.playCue(attack.id, attack.audioCue)
   }
 
   const handleContextAbort = () => {

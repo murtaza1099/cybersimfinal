@@ -228,10 +228,12 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 
 **Files:** Modify `src/pages/Level1/components/windows/WindowsOS.tsx:186-210` (shown set → `pcStore.shownToastIds`), `src/pages/Level1/stores/pcStore.ts` (`markToastShown(id)`), `src/pages/Level1/stores/audioStore.ts` (one-shot per `(pointId, cue)` per play); Tests: `pcStore.test.ts`, `audioStore.test.ts`
 
-- [ ] **Step 1: Reproduce** (superpowers:systematic-debugging): Playwright opens the PC, closes, reopens → count toasts; activates phone hotspot → count `sms_notification`/ring plays and prop shakes; video to `tmp/level1-visual/C1/`.
-- [ ] **Step 2: Failing tests:** remounting `WindowsOS` does not re-show a fired toast; a cue for one point plays once per play even if briefing, context and scenario each request it.
-- [ ] **Step 3–4:** implement → tests pass → rerun the repro: one toast each, one buzz/sound each.
-- [ ] **Step 5: Commit** `fix(level1): notifications and buzz fire once`
+> **Done (11 Dec):** root cause of the toast replay: `WindowsOS` reset the PC session on unmount and started a new one on mount (timeline replayed from 0), and the shown set was a component ref. Now `startSession` resumes an active session; it ends on exit-workstation or `resetGame`; `pcStore.shownToastIds` is marked when a toast is displayed (a queued one still shows after reopening). Audio: the context card and proceed each played the objective cue; `audioStore.playCue(pointId, cue)` is one-shot per play (`resetCues` in `resetGame`). The prop buzz was already latched (`gameStore.buzzedPointIds`). Repro: `scripts/visual/c1-repro.ts` (before: Teams toast 2×, SMS cue 2× per proceed and 2× on reopen; after: every toast 1×, SMS 1×, reopen 0×), videos in `tmp/level1-visual/C1/`.
+
+- [x] **Step 1: Reproduce** (superpowers:systematic-debugging): Playwright opens the PC, closes, reopens → count toasts; activates phone hotspot → count `sms_notification`/ring plays and prop shakes; video to `tmp/level1-visual/C1/`.
+- [x] **Step 2: Failing tests:** remounting `WindowsOS` does not re-show a fired toast; a cue for one point plays once per play even if briefing, context and scenario each request it.
+- [x] **Step 3–4:** implement → tests pass → rerun the repro: one toast each, one buzz/sound each.
+- [x] **Step 5: Commit** `fix(level1): notifications and buzz fire once`
 
 ### Task C2: One world, one clock, no spoilers
 

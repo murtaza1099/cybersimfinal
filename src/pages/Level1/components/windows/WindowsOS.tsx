@@ -71,7 +71,7 @@ const APP_ICONS: Record<AppName, FC> = {
 }
 
 // ─── Windows toast ─────────────────────────────────────────────────────────────
-interface ToastData { id: number; icon: ReactNode; title: string; body: string; actionLabel?: string; onAction?: () => void }
+interface ToastData { id: number; eventId: string; icon: ReactNode; title: string; body: string; actionLabel?: string; onAction?: () => void }
 interface WindowsToastProps { icon: ReactNode; title: string; body: string; actionLabel?: string; onAction?: () => void; onDismiss: () => void }
 
 function WindowsToast({ icon, title, body, actionLabel, onAction, onDismiss }: WindowsToastProps) {
@@ -183,10 +183,12 @@ function Desktop({ isPcSession }: { isPcSession: boolean }) {
   const [queue, setQueue]   = useState<ToastData[]>([])
   const [active, setActive] = useState<ToastData | null>(null)
   const cooling = useRef(false)
-  const shownToasts = useRef<Set<string>>(new Set())
+  const queuedIds = useRef<Set<string>>(new Set()) // this mount only; "shown" lives in pcStore
   const showToast = useCallback((t: Omit<ToastData, 'id'>) => setQueue(q => [...q, { ...t, id: Date.now() + Math.random() }]), [])
   useEffect(() => {
     if (active || cooling.current || queue.length === 0) return
+    // A toast counts as shown when it is displayed, so one still queued when the PC closes shows after reopening.
+    usePcStore.getState().markToastShown(queue[0].eventId)
     setActive(queue[0]); setQueue(q => q.slice(1))
   }, [active, queue])
   const dismissToast = useCallback(() => {
@@ -195,15 +197,16 @@ function Desktop({ isPcSession }: { isPcSession: boolean }) {
     setTimeout(() => { cooling.current = false; setQueue(q => [...q]) }, 1200)
   }, [])
 
-  // Surface a toast whenever a timeline event with a toast fires.
+  // Surface a toast whenever a timeline event with a toast fires. The "already shown" latch lives in
+  // pcStore (not a ref), so closing and reopening the PC never replays a toast (Task C1).
   useEffect(() => {
     if (!isPcSession) return
     PC_TIMELINE.forEach(ev => {
-      if (!ev.toast || !fired[ev.id] || shownToasts.current.has(ev.id)) return
-      shownToasts.current.add(ev.id)
+      if (!ev.toast || !fired[ev.id] || usePcStore.getState().shownToastIds.includes(ev.id) || queuedIds.current.has(ev.id)) return
+      queuedIds.current.add(ev.id)
       const Icon = TOAST_ICONS[ev.toast.icon]
       const onAction = ev.toast.action === 'openDefender' ? () => dispatch({ type: 'OPEN_APP', appName: 'defender' }) : undefined
-      showToast({ icon: <Icon />, title: ev.toast.title, body: ev.toast.body, actionLabel: ev.toast.actionLabel, onAction })
+      showToast({ eventId: ev.id, icon: <Icon />, title: ev.toast.title, body: ev.toast.body, actionLabel: ev.toast.actionLabel, onAction })
     })
   }, [fired, isPcSession, dispatch, showToast])
 
@@ -457,12 +460,14 @@ export default function WindowsOS() {
   const stationName = (ATTACK_POINTS.find(a => a.id === activePoint)?.displayName ?? 'Workstation').toUpperCase()
   const titleText = `CYBERSIM // ${stationName}${isPcSession ? ` — ${employeeName}'S PC` : ''}`
 
+  // Closing the PC keeps the session (timeline, decisions, shown toasts); reopening resumes it. It ends on
+  // "exit workstation" (handleExitWorkstation) or a new play (gameStore.resetGame). Task C1.
   useEffect(() => {
     if (!isPcSession) return
     usePcStore.getState().startSession()
     setSessionSecs(0)
     const id = setInterval(() => setSessionSecs(s => s + 1), 1000)
-    return () => { clearInterval(id); usePcStore.getState().resetSession() }
+    return () => { clearInterval(id) }
   }, [isPcSession])
 
   const handleClose = () => { setIsExiting(true); setTimeout(() => { closeOS(); setIsExiting(false) }, 220) }

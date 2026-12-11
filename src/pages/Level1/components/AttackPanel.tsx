@@ -53,7 +53,7 @@ export default function AttackPanel() {
       beginScenario()
       useAudioStore.getState().fadeOut('ambient_office_loop', 600)
       useAudioStore.getState().fadeIn('scenario_tension_loop', 0.13, 700)
-      useAudioStore.getState().play(attack.audioCue)
+      useAudioStore.getState().playCue(attack.id, attack.audioCue)
       return
     }
     // Everyone else gets a scenario-context card before the OS opens.

@@ -37,9 +37,8 @@ export default function ScenarioContextCard({ attackId, onProceed, onAbort }: Sc
     const a = ATTACK_POINTS.find(p => p.id === attackId)
     const cue = a?.contextAudioCue ?? a?.audioCue
     if (!cue) return
-    const audio = useAudioStore.getState()
-    if (cue === 'phone_ring_landline') audio.startLoop('phone_ring_landline')
-    else audio.play(cue)
+    // One-shot per objective per play (Task C1): proceed and a reopened card do not replay it.
+    useAudioStore.getState().playCue(attackId, cue)
   }, [attackId])
 
   const attack = ATTACK_POINTS.find(a => a.id === attackId)

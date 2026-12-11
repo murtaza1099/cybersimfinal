@@ -24,6 +24,10 @@ interface AudioState {
   init: () => void
   unlock: () => void
   play: (name: string) => void
+  /** An objective's cue: plays (or starts, for a loop) once per (pointId, cue) per play, however often requested. */
+  playCue: (pointId: number, name: string) => void
+  /** Re-arms every objective cue (a new play). */
+  resetCues: () => void
   playSound: (name: SoundName) => void
   startLoop: (name: SoundName) => void
   stopLoop: (name: string) => void
@@ -51,6 +55,8 @@ const CFG: Record<string, { volume: number; loop?: boolean }> = {
 }
 
 const fadeTimers: Record<string, ReturnType<typeof setInterval>> = {}
+// Objective cues already played this play ("<pointId>:<cue>"). Module-level so remounted cards share it.
+const playedCues = new Set<string>()
 let lastHoverAt = 0
 
 export const useAudioStore = create<AudioState>()((set, get) => ({
@@ -100,6 +106,19 @@ export const useAudioStore = create<AudioState>()((set, get) => ({
     } catch {
       return
     }
+  },
+
+  playCue(pointId, name) {
+    if (!get().unlocked || get().muted) return
+    const key = `${pointId}:${name}`
+    if (playedCues.has(key)) return
+    playedCues.add(key)
+    if (CFG[name]?.loop) get().startLoop(name as SoundName)
+    else get().play(name)
+  },
+
+  resetCues() {
+    playedCues.clear()
   },
 
   playSound(name) {

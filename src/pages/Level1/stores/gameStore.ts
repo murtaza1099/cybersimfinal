@@ -4,6 +4,7 @@ import type { ActiveLayer, FocusMode, GameEvent } from '../types'
 import type { PcSubAttackResult } from '@/store/simulationStore'
 import { ATTACK_POINTS } from '../config/attacks'
 import { useAudioStore } from './audioStore'
+import { usePcStore } from './pcStore'
 import { recordObjectiveOutcome } from './analytics'
 
 function sfx(name: string) {
@@ -260,6 +261,9 @@ export const useGameStore = create<GameState & GameActions>()(
           // intentionally left intact (it's ownership, not per-play progress).
           buzzedPointIds: [],
         })
+        // A new play re-arms every objective cue and ends any PC session left open (Task C1).
+        useAudioStore.getState().resetCues()
+        usePcStore.getState().resetSession()
       },
     }),
     {

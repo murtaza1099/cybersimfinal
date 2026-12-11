@@ -6,7 +6,7 @@ const { recordObjectiveOutcome } = vi.hoisted(() => ({
 
 vi.mock('./analytics', () => ({ recordObjectiveOutcome }))
 vi.mock('./audioStore', () => ({
-  useAudioStore: { getState: () => ({ play: vi.fn(), stopAllScenarioAudio: vi.fn() }) },
+  useAudioStore: { getState: () => ({ play: vi.fn(), stopAllScenarioAudio: vi.fn(), resetCues: vi.fn() }) },
 }))
 
 import { useGameStore } from './gameStore'
