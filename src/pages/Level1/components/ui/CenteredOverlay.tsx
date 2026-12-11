@@ -7,9 +7,11 @@ interface Props {
   size?: OverlaySize
   className?: string
   onPointerDown?: React.PointerEventHandler<HTMLDivElement>
+  /** Above the PC/phone overlays (z 200) for the step after a decision (C5). */
+  zIndex?: number
 }
 
-export default function CenteredOverlay({ children, size = 'standard', className, onPointerDown }: Props) {
+export default function CenteredOverlay({ children, size = 'standard', className, onPointerDown, zIndex = 160 }: Props) {
   const panelSize: React.CSSProperties = size === 'phone'
     ? { width: 'min(390px, 92vw)', height: 'min(720px, 86vh)' }
     : { width: 'min(920px, 92vw)', maxHeight: '88vh' }
@@ -19,7 +21,7 @@ export default function CenteredOverlay({ children, size = 'standard', className
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 160,
+        zIndex,
         background: 'rgba(0,0,0,.58)',
         backdropFilter: 'blur(8px)',
         pointerEvents: 'auto',

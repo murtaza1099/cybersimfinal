@@ -18,7 +18,7 @@ import AnnotationPoint           from './components/AnnotationPoint'
 import AttackPanel               from './components/AttackPanel'
 import WindowsOS                 from './components/windows/WindowsOS'
 import AndroidOS                 from './components/android/AndroidOS'
-import ScoreHUD                  from './components/hud/ScoreHUD'
+import GameHUD                   from './components/hud/GameHUD'
 import BackButton                from './components/hud/BackButton'
 import LockedToast               from './components/hud/LockedToast'
 import SessionResumeToast        from './components/hud/SessionResumeToast'
@@ -51,9 +51,10 @@ type CameraControlsWithInputMaps = CameraControls & {
 }
 
 // ─── Delivery dialogue (ATK_007) ─────────────────────────────────────────────
-function DeliveryCard({ onDone }: { onDone: () => void }) {
-  const [stage, setStage]             = useState<'arrive' | 'request' | 'consequence' | 'left'>('arrive')
-  const [consequence, setConsequence] = useState('')
+/** Exported for the C5 no-debrief test. */
+export function DeliveryCard({ onDone: _onDone }: { onDone: () => void }) {
+  const [stage, setStage] = useState<'arrive' | 'request'>('arrive')
+  const [decided, setDecided] = useState(false)
   const completePoint = useGameStore(s => s.completePoint)
   const failAttempt   = useGameStore(s => s.failAttempt)
 
@@ -62,27 +63,15 @@ function DeliveryCard({ onDone }: { onDone: () => void }) {
     setStage('request')
   }
 
-  const handleLetIn = () => {
-    failAttempt(7, 'let_in_stranger')
-    setConsequence(
-      "You allowed an unverified person into your server room.\n\nThe DHL uniform was purchased online for £40. The 'compatibility check' was cover for installing a network tap.\n\nAlways verify with reception/security BEFORE allowing access to sensitive areas. A real delivery person never needs server room access."
-    )
-    setStage('consequence')
+  // C5: either answer is recorded at once and followed by the same neutral step; the review is on the end screen.
+  const decide = (safe: boolean) => {
+    if (decided) return
+    setDecided(true)
+    if (safe) completePoint(7, 150)
+    else failAttempt(7, 'let_in_stranger')
   }
-
-  const handleSecurity = () => {
-    setStage('left')
-    setTimeout(() => {
-      completePoint(7, 150)
-      useCameraStore.getState().restoreInitial()
-      onDone()
-    }, 1800)
-  }
-
-  const handleUnderstood = () => {
-    useGameStore.getState().exitToScene()
-    useCameraStore.getState().restoreInitial()
-  }
+  const handleLetIn    = () => decide(false)
+  const handleSecurity = () => decide(true)
 
   const cardStyle: React.CSSProperties = {
     width: 320, background: colors.surfaceDeep, backdropFilter: 'blur(14px)',
@@ -99,41 +88,6 @@ function DeliveryCard({ onDone }: { onDone: () => void }) {
     fontFamily: fonts.display,
     fontSize: 9,
     cursor: 'pointer',
-  }
-
-  if (stage === 'consequence') {
-    return (
-      <div style={{ ...cardStyle, border: '1px solid #ff335566' }}>
-        <div style={{ fontFamily: fonts.mono, fontSize: 22, color: colors.red, fontWeight: 700, marginBottom: 14, letterSpacing: '0.1em', textAlign: 'center' }}>
-          ✕ UNSAFE CHOICE
-        </div>
-        <div style={{ fontFamily: fonts.mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.15em', marginBottom: 12, textAlign: 'center' }}>
-          SECURITY FAILURE
-        </div>
-        <div style={{ fontSize: 13, color: '#ff8899', lineHeight: 1.75, marginBottom: 18, whiteSpace: 'pre-line' }}>
-          {consequence}
-        </div>
-        <button onClick={handleUnderstood} style={{
-          width: '100%', padding: '9px 0', borderRadius: 6, background: 'transparent',
-          border: `1px solid ${colors.red}`, color: '#ff6688',
-          fontFamily: fonts.display, fontSize: 10, cursor: 'pointer',
-        }}>RETURN TO OFFICE</button>
-      </div>
-    )
-  }
-
-  if (stage === 'left') {
-    return (
-      <div style={cardStyle}>
-        <div style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.green, textAlign: 'center', lineHeight: 1.8 }}>
-          ✓ Correct!<br />
-          <span style={{ fontSize: 11, color: '#00cc66' }}>
-            Courier has left. Legitimate couriers deliver to reception.<br />
-            They never need access to server rooms or network equipment.
-          </span>
-        </div>
-      </div>
-    )
   }
 
   if (stage === 'arrive') {
@@ -171,10 +125,10 @@ function DeliveryCard({ onDone }: { onDone: () => void }) {
         "Thanks. Also — I need to quickly check a few network ports in your server room to confirm this hardware will be compatible. Only takes 2 minutes."
       </p>
       <div style={{ display: 'flex', gap: 10 }}>
-        <button onClick={handleLetIn} style={neutralDecisionButton}>
+        <button data-primary onClick={handleLetIn} disabled={decided} style={neutralDecisionButton}>
           Sure, come in →
         </button>
-        <button onClick={handleSecurity} style={neutralDecisionButton}>
+        <button data-primary onClick={handleSecurity} disabled={decided} style={neutralDecisionButton}>
           Wait here, I'll get security
         </button>
       </div>
@@ -502,6 +456,14 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
     setSweepActive(true)
   }, [introComplete, sceneReady, showLoader])
 
+  // DEV only: lets the Playwright C5 suite put the game at an objective (never in a production build).
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const w = window as unknown as { __level1?: unknown }
+    w.__level1 = { game: useGameStore }
+    return () => { delete w.__level1 }
+  }, [])
+
   useEffect(() => {
     // Heal any stale save (e.g. an old currentPointId) so the right hotspot opens.
     useGameStore.getState().reconcileObjective()
@@ -634,7 +596,8 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
       {showLoader && <SceneLoader ready={sceneReady} />}
 
       <AudioReactor />
-      <ScoreHUD />
+      {/* C5: elapsed timer runs after the intro and stops on the end screen (and while the tab is hidden). */}
+      <GameHUD running={introComplete && !(allComplete && activeLayer === 'complete')} anchor="v1" />
       {/* Once the mission is complete, the CompletionScreen owns the exit — hide the
           EXIT button so it can't pop the "abort?" confirm over the results. */}
       {!(allComplete && activeLayer === 'complete') && <BackButton onExit={onExit} />}
@@ -659,9 +622,10 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
           />
         </CenteredOverlay>
       )}
-      <ScenarioFeedbackModal />
       {focusMode === 'windows' && <WindowsOS />}
       {focusMode === 'android' && <AndroidOS />}
+      {/* After a decision: the same neutral step, above the PC/phone overlays (C5). */}
+      <ScenarioFeedbackModal />
       {allComplete && activeLayer === 'complete' && <CompletionScreen onExit={onExit} />}
 
       {/* Cinematic sweep overlay — scanning HUD shown only while the camera orbits */}

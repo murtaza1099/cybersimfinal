@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useGameStore } from '../../../stores/gameStore'
 import { useAudioStore } from '../../../stores/audioStore'
-import { useCameraStore } from '../../../stores/cameraStore'
 
 if (typeof document !== 'undefined' && !document.getElementById('dial-kf')) {
   const s = document.createElement('style')
@@ -11,8 +10,6 @@ if (typeof document !== 'undefined' && !document.getElementById('dial-kf')) {
       0%,100% { transform:rotate(-2deg) } 50% { transform:rotate(2deg) }
     }
     .phone-ring { animation: phoneVibrate 0.18s ease-in-out infinite }
-    @keyframes ptsMinus5 { 0%,100% { opacity:1 } 60% { opacity:0.3 } }
-    .pts-flash5 { animation: ptsMinus5 0.4s ease 3 }
   `
   document.head.appendChild(s)
 }
@@ -64,7 +61,7 @@ const SCRIPT = [
 
 export default function DialerApp() {
   const activePoint = useGameStore(s => s.activePoint)
-  const [phase, setPhase]             = useState<'ringing' | 'greeting' | 'active' | 'consequence' | 'succeeded' | 'declined'>('ringing')
+  const [phase, setPhase]             = useState<'ringing' | 'greeting' | 'active' | 'ended' | 'declined'>('ringing')
   const [subtitle, setSubtitle]       = useState('')
   const [greetingReply, setGreetingReply] = useState<string | null>(null)
   const [choicesVisible, setChoicesVisible] = useState(false)
@@ -72,7 +69,6 @@ export default function DialerApp() {
   const completePoint = useGameStore(s => s.completePoint)
   const failAttempt   = useGameStore(s => s.failAttempt)
   const setSubtitleG  = useGameStore(s => s.setSubtitle)
-  const exitToScene   = useGameStore(s => s.exitToScene)
 
   useEffect(() => {
     const activeTimers = timers.current
@@ -133,22 +129,19 @@ export default function DialerApp() {
   const handleProvideCode = () => {
     window.speechSynthesis?.cancel()
     timers.current.forEach(clearTimeout)
-    failAttempt(5, 'provided_mstsc_code')
-    setPhase('consequence')
+    useAudioStore.getState().stopLoop('phone_ring_landline')
+    setPhase('ended')
+    failAttempt(5, 'provided_mstsc_code') // C5: recorded at once, same screen as hanging up
   }
 
   const handleHangUp = () => {
     window.speechSynthesis?.cancel()
     timers.current.forEach(clearTimeout)
-    useAudioStore.getState().playSound('ui_click')
-    setPhase('succeeded')
-    setTimeout(() => completePoint(5, 120), 1400)
+    useAudioStore.getState().stopLoop('phone_ring_landline')
+    setPhase('ended')
+    completePoint(5, 120)
   }
 
-  const handleUnderstood = () => {
-    exitToScene()
-    useCameraStore.getState().restoreInitial()
-  }
 
   // Ringing screen
   if (phase === 'ringing') {
@@ -178,44 +171,11 @@ export default function DialerApp() {
     )
   }
 
-  // Consequence
-  if (phase === 'consequence') {
+  // C5: after either choice the call simply ends; the review is on the end screen.
+  if (phase === 'ended') {
     return (
-      <div style={{ height: '100%', background: 'rgba(18,2,6,0.98)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '28px 24px' }}>
-        <div className="pts-flash5" style={{ ...mono, fontSize: 22, color: '#ff3355', fontWeight: 700, marginBottom: 20, letterSpacing: '0.1em' }}>
-          ✕ UNSAFE CHOICE
-        </div>
-        <div style={{ ...mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.18em', marginBottom: 14 }}>
-          SECURITY FAILURE
-        </div>
-        <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: '#ff8899', lineHeight: 1.8, textAlign: 'center', maxWidth: 340, marginBottom: 24 }}>
-          You gave an attacker Remote Desktop access to your PC.
-          <br /><br />
-          The Windows+R → mstsc trick is a real vishing technique used against thousands of victims. IT departments never need you to read codes over the phone.
-          <br /><br />
-          The spoofed extension and ticket number "IT-2024-9981" sounded convincing — and the pressure not to call back officially was the tell.
-        </div>
-        <button onClick={handleUnderstood} style={{
-          padding: '9px 28px', background: 'transparent', border: '1px solid #ff3355',
-          color: '#ff6688', ...mono, fontSize: 11, cursor: 'pointer', borderRadius: 4,
-        }}>RETURN TO OFFICE</button>
-      </div>
-    )
-  }
-
-  // Succeeded
-  if (phase === 'succeeded') {
-    return (
-      <div style={{ height: '100%', background: '#06080f', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <div style={{ ...mono, fontSize: 13, color: '#00ff88', textAlign: 'center', lineHeight: 1.9 }}>
-          ✓ Correct!<br />
-          <span style={{ fontSize: 11, color: '#00cc66' }}>
-            Red flags: unexpected call asking for remote access,<br />
-            pressure to act fast, requesting you to run commands,<br />
-            and telling you not to call back officially.<br />
-            Always hang up and call IT back on a number YOU look up.
-          </span>
-        </div>
+      <div style={{ height: '100%', background: '#06080f', display: 'flex', alignItems: 'center', justifyContent: 'center', ...mono, fontSize: 14, color: '#9ca3af' }}>
+        Call ended
       </div>
     )
   }
@@ -254,10 +214,10 @@ export default function DialerApp() {
       {/* Final choices — appear after full script plays */}
       {choicesVisible && (
         <div style={{ padding: '12px 18px', borderTop: '1px solid #1a1f2a', display: 'flex', gap: 10, flexShrink: 0 }}>
-          <button onClick={handleProvideCode} style={neutralDecisionButton}>
+          <button data-primary onClick={handleProvideCode} style={neutralDecisionButton}>
             Read Out The Code
           </button>
-          <button onClick={handleHangUp} style={neutralDecisionButton}>
+          <button data-primary onClick={handleHangUp} style={neutralDecisionButton}>
             Hang Up &amp; Report to IT
           </button>
         </div>

@@ -1,17 +1,6 @@
 import { useState } from 'react'
 import { useGameStore } from '../../../stores/gameStore'
 import { useAudioStore } from '../../../stores/audioStore'
-import { useCameraStore } from '../../../stores/cameraStore'
-
-if (typeof document !== 'undefined' && !document.getElementById('msg-kf')) {
-  const s = document.createElement('style')
-  s.id = 'msg-kf'
-  s.textContent = `
-    @keyframes ptsMinus3 { 0%,100% { opacity:1 } 60% { opacity:0.3 } }
-    .pts-flash3 { animation: ptsMinus3 0.4s ease 3 }
-  `
-  document.head.appendChild(s)
-}
 
 const mono: React.CSSProperties = { fontFamily: "'JetBrains Mono',monospace" }
 const neutralDecisionButton: React.CSSProperties = {
@@ -30,42 +19,19 @@ export default function MessagesApp() {
   const activePoint = useGameStore(s => s.activePoint)
   const [detail, setDetail]           = useState(true)
   const [hoverUrl, setHoverUrl]       = useState(false)
-  const [consequence, setConsequence] = useState<string | null>(null)
-  const [succeeded, setSucceeded]     = useState(false)
+  const [decided, setDecided]         = useState(false)
   const completePoint = useGameStore(s => s.completePoint)
   const failAttempt   = useGameStore(s => s.failAttempt)
-  const exitToScene   = useGameStore(s => s.exitToScene)
-  const showLegacySmsChoices = false
 
   if (activePoint !== 4) return null
 
-  const handleVerify = () => {
-    failAttempt(4, 'clicked_sms_link')
-    setConsequence(
-      'You visited a credential-harvesting site. The shortened link expanded to "national-bank-secure.com", which is not National Bank\'s real website (nationalbank.com). Attackers register similar-sounding domains.\n\nThe shortcode sender can be spoofed or abused through SMS providers — it does not prove origin.\n\nAlways contact your bank using the number on the back of your card.'
-    )
-  }
-
-  const handleIgnore = () => {
-    setSucceeded(true)
-    setTimeout(() => completePoint(4, 120), 1400)
-  }
-
-  const handleWrongChoice = (reason: string) => {
+  // C5: every choice is recorded at once and looks the same; the review is on the end screen.
+  const decide = (safe: boolean, reason: string) => {
+    if (decided) return
     useAudioStore.getState().playSound('ui_click')
-    failAttempt(4, reason)
-    setConsequence('Credential theft risk: the shortened link expands to a fake banking portal designed to steal login codes.')
-  }
-
-  const handleCorrectChoice = () => {
-    useAudioStore.getState().playSound('ui_click')
-    setSucceeded(true)
-    setTimeout(() => completePoint(4, 120), 1400)
-  }
-
-  const handleUnderstood = () => {
-    exitToScene()
-    useCameraStore.getState().restoreInitial()
+    setDecided(true)
+    if (safe) completePoint(4, 120)
+    else failAttempt(4, reason)
   }
 
   // Thread list
@@ -96,29 +62,6 @@ export default function MessagesApp() {
   // Conversation view
   return (
     <div style={{ position: 'relative', height: '100%', background: '#06080f', color: '#e5e7eb', display: 'flex', flexDirection: 'column' }}>
-
-      {/* Consequence overlay */}
-      {consequence && (
-        <div style={{
-          position: 'absolute', inset: 0, background: 'rgba(18,2,6,0.97)',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          padding: '24px 28px', zIndex: 20,
-        }}>
-          <div className="pts-flash3" style={{ ...mono, fontSize: 22, color: '#ff3355', fontWeight: 700, marginBottom: 18, letterSpacing: '0.1em' }}>
-            ✕ UNSAFE CHOICE
-          </div>
-          <div style={{ ...mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.18em', marginBottom: 14 }}>
-            SECURITY FAILURE
-          </div>
-          <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: '#ff8899', lineHeight: 1.8, textAlign: 'center', marginBottom: 24, whiteSpace: 'pre-line' }}>
-            {consequence}
-          </div>
-          <button onClick={handleUnderstood} style={{
-            padding: '9px 28px', background: 'transparent', border: '1px solid #ff3355',
-            color: '#ff6688', ...mono, fontSize: 11, cursor: 'pointer', borderRadius: 4,
-          }}>RETURN TO OFFICE</button>
-        </div>
-      )}
 
       {/* Header */}
       <div style={{ padding: '12px 16px', fontFamily: "'Orbitron',sans-serif", fontSize: 12, color: '#00f0ff', borderBottom: '1px solid #1a1f2a', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
@@ -155,50 +98,21 @@ export default function MessagesApp() {
           </div>
         </div>
 
-        {showLegacySmsChoices && succeeded && (
-          <div style={{ padding: '12px 14px', border: '1px solid #00ff88', borderRadius: 8, ...mono, fontSize: 12, color: '#00ff88', lineHeight: 1.7 }}>
-            ✓ Correct!<br />
-            <span style={{ fontSize: 11, color: '#00cc66' }}>
-              The shortcode can be spoofed. The URL reveals the truth —<br />
-              it's not nationalbank.com. Never click links in bank texts.
-            </span>
-          </div>
-        )}
-
-        {succeeded && (
-          <div style={{ padding: '12px 14px', border: '1px solid #00ff88', borderRadius: 8, ...mono, fontSize: 12, color: '#00ff88', lineHeight: 1.7 }}>
-            Correct!<br />
-            <span style={{ fontSize: 11, color: '#00cc66' }}>
-              Threat neutralized. The clue was the shortened link expanding to an unofficial banking domain. Always verify through an official channel.
-            </span>
-          </div>
-        )}
       </div>
 
       {/* Actions */}
-      {showLegacySmsChoices && !succeeded && !consequence && (
+      {!decided && (
         <div style={{ padding: '12px 14px', borderTop: '1px solid #1a1f2a', display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
-          <button onClick={handleVerify} style={neutralDecisionButton}>
-            ⚡ VERIFY NOW — Freeze Transaction
-          </button>
-          <button onClick={handleIgnore} style={neutralDecisionButton}>
-            [ IGNORE & BLOCK ]
-          </button>
-        </div>
-      )}
-
-      {!succeeded && !consequence && (
-        <div style={{ padding: '12px 14px', borderTop: '1px solid #1a1f2a', display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
-          <button onClick={() => handleWrongChoice('tapped_sms_link')} style={neutralDecisionButton}>
+          <button data-primary onClick={() => decide(false, 'tapped_sms_link')} style={neutralDecisionButton}>
             1. Tap the link
           </button>
-          <button onClick={() => handleWrongChoice('replied_with_account_details')} style={neutralDecisionButton}>
+          <button data-primary onClick={() => decide(false, 'replied_with_account_details')} style={neutralDecisionButton}>
             2. Reply with account details
           </button>
-          <button onClick={handleCorrectChoice} style={neutralDecisionButton}>
+          <button data-primary onClick={() => decide(true, 'called_official_number')} style={neutralDecisionButton}>
             3. Call bank using official number
           </button>
-          <button onClick={handleCorrectChoice} style={neutralDecisionButton}>
+          <button data-primary onClick={() => decide(true, 'reported_phishing')} style={neutralDecisionButton}>
             4. Report as phishing
           </button>
         </div>

@@ -3,13 +3,12 @@ import { useGameStore } from '../../../stores/gameStore'
 import { useCameraStore } from '../../../stores/cameraStore'
 import { usePcStore } from '../../../stores/pcStore'
 import { colors, fonts } from '../../../styles/theme'
+import RecordedPane from './RecordedPane'
 
 if (typeof document !== 'undefined' && !document.getElementById('fe-kf')) {
   const s = document.createElement('style')
   s.id = 'fe-kf'
   s.textContent = `
-    @keyframes ptsMinus6 { 0%,100% { opacity:1 } 60% { opacity:0.3 } }
-    .pts-flash6 { animation: ptsMinus6 0.4s ease 3 }
     @keyframes processFlicker {
       0%,100% { color: #ff6688 } 50% { color: #ff3355 }
     }
@@ -55,30 +54,6 @@ const neutralReportButton: React.CSSProperties = {
   color: colors.textPrimary,
 }
 
-function ConsequencePanel({ pts, text, onUnderstood }: { pts: string; text: string; onUnderstood: () => void }) {
-  return (
-    <div style={{
-      position: 'absolute', inset: 0, background: 'rgba(18,2,6,0.97)',
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-      padding: '28px 32px', zIndex: 20,
-    }}>
-      <div className="pts-flash6" style={{ ...mono, fontSize: 22, color: '#ff3355', fontWeight: 700, marginBottom: 18, letterSpacing: '0.1em' }}>
-        {pts}
-      </div>
-      <div style={{ ...mono, fontSize: 10, color: '#ff335588', letterSpacing: '0.18em', marginBottom: 14 }}>
-        SECURITY FAILURE
-      </div>
-      <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: '#ff8899', lineHeight: 1.8, textAlign: 'center', maxWidth: 380, marginBottom: 26, whiteSpace: 'pre-line' }}>
-        {text}
-      </div>
-      <button onClick={onUnderstood} style={{
-        padding: '9px 28px', background: 'transparent', border: '1px solid #ff3355',
-        color: '#ff6688', ...mono, fontSize: 11, cursor: 'pointer', borderRadius: 4,
-      }}>RETURN TO OFFICE</button>
-    </div>
-  )
-}
-
 // ─── ATK_006 — USB Bait ───────────────────────────────────────────────────────
 const USB_FILES = [
   { name: 'Salary Review 2025 - final.xlsx',        icon: '📊', size: '4.2 MB', danger: true,  reason: 'salary' },
@@ -89,41 +64,21 @@ const USB_FILES = [
 
 function Point6() {
   const [selected, setSelected]       = useState<string | null>(null)
-  const [consequence, setConsequence] = useState<{ pts: string; text: string } | null>(null)
-  const [succeeded, setSucceeded]     = useState<'eject' | 'report' | null>(null)
+  const [decided, setDecided]         = useState(false)
   const completePoint = useGameStore(s => s.completePoint)
   const failAttempt   = useGameStore(s => s.failAttempt)
-  const exitToScene   = useGameStore(s => s.exitToScene)
+
+  // C5: opening a planted file, ejecting or reporting is recorded at once; the same step follows each.
+  const decide = (safe: boolean, reason: string) => {
+    if (decided) return
+    setDecided(true)
+    if (safe) completePoint(6, 150)
+    else failAttempt(6, reason)
+  }
 
   const handleFileClick = (f: typeof USB_FILES[0]) => {
     setSelected(f.name)
-    if (f.danger) {
-      const curiosityNote =
-        f.reason === 'salary' ? 'Curiosity about salary data is specifically engineered by attackers.'
-      : f.reason === 'meeting_notes' ? 'Attackers use ordinary meeting names because they look safe enough to skim.'
-      : f.reason === 'shortcut' ? 'A shortcut can launch commands while pretending to be a document.'
-      : 'The file name was chosen to feel routine.'
-      failAttempt(6, `opened_${f.reason}`)
-      setConsequence({
-        pts: '✕ UNSAFE CHOICE',
-        text: `You opened a file from an unknown USB. The file could launch macros, shortcuts, or firmware-level payloads before you see anything useful.\n\n${curiosityNote}\n\nAttackers leave these drives in lobbies, carparks, and bathrooms. Real attack consequence: workstation compromise within seconds.`,
-      })
-    }
-  }
-
-  const handleEject = () => {
-    setSucceeded('eject')
-    setTimeout(() => completePoint(6, 150), 1400)
-  }
-
-  const handleReport = () => {
-    setSucceeded('report')
-    setTimeout(() => completePoint(6, 150), 1400)
-  }
-
-  const handleUnderstood = () => {
-    exitToScene()
-    useCameraStore.getState().restoreInitial()
+    if (f.danger) decide(false, `opened_${f.reason}`)
   }
 
   return (
@@ -179,36 +134,18 @@ function Point6() {
         </div>
 
         {/* Action bar */}
-        {!succeeded && !consequence && (
+        {!decided && (
           <div style={{ padding: '12px 18px', borderTop: '1px solid #1a1f2a', display: 'flex', gap: 10, flexShrink: 0 }}>
-            <button data-primary onClick={handleEject} style={neutralDecisionButton}>
+            <button data-primary onClick={() => decide(true, 'ejected')} style={neutralDecisionButton}>
               ⏏ Eject Drive Without Opening
             </button>
-            <button data-primary onClick={handleReport} style={neutralDecisionButton}>
+            <button data-primary onClick={() => decide(true, 'reported')} style={neutralDecisionButton}>
               📋 Report to IT
             </button>
           </div>
         )}
 
-        {succeeded && (
-          <div style={{ margin: 18, padding: '12px 16px', borderRadius: 6, border: '1px solid #00ff88', color: '#00ff88', ...mono, fontSize: 12, lineHeight: 1.7 }}>
-            {succeeded === 'eject' ? (
-              <>✓ Correct! Drive ejected safely.<br />
-              <span style={{ fontSize: 11, color: '#00cc66' }}>
-                The only safe action. This USB likely contained a malicious shortcut, macro, or BadUSB payload.<br />
-                Rule: Never plug in a USB you didn't buy yourself.
-              </span></>
-            ) : (
-              <>✓ Even better.<br />
-              <span style={{ fontSize: 11, color: '#00cc66' }}>
-                Reporting means IT can check if other drives were planted around the building.
-              </span></>
-            )}
-          </div>
-        )}
       </div>
-
-      {consequence && <ConsequencePanel {...consequence} onUnderstood={handleUnderstood} />}
     </div>
   )
 }
@@ -225,41 +162,24 @@ const PROCESSES = [
 ]
 
 function Point8() {
-  const [consequence, setConsequence] = useState<{ pts: string; text: string } | null>(null)
-  const [succeeded, setSucceeded]     = useState(false)
+  const [decided, setDecided]         = useState(false)
   const eventLog      = useGameStore(s => s.eventLog)
   const completePoint = useGameStore(s => s.completePoint)
   const failAttempt   = useGameStore(s => s.failAttempt)
-  const exitToScene   = useGameStore(s => s.exitToScene)
 
   // Did the user fail point 6? (opened a USB file)
   const failedUsb = eventLog.some(e => e.type === 'attack_failed' && e.pointId === 6)
 
-  const handleIgnore = () => {
-    failAttempt(8, 'ignored_malware')
-    setConsequence({
-      pts: '✕ UNSAFE CHOICE',
-      text: 'Malware continued running. Within 3 minutes it had:\n1. Exfiltrated your email contacts\n2. Installed a persistent keylogger\n3. Added your machine to a botnet\n\nWhen an unknown process uses 34% CPU — act immediately. "Looks fine" is never an acceptable response.',
-    })
+  // C5: each choice is recorded at once; the same step follows each.
+  const decide = (safe: boolean, reason: string) => {
+    if (decided) return
+    setDecided(true)
+    if (safe) completePoint(8, 200)
+    else failAttempt(8, reason)
   }
-
-  const handleKill = () => {
-    failAttempt(8, 'killed_processes_only')
-    setConsequence({
-      pts: '✕ UNSAFE CHOICE',
-      text: 'Killing processes doesn\'t remove malware. It restarts on the next reboot via registry persistence.\n\nYou need to isolate the machine from the network AND involve the IT/security team immediately. Speed of network isolation is everything.',
-    })
-  }
-
-  const handleDisconnect = () => {
-    setSucceeded(true)
-    setTimeout(() => completePoint(8, 200), 1600)
-  }
-
-  const handleUnderstood = () => {
-    exitToScene()
-    useCameraStore.getState().restoreInitial()
-  }
+  const handleIgnore     = () => decide(false, 'ignored_malware')
+  const handleKill       = () => decide(false, 'killed_processes_only')
+  const handleDisconnect = () => decide(true, 'disconnected_and_called_it')
 
   return (
     <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', background: '#060a12', color: '#e5e7eb' }}>
@@ -307,16 +227,7 @@ function Point8() {
         </table>
       </div>
 
-      {succeeded && (
-        <div style={{ margin: 16, padding: '12px 16px', borderRadius: 6, border: '1px solid #00ff88', color: '#00ff88', ...mono, fontSize: 12, lineHeight: 1.7, flexShrink: 0 }}>
-          ✓ Correct!<br />
-          <span style={{ fontSize: 11, color: '#00cc66' }}>
-            Isolation prevents lateral movement. Every second a compromised machine stays connected, the attacker reaches further into your network.
-          </span>
-        </div>
-      )}
-
-      {!succeeded && !consequence && (
+      {!decided && (
         <div style={{ padding: '12px 16px', borderTop: '1px solid #1a1f2a', display: 'flex', gap: 8, flexShrink: 0 }}>
           <button data-primary onClick={handleIgnore} style={neutralDecisionButtonSmall}>Ignore, Looks Fine</button>
           <button data-primary onClick={handleKill} style={neutralDecisionButtonSmall}>Kill The Processes</button>
@@ -324,7 +235,6 @@ function Point8() {
         </div>
       )}
 
-      {consequence && <ConsequencePanel {...consequence} onUnderstood={handleUnderstood} />}
     </div>
   )
 }
@@ -364,8 +274,8 @@ function MacroDoc() {
             <button onClick={inspect} style={{ ...monoD, fontSize: 10, padding: '3px 8px', borderRadius: 3, border: '1px solid #cfcfcf', background: '#fff', cursor: 'pointer', color: '#5f6368' }}>details</button>
           </div>
           {details && (
-            <div style={{ ...monoD, fontSize: 10.5, color: '#9c1c1c', marginTop: 6 }}>
-              ⚠ .xlsm = macro-enabled workbook. You didn’t request this file. Enabling content runs code immediately.
+            <div style={{ ...monoD, fontSize: 10.5, color: '#3b3b00', marginTop: 6 }}>
+              Type: Excel Macro-Enabled Workbook (.xlsm). Enabling content runs the workbook’s macros.
             </div>
           )}
         </div>
@@ -387,30 +297,14 @@ function MacroDoc() {
           </tbody>
         </table>
 
-        {(status !== 'pending' || declined) && (
-          <div style={{ position: 'absolute', inset: 0, background: status === 'failed' ? 'rgba(24,4,8,0.97)' : 'rgba(5,8,16,0.97)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center' }}>
-            {status === 'failed' ? (
-              <>
-                <div style={{ ...monoD, fontSize: 11, color: colors.red, letterSpacing: '0.15em', marginBottom: 10 }}>✕ SECURITY FAILURE</div>
-                <div style={{ fontFamily: fonts.body, fontSize: 13, color: '#ffb3bf', lineHeight: 1.7, maxWidth: 420 }}>
-                  Macros executed the instant you enabled content — a keylogger installed and your machine phoned home to a command-and-control server. Never enable macros on a document you didn’t expect.
-                </div>
-              </>
-            ) : status === 'passed' ? (
-              <>
-                <div style={{ ...monoD, fontSize: 11, color: colors.green, letterSpacing: '0.15em', marginBottom: 10 }}>✓ FILE REPORTED</div>
-                <div style={{ fontFamily: fonts.body, fontSize: 13, color: '#a7f3d0', lineHeight: 1.7, maxWidth: 420 }}>
-                  Correct. An unexpected macro-enabled (.xlsm) file with an irresistible name is a classic delivery vector. You kept macros off and flagged it.
-                </div>
-              </>
-            ) : (
-              <>
-                <div style={{ ...monoD, fontSize: 11, color: colors.amber, marginBottom: 12 }}>Macros left disabled. Flag the file so IT can investigate it.</div>
-                <button onClick={onReport} style={neutralReportButton}>
-                  Report File to IT
-                </button>
-              </>
-            )}
+        {status !== 'pending' ? (
+          <div style={{ position: 'absolute', inset: 0 }}><RecordedPane /></div>
+        ) : declined && (
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(5,8,16,0.97)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center' }}>
+            <div style={{ ...monoD, fontSize: 14, color: '#cbd5e1', marginBottom: 12 }}>Macros left disabled.</div>
+            <button data-primary onClick={onReport} style={neutralReportButton}>
+              Report File to IT
+            </button>
           </div>
         )}
       </div>
@@ -429,27 +323,7 @@ function LinkedInAttachment() {
   const onOpen   = () => resolveAttack('macro_doc', false, 'opened_portfolio_exe')
   const onReport = () => resolveAttack('macro_doc', true, 'reported_portfolio_exe')
 
-  if (status === 'failed') {
-    return (
-      <div style={{ height: '100%', background: 'rgba(24,4,8,0.97)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center' }}>
-        <div style={{ ...monoD, fontSize: 11, color: colors.red, letterSpacing: '0.15em', marginBottom: 10 }}>✕ SECURITY FAILURE</div>
-        <div style={{ fontFamily: fonts.body, fontSize: 13, color: '#ffb3bf', lineHeight: 1.7, maxWidth: 430 }}>
-          The "portfolio" was an executable disguised with spacing and a double extension. Opening it would install remote access malware under the cover of a recruiter attachment.
-        </div>
-      </div>
-    )
-  }
-
-  if (status === 'passed') {
-    return (
-      <div style={{ height: '100%', background: 'rgba(5,18,13,0.97)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center' }}>
-        <div style={{ ...monoD, fontSize: 11, color: colors.green, letterSpacing: '0.15em', marginBottom: 10 }}>✓ FILE REPORTED</div>
-        <div style={{ fontFamily: fonts.body, fontSize: 13, color: '#a7f3d0', lineHeight: 1.7, maxWidth: 430 }}>
-          Correct. Recruiter messages can be real, but "Portfolio.pdf .exe" is an application hiding behind a document-looking name.
-        </div>
-      </div>
-    )
-  }
+  if (status !== 'pending') return <RecordedPane />
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#060a12', color: '#e5e7eb', fontFamily: fonts.body }}>

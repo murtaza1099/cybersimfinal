@@ -206,11 +206,7 @@ export default function OutlookApp() {
               {/* Neutral styling — no red, so attacks aren't given away before inspection */}
               <div style={{ ...mono, fontSize: 11, color: '#9aa0a6', marginBottom: 2 }}>{m.display}</div>
               <div style={{ fontSize: 12, color: '#e5e7eb', fontWeight: done ? 400 : 600, opacity: done ? 0.55 : 1 }}>{m.subject}</div>
-              {done ? (
-                <span style={{ position: 'absolute', top: 12, right: 12, ...mono, fontSize: 10, color: done === 'pass' ? colors.green : done === 'fail' || done === 'fp' ? colors.red : colors.textDim }}>
-                  {done === 'pass' ? '✓' : done === 'archived' ? '—' : '✕'}
-                </span>
-              ) : (
+              {done ? null : (
                 <span style={{ position: 'absolute', top: 15, right: 13, width: 7, height: 7, borderRadius: '50%', background: '#4cc2ff' }} title="Unread" />
               )}
             </div>
@@ -235,12 +231,10 @@ export default function OutlookApp() {
             <button onClick={inspectSender} style={{ ...mono, fontSize: 10, background: 'none', border: '1px solid #3a3a3a', color: '#9aa0a6', borderRadius: 4, padding: '1px 7px', cursor: 'pointer' }}>▾ details</button>
           </div>
           {expanded && (
-            <div style={{ ...mono, fontSize: 10.5, lineHeight: 1.6, marginBottom: 14, padding: '7px 10px', borderRadius: 5, background: mail.domainOk ? 'rgba(0,255,136,0.06)' : 'rgba(255,51,85,0.07)', border: `1px solid ${mail.domainOk ? 'rgba(0,255,136,0.25)' : 'rgba(255,51,85,0.3)'}` }}>
+            <div style={{ ...mono, fontSize: 10.5, lineHeight: 1.6, marginBottom: 14, padding: '7px 10px', borderRadius: 5, background: 'rgba(255,255,255,0.03)', border: '1px solid #3a3a3a' }}>
+              {/* C5: facts only (what Outlook shows), never a verdict on the domain */}
               <div style={{ color: '#cdd6e3' }}>From: {mail.from}</div>
               {mail.replyTo && <div style={{ color: '#cdd6e3' }}>Reply-To: {mail.replyTo}</div>}
-              <div style={{ color: mail.domainOk ? colors.green : '#ff8da3', marginTop: 3 }}>
-                {mail.domainOk ? '✓' : '⚠'} {mail.realDomain} — {mail.domainTip}
-              </div>
             </div>
           )}
 
@@ -273,32 +267,18 @@ export default function OutlookApp() {
                 </>}
           </div>
         ) : (
-          <FeedbackBar mail={mail} outcome={outcome} />
+          <RecordedBar />
         )}
       </div>
     </div>
   )
 }
 
-function FeedbackBar({ mail, outcome }: { mail: Mail; outcome: Outcome }) {
-  const good = outcome === 'pass' || outcome === 'archived'
-  const msg =
-    outcome === 'pass'   ? `Reported. The tell: ${mail.domainTip}.`
-  : outcome === 'fail'   ? (mail.attackId === 'ceo_fraud'
-      ? 'Wire sent to the attacker. BEC fingerprint: authority + extreme urgency + secrecy + a near-miss domain. Always confirm payments out-of-band.'
-      : 'Credentials captured on a spoofed login page. Always check the sender domain character-by-character before clicking.')
-  : outcome === 'fp'     ? (mail.calibration
-      ? 'That was a genuine IT notice — real domain, no link, and it points to the internal portal. Over-reporting real alerts causes alert fatigue and buries the actual threats. Verify before you escalate.'
-      : 'That email was legitimate. Over-reporting causes alert fatigue and buries the real threats — verify before you escalate.')
-  :                        (mail.calibration
-      ? 'Well judged. It looked urgent, but the domain was real, there was no link, and it pointed to the internal portal — you verified instead of panicking.'
-      : 'Archived. Correct — nothing suspicious here.')
+// C5: the same neutral bar after any response; Correct/Wrong and the review are on the end screen.
+function RecordedBar() {
   return (
-    <div style={{ padding: '12px 22px', borderTop: `1px solid ${good ? 'rgba(0,255,136,0.3)' : 'rgba(255,51,85,0.3)'}`, background: good ? 'rgba(0,255,136,0.05)' : 'rgba(255,51,85,0.05)', flexShrink: 0 }}>
-      <div style={{ ...mono, fontSize: 10, letterSpacing: '0.12em', color: good ? colors.green : colors.red, marginBottom: 5 }}>
-        {outcome === 'pass' ? '✓ REPORTED' : outcome === 'archived' ? '✓ NO ACTION NEEDED' : outcome === 'fp' ? '⚠ FALSE POSITIVE' : '✕ SECURITY FAILURE'}
-      </div>
-      <div style={{ fontFamily: fonts.body, fontSize: 12.5, color: good ? '#a7f3d0' : '#ffb3bf', lineHeight: 1.6 }}>{msg}</div>
+    <div data-testid="pc-recorded" style={{ padding: '12px 22px', borderTop: '1px solid rgba(0,240,255,0.2)', background: 'rgba(0,240,255,0.04)', flexShrink: 0 }}>
+      <div style={{ ...mono, fontSize: 14, letterSpacing: '0.1em', color: colors.cyan }}>RESPONSE RECORDED</div>
     </div>
   )
 }

@@ -271,7 +271,9 @@ describe("finish", () => {
     expect(res.events.map((e) => [e.eventId, e.correct])).toEqual([
       ["fx-a4", true], ["fx-usb", false], ["fx-courier", false], ["fx-admin-alert", false], ["fx-newsletter", false],
     ]);
-    expect(res.events[0]).toEqual({ eventId: "fx-a4", title: "Title fx-a4 at Acme Test", correct: true, debrief: "Debrief fx-a4: acme.example" });
+    expect(res.events[0]).toEqual({ eventId: "fx-a4", kind: "attack", title: "Title fx-a4 at Acme Test", correct: true, debrief: "Debrief fx-a4: acme.example" });
+    // C5: the end screen lists attacks and legitimate items apart.
+    expect(res.events.map((e) => e.kind)).toEqual(["attack", "attack", "attack", "legit", "legit"]);
     expect(store.writes).toHaveLength(1);
     expect(store.writes[0]).toMatchObject({ userId: U1, sessionId, score: 177, band: "Beginner" });
     expect(store.writes[0].details.events.map((e: { grade: string }) => e.grade)).toEqual(["safe", "timeout", "timeout", "timeout", "timeout"]);

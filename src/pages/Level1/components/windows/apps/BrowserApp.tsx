@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import RecordedPane from './RecordedPane'
 import { useGameStore } from '../../../stores/gameStore'
 import { usePcStore } from '../../../stores/pcStore'
 import { colors, fonts } from '../../../styles/theme'
@@ -60,32 +61,17 @@ function ClickFix() {
   const runCommand = () => resolveAttack('clickfix', false, 'ran_command')
   const reportPage = () => resolveAttack('clickfix', true, 'reported_clickfix')
 
-  if (status === 'passed') {
+  // C5: the same neutral step after either response; the review is on the end screen.
+  if (status !== 'pending') {
     return (
       <BrowserShell url="https://chrome-browser-security.com/update" status="Done">
-        <ResultPanel
-          tone="good"
-          title="Threat Reported"
-          body="Correct. Real Chrome updates come through Chrome itself or google.com. A padlock only means the wrong site has HTTPS; it does not make ChromeSetup.exe safe."
-        />
-      </BrowserShell>
-    )
-  }
-
-  if (status === 'failed') {
-    return (
-      <BrowserShell url="https://chrome-browser-security.com/update" status="ChromeSetup.exe executed">
-        <ResultPanel
-          tone="bad"
-          title="Security Failure"
-          body="ChromeSetup.exe was served from a non-Google domain. Fake update installers commonly drop remote access malware while pretending to repair a browser."
-        />
+        <RecordedPane />
       </BrowserShell>
     )
   }
 
   return (
-    <BrowserShell url="https://chrome-browser-security.com/update" status={details ? 'Domain is not google.com' : 'Download offered from download.chromesecurity-updates.com'}>
+    <BrowserShell url="https://chrome-browser-security.com/update" status="Download offered from download.chromesecurity-updates.com">
       <div style={{ minHeight: '100%', background: '#f7f8fb', color: '#202124', fontFamily: 'system-ui, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 22 }}>
         <div style={{ width: 430, border: '1px solid #d7dce5', borderRadius: 8, background: '#fff', boxShadow: '0 10px 30px rgba(20,25,40,0.18)', padding: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
@@ -98,11 +84,11 @@ function ClickFix() {
 
           <div style={{ border: '1px solid #e0e3ea', borderRadius: 6, padding: 14, marginBottom: 14, background: '#fafbff' }}>
             <div style={{ fontSize: 13, color: '#3c4043', lineHeight: 1.55, marginBottom: 12 }}>
-              This site is using HTTPS and says the update is signed by Google LLC. The address bar, however, is not on a Google-owned host.
+              This site is using HTTPS and says the update is signed by Google LLC.
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: '7px 10px', fontSize: 12 }}>
               <span style={{ color: '#5f6368' }}>File</span><strong>ChromeSetup.exe</strong>
-              <span style={{ color: '#5f6368' }}>Source</span><code style={{ color: '#b42318', fontSize: 11 }}>download.chromesecurity-updates.com</code>
+              <span style={{ color: '#5f6368' }}>Source</span><code style={{ color: '#202124', fontSize: 11 }}>download.chromesecurity-updates.com</code>
               <span style={{ color: '#5f6368' }}>Publisher</span><span>Google LLC</span>
             </div>
           </div>
@@ -125,18 +111,6 @@ function ClickFix() {
         </div>
       </div>
     </BrowserShell>
-  )
-}
-
-function ResultPanel({ tone, title, body }: { tone: 'good' | 'bad'; title: string; body: string }) {
-  const good = tone === 'good'
-  const accent = good ? colors.green : colors.red
-  return (
-    <div style={{ height: '100%', minHeight: 330, background: good ? '#061711' : '#1a0508', color: '#f3f4f6', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, textAlign: 'center' }}>
-      <div style={{ ...mono, fontSize: 11, color: accent, letterSpacing: '0.16em', marginBottom: 10 }}>{good ? 'CORRECT DECISION' : 'ATTACK EXECUTED'}</div>
-      <div style={{ fontFamily: fonts.display, fontSize: 18, color: '#f8fafc', marginBottom: 10 }}>{title}</div>
-      <div style={{ fontFamily: fonts.body, fontSize: 13, color: good ? '#a7f3d0' : '#ffb3bf', lineHeight: 1.7, maxWidth: 460 }}>{body}</div>
-    </div>
   )
 }
 

@@ -1,49 +1,65 @@
-import { useState } from 'react'
-import { useGameStore }   from '../stores/gameStore'
-import { ATTACK_POINTS }  from '../config/attacks'
+import { useMemo, useState } from 'react'
+import { useGameStore } from '../stores/gameStore'
+import { elapsedMsAt, formatElapsed, useElapsedStore } from '../session/elapsed'
+import { v1Outcome } from '../session/v1Outcome'
+import type { Band, Level1Outcome, Level1OutcomeRow } from '../session/outcome'
 import type { Level1ExitResult } from '../App'
 
-const MAX_SCORE = ATTACK_POINTS.reduce((sum, a) => sum + a.scoreReward, 0)
-
-function getRating(score: number): { label: string; color: string } {
-  if (score >= MAX_SCORE)    return { label: 'EXPERT DEFENDER',    color: '#00ff88' }
-  if (score >= 700)          return { label: 'SECURITY AWARE',     color: '#00f0ff' }
-  if (score >= 400)          return { label: 'NEEDS TRAINING',     color: '#ffbb44' }
-  return                            { label: 'HIGH RISK PROFILE',  color: '#ff3355' }
-}
+// Task C5: the only place the player learns how they did: score / 1000, band, total time, Correct/Wrong per item
+// (attacks, then legitimate), then the reviews. "Continue to Level 2" for every band.
 
 const mono: React.CSSProperties = { fontFamily: "'JetBrains Mono',monospace" }
+const display: React.CSSProperties = { fontFamily: "'Orbitron',sans-serif" }
+const body: React.CSSProperties = { fontFamily: "'DM Sans',sans-serif" }
+const GREEN = '#00ff88', RED = '#ff6688', CYAN = '#00f0ff', MUTED = '#9ca3af'
 
-type CompletionScreenProps = {
-  onExit?: (result?: Level1ExitResult, destination?: 'dashboard' | 'level-2') => Promise<boolean> | void
+const BAND_COLOR: Record<Band, string> = { Advanced: GREEN, Proficient: CYAN, Developing: '#ffbb44', Beginner: '#ff3355' }
+
+const panel: React.CSSProperties = { width: '100%', maxWidth: 640, background: '#0a0e18', border: '1px solid #1a1f2a', borderRadius: 10, overflow: 'hidden', marginBottom: 20 }
+const panelHead: React.CSSProperties = { ...mono, fontSize: 14, color: MUTED, letterSpacing: '0.08em', padding: '10px 20px', background: '#0d1320', borderBottom: '1px solid #1a1f2a', textAlign: 'left' }
+
+function ResultTable({ label, rows }: { label: string; rows: Level1OutcomeRow[] }) {
+  if (rows.length === 0) return null
+  const right = rows.filter(r => r.correct).length
+  return (
+    <table aria-label={label} style={{ ...panel, borderCollapse: 'collapse', display: 'table' }}>
+      <caption style={{ ...panelHead, captionSide: 'top', border: '1px solid #1a1f2a', borderBottom: 'none', borderRadius: '10px 10px 0 0' }}>
+        {label.toUpperCase()} · {right} / {rows.length} correct
+      </caption>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.eventId} style={{ borderBottom: '1px solid #1a1f2a' }}>
+            <td style={{ ...body, fontSize: 15, color: '#d1d5db', padding: '10px 20px' }}>{r.title}</td>
+            <td style={{ ...mono, fontSize: 14, color: r.correct ? GREEN : RED, padding: '10px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+              <span aria-hidden>{r.correct ? '✓ ' : '✕ '}</span><span>{r.correct ? 'Correct' : 'Wrong'}</span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
 }
 
-export default function CompletionScreen({ onExit }: CompletionScreenProps) {
-  const score     = useGameStore(s => s.score)
-  const attempts  = useGameStore(s => s.attempts)
-  const completed = useGameStore(s => s.completedPoints.length)
-  const failed    = useGameStore(s => s.failedPoints.length)
+type Props = {
+  outcome: Level1Outcome
+  /** Saves (if needed) and goes to Level 2; false = could not be saved. */
+  onContinue: () => Promise<boolean | void> | boolean | void
+  onDashboard: () => void
+}
+
+export function CompletionScreen({ outcome, onContinue, onDashboard }: Props) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
-  const rating    = getRating(score)
-
-  const struggled  = ATTACK_POINTS.filter(a => (attempts[a.id] ?? 0) > 0)
-  const firstTries = ATTACK_POINTS.filter(a => (attempts[a.id] ?? 0) === 0)
-
-  const result = (): Level1ExitResult => ({
-    score,
-    status: 'completed',
-    completedAttacks: completed,
-    failedAttacks: failed,
-    pcSubAttackResults: useGameStore.getState().pcSubAttackResults,
-  })
+  const attacks = outcome.events.filter(e => e.kind === 'attack')
+  const legit = outcome.events.filter(e => e.kind === 'legit')
+  const bandColor = BAND_COLOR[outcome.band]
 
   const handleContinue = async () => {
     if (saving) return
     setSaving(true)
     setSaveError(false)
     try {
-      if (await onExit?.(result(), 'level-2') === false) setSaveError(true)
+      if (await onContinue() === false) setSaveError(true)
     } catch {
       setSaveError(true)
     } finally {
@@ -54,100 +70,98 @@ export default function CompletionScreen({ onExit }: CompletionScreenProps) {
   return (
     <div style={{
       position: 'fixed', inset: 0, background: 'rgba(5,8,16,0.97)',
-      backdropFilter: 'blur(16px)', zIndex: 200,
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-      overflowY: 'auto', padding: '40px 24px',
+      backdropFilter: 'blur(16px)', zIndex: 400, overflowY: 'auto',
     }}>
-      {/* Header */}
-      <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 28, color: '#00ff88', letterSpacing: '0.12em', marginBottom: 6, textAlign: 'center' }}>
-        LEVEL 1 COMPLETE
-      </div>
-      <div style={{ ...mono, fontSize: 12, color: '#6c7280', letterSpacing: '0.1em', marginBottom: 32, textAlign: 'center' }}>
-        Security Awareness Assessment — Results
-      </div>
-
-      {/* Score breakdown */}
-      <div style={{ width: '100%', maxWidth: 560, background: '#0a0e18', border: '1px solid #1a1f2a', borderRadius: 10, overflow: 'hidden', marginBottom: 28 }}>
-        <div style={{ padding: '10px 20px', background: '#0d1320', borderBottom: '1px solid #1a1f2a', ...mono, fontSize: 11, color: '#6c7280' }}>
-          ATTACK BREAKDOWN
+      <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 24px' }}>
+        <div style={{ ...display, fontSize: 28, color: GREEN, letterSpacing: '0.12em', marginBottom: 6, textAlign: 'center' }}>
+          LEVEL 1 COMPLETE
         </div>
-        {ATTACK_POINTS.map(a => {
-          const att = attempts[a.id] ?? 0
-          const pts = att === 0 ? a.scoreReward : Math.max(0, a.scoreReward - att * 10)
-          return (
-            <div key={a.id} style={{ display: 'flex', alignItems: 'center', padding: '9px 20px', borderBottom: '1px solid #1a1f2a' }}>
-              <div style={{ ...mono, fontSize: 10, color: '#3a3f4a', width: 80, flexShrink: 0 }}>{a.tag}</div>
-              <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: '#9ca3af', flex: 1 }}>{a.label}</div>
-              <div style={{ ...mono, fontSize: 11, color: att === 0 ? '#00ff88' : '#ffbb44', marginRight: 16 }}>
-                +{pts}
+        <div style={{ ...mono, fontSize: 14, color: MUTED, letterSpacing: '0.08em', marginBottom: 28, textAlign: 'center' }}>
+          Security awareness assessment: results
+        </div>
+
+        {/* Score, band, time */}
+        <div data-testid="result-summary" style={{ display: 'flex', gap: 40, alignItems: 'flex-end', justifyContent: 'center', flexWrap: 'wrap', marginBottom: 28, textAlign: 'center' }}>
+          <div>
+            <div style={{ ...display, fontSize: 44, color: bandColor, lineHeight: 1 }}>{outcome.score}</div>
+            <div style={{ ...mono, fontSize: 14, color: MUTED, marginTop: 6 }}>/ 1000</div>
+          </div>
+          <div>
+            <div style={{ ...display, fontSize: 18, color: bandColor, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{outcome.band}</div>
+            <div style={{ ...mono, fontSize: 14, color: MUTED, marginTop: 6 }}>band</div>
+          </div>
+          <div>
+            <div style={{ ...mono, fontSize: 22, color: '#e5e7eb' }}>{formatElapsed(outcome.totalSeconds * 1000)}</div>
+            <div style={{ ...mono, fontSize: 14, color: MUTED, marginTop: 6 }}>total time</div>
+          </div>
+        </div>
+
+        <ResultTable label="Attacks" rows={attacks} />
+        <ResultTable label="Legitimate" rows={legit} />
+
+        {/* Reviews: what each item was, after the results */}
+        <section aria-label="Review" style={{ ...panel, padding: 0 }}>
+          <div style={panelHead}>REVIEW</div>
+          {outcome.events.map(e => (
+            <div key={e.eventId} style={{ padding: '12px 20px', borderBottom: '1px solid #1a1f2a' }}>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', marginBottom: 4 }}>
+                <span style={{ ...mono, fontSize: 14, color: e.correct ? GREEN : RED }}>{e.correct ? '✓' : '✕'}</span>
+                <span style={{ ...body, fontSize: 15, color: '#e5e7eb', fontWeight: 600 }}>{e.title}</span>
               </div>
-              <div style={{ ...mono, fontSize: 10, color: att > 0 ? '#ff6688' : '#3a3f4a' }}>
-                {att > 0 ? `${att} attempt${att > 1 ? 's' : ''}` : '✓ first try'}
-              </div>
+              <div style={{ ...body, fontSize: 14, color: MUTED, lineHeight: 1.65, marginLeft: 24 }}>{e.debrief}</div>
             </div>
-          )
-        })}
-      </div>
+          ))}
+        </section>
 
-      {/* Final score */}
-      <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 42, color: rating.color, letterSpacing: '0.06em', lineHeight: 1 }}>
-          {score}
+        {saveError && <div role="alert" style={{ ...mono, fontSize: 14, color: RED, marginBottom: 12, textAlign: 'center' }}>
+          Your Level 1 result could not be saved. Please try again.
+        </div>}
+        <div style={{ display: 'flex', gap: 14, width: '100%', maxWidth: 640, flexWrap: 'wrap' }}>
+          <button data-primary onClick={handleContinue} disabled={saving} style={{
+            flex: 1, minWidth: 220, padding: '13px 0', borderRadius: 8, cursor: 'pointer',
+            background: CYAN, border: 'none', ...display, fontSize: 14, color: '#050810', fontWeight: 700, letterSpacing: '0.08em',
+          }}>
+            {saving ? '[ SAVING RESULT... ]' : '[ CONTINUE TO LEVEL 2 ]'}
+          </button>
+          <button onClick={onDashboard} disabled={saving} style={{
+            flex: 1, minWidth: 220, padding: '13px 0', borderRadius: 8, background: 'transparent', border: `1px solid ${GREEN}`,
+            ...display, fontSize: 14, color: GREEN, letterSpacing: '0.06em', cursor: 'pointer',
+          }}>
+            BACK TO DASHBOARD
+          </button>
         </div>
-        <div style={{ ...mono, fontSize: 12, color: '#6c7280', marginTop: 4 }}>
-          / {MAX_SCORE} pts
-        </div>
-        <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 14, color: rating.color, marginTop: 12, letterSpacing: '0.12em' }}>
-          {rating.label}
-        </div>
-      </div>
-
-      {/* Awareness summary */}
-      <div style={{ width: '100%', maxWidth: 560, marginBottom: 32 }}>
-        {struggled.length > 0 && (
-          <div style={{ padding: '12px 16px', borderRadius: 6, background: '#1a0808', border: '1px solid #ff335533', marginBottom: 12 }}>
-            <div style={{ ...mono, fontSize: 10, color: '#ff6688', marginBottom: 8, letterSpacing: '0.1em' }}>YOU STRUGGLED WITH</div>
-            {struggled.map(a => (
-              <div key={a.id} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: '#ff9988', lineHeight: 1.6 }}>
-                • {a.label}
-              </div>
-            ))}
-          </div>
-        )}
-        {firstTries.length > 0 && (
-          <div style={{ padding: '12px 16px', borderRadius: 6, background: '#001a0a', border: '1px solid #00ff8833' }}>
-            <div style={{ ...mono, fontSize: 10, color: '#00ff88', marginBottom: 8, letterSpacing: '0.1em' }}>YOUR STRENGTHS</div>
-            {firstTries.map(a => (
-              <div key={a.id} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: '#00cc66', lineHeight: 1.6 }}>
-                • {a.label}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Buttons */}
-      {saveError && <div role="alert" style={{ ...mono, color: '#ff6688', marginBottom: 12, textAlign: 'center' }}>
-        Your Level 1 result could not be saved. Please try again.
-      </div>}
-      <div style={{ display: 'flex', gap: 14, width: '100%', maxWidth: 560 }}>
-        <button onClick={handleContinue} disabled={saving} style={{
-          flex: 1, padding: '13px 0', borderRadius: 8, cursor: 'pointer',
-          background: '#00f0ff', border: 'none',
-          fontFamily: "'Orbitron',sans-serif", fontSize: 11, color: '#050810',
-          fontWeight: 700, letterSpacing: '0.1em',
-        }}>
-          {saving ? '[ SAVING RESULT... ]' : '[ CONTINUE TO LEVEL 2 ]'}
-        </button>
-        <button onClick={() => onExit?.(result())} disabled={saving} style={{
-          flex: 1, padding: '13px 0', borderRadius: 8,
-          background: 'transparent', border: '1px solid #00ff88',
-          fontFamily: "'Orbitron',sans-serif", fontSize: 11, color: '#00ff88',
-          letterSpacing: '0.06em', cursor: 'pointer',
-        }}>
-          BACK TO DASHBOARD
-        </button>
       </div>
     </div>
+  )
+}
+
+type V1Props = {
+  onExit?: (result?: Level1ExitResult, destination?: 'dashboard' | 'level-2') => Promise<boolean> | void
+}
+
+/** v1 (legacy until E1): its play on the same end screen; saves through the legacy result as before. */
+export default function V1CompletionScreen({ onExit }: V1Props) {
+  const outcome = useMemo(() => {
+    const g = useGameStore.getState()
+    return v1Outcome(g, elapsedMsAt(useElapsedStore.getState(), Date.now()))
+  }, [])
+
+  const result = (): Level1ExitResult => {
+    const g = useGameStore.getState()
+    return {
+      score: g.score,
+      status: 'completed',
+      completedAttacks: g.completedPoints.length,
+      failedAttacks: g.failedPoints.length,
+      pcSubAttackResults: g.pcSubAttackResults,
+    }
+  }
+
+  return (
+    <CompletionScreen
+      outcome={outcome}
+      onContinue={async () => (await onExit?.(result(), 'level-2')) !== false}
+      onDashboard={() => { void onExit?.(result()) }}
+    />
   )
 }

@@ -7,8 +7,8 @@ Work top-down. Items marked (plan Xn) are covered by a plan task; do them there.
 - [ ] Access-key login has no server-side rate limit; key-login source not in repo (plan P1, A3)
 - [ ] Level 2 it-14: going to verify ends COMPROMISED (plan D1)
 - [ ] Level 2 debrief close button unreachable at 125 % scaling (plan D1)
-- [ ] Level 1 SMS: RETURN TO OFFICE renders behind the phone overlay; player stuck (C4/C5 — add a test)
-- [ ] Level 1 PC debrief: inspection bonus lost to the 550 cap (plan A2/A5 replace client scoring)
+- [x] Level 1 SMS: RETURN TO OFFICE renders behind the phone overlay; player stuck (C5: one neutral step at z 300 above every device; Playwright elementFromPoint test)
+- [ ] Level 1 PC debrief: inspection bonus lost to the 550 cap (plan A2/A5 replace client scoring; C5 removed the in-play debrief, v1's local score remains until E1)
 - [ ] Level 2 safe choice is key "a" in 152/161 beats (plan D1 shuffle, B1 validator, D3 key remap)
 - [ ] Level 2 completes on "pack-exhausted"; replays re-grant full XP (plan A5, D3)
 
@@ -34,9 +34,11 @@ Work top-down. Items marked (plan Xn) are covered by a plan task; do them there.
 - [x] Intro still frames the day as "Eight threat actors… 8 threats active": tells the player how many attacks there are. *Done C3 (user, 11 Dec): no count in the intro (test in src/test/noSpoilers.test.tsx).*
 - [ ] Binary choices in USB/vishing/delivery → action model with partial + overcautious (bank + C4)
 - [ ] Legitimate items graded (overcautious costs) (plan A2)
-- [ ] Remove "decision time vs industry median" (plan C5)
+- [x] Remove "decision time vs industry median" (C5: the in-play PC debrief is gone)
 - [ ] One taxonomy across dashboard, Level 1, Level 2 (bank families; plan A6)
 - [ ] Technical accuracy: mstsc shows no 9-digit code (bank polish)
 - [ ] Real brands (DHL, Docusign, Microsoft-styled popup) → fictional (bank polish)
 - [ ] Accessibility: keyboard/screen reader for emails, icons, hotspots; text ≥ 14 px (plan C3)
 - [ ] Level 2 waypoint to "your desk"; tutorial pauses scenario timers; name labels scale with distance (Unity, after D2)
+- [ ] v1 pre-decision hints still in source data (OutlookApp `domainTip`/`domainOk` fields, now not rendered); C5 neutralised the rendered ones it touched (Outlook details, Defender "why pay", Browser "however" line, .xlsm details). v1 is removed after E1.
+- [ ] v1 Dialer: declining the call at the ringing screen records nothing and leaves the objective open (pre-existing)

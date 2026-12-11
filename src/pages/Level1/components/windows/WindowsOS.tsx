@@ -370,73 +370,16 @@ function useClock() {
 const SUB_LABELS: Record<PcSubAttackId, string> = {
   email_phish: 'Spear Phishing — Credential Reset', ceo_fraud: 'CEO Wire Fraud (BEC)', clickfix: 'Fake Chrome Update', macro_doc: 'LinkedIn Attachment Trap', fake_defender: 'Fake Defender Scareware',
 }
-const SUB_LEVER: Record<PcSubAttackId, string> = {
-  email_phish: 'Authority + Urgency / Fear', ceo_fraud: 'Authority + Urgency + Secrecy', clickfix: 'Urgency + Browser trust', macro_doc: 'Curiosity + career opportunity', fake_defender: 'Fear / loss aversion',
-}
-const SUB_TELL: Record<PcSubAttackId, string> = {
-  email_phish: 'Sender domain and Reply-To were not microsoft.com.', ceo_fraud: 'Near-miss domain + secrecy + extreme urgency.', clickfix: 'ChromeSetup.exe came from a non-Google domain.', macro_doc: 'Portfolio.pdf .exe was an application hiding behind a document name.', fake_defender: 'Real Defender is free and never asks for payment.',
-}
-
+// C5: when every item on the PC has a response, a neutral close-out. No score, no Correct/Wrong: that is the end screen.
 function Debrief({ onExit }: { onExit: () => void }) {
-  const attacks = usePcStore(s => s.attacks)
-  // Terminal state — compute the breakdown non-reactively to avoid a new-object selector.
-  const breakdown = usePcStore.getState().scoreBreakdown()
-  const ids = Object.keys(SUB_LABELS) as PcSubAttackId[]
-  const passed = ids.filter(id => attacks[id].status === 'passed').length
-
-  // Decision speed vs the industry median time-to-click (~21s) — the most memorable stat.
-  const MEDIAN_CLICK_S = 21
-  const decided = ids.map(id => attacks[id].tDecisionMs).filter((t): t is number => t != null)
-  const avgSecs = decided.length ? decided.reduce((a, b) => a + b, 0) / decided.length / 1000 : null
-
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 80, background: 'rgba(5,8,16,0.97)', backdropFilter: 'blur(4px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, overflowY: 'auto' }}>
-      <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.cyan, letterSpacing: '0.2em', marginBottom: 6 }}>WORKSTATION SECURED</div>
-      <div style={{ fontFamily: fonts.display, fontSize: 24, fontWeight: 700, color: '#e5e7eb' }}>SESSION DEBRIEF</div>
-      <div style={{ fontFamily: fonts.display, fontSize: 14, color: passed === ids.length ? colors.green : colors.amber, margin: '4px 0 8px' }}>
-        {passed}/{ids.length} handled correctly
+    <div style={{ position: 'absolute', inset: 0, zIndex: 80, background: 'rgba(5,8,16,0.97)', backdropFilter: 'blur(4px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center' }}>
+      <div style={{ fontFamily: fonts.mono, fontSize: 14, color: colors.cyan, letterSpacing: '0.16em', marginBottom: 8 }}>INBOX CLEAR</div>
+      <div style={{ fontFamily: fonts.display, fontSize: 22, fontWeight: 700, color: '#e5e7eb', marginBottom: 10 }}>YOUR RESPONSES ARE RECORDED</div>
+      <div style={{ fontFamily: fonts.body, fontSize: 15, color: '#cbd5e1', lineHeight: 1.7, maxWidth: 460, marginBottom: 22 }}>
+        Nothing else needs you at this desk right now. How each item went is shown at the end of the day.
       </div>
-      <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted, marginBottom: 16, textAlign: 'center' }}>
-        ⏱ Your avg decision: <span style={{ color: avgSecs != null && avgSecs < MEDIAN_CLICK_S ? colors.red : colors.green }}>{avgSecs != null ? `${avgSecs.toFixed(1)}s` : '—'}</span>
-        {'  ·  '}industry median time-to-click: <span style={{ color: colors.amber }}>{MEDIAN_CLICK_S}s</span>
-      </div>
-
-      <div style={{ width: 'min(540px, 92%)', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
-        {ids.map(id => {
-          const a = attacks[id]
-          const ok = a.status === 'passed'
-          return (
-            <div key={id} style={{ padding: '9px 12px', borderRadius: 6, background: ok ? 'rgba(0,255,136,0.06)' : 'rgba(255,51,85,0.06)', border: `1px solid ${ok ? 'rgba(0,255,136,0.22)' : 'rgba(255,51,85,0.22)'}` }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ color: ok ? colors.green : colors.red, fontFamily: fonts.mono, fontSize: 13 }}>{ok ? '✓' : '✕'}</span>
-                <span style={{ flex: 1, fontFamily: fonts.body, fontSize: 13, color: '#cdd6e3' }}>{SUB_LABELS[id]}</span>
-                <span style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textDim }}>{SUB_LEVER[id]}</span>
-                {a.inspected.length > 0 && <span title="You inspected before deciding" style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.cyan }}>🔍</span>}
-              </div>
-              <div style={{ fontFamily: fonts.body, fontSize: 11.5, color: ok ? '#8fd9b6' : '#ffb3bf', marginTop: 4, marginLeft: 23, lineHeight: 1.5 }}>
-                The tell: {SUB_TELL[id]}
-                {a.tDecisionMs != null && (() => {
-                  const secs = a.tDecisionMs / 1000
-                  if (!ok && secs < MEDIAN_CLICK_S) return <span style={{ color: colors.red }}> · ⚡ {secs.toFixed(1)}s — under the {MEDIAN_CLICK_S}s median; urgency beat verification</span>
-                  if (a.inspected.length > 0)        return <span style={{ color: colors.cyan }}> · 🔍 inspected, then decided in {secs.toFixed(1)}s</span>
-                  return <span style={{ color: colors.textDim }}> · decided in {secs.toFixed(1)}s</span>
-                })()}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Score breakdown */}
-      <div style={{ width: 'min(540px, 92%)', fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted, display: 'flex', flexWrap: 'wrap', gap: '4px 16px', justifyContent: 'center', marginBottom: 18 }}>
-        <span>base +{breakdown.base}</span>
-        <span style={{ color: colors.cyan }}>inspection +{breakdown.inspectionBonus}</span>
-        {breakdown.recklessPenalty > 0 && <span style={{ color: colors.red }}>reckless −{breakdown.recklessPenalty}</span>}
-        {breakdown.fpPenalty > 0 && <span style={{ color: colors.amber }}>false-positive −{breakdown.fpPenalty}</span>}
-        <span style={{ color: '#e5e7eb' }}>= {breakdown.total}</span>
-      </div>
-
-      <button onClick={onExit} style={{ padding: '12px 28px', borderRadius: 8, cursor: 'pointer', background: colors.cyan, border: 'none', color: colors.bgBase, fontFamily: fonts.display, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em' }}>[ EXIT WORKSTATION ]</button>
+      <button data-primary onClick={onExit} style={{ padding: '12px 28px', borderRadius: 8, cursor: 'pointer', background: colors.cyan, border: 'none', color: colors.bgBase, fontFamily: fonts.display, fontSize: 14, fontWeight: 700, letterSpacing: '0.08em' }}>[ EXIT WORKSTATION ]</button>
     </div>
   )
 }
@@ -486,6 +429,7 @@ export default function WindowsOS() {
     const total = pc.scoreBreakdown().total
     const game = useGameStore.getState()
     game.setPcSubAttackResults(results)
+    game.setPcLegitReported([...pc.falsePositives]) // v1 legitimate mails reported as phishing (end screen, C5)
     game.completePoint(1, total)
     game.exitToScene()
     useCameraStore.getState().restoreInitial()

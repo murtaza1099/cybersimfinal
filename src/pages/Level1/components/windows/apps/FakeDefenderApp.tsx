@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { usePcStore } from '../../../stores/pcStore'
 import { colors, fonts } from '../../../styles/theme'
+import RecordedPane from './RecordedPane'
 
 const mono: React.CSSProperties = { fontFamily: fonts.mono }
 
@@ -24,31 +25,18 @@ export default function FakeDefenderApp() {
   const onClose = () => setPhase('real')
   const onDone  = () => resolveAttack('fake_defender', true, 'closed_and_verified')
 
-  // Resolved states
-  if (status === 'failed') {
-    return (
-      <Wrap bg="#180408">
-        <ShieldBig color={colors.red} />
-        <div style={{ ...mono, fontSize: 11, color: colors.red, letterSpacing: '0.15em', margin: '12px 0 8px' }}>✕ SECURITY FAILURE</div>
-        <p style={msgStyle('#ffb3bf')}>Your card details were captured. Real Windows Security is built into Windows and is completely free — it never asks for payment. A “threat found → pay to clean” pop-up is scareware (a fake antivirus / tech-support scam).</p>
-      </Wrap>
-    )
-  }
-  if (status === 'passed' || phase === 'real') {
+  // C5: after paying or closing, the same neutral step; the review is on the end screen.
+  if (status !== 'pending') return <RecordedPane />
+
+  // The real, built-in Windows Security, after the pop-up is closed
+  if (phase === 'real') {
     return (
       <Wrap bg="#0a1a12">
         <ShieldBig color={colors.green} />
-        <div style={{ ...mono, fontSize: 11, color: colors.green, letterSpacing: '0.15em', margin: '12px 0 4px' }}>WINDOWS SECURITY</div>
-        <div style={{ fontFamily: fonts.body, fontSize: 15, color: '#e5e7eb', marginBottom: 4 }}>No threats found</div>
-        <div style={{ fontFamily: fonts.body, fontSize: 12, color: '#9ca3af', marginBottom: 16 }}>Your device is protected · Last scan: just now</div>
-        {status !== 'passed' ? (
-          <>
-            <p style={msgStyle('#a7f3d0')}>The real, built-in scanner is clean. That payment pop-up was scareware designed to panic you into paying.</p>
-            <button data-primary onClick={onDone} style={btn(colors.green)}>Dismiss scareware &amp; close</button>
-          </>
-        ) : (
-          <p style={msgStyle('#a7f3d0')}>Correct. You ignored the fake alert and verified with the real, built-in Windows Security — which charges nothing and found nothing.</p>
-        )}
+        <div style={{ ...mono, fontSize: 14, color: colors.green, letterSpacing: '0.12em', margin: '12px 0 4px' }}>WINDOWS SECURITY</div>
+        <div style={{ fontFamily: fonts.body, fontSize: 15, color: '#e5e7eb', marginBottom: 4 }}>No current threats</div>
+        <div style={{ fontFamily: fonts.body, fontSize: 14, color: '#9ca3af', marginBottom: 16 }}>Last scan: just now</div>
+        <button data-primary onClick={onDone} style={btn(colors.green)}>Close</button>
       </Wrap>
     )
   }
@@ -86,11 +74,11 @@ export default function FakeDefenderApp() {
         </div>
 
         <button onClick={inspect} style={{ ...mono, fontSize: 10.5, marginTop: 12, background: 'none', border: 'none', color: '#8b96a8', cursor: 'pointer', textDecoration: 'underline' }}>
-          Why is antivirus asking me to pay?
+          Details
         </button>
         {tell && (
-          <div style={{ ...mono, fontSize: 11, color: colors.amber, marginTop: 8, lineHeight: 1.6 }}>
-            ⚠ The real Windows Security is free and built into Windows — it never takes payment. Close this and open the genuine app instead.
+          <div style={{ ...mono, fontSize: 11, color: '#9ca3af', marginTop: 8, lineHeight: 1.6 }}>
+            Publisher: Defender Premium Services · Payment page: secure-checkout.defender-premium.test
           </div>
         )}
       </div>
@@ -99,7 +87,6 @@ export default function FakeDefenderApp() {
 }
 
 const cardInput: React.CSSProperties = { width: '100%', marginBottom: 8, padding: '9px 11px', borderRadius: 5, border: '1px solid #2a2a30', background: '#0b0b0d', color: '#e5e7eb', fontSize: 13, fontFamily: 'monospace', boxSizing: 'border-box' }
-const msgStyle = (color: string): React.CSSProperties => ({ fontFamily: fonts.body, fontSize: 13, color, lineHeight: 1.7, maxWidth: 420, textAlign: 'center', marginBottom: 16 })
 const btn = (c: string): React.CSSProperties => ({ ...mono, fontSize: 11, padding: '9px 20px', borderRadius: 6, cursor: 'pointer', background: 'transparent', border: `1px solid ${c}`, color: c })
 
 function Wrap({ bg, children }: { bg: string; children: React.ReactNode }) {

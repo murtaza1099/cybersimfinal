@@ -270,6 +270,8 @@ export function matchAction(beat: BeatView, control: ControlId, arg?: string): {
 
 **Interfaces:** Consumes A5 endpoints and C3 `PcDecision`. Produces `useLevel1Session(): { pack, world, open(eventId), decide(eventId, actionId, tells), finish() }`.
 
+> **Added (12 Dec, user, after C3):** buttons a beat doesn't use (e.g. Delete) behave like real Windows (Delete moves the mail to Deleted Items, etc.), never "That isn't available right now".
+
 - [ ] **Step 1: Failing tests:** with a `finance` fixture A2 is the CEO wire and with `hr` it is the payroll change, A1 identical; `gameStore` has no `score`; slot F shows the consequence beat only after an unsafe A4 or D, otherwise the legitimate alert; network failure on `decide` retries and never double-submits; flag off → v1 unchanged.
 - [ ] **Step 2–4:** run → fail → implement → pass.
 - [ ] **Step 5: Commit** `feat(level1): role slots from server session (flagged)`
@@ -282,9 +284,11 @@ export function matchAction(beat: BeatView, control: ControlId, arg?: string): {
 
 > **Added (11 Dec, from A5):** remove `level1-session/legacy-result` and v1's `completeLevel1` call to it once v2 is the only Level 1.
 
-- [ ] **Step 1: Failing tests:** timer `mm:ss` increases, pauses during intro and while the tab is hidden, resumes after refresh from server `started_at`; no score text during play; every result/feedback panel (phone, PC, door, USB) renders above its device overlay and its continue button is clickable (Playwright `elementFromPoint` check — fixes the SMS "RETURN TO OFFICE behind the phone" lock); completion renders `finish()`: `/1000`, band, total time, 10 attacks + legit rows with Correct/Wrong and debrief; "Continue to Level 2" shown for every band.
-- [ ] **Step 2–4:** run → fail → implement → pass.
-- [ ] **Step 5: Commit** `feat(level1): timer during play, score only at the end`
+- [x] **Step 1: Failing tests:** timer `mm:ss` increases, pauses during intro and while the tab is hidden, resumes after refresh from server `started_at`; no score text during play; every result/feedback panel (phone, PC, door, USB) renders above its device overlay and its continue button is clickable (Playwright `elementFromPoint` check — fixes the SMS "RETURN TO OFFICE behind the phone" lock); completion renders `finish()`: `/1000`, band, total time, 10 attacks + legit rows with Correct/Wrong and debrief; "Continue to Level 2" shown for every band.
+- [x] **Step 2–4:** run → fail → implement → pass.
+- [x] **Step 5: Commit** `feat(level1): timer during play, score only at the end`
+
+> **Done (12 Dec):** done before C4 (user's order), so on v1 with the v2 parts ready: `hud/GameHUD.tsx` (elapsed timer from `session/elapsed.ts`: counts while playing and visible, persisted, keyed by an anchor = server `started_at` in v2 / "v1", seeded from `started_at` when this browser has no record; the in-world clock; objectives done = answered, right or wrong). `CompletionScreen` renders a `Level1Outcome` = the server `finish()` shape (`level1-session` now adds `kind: attack|legit` per event, end screen only); v1 maps its local play into it (`session/v1Outcome.ts`: 10 attack rows, 4 legit mails, v1 score scaled to /1000 with the spec bands, reviews from `config/reviews.ts`). No per-decision debrief during play: every v1 decision (PC apps, phone, door, USB, admin PC) is recorded at once and followed by the same neutral "response recorded" step and sound; that step sits at z 300 above the PC/phone overlays (fixes the SMS lock). `legacy-result` stays until v2 is the only Level 1 (C5 note). Tests: `GameHUD.test.tsx`, `CompletionScreen.test.tsx`, `v1Outcome.test.ts`, `src/test/noDebrief.test.tsx`, handlers `finish` kind; Playwright `tests/visual/level1-end.spec.ts` (screenshots `tmp/visual/C5/`).
 
 ---
 

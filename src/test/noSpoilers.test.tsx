@@ -12,7 +12,7 @@ import { usePcStore } from '@/pages/Level1/stores/pcStore'
 import { ATTACK_POINTS } from '@/pages/Level1/config/attacks'
 import { PC_TIMELINE } from '@/pages/Level1/config/pcTimeline'
 import IntroSequence from '@/pages/Level1/components/IntroSequence'
-import ScoreHUD from '@/pages/Level1/components/hud/ScoreHUD'
+import GameHUD from '@/pages/Level1/components/hud/GameHUD'
 import SessionResumeToast from '@/pages/Level1/components/hud/SessionResumeToast'
 import AttackPanel from '@/pages/Level1/components/AttackPanel'
 import ScenarioContextCard from '@/pages/Level1/components/game/ScenarioContextCard'
@@ -93,7 +93,7 @@ describe('intro', () => {
 
 describe('play screens', () => {
   it('HUD: the in-world clock at the current objective time, no score', () => {
-    render(<ScoreHUD />)
+    render(<GameHUD running anchor="t" />)
     expect(document.body.textContent).toContain('09:05') // point 1 (the PC) starts at 09:05
     act(() => { useGameStore.setState({ score: 340, completedPoints: [1] }) })
     expectClean('HUD')
@@ -166,7 +166,7 @@ describe('one clock', () => {
     })
     const hhmm = useWorldStore.getState().timeAt(Date.now())
     expect(hhmm).toBe('09:21')
-    for (const [name, el] of [['HUD', <ScoreHUD />], ['PC', <WindowsOS />], ['phone', <AndroidOS />], ['log', <AttackPanel />]] as const) {
+    for (const [name, el] of [['HUD', <GameHUD running anchor="t" />], ['PC', <WindowsOS />], ['phone', <AndroidOS />], ['log', <AttackPanel />]] as const) {
       const r = render(el)
       expect(document.body.textContent, name).toContain(hhmm)
       for (const t of deviceTimes()) expect(document.body.textContent, `${name}: device time ${t}`).not.toContain(t)

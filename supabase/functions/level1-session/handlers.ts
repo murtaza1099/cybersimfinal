@@ -406,7 +406,8 @@ const SLOT_MODULE: Record<string, string> = {
 
 export interface FinishResult {
   score: number; band: Band; totalSeconds: number;
-  events: { eventId: string; title: string; correct: boolean; debrief: string }[];
+  /** kind: shown on the end screen only (C5); the pack sent during play never says which events are attacks. */
+  events: { eventId: string; kind: "attack" | "legit"; title: string; correct: boolean; debrief: string }[];
 }
 
 export async function finish(store: SessionStore, userId: string, raw: unknown): Promise<FinishResult> {
@@ -445,7 +446,7 @@ export async function finish(store: SessionStore, userId: string, raw: unknown):
     band: scored.band,
     totalSeconds: Math.max(0, Math.round((finishedAt - s.startedAt) / 1000)),
     events: played.map((p, i) => resolved({
-      eventId: p.d.eventId, title: p.record.title, correct: scored.events[i].correct, debrief: p.record.debrief,
+      eventId: p.d.eventId, kind: p.record.isAttack ? "attack" : "legit", title: p.record.title, correct: scored.events[i].correct, debrief: p.record.debrief,
     }, world)),
   };
   if (s.finishedAt !== null) return result;
@@ -464,7 +465,7 @@ export async function finish(store: SessionStore, userId: string, raw: unknown):
   return result;
 }
 
-// ── v1 bridge (removed in Task C5) ──────────────────────────────────────────────────────────────────────────
+// ── v1 bridge (removed once v2 is the only Level 1: C5 note, E1) ──────────────────────────────────────────────────────────────────────────
 
 /** v1 order of attack_modules and their badges (src/data/mockData.ts; a test keeps them equal). */
 export const V1_MODULES = ["phishing", "vishing", "quidProQuo", "tailgating", "usbDrop", "password", "data"] as const;

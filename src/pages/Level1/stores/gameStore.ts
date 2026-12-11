@@ -7,6 +7,10 @@ import { useAudioStore } from './audioStore'
 import { usePcStore } from './pcStore'
 import { useWorldStore } from '@/world/useWorld'
 import { recordObjectiveOutcome } from './analytics'
+import { useElapsedStore } from '../session/elapsed'
+
+/** C5: every decision gets this one neutral click, right or wrong (no correct/wrong stings during play). */
+const DECISION_SOUND = 'ui_click'
 
 function sfx(name: string) {
   useAudioStore.getState().play(name)
@@ -40,6 +44,8 @@ interface GameState {
   subtitleText: string | null
   lockedToastVisible: boolean
   pcSubAttackResults: PcSubAttackResult[]
+  /** v1 legitimate mails the player reported as phishing (for the end screen, C5). */
+  pcLegitReported: string[]
   /** Auth user id that owns this persisted save. A different user on the same
    *  browser resets on first Level 1 entry so they never inherit a prior play. */
   ownerUserId: string | null
@@ -60,6 +66,7 @@ interface GameActions {
   exitToScene: () => void
   setSubtitle: (text: string, durationMs: number) => void
   setPcSubAttackResults: (results: PcSubAttackResult[]) => void
+  setPcLegitReported: (keys: string[]) => void
   reconcileObjective: () => void
   /** Reset the save iff a different user owns it (owner-aware, login-independent). */
   ensureOwner: (userId: string | null) => void
@@ -85,6 +92,7 @@ export const useGameStore = create<GameState & GameActions>()(
       subtitleText: null,
       lockedToastVisible: false,
       pcSubAttackResults: [],
+      pcLegitReported: [],
       ownerUserId: null,
       buzzedPointIds: [],
 
@@ -150,8 +158,7 @@ export const useGameStore = create<GameState & GameActions>()(
         })
         get().logEvent({ type: 'attack_completed', pointId: id, payload: { scoreDelta } })
         recordObjectiveOutcome({ pointId: id, outcome: 'completed', scoreDelta })
-        sfx('correct_sting')
-        setTimeout(() => sfx('score_gain'), 800)
+        sfx(DECISION_SOUND) // C5: the same sound whatever was chosen; no verdict during play
         useAudioStore.getState().stopAllScenarioAudio()
       },
 
@@ -159,7 +166,7 @@ export const useGameStore = create<GameState & GameActions>()(
         const { score, attempts, completedPoints, failedPoints, reviewMode } = get()
         if (reviewMode || completedPoints.includes(id) || failedPoints.includes(id)) {
           get().logEvent({ type: 'review_wrong_choice', pointId: id, payload: { reason } })
-          sfx('wrong_glitch')
+          sfx(DECISION_SOUND)
           return
         }
         const newCount = (attempts[id] ?? 0) + 1
@@ -174,7 +181,8 @@ export const useGameStore = create<GameState & GameActions>()(
         })
         get().logEvent({ type: 'attack_failed', pointId: id, payload: { reason, attemptNumber: newCount } })
         recordObjectiveOutcome({ pointId: id, outcome: 'failed', scoreDelta: -10, reason })
-        sfx('wrong_glitch')
+        sfx(DECISION_SOUND)
+        useAudioStore.getState().stopAllScenarioAudio()
       },
 
       openOS(kind) {
@@ -203,6 +211,10 @@ export const useGameStore = create<GameState & GameActions>()(
 
       setPcSubAttackResults(results) {
         set({ pcSubAttackResults: results })
+      },
+
+      setPcLegitReported(keys) {
+        set({ pcLegitReported: keys })
       },
 
       // Safe runtime heal (called once on mount): if a stale save left
@@ -258,6 +270,7 @@ export const useGameStore = create<GameState & GameActions>()(
           subtitleText: null,
           lockedToastVisible: false,
           pcSubAttackResults: [],
+          pcLegitReported: [],
           // Re-arm one buzz per objective for a genuinely new play. ownerUserId is
           // intentionally left intact (it's ownership, not per-play progress).
           buzzedPointIds: [],
@@ -266,6 +279,7 @@ export const useGameStore = create<GameState & GameActions>()(
         useAudioStore.getState().resetCues()
         usePcStore.getState().resetSession()
         useWorldStore.getState().reset() // the sim clock starts again at 09:00
+        useElapsedStore.getState().reset() // and the elapsed timer at 00:00 (C5)
       },
     }),
     {
@@ -278,6 +292,7 @@ export const useGameStore = create<GameState & GameActions>()(
         attempts: s.attempts,
         eventLog: s.eventLog.slice(-50),
         pcSubAttackResults: s.pcSubAttackResults,
+        pcLegitReported: s.pcLegitReported,
         ownerUserId: s.ownerUserId,
       }),
     }

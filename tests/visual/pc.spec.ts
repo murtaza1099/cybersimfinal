@@ -46,7 +46,7 @@ for (const zoom of ZOOMS) {
       test('fits, docks toasts clear of primary buttons, text ≥ 14 px', async ({ page }) => {
         await page.goto('/dev/pc?items=8')
         const root = page.getByTestId('pc-root')
-        await expect(root).toBeVisible()
+        await expect(root).toBeVisible({ timeout: 30_000 }) // slower when the WebGL suite runs in the other worker
         const frame = (await boxes(page, '[data-pc-frame]'))[0]
         expect(inside(frame, vw, vh), `frame ${JSON.stringify(frame)} in ${vw}x${vh}`).toBe(true)
         const taskbar = (await page.getByRole('toolbar', { name: 'Taskbar' }).boundingBox())!
