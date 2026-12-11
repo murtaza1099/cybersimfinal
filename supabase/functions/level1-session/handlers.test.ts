@@ -209,6 +209,9 @@ describe("finish", () => {
     expect(store.writes).toHaveLength(1);
     expect(store.writes[0]).toMatchObject({ userId: U1, sessionId, score: 177, band: "Beginner" });
     expect(store.writes[0].details.events.map((e: { grade: string }) => e.grade)).toEqual(["safe", "timeout", "timeout", "timeout", "timeout"]);
+    // A6: dashboards (player and org admin) read the band and per-event results from level1_results.details.
+    expect(store.writes[0].details).toMatchObject({ version: 2, band: "Beginner" });
+    expect(store.writes[0].details.events[0]).toMatchObject({ attackId: "fx-a4", correct: true });
 
     store.clock.t += 5_000;
     expect(await finish(store, U1, { sessionId })).toEqual(res);

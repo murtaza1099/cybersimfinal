@@ -17,6 +17,7 @@ import { ModulePerformanceChart } from '@/components/charts/ModulePerformanceCha
 import { TrainingProgressDonut } from '@/components/charts/TrainingProgressDonut';
 import { PerformanceHeatmap } from '@/components/charts/PerformanceHeatmap';
 import { ThreatRadarChart } from '@/components/charts/ThreatRadarChart';
+import { Level1ResultSummary } from '@/components/dashboard/Level1ResultSummary';
 import { LiveActivityPanel } from '@/components/analytics/LiveActivityPanel';
 import { ATTACK_MODULES } from '@/data/mockData';
 import { timeAgo } from '@/utils/formatters';
@@ -662,6 +663,11 @@ function AnalyticsTab({ employees, orgId }: { employees: Employee[]; orgId: stri
           {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
         </select>
         {emp && <ThreatRadarChart scores={emp.moduleProgress} />}
+        {emp && (
+          <div className="mt-5">
+            <Level1ResultSummary summary={emp.level1Summary} skills={emp.skillByFamily} />
+          </div>
+        )}
 
         {emp?.level1Result?.pcSubAttackResults?.length ? (
           <div className="mt-5">

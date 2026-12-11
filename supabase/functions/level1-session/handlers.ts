@@ -64,7 +64,7 @@ export interface DecisionRow {
 export interface ModuleScore { moduleId: string; score: number }
 export interface FinishWrite {
   userId: string; sessionId: string; score: number; band: Band; finishedAt: number;
-  details: { version: 2; sessionId: string; role: TrainingRole; totalSeconds: number; events: { eventId: string; attackId: string; grade: Grade; points: number; correct: boolean }[] };
+  details: { version: 2; sessionId: string; role: TrainingRole; band: Band; totalSeconds: number; events: { eventId: string; attackId: string; grade: Grade; points: number; correct: boolean }[] };
   modules: ModuleScore[];
 }
 export interface LegacyWrite {
@@ -377,7 +377,7 @@ export async function finish(store: SessionStore, userId: string, raw: unknown):
   await store.recordResult({
     userId, sessionId: s.id, score: result.score, band: result.band, finishedAt,
     details: {
-      version: 2, sessionId: s.id, role: s.roleKey, totalSeconds: result.totalSeconds,
+      version: 2, sessionId: s.id, role: s.roleKey, band: result.band, totalSeconds: result.totalSeconds,
       events: played.map((p, i) => ({ eventId: p.d.eventId, attackId: p.record.id, grade: p.d.grade, points: scored.events[i].points, correct: scored.events[i].correct })),
     },
     modules: [...modules].map(([moduleId, m]) => ({

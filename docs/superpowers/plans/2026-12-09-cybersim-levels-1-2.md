@@ -159,9 +159,11 @@ Fallback people come only from `docs/contracts/fallback-people.json` (generated 
 
 **Files:** Modify `src/store/dataStore.ts:94-105` (drop `/ 940`; read `level1_sessions` score/band, fall back to legacy `level1_results` rows shown as "Level 1 (old version)"), `src/pages/Level1/stores/analytics.ts` (remove client inserts), `src/pages/EmployeeDashboard.tsx`, `src/pages/OrgAdminDashboard.tsx`; Test: `src/store/progressIntegration.test.ts`
 
-- [ ] **Step 1: Failing tests:** session score 730 → "730 / 1000 · Proficient"; per-family accuracy from `level1_decisions` joined to `content/build/families.json`; legacy row (score 940) renders as legacy, not as a percentage of 1290; no client code path inserts into `points_ledger` (grep test over `src/`).
-- [ ] **Step 2–4:** run → fail → implement → pass.
-- [ ] **Step 5: Commit** `fix(dashboard): server score, band and per-family skill`
+> **Done (11 Dec):** per-event results come from `level1_results.details` (v2: `band` + `events[{attackId, correct}]`, written by `level1-session/finish`) instead of `level1_sessions`/`level1_decisions`: org admins can already read `level1_results` (A1 RLS) but not sessions or decisions, and `details` also holds events the player never opened (timeouts), which have no decision row. `families.json` shape: `docs/contracts/families.md` (placeholder until B4). `analytics.ts` keeps only the `last_active` update; the dead `updateEmployeeProgress` client write was removed. Client `level2_results`/`level2_sessions` writes stay until D3.
+
+- [x] **Step 1: Failing tests:** session score 730 → "730 / 1000 · Proficient"; per-family accuracy from `level1_decisions` joined to `content/build/families.json`; legacy row (score 940) renders as legacy, not as a percentage of 1290; no client code path inserts into `points_ledger` (grep test over `src/`).
+- [x] **Step 2–4:** run → fail → implement → pass.
+- [x] **Step 5: Commit** `fix(dashboard): server score, band and per-family skill`
 
 ---
 
@@ -205,6 +207,8 @@ Process task, run in the Claude Project with `04-PROMPTS.md` (P1–P7); gated by
 > **Added (10 Dec):** the build turns conditional beats into machine-readable fields: beat N>0 gets a `condition` derived from the previous beat's choices with `endsChain: false`, and F-slot beats get theirs from `supportingData` `trigger.condition`. Any record whose condition exists only in `reviewNotes` is reported as an error (`Condition only in reviewNotes: <id>`).
 
 > **Added (11 Dec, from A5):** `level1-session` reads `supabase/functions/_shared/level1-packs.json` in the shape of `docs/contracts/level1-pack.md` (placeholder `roles: {}` until B4). B4 writes that copy (with a test that it equals `content/build/level1/<role>.json`), emits `condition` as `{ after: "previous" | "<slot>", choiceKeys }`, gives slot F its twin as `otherwise`, and seeds `halfRight` choices as grade `partial`. Content gaps found in A5: (1) `it-admin-pc-alert` review note says beat 1 plays if A4 was `a`, but in `it-repro-admin-script` `a` is the safe choice and the described one ("ran the script on your PC") is `b`, the only fully unsafe choice; the other five roles' notes name their fully unsafe choice. (2) The blueprint's 4–6 legitimate Level 1 events (manager 1:1, newsletter, …) are not in the bank yet.
+
+> **Added (11 Dec, user decision after A5):** (1) Fix the `it` slot F record: its consequence beat triggers on A4 = `b` (ran the script), not `a`; the build test asserts every role's F condition names that role's fully unsafe A4 choice. (2) Build the Level 1 legitimate events from the **approved twins** of the matching slot attacks, per `07-LEVEL1-BLUEPRINT.md` ("Legitimate events (all roles, 4–6)"); no separate legit records are authored for Level 1. Test: each role's Level 1 has 4–6 legit events, every one an approved twin of an attack in that role's Level 1 slots.
 
 **Files:** Create `content/attack-bank/blueprints/level1.json` (from `07-LEVEL1-BLUEPRINT.md`), `scripts/bank/build.ts`, `scripts/bank/build.test.ts`, `scripts/bank/seed-answer-keys.ts`; outputs `content/build/level1/<role>.json`, `content/build/level2/<role>.json`, `content/build/families.json`
 

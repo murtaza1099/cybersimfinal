@@ -3,6 +3,10 @@ import { supabase } from '@/lib/supabase';
 import { ATTACK_MODULES, BADGES } from '@/data/mockData';
 import type { Level1Result } from '@/store/simulationStore';
 import type { Json, Database } from '@/lib/database.types';
+import familiesJson from '../../content/build/families.json';
+import { familyAccuracy, summarizeLevel1, type FamilyAccuracy, type FamilyMap, type Level1Summary } from '@/store/level1Summary';
+
+const FAMILIES: FamilyMap = familiesJson as FamilyMap;
 
 type OrganizationRow = Database['public']['Tables']['organizations']['Row'];
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
@@ -23,7 +27,12 @@ export interface Employee {
   level: number;
   orgId: string;
   moduleProgress: Record<string, number>;
+  /** Latest level1_results row (v1 details such as the PC sub-attack breakdown; status gates Level 2). */
   level1Result?: Level1Result;
+  /** Task A6: latest server session (score / 1000 · band), or the v1 row shown as the old version. */
+  level1Summary: Level1Summary | null;
+  /** Task A6: per-family accuracy of the latest server session, weakest first. */
+  skillByFamily: FamilyAccuracy[];
   xp: number;
   badges: string[];
   lastActive: string;
@@ -75,7 +84,6 @@ interface DataState {
     age?: number,
     gender?: string,
   ) => Promise<CreatedEmployee>;
-  updateEmployeeProgress: (empId: string, moduleId: string, score: number) => Promise<void>;
   completeLevel1: (empId: string, result: Level1Result) => Promise<void>;
 
   // Sync selectors over the cache
@@ -86,21 +94,19 @@ interface DataState {
 export interface Level1Derivation {
   completedCount: number;
   failedCount: number;
-  normalizedScore: number;
   earnedBadgeIds: string[];
 }
 
-/** Pure derivation of Level 1 progress (score → %, completed count, badges). */
+/** Pure derivation of v1 Level 1 progress (completed count, badges). No percentage: the server owns scores. */
 export function deriveLevel1Progress(
   result: Pick<Level1Result, 'score' | 'completedAttacks' | 'failedAttacks'>,
 ): Level1Derivation {
   const completedCount = Math.max(0, Math.min(result.completedAttacks ?? 0, ATTACK_MODULES.length));
   const failedCount = Math.max(0, result.failedAttacks ?? 0);
-  const normalizedScore = Math.max(0, Math.min(100, Math.round((result.score / 940) * 100)));
   const earnedBadgeIds = ATTACK_MODULES.slice(0, completedCount)
     .map((m) => BADGES.find((b) => b.module === m.id)?.id)
     .filter((id): id is string => Boolean(id));
-  return { completedCount, failedCount, normalizedScore, earnedBadgeIds };
+  return { completedCount, failedCount, earnedBadgeIds };
 }
 
 const ORG_SELECT = 'id, name, status, created_at, org_key';
@@ -125,7 +131,7 @@ function mapOrg(row: {
   };
 }
 
-type EmployeeRow = {
+export type EmployeeRow = {
   id: string;
   full_name: string;
   email: string | null;
@@ -143,7 +149,7 @@ type EmployeeRow = {
   level1_results: { score: number; details: unknown; completed_at: string }[];
 };
 
-function assembleEmployee(row: EmployeeRow): Employee {
+export function assembleEmployee(row: EmployeeRow, families: FamilyMap = FAMILIES): Employee {
   const moduleProgress: Record<string, number> = Object.fromEntries(
     ATTACK_MODULES.map((m) => [m.id, 0]),
   );
@@ -152,6 +158,9 @@ function assembleEmployee(row: EmployeeRow): Employee {
   const latest = [...row.level1_results].sort((a, b) =>
     (b.completed_at ?? '').localeCompare(a.completed_at ?? ''),
   )[0];
+
+  const level1Summary = summarizeLevel1(row.level1_results);
+  const skillByFamily = level1Summary?.kind === 'session' ? familyAccuracy(level1Summary.events, families) : [];
 
   let level1Result: Level1Result | undefined;
   if (latest) {
@@ -174,6 +183,8 @@ function assembleEmployee(row: EmployeeRow): Employee {
     orgId: row.org_id ?? '',
     moduleProgress,
     level1Result,
+    level1Summary,
+    skillByFamily,
     xp: row.xp,
     badges: row.badges_earned.map((b) => b.badge_id),
     lastActive: row.last_active ?? '',
@@ -199,7 +210,7 @@ async function fetchEmployees(orgId?: string): Promise<Employee[]> {
   if (orgId) query = query.eq('org_id', orgId);
   const { data, error } = await query.order('created_at', { ascending: true });
   if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as EmployeeRow[]).map(assembleEmployee);
+  return ((data ?? []) as unknown as EmployeeRow[]).map((row) => assembleEmployee(row));
 }
 
 /** Extracts the JSON error body an Edge Function returns on a non-2xx status. */
@@ -286,16 +297,6 @@ export const useDataStore = create<DataState>((set, get) => ({
       email: data.employee.email ?? (email || ''),
       empKey: data.empKey,
     };
-  },
-
-  updateEmployeeProgress: async (empId, moduleId, score) => {
-    const { error } = await supabase
-      .from('module_progress')
-      .upsert(
-        { user_id: empId, module_id: moduleId, score, completed_at: new Date().toISOString() },
-        { onConflict: 'user_id,module_id' },
-      );
-    if (error) throw new Error(error.message);
   },
 
   completeLevel1: async (empId, result) => {

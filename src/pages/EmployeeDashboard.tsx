@@ -10,6 +10,7 @@ import { NeonButton } from '@/components/ui/NeonButton';
 import { StatCard } from '@/components/ui/StatCard';
 import { ThreatRadarChart } from '@/components/charts/ThreatRadarChart';
 import { DashboardGlobe } from '@/components/three/DashboardGlobe';
+import { Level1ResultSummary } from '@/components/dashboard/Level1ResultSummary';
 import { ATTACK_MODULES, BADGES } from '@/data/mockData';
 import { useAuthStore } from '@/store/authStore';
 import { useEmployee } from '@/hooks/useOrgData';
@@ -176,6 +177,9 @@ export default function EmployeeDashboard() {
                 emptyText="Complete attacks to build your profile" />
               <ProfileGroup label="NEEDS WORK" color="red" colorDim="bg-red-dim text-red"
                 modules={ATTACK_MODULES.filter(m => { const s = moduleProgress[m.id] || 0; return s > 0 && s < 70; })} />
+            </div>
+            <div className="mt-5 pt-4 border-t border-border">
+              <Level1ResultSummary summary={emp?.level1Summary ?? null} skills={emp?.skillByFamily ?? []} />
             </div>
           </GlassCard>
 
