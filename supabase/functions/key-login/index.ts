@@ -1,68 +1,50 @@
 // key-login: public endpoint. Exchanges an ORG-/EMP- key for a one-time
 // verifyOtp token so the client can establish a Supabase session.
 // Never returns the service-role key.
+// Rate limit (Task A3): 5 failures from one IP hash within 10 min -> 429 for 15 min,
+// stored in public.login_attempts (service role only). Logic lives in handler.ts / limits.ts.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { handleKeyLogin, type KeyLoginDeps } from "./handler.ts";
+import { hashIp } from "./limits.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Secret for hashing IPs; falls back to the service-role key so no extra setup is needed.
+const ipSecret = Deno.env.get("KEY_LOGIN_IP_SECRET") || serviceKey;
+const PRUNE_AFTER_MS = 24 * 60 * 60_000;
 
-const admin = createClient(
-  Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  { auth: { autoRefreshToken: false, persistSession: false } },
-);
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
-// Best-effort in-memory rate limit (per warm instance).
-const attempts = new Map<string, { count: number; reset: number }>();
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const windowMs = 60_000;
-  const max = 10;
-  const rec = attempts.get(ip);
-  if (!rec || now > rec.reset) {
-    attempts.set(ip, { count: 1, reset: now + windowMs });
-    return false;
-  }
-  rec.count++;
-  return rec.count > max;
-}
+const deps: KeyLoginDeps = {
+  now: () => Date.now(),
+  hashIp: (ip) => hashIp(ip, ipSecret),
 
-// Generic 401 for every failure path (no user enumeration).
-function deny(): Response {
-  return new Response(JSON.stringify({ error: "invalid_key" }), {
-    status: 401,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
-}
+  async recentFailures(ipHash, sinceMs) {
+    const { data, error } = await admin
+      .from("login_attempts")
+      .select("attempted_at")
+      .eq("ip_hash", ipHash)
+      .gte("attempted_at", new Date(sinceMs).toISOString())
+      .order("attempted_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    return (data ?? []).map((r: { attempted_at: string }) => Date.parse(r.attempted_at));
+  },
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return deny();
+  async recordFailure(ipHash, keyPrefix, atMs) {
+    const { error } = await admin
+      .from("login_attempts")
+      .insert({ ip_hash: ipHash, key_prefix: keyPrefix, attempted_at: new Date(atMs).toISOString() });
+    if (error) throw error;
+    // Keep the table small; old rows can no longer affect a decision.
+    await admin.from("login_attempts").delete().lt("attempted_at", new Date(atMs - PRUNE_AFTER_MS).toISOString());
+  },
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) return deny();
-
-  let key: string | undefined;
-  try {
-    const body = await req.json();
-    key = body?.key?.toString().trim();
-  } catch {
-    return deny();
-  }
-  if (!key) return deny();
-
-  let email: string | null = null;
-
-  if (key.startsWith("ORG-")) {
-    const { data: org } = await admin
-      .from("organizations")
-      .select("id")
-      .eq("org_key", key)
-      .maybeSingle();
-    if (org) {
+  async findEmail(key) {
+    if (key.startsWith("ORG-")) {
+      const { data: org } = await admin.from("organizations").select("id").eq("org_key", key).maybeSingle();
+      if (!org) return null;
       const { data: prof } = await admin
         .from("profiles")
         .select("email")
@@ -71,35 +53,21 @@ Deno.serve(async (req: Request) => {
         .not("email", "is", null)
         .limit(1)
         .maybeSingle();
-      email = prof?.email ?? null;
+      return prof?.email ?? null;
     }
-  } else if (key.startsWith("EMP-")) {
-    const { data: prof } = await admin
-      .from("profiles")
-      .select("email")
-      .eq("access_key", key)
-      .maybeSingle();
-    email = prof?.email ?? null;
-  }
+    if (key.startsWith("EMP-")) {
+      const { data: prof } = await admin.from("profiles").select("email").eq("access_key", key).maybeSingle();
+      return prof?.email ?? null;
+    }
+    return null;
+  },
 
-  if (!email) return deny();
+  async issueOtp(email) {
+    const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    if (error || !data?.properties) return null;
+    // Client: supabase.auth.verifyOtp({ email, token, type: 'magiclink' })
+    return { token: data.properties.email_otp, token_hash: data.properties.hashed_token };
+  },
+};
 
-  const { data, error } = await admin.auth.admin.generateLink({
-    type: "magiclink",
-    email,
-  });
-  if (error || !data?.properties) return deny();
-
-  const p = data.properties;
-  // Client: supabase.auth.verifyOtp({ email, token, type: 'magiclink' })
-  //     or: supabase.auth.verifyOtp({ token_hash, type: 'magiclink' })
-  return new Response(
-    JSON.stringify({
-      email,
-      token: p.email_otp,
-      token_hash: p.hashed_token,
-      type: "magiclink",
-    }),
-    { headers: { ...cors, "Content-Type": "application/json" } },
-  );
-});
+Deno.serve((req: Request) => handleKeyLogin(req, deps));

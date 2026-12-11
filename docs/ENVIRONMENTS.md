@@ -94,6 +94,24 @@ names are dropped only if present). On production every statement is a no-op.
   the browser, and Level 2 cannot save results (expected by the plan).
 - Rollback: `supabase/rollback/0006_down.sql` (restores the 0005 / pre-A1 production state).
 
+## Key-login rate limit (A3, `0007_login_attempts.sql`)
+
+- `key-login` records each failed attempt in `public.login_attempts` (HMAC of the client IP, key type prefix, time;
+  service role only). 5 failures from one IP hash within 10 min -> `429 {"error":"too_many_attempts"}` with
+  `Retry-After` for 15 min after the 5th; a valid key is refused too while locked. Refused attempts are not recorded.
+  Rows older than 1 day are pruned on each failure. Optional secret `KEY_LOGIN_IP_SECRET` (defaults to the
+  service-role key).
+- **Client IP header, verified on the local stack only:** Kong overwrites `x-real-ip`, so a client-sent value is
+  ignored; a client-sent `cf-connecting-ip` is passed through, so the function does not use it. Order used:
+  `x-real-ip`, then the first `x-forwarded-for` entry.
+- **Before E1, check on a hosted project** (with a throwaway function that echoes request headers): `x-real-ip` must be
+  the caller's IP and must not be settable by the caller. If it is a proxy address, every user shares one bucket and
+  5 typos lock everyone out for 15 min; if the caller can set it, the limit can be dodged. Fix `clientIp` in
+  `supabase/functions/key-login/limits.ts` accordingly.
+- The client (`src/store/authStore.ts`) shows "Invalid access key" for a 429 as well; it has its own 5-try lockout.
+- Local stack: after editing a function, `docker restart supabase_edge_runtime_cybersimfinal-1`; the runtime kept
+  serving the old code otherwise.
+
 ## Baseline screenshots (P1 step 5)
 
 - Local test user: `npx tsx scripts/local/seed-baseline-user.ts` (org `ORG-BASELINE1`, employee `EMP-BASELINE1`;

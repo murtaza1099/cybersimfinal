@@ -116,9 +116,9 @@ it('bands', () => { expect(bandFor(399)).toBe('Beginner'); expect(bandFor(400)).
 
 **Files:** Modify `supabase/functions/key-login/index.ts`; Create `supabase/migrations/0007_login_attempts.sql` (`login_attempts(ip_hash, key_prefix, attempted_at)`), `supabase/functions/key-login/limits.test.ts`
 
-- [ ] **Step 1: Failing tests** for an exported `isRateLimited(attempts, now)`: 5 failures from one IP hash within 10 min → limited for 15 min; generic error text identical for unknown key and wrong key.
-- [ ] **Step 2–4:** implement the limiter in the function (service role writes `login_attempts`), deploy to the test project, `curl` 6 bad keys → 6th returns 429.
-- [ ] **Step 5: Commit** `fix(auth): server-side rate limit on access-key login`
+- [x] **Step 1: Failing tests** for an exported `isRateLimited(attempts, now)`: 5 failures from one IP hash within 10 min → limited for 15 min; generic error text identical for unknown key and wrong key.
+- [x] **Step 2–4:** implement the limiter in the function (service role writes `login_attempts`), deploy to the test project, `curl` 6 bad keys → 6th returns 429.
+- [x] **Step 5: Commit** `fix(auth): server-side rate limit on access-key login`
 
 ### Task A4: World data model and admin form
 
