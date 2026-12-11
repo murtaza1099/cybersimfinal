@@ -24,3 +24,18 @@ check.py has hard-coded paths from the authoring environment. It imports `common
 - The lift-visitor twin node v3 is "safe reply longest" (both replies bind the safe key).
 
 The safe keys are a 40, b 40, c 40. Only the courier pair, an accepted trade-off, shares its safe acts with its twin.
+
+## Validator (Task B1, web repo)
+`scripts/bank/validate.ts` is the TypeScript validator the build uses; it ports the error rules of `tools/check.py` and the
+authoring checklist, with `schema.ts` as the zod mirror of `attack.schema.json` (enums are read from the JSON file).
+
+    npm run bank:validate                      # content/attack-bank/records, every record rule
+    npm run bank:validate -- --final           # + Global Constraints counts (100 attacks, 35/40/25, 20 chains, levers ≥ 8,
+                                               #   Level 1 A1–F per role at 4/4/2, no safe key in > 40 % of attack beats)
+    npm run bank:validate -- --report          # + coverage table
+    npm run bank:validate -- content/attack-bank/examples   # gold example (cross-reference rules skipped under examples/)
+
+Approved-only rules (drafts still load): debrief under 60 words, notification ≤ 160 characters, phone ranges (official
+lines or listed contacts below 555-0150, attacker numbers 0150–0199 never in twins, no literal fallback phones, an
+official sender number needs `bank.spoofedCallerId`), an attack's twin and four different callbacks. The `check.py`
+warnings (accepted exceptions) are not ported.
