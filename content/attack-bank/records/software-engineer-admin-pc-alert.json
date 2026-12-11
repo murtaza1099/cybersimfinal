@@ -32,6 +32,7 @@
       "host": "pc.mail",
       "medium": "PC_EMAIL",
       "trigger": "Computer",
+      "condition": "l1.A4 == a",
       "notification": "CodeHost — A new personal access token was added",
       "artifact": {
         "from": "CodeHost",
@@ -184,6 +185,7 @@
       "host": "pc.files",
       "medium": "PC_FILES",
       "trigger": "Computer",
+      "condition": "l1.D == a && l1.A4 != a",
       "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
       "artifact": {
         "from": "",
@@ -365,7 +367,8 @@
       "Beat 1 plays only if A4 was a (ran npm install); beat 2 only if D was a (plugged in the drive); if both, beat 1 only; otherwise the twin plays.",
       "Beat 1 mirrors the twin's notice exactly; only 'created from' differs.",
       "Difficulty high kept by decision (as general F): the details are the only in-band clue.",
-      "link evidence not needed by decision: beat0 (alert buttons, not links)"
+      "link evidence not needed by decision: beat0 (alert buttons, not links)",
+      "Beat conditions (11 Dec 2026): beat 1 'l1.A4 == a', beat 2 'l1.D == a && l1.A4 != a'. When neither holds, the composer plays the twin."
     ],
     "roles": [
       "software-engineer"

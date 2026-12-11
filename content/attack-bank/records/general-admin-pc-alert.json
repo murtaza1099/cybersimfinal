@@ -32,6 +32,7 @@
       "host": "mobile.sms",
       "medium": "SMS",
       "trigger": "Phone",
+      "condition": "l1.A4 == b",
       "notification": "Sign-in request — {{org.name}}",
       "artifact": {
         "from": "Sign-in app",
@@ -152,6 +153,7 @@
       "host": "pc.files",
       "medium": "PC_FILES",
       "trigger": "Computer",
+      "condition": "l1.D == a && l1.A4 != b",
       "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
       "artifact": {
         "from": "",
@@ -340,7 +342,8 @@
       "Beat 1 plays only if A4 was b (signed in through the QR page); beat 2 only if D was a (plugged into your own PC); if both, beat 1 only; otherwise the twin plays.",
       "Each beat stands alone; both use 11:40.",
       "Difficulty high kept by adil's decision (9 Dec 2026): beat 1's only in-band clue is a second prompt a minute after the player's own; only the desk log confirms it. If a reviewer rates it medium, note it here rather than re-tier.",
-      "P5-2 reviewer rates beat 1 medium: finePrint names the first approval."
+      "P5-2 reviewer rates beat 1 medium: finePrint names the first approval.",
+      "Beat conditions (11 Dec 2026): beat 1 'l1.A4 == b', beat 2 'l1.D == a && l1.A4 != b'. When neither holds, the composer plays the twin."
     ],
     "roles": [
       "general"

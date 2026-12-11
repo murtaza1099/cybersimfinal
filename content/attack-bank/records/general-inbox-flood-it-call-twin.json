@@ -239,6 +239,7 @@
       "host": "deskPhone",
       "medium": "PHONE_CALL",
       "trigger": "Phone",
+      "condition": "beat1.open && beat1.done(phone.hangup)",
       "notification": "Incoming call: IT Service Desk",
       "artifact": {
         "from": "IT Service Desk",
@@ -447,7 +448,7 @@
     "reviewNotes": [
       "Mirrors the attack's decisive call beat only.",
       "Same caller ID as the attack; only dialling 555-0100 (neutral, verify.2) tells them apart.",
-      "Beat 2 plays only after the player hangs up to verify (phone.hangup in beat 1, neutral). The bye node has no replies: the player hangs up from the phone UI.",
+      "Beat 2 has condition 'beat1.open && beat1.done(phone.hangup)': it plays 2 minutes after the player hangs up on Priya without deciding beat 1 (hanging up is unbound, so beat 1 stays open). Opening beat 2 closes beat 1 ungraded. Any decision in beat 1 ends the chain, so beat 2 then never plays. The bye node has no replies: the player hangs up from the phone UI.",
       "unsafe-in-attack by decision: assist.allow (adil's decision: the real desk session is the evidence-checked work)",
       "notification differs by decision (the pair's first event differs by design)",
       "message differs by decision (the player raised INC-48302; twin is the call-back)",

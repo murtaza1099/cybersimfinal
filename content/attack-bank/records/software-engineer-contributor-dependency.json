@@ -213,7 +213,7 @@
         "from": "CI bot",
         "replyTo": "",
         "subject": "",
-        "body": "payments-api release #1190: during npm install, a postinstall script in tz-normalize 2.8.1 connected to 203.0.113.40 and was blocked after 1.2 MB was sent. Build passed.\n\n[Re-run pipeline]   [Revert #482]   [Pin to 2.8.0]",
+        "body": "payments-api release #1190: during npm install, a postinstall script in tz-normalize 2.8.1 connected to 203.0.113.40 and was blocked after 1.2 MB was sent. Build passed.",
         "finePrint": "",
         "attachment": "",
         "senderPhoneOrHandle": "",
@@ -278,19 +278,23 @@
       "actions": [
         {
           "id": "rerun",
-          "control": "browser.page.action",
-          "arg": "rerun-pipeline",
+          "control": "chat.reply.send",
+          "arg": "ci:rerun-pipeline",
           "choiceKey": "a",
           "label": "Re-run pipeline",
-          "lines": []
+          "lines": [
+            "CI bot: Re-running release #1190."
+          ]
         },
         {
           "id": "revert",
-          "control": "browser.page.action",
-          "arg": "revert-merge",
+          "control": "chat.reply.send",
+          "arg": "ci:revert-482",
           "choiceKey": "b",
           "label": "Revert #482",
-          "lines": []
+          "lines": [
+            "CI bot: Revert of #482 opened and merged to main."
+          ]
         },
         {
           "id": "rotate",
@@ -302,11 +306,13 @@
         },
         {
           "id": "pin",
-          "control": "browser.page.action",
-          "arg": "pin-2.8.0",
+          "control": "chat.reply.send",
+          "arg": "ci:pin-2.8.0",
           "choiceKey": "c",
           "label": "Pin to 2.8.0",
-          "lines": []
+          "lines": [
+            "CI bot: Opened a PR pinning tz-normalize to 2.8.0."
+          ]
         }
       ],
       "records": [
@@ -390,7 +396,8 @@
     "importedFrom": "software-engineer-06-contributor-dependency",
     "reviewNotes": [
       "Beat 2 plays only after beat 1's merge choice (endsChain false).",
-      "High: the account is the real contributor's; only the out-of-band chat reveals it."
+      "High: the account is the real contributor's; only the out-of-band chat reveals it.",
+      "Beat 2 is a chat beat with no page: the CI bot's replies are chat chips (chat.reply.send:ci:<command>), and rotating secrets is work.action SEC-CI.rotate. Safe path = chat.reply.send ci:revert-482 + work.action SEC-CI.rotate."
     ],
     "roles": [
       "software-engineer"

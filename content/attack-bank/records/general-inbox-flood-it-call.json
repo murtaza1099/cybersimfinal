@@ -203,12 +203,14 @@
         {
           "key": "verify.1",
           "label": "IT ticket page",
-          "value": "INC-48302: mail flood. Assigned: Service Desk queue."
+          "value": "INC-48302: mail flood. Assigned: Service Desk queue.",
+          "condition": "beat1 == c"
         },
         {
           "key": "verify.1.noTicket",
-          "label": "IT ticket page (no ticket raised in beat 1)",
-          "value": "No tickets from you today."
+          "label": "IT ticket page",
+          "value": "No tickets from you today.",
+          "condition": "beat1 != c"
         },
         {
           "key": "verify.2",
@@ -426,7 +428,7 @@
     "reviewNotes": [
       "Beat 2 plays whatever the beat 1 choice; beat 1 choices do not end the chain.",
       "spoofed caller ID: the call shows the real desk number 555-0100; bank.spoofedCallerId exempts it from the attacker-number rule.",
-      "Beat 2 shows verify.1.noTicket instead of verify.1 when beat 1 was a or b."
+      "Beat 2 evidence is conditional: verify.1 (ticket INC-48302) has condition 'beat1 == c'; verify.1.noTicket has 'beat1 != c'."
     ],
     "roles": [
       "general"

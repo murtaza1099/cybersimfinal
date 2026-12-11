@@ -32,6 +32,7 @@
       "host": "pc.popup",
       "medium": "PC_POPUP",
       "trigger": "Computer",
+      "condition": "l1.A4 == b",
       "notification": "{{org.name}} Endpoint Protection — Outbound connection blocked",
       "artifact": {
         "from": "{{org.name}} Endpoint Protection",
@@ -193,6 +194,7 @@
       "host": "pc.files",
       "medium": "PC_FILES",
       "trigger": "Computer",
+      "condition": "l1.D == a && l1.A4 != b",
       "notification": "{{org.name}} Endpoint Protection — 1 item from drive E: was quarantined",
       "artifact": {
         "from": "",
@@ -373,7 +375,8 @@
     "reviewNotes": [
       "Beat 1 plays only if A4 was b (ran the script on your PC); beat 2 only if D was a (plugged in the drive); if both, beat 1 only; otherwise the twin plays.",
       "Beat 1 mirrors the twin's alert exactly; only 'started by' and 'destination' in the details differ.",
-      "Difficulty high kept by decision (as general F): the details are the only in-band clue."
+      "Difficulty high kept by decision (as general F): the details are the only in-band clue.",
+      "Beat conditions (11 Dec 2026): beat 1 'l1.A4 == b', beat 2 'l1.D == a && l1.A4 != b'. When neither holds, the composer plays the twin."
     ],
     "roles": [
       "it"
