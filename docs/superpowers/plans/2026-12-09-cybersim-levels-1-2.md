@@ -352,8 +352,9 @@ Domain (decided 2026-12-11): shift packs use the org's real `organizations.domai
 
 - [ ] **Step 1: Tests:** each role: all-safe → 1000 Advanced; all-unsafe → 0 Beginner; mixed fixture → expected band; end screen lists 10 attacks Correct/Wrong; refresh mid-level resumes the same session; Level 2 day 1 then day 2 (clock override on the test project) shows a callback; no console errors; Level 1 median fps ≥ 55.
 - [ ] **Step 2:** `npx playwright test` → all PASS on 9 projects.
-- [ ] **Step 3:** Rehearse rollback on the test project: apply `0006–0010` (0005 is the P1 baseline), run `*_down.sql` in reverse, re-apply → tests still pass.
-- [ ] **Step 4:** Production: `pg_dump` → `supabase db push` → deploy functions → seed answer keys → enable `VITE_LEVEL1_V2` and `VITE_LEVEL2_SERVER_SHIFTS` on a preview, click through as 2 roles → enable in production.
+- [x] **Step 3:** Rehearse rollback on the test project: apply `0006–0010` (0005 is the P1 baseline), run `*_down.sql` in reverse, re-apply → tests still pass.
+  - Done 2026-12-14 on the local stack (= test project, ENVIRONMENTS.md option a): `scripts/local/rollback-rehearsal.sh` (new `0007/0008/0009_down.sql`): down → schema = 0005, up → schema = 0010; `test:db` 139/139; functions 7 + 5 + 4.
+- [ ] **Step 4:** Production (step by step in `docs/RELEASE_RUNBOOK.md`, each PROD command approved on its own): `pg_dump` → `supabase db push` → deploy functions → seed answer keys → enable `VITE_LEVEL1_V2` and `VITE_LEVEL2_SERVER_SHIFTS` on a preview, click through as 2 roles → enable in production.
 - [ ] **Step 5: Commit** `test(e2e): release gate`
 
 ---

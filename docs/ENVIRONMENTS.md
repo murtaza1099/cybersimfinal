@@ -116,6 +116,15 @@ names are dropped only if present). On production every statement is a no-op.
   serving the old code otherwise. A **new** function is only registered by `npx supabase stop && npx supabase start`
   (data is kept); the runtime container mounts only `supabase/functions`.
 
+## Rollbacks and release (E1 prep, 2026-12-14)
+
+- Every migration from 0006 has a written rollback: `supabase/rollback/0006_down.sql` … `0010_down.sql` (run newest
+  first). `bash scripts/local/rollback-rehearsal.sh` rehearses 0006–0010 on the local stack only (schema dumps
+  compared down = 0005 and up = 0010; output in `tmp/rehearsal/`); run `npm run test:db` after it.
+- After the rehearsal the local DB has no answer keys: `npx tsx scripts/bank/seed-answer-keys.ts`, then
+  `docker restart supabase_edge_runtime_cybersimfinal-1`.
+- Production steps, each for approval, and what is still unverified: `docs/RELEASE_RUNBOOK.md`.
+
 ## Baseline screenshots (P1 step 5)
 
 - Local test user: `npx tsx scripts/local/seed-baseline-user.ts` (org `ORG-BASELINE1`, employee `EMP-BASELINE1`;
