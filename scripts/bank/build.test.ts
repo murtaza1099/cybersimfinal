@@ -275,15 +275,7 @@ describe('build: Level 2', () => {
       expect(disk).toEqual(JSON.parse(JSON.stringify(out.level2[role])));
     }
   });
-
-  it('_shared/level2-packs.json (bundled with level2-shift, Task D3) equals the role packs on disk', () => {
-    const shared = JSON.parse(readFileSync(join(ROOT, 'supabase/functions/_shared/level2-packs.json'), 'utf8'));
-    expect(Object.keys(shared.roles).sort()).toEqual([...ROLES].sort());
-    for (const role of ROLES) {
-      const disk = JSON.parse(readFileSync(join(ROOT, `content/attack-bank/build/level2/${role}.json`), 'utf8'));
-      expect(shared.roles[role]).toEqual(disk);
-    }
-  });
+  // _shared/level2-packs.json = these packs minus Unity's exclusions: scripts/bank/unityGate.test.ts (Task D4).
 });
 
 describe('build: rules', () => {

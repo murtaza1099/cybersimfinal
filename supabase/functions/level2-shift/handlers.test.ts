@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { buildRoster, buildWorld } from "../_shared/world.ts";
-import { level2SaveKey } from "../_shared/roles.ts";
+import { level2SaveKey, TRAINING_ROLES } from "../_shared/roles.ts";
+import unityGate from "../../../content/attack-bank/unity-gate.json" with { type: "json" };
 import fallbackPeople from "../_shared/fallback-people.json" with { type: "json" };
 import {
   buildShiftPack, HttpError, PAGE_TEMPLATES, result, sessionEnd, start, type ShiftPack, type ShiftScenario,
@@ -284,6 +285,25 @@ describe("history feeds the composer", () => {
       for (const s of attacksOf(pack)) {
         expect(served.has(s.id)).toBe(false);
         served.add(s.id);
+      }
+    }
+  });
+
+  it("Task D4: 20 days per role, wrong answers included, never serve a scenario Unity left out; always 5 + 3", async () => {
+    const gate = unityGate as { roles: Record<string, { excluded: string[] }> };
+    for (const role of TRAINING_ROLES) {
+      const out = new Set(gate.roles[role].excluded);
+      expect(out.size, role).toBeGreaterThan(0);
+      const user = `u-${role}`;
+      store.addPlayer(user, role);
+      for (let day = 0; day < 20; day++) {
+        store.t += 86_400_000;
+        const { pack, shiftId } = await start(store, user, {});
+        expect(pack.scenarios.length, role).toBe(8);
+        expect(attacksOf(pack).length, role).toBe(5);
+        for (const s of pack.scenarios) expect(out.has(s.id), `${role} day ${day + 1}: ${s.id}`).toBe(false);
+        // Answer every attack wrong on odd days, so the callback path (onWrong → fallback) is exercised too.
+        if (day % 2) for (const s of attacksOf(pack)) await result(store, user, resultFor(shiftId, s, shownChoice(s, 0, "unsafe")?.key ?? s.beats[0].choices[0].key));
       }
     }
   });

@@ -340,6 +340,7 @@ Domain (decided 2026-12-11): shift packs use the org's real `organizations.domai
 - [ ] **Step 2–3:** WEB `npm run bank:build` → UNITY `python tools/sync_bank_packs.py` → 0 blockers; play one shift per role with `tools/playscripts`; every beat reachable; chains continue.
 - [ ] **Step 4:** `CyberSim > Build WebGL` → copy into WEB `public/level2/` → D3 tests + E1 pass.
 - [ ] **Step 5: Commit** both repos `content(level2): packs from the approved bank`
+  - WEB part done 2026-12-14 (`content(level2): packs from the approved bank`, web side): UNITY sync + gate landed in Unity `c670a32` (68 of 578 scenarios left out; its per-role playscript runs not checked from WEB); WEB `npm run bank:unity-gate` writes `content/attack-bank/unity-gate.json` from Unity's synced packs (refuses a stale sync) and `bank:build` drops those ids from `_shared/level2-packs.json`, so `level2-shift` never serves what Unity refused. Open: Step 4 (no Unity WebGL build after D4; Unity D3 part not done), so `public/level2/` and the static packs are unchanged.
 
 ---
 

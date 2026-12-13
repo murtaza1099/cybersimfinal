@@ -45,7 +45,10 @@ Request body: `{}`. Response:
 | `settings` | the role pack's settings **plus** `dayIndex`, `attackCount: 5`, `legitCount: 3` |
 | `scenarios` | exactly **8**: 5 attacks + 3 legitimate, in a random order, ids as in the B4 role packs (`<role>-…`) |
 
-Scenarios are the B4 Level 2 records (`content/attack-bank/build/level2/<role>.json`, `PackScenario` v2) with three
+Scenarios are the B4 Level 2 records (`content/attack-bank/build/level2/<role>.json`, `PackScenario` v2) **that Unity
+ships** (Task D4: `content/attack-bank/unity-gate.json` lists what Unity's content gate left out at a given Unity commit;
+`npm run bank:unity-gate` then `npm run bank:build` keep `_shared/level2-packs.json` to the shipped set, so a server shift
+never contains a scenario Unity's sync refused). A callback whose target is left out takes the fallback rule. Three
 changes:
 
 1. **Every `{{token}}` is resolved** for this player (`docs/WORLD_BIBLE.md`); no `{{` reaches Unity.

@@ -147,3 +147,20 @@ The flat `supportingData` copies beat 1, conditions included.
 Until U ships 1, JsonUtility ignores the new settings and your composer may schedule fewer than 8; results still
 grade correctly. Web flag: `VITE_LEVEL2_SERVER_SHIFTS=true` turns server shifts on (off until D4 + E1; otherwise the
 old static packs play and no results are stored).
+
+## 2026-12-14: D4 (web) — server shifts use only the scenarios your sync ships
+
+**What:** `level2-shift` now composes from your shipped set. `npm run bank:unity-gate` reads
+`$UNITY_PROJECT_PATH/Assets/StreamingAssets/Packs/<role>.json`, checks every shipped scenario is byte-for-byte the web
+build's (else it refuses: "sync again"), and writes `content/attack-bank/unity-gate.json` (Unity commit + left-out ids per
+role). `npm run bank:build` drops those ids from `supabase/functions/_shared/level2-packs.json` only; the role packs you
+sync from stay whole, so a bank fix ships after your next sync + our gate run. Today: Unity `c670a32`, 68 left out, same
+list as your HANDOFF-TO-WEB.md. **Why:** server packs reach Unity past `sync_bank_packs.py`'s gate.
+**Files:** `scripts/bank/unityGate.ts`, `content/attack-bank/unity-gate.json`, `docs/contracts/level2-shift.md`.
+
+**Asks for U (blocking E1):**
+1. After every sync, say so in your `docs/HANDOFF-TO-WEB.md` so W re-runs the gate; a stale gate fails `bank:build`.
+2. D3's Unity part (2026-12-14 entry above) and a WebGL build containing it + D4, for W to copy into `public/level2/`.
+   Newest build seen: `Builds/WebGL` 2026-12-01 (before D4). Without it, `VITE_LEVEL2_SERVER_SHIFTS` stays off.
+3. The 68 left-out records are bank content (Claude Project), not web code; W does not edit `attacks/*.json` by hand.
+
