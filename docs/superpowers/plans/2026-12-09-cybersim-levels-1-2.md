@@ -272,9 +272,9 @@ export function matchAction(beat: BeatView, control: ControlId, arg?: string): {
 
 > **Added (12 Dec, user, after C3):** buttons a beat doesn't use (e.g. Delete) behave like real Windows (Delete moves the mail to Deleted Items, etc.), never "That isn't available right now".
 
-- [ ] **Step 1: Failing tests:** with a `finance` fixture A2 is the CEO wire and with `hr` it is the payroll change, A1 identical; `gameStore` has no `score`; slot F shows the consequence beat only after an unsafe A4 or D, otherwise the legitimate alert; network failure on `decide` retries and never double-submits; flag off → v1 unchanged.
-- [ ] **Step 2–4:** run → fail → implement → pass.
-- [ ] **Step 5: Commit** `feat(level1): role slots from server session (flagged)`
+- [x] **Step 1: Failing tests:** with a `finance` fixture A2 is the CEO wire and with `hr` it is the payroll change, A1 identical; `gameStore` has no `score`; slot F shows the consequence beat only after an unsafe A4 or D, otherwise the legitimate alert; network failure on `decide` retries and never double-submits; flag off → v1 unchanged.
+- [x] **Step 2–4:** run → fail → implement → pass.
+- [x] **Step 5: Commit** `feat(level1): role slots from server session (flagged)`
 
 ### Task C5: Elapsed timer and end screen
 

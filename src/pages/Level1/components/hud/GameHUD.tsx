@@ -20,10 +20,12 @@ type Props = {
   anchor: string
   /** Server started_at (v2), seeds the timer when this browser has no record of the session. */
   startedAt?: string
+  /** C4 (v2): progress from the server session (events answered / in the day) and the current event's own time. */
+  progress?: { done: number; total: number; time?: string }
 }
 
 // Task C5: elapsed timer (mm:ss), in-world clock and objectives count. Never a score (CLAUDE.md).
-export default function GameHUD({ running, anchor, startedAt }: Props) {
+export default function GameHUD({ running, anchor, startedAt, progress }: Props) {
   const completedPoints = useGameStore(s => s.completedPoints)
   const failedPoints    = useGameStore(s => s.failedPoints)
   const currentPointId  = useGameStore(s => s.currentPointId)
@@ -33,9 +35,9 @@ export default function GameHUD({ running, anchor, startedAt }: Props) {
   // One clock: it starts at 09:00 (sim) and jumps forward to each objective's time.
   useEffect(() => { useWorldStore.getState().startClock() }, [])
   useEffect(() => {
-    const t = ATTACK_POINTS.find(a => a.id === currentPointId)?.time
+    const t = progress ? progress.time : ATTACK_POINTS.find(a => a.id === currentPointId)?.time
     if (t) useWorldStore.getState().advanceTo(t)
-  }, [currentPointId])
+  }, [currentPointId, progress?.time]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Done = answered, right or wrong: the HUD never hints at a verdict (C5).
   const done = (id: number) => completedPoints.includes(id) || failedPoints.includes(id)
@@ -73,8 +75,13 @@ export default function GameHUD({ running, anchor, startedAt }: Props) {
         </span>
       </div>
       <div style={{ fontFamily: fonts.mono, fontSize: 14, color: 'rgba(156,163,175,0.85)', marginBottom: 6 }}>
-        OBJ {doneCount} / {ATTACK_POINTS.length}
+        OBJ {progress ? progress.done : doneCount} / {progress ? progress.total : ATTACK_POINTS.length}
       </div>
+      {progress ? (
+        <div style={{ height: 3, borderRadius: 2, background: '#1a2030', overflow: 'hidden' }}>
+          <div data-testid="objective-progress" style={{ width: `${progress.total ? (100 * progress.done) / progress.total : 0}%`, height: '100%', background: colors.cyan, opacity: 0.7, transition: 'width 0.3s' }} />
+        </div>
+      ) : (
       <div style={{ display: 'flex', gap: 3 }}>
         {ATTACK_POINTS.map(a => {
           const isDone    = done(a.id)
@@ -89,6 +96,7 @@ export default function GameHUD({ running, anchor, startedAt }: Props) {
           )
         })}
       </div>
+      )}
     </div>
   )
 }

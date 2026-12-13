@@ -30,6 +30,10 @@ import ScenarioContextCard       from './components/game/ScenarioContextCard'
 import CenteredOverlay           from './components/ui/CenteredOverlay'
 import SceneLoader               from './components/ui/SceneLoader'
 import IntroSequence             from './components/IntroSequence'
+import Level1V2                  from './v2/Level1V2'
+import { useV2Scene }            from './v2/v2Scene'
+import { useSessionStore }       from './session/sessionStore'
+import type { Level1Api }        from './session/level1Api'
 import { buzzAmplitude }         from './utils/buzzLimiter'
 
 export type Level1ExitResult = {
@@ -43,6 +47,8 @@ export type Level1ExitResult = {
 type Level1SimulationProps = {
   onExit?: (result?: Level1ExitResult, destination?: 'dashboard' | 'level-2') => Promise<boolean> | void
   onSceneReady?: () => void
+  /** Task C4: Level 1 v2 from the server session (VITE_LEVEL1_V2). Absent → v1, unchanged. */
+  v2?: { api: Level1Api; onDone: (destination: 'dashboard' | 'level-2') => Promise<boolean> | boolean }
 }
 
 type CameraControlsWithInputMaps = CameraControls & {
@@ -260,7 +266,7 @@ function BuzzingProp({ object, position, rotation, scale, pointId, active }: {
 }
 
 // ─── GLB models + annotation points ──────────────────────────────────────────
-function OfficeScene({ onReady, sweepComplete }: { onReady: () => void; sweepComplete: boolean }) {
+function OfficeScene({ onReady, sweepComplete, v2 }: { onReady: () => void; sweepComplete: boolean; v2: boolean }) {
   const { scene: roomScene }   = useGLTF('/studio_office_interior.glb', '/draco/')
   const { scene: phoneScene }  = useGLTF('/Smartphone.glb', '/draco/')
   const { scene: telScene }    = useGLTF('/Telephone.glb', '/draco/')
@@ -272,6 +278,10 @@ function OfficeScene({ onReady, sweepComplete }: { onReady: () => void; sweepCom
   const activePoint = useGameStore(s => s.activePoint)
   const focusMode   = useGameStore(s => s.focusMode)
   const currentPointId = useGameStore(s => s.currentPointId)
+  const v2Pins = useV2Scene(s => s.pins)
+  const v2Blocked = useV2Scene(s => s.deviceOpen)
+  const v2OnPin = useV2Scene(s => s.onPin)
+  const v2Current = v2Pins.find(p => p.state === 'current')?.pointId
 
   // Staggered hotspot reveal: once the cinematic sweep settles, the annotation
   // points fade in one by one (180ms apart) rather than all at once.
@@ -305,14 +315,22 @@ function OfficeScene({ onReady, sweepComplete }: { onReady: () => void; sweepCom
   return (
     <>
       <primitive object={roomScene} />
-      <BuzzingProp object={phoneScene} pointId={4} position={P.phone.position}     rotation={P.phone.rotation}     scale={P.phone.scale}     active={currentPointId === 4 && focusMode === 'free'} />
-      <BuzzingProp object={telScene}   pointId={5} position={P.telephone.position} rotation={P.telephone.rotation} scale={P.telephone.scale} active={currentPointId === 5 && focusMode === 'free'} />
+      <BuzzingProp object={phoneScene} pointId={4} position={P.phone.position}     rotation={P.phone.rotation}     scale={P.phone.scale}     active={v2 ? v2Current === 4 && !v2Blocked : currentPointId === 4 && focusMode === 'free'} />
+      <BuzzingProp object={telScene}   pointId={5} position={P.telephone.position} rotation={P.telephone.rotation} scale={P.telephone.scale} active={v2 ? v2Current === 5 && !v2Blocked : currentPointId === 5 && focusMode === 'free'} />
       <primitive object={usbScene}    position={P.usb.position}        rotation={P.usb.rotation}        scale={P.usb.scale} />
       <primitive object={wbScene}     position={P.whiteboard.position} rotation={P.whiteboard.rotation} scale={P.whiteboard.scale} />
       <primitive object={boxScene}    position={P.box.position}        rotation={P.box.rotation}        scale={P.box.scale} />
       <primitive object={holderScene} position={P.holder.position}     rotation={P.holder.rotation}     scale={P.holder.scale} />
 
-      {sweepComplete && ATTACK_POINTS.map((a, index) => {
+      {/* Task C4 (v2): the hotspots the server session needs now (same markers, same places). */}
+      {v2 && sweepComplete && ATTACK_POINTS.map((a, index) => {
+        const pin = v2Pins.find(p => p.pointId === a.id)
+        const pos = ANCHORS[a.anchorKey as AnchorKey]
+        if (!pin || !pos) return null
+        return <AnnotationPoint key={a.id} id={a.id} displayLabel={String.fromCharCode(65 + index)} position={pos}
+          v2={{ state: pin.state, blocked: v2Blocked, onActivate: () => v2OnPin(a.id) }} />
+      })}
+      {!v2 && sweepComplete && ATTACK_POINTS.map((a, index) => {
         if (index >= revealedCount) return null
         const pos = ANCHORS[a.anchorKey as AnchorKey]
         if (!pos) { console.error(`Missing anchor: ${a.anchorKey}`); return null }
@@ -423,7 +441,7 @@ function OfficeSweep({ active, onComplete }: OfficeSweepProps) {
 }
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
-export default function Level1Simulation({ onExit, onSceneReady }: Level1SimulationProps) {
+export default function Level1Simulation({ onExit, onSceneReady, v2 }: Level1SimulationProps) {
   const controlsRef     = useRef<CameraControls>(null)
   const focusMode       = useGameStore(s => s.focusMode)
   const activePoint     = useGameStore(s => s.activePoint)
@@ -431,6 +449,15 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
   const completedPoints = useGameStore(s => s.completedPoints)
   const failedPoints    = useGameStore(s => s.failedPoints)
   const allComplete     = ATTACK_POINTS.every(a => completedPoints.includes(a.id) || failedPoints.includes(a.id))
+  const v2DeviceOpen    = useV2Scene(s => s.deviceOpen)
+  const v2Status        = useSessionStore(s => s.status)
+  const v2Session       = useSessionStore(s => s.sessionId)
+  const v2StartedAt     = useSessionStore(s => s.pack?.startedAt)
+  const v2Done          = useSessionStore(s => s.decided.length)
+  const v2Total         = useSessionStore(s => s.pack?.events.length ?? 0)
+  // The office clock follows the day: the current event's own time, from its (server-resolved) setting.
+  const v2Time          = useSessionStore(s => /\b(\d{2}:\d{2})\b/.exec(s.current()?.setting ?? '')?.[1])
+  const cameraLocked    = v2 ? v2DeviceOpen || v2Status === 'finished' : focusMode !== 'free'
   const [introComplete, setIntroComplete] = useState(false)
   const [sweepActive, setSweepActive]     = useState(false)
   const [sweepComplete, setSweepComplete] = useState(false)
@@ -460,7 +487,7 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
   useEffect(() => {
     if (!import.meta.env.DEV) return
     const w = window as unknown as { __level1?: unknown }
-    w.__level1 = { game: useGameStore }
+    w.__level1 = { game: useGameStore, session: useSessionStore }
     return () => { delete w.__level1 }
   }, [])
 
@@ -527,7 +554,7 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
         dpr={[1, 1.5]}
         camera={{ fov: START_CAMERA.fov, position: START_CAMERA.position, near: 0.1, far: 40 }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-        style={{ pointerEvents: focusMode === 'windows' || focusMode === 'android' || focusMode === 'point' ? 'none' : 'auto' }}
+        style={{ pointerEvents: (v2 ? cameraLocked : focusMode === 'windows' || focusMode === 'android' || focusMode === 'point') ? 'none' : 'auto' }}
       >
         <fog attach="fog" args={['#0c0e14', 6, 16]} />
         <color attach="background" args={['#0c0e14']} />
@@ -577,11 +604,11 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
           smoothTime={0.3}
           dollySpeed={0.4}
           truckSpeed={0}
-          enabled={focusMode === 'free'}
+          enabled={!cameraLocked}
         />
 
         <Suspense fallback={null}>
-          <OfficeScene onReady={handleSceneReady} sweepComplete={sweepComplete} />
+          <OfficeScene onReady={handleSceneReady} sweepComplete={sweepComplete} v2={!!v2} />
         </Suspense>
 
         <OfficeSweep
@@ -595,38 +622,49 @@ export default function Level1Simulation({ onExit, onSceneReady }: Level1Simulat
 
       {showLoader && <SceneLoader ready={sceneReady} />}
 
-      <AudioReactor />
-      {/* C5: elapsed timer runs after the intro and stops on the end screen (and while the tab is hidden). */}
-      <GameHUD running={introComplete && !(allComplete && activeLayer === 'complete')} anchor="v1" />
-      {/* Once the mission is complete, the CompletionScreen owns the exit — hide the
-          EXIT button so it can't pop the "abort?" confirm over the results. */}
-      {!(allComplete && activeLayer === 'complete') && <BackButton onExit={onExit} />}
-      <SubtitleBar />
-      <LockedToast />
-      <GuideCharacter introComplete={introComplete} />
-      <SessionResumeToast />
-      <AttackPanel />
-      {activePoint === 7 && activeLayer === 'scenario' && (
-        <CenteredOverlay>
-          <div style={{ minHeight: 420, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <DeliveryCard onDone={() => useGameStore.getState().exitToScene()} />
-          </div>
-        </CenteredOverlay>
+      {v2 ? (
+        <>
+          {/* C4: the same HUD (elapsed timer from the session start), exit and end screen; the day comes from the server. */}
+          <GameHUD running={introComplete && v2Status === 'playing'} anchor={v2Session ?? 'v2'} startedAt={v2StartedAt} progress={{ done: v2Done, total: v2Total, time: v2Time }} />
+          {v2Status !== 'finished' && !v2DeviceOpen && <BackButton onExit={() => { void v2.onDone('dashboard') }} />}
+          <Level1V2 api={v2.api} started={introComplete && sweepComplete} onDone={v2.onDone} />
+        </>
+      ) : (
+        <>
+        <AudioReactor />
+        {/* C5: elapsed timer runs after the intro and stops on the end screen (and while the tab is hidden). */}
+        <GameHUD running={introComplete && !(allComplete && activeLayer === 'complete')} anchor="v1" />
+        {/* Once the mission is complete, the CompletionScreen owns the exit — hide the
+            EXIT button so it can't pop the "abort?" confirm over the results. */}
+        {!(allComplete && activeLayer === 'complete') && <BackButton onExit={onExit} />}
+        <SubtitleBar />
+        <LockedToast />
+        <GuideCharacter introComplete={introComplete} />
+        <SessionResumeToast />
+        <AttackPanel />
+        {activePoint === 7 && activeLayer === 'scenario' && (
+          <CenteredOverlay>
+            <div style={{ minHeight: 420, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <DeliveryCard onDone={() => useGameStore.getState().exitToScene()} />
+            </div>
+          </CenteredOverlay>
+        )}
+        {activeLayer === 'context' && activePoint !== null && activePoint !== 7 && (
+          <CenteredOverlay>
+            <ScenarioContextCard
+              attackId={activePoint}
+              onProceed={handleContextProceed}
+              onAbort={handleContextAbort}
+            />
+          </CenteredOverlay>
+        )}
+        {focusMode === 'windows' && <WindowsOS />}
+        {focusMode === 'android' && <AndroidOS />}
+        {/* After a decision: the same neutral step, above the PC/phone overlays (C5). */}
+        <ScenarioFeedbackModal />
+        {allComplete && activeLayer === 'complete' && <CompletionScreen onExit={onExit} />}
+        </>
       )}
-      {activeLayer === 'context' && activePoint !== null && activePoint !== 7 && (
-        <CenteredOverlay>
-          <ScenarioContextCard
-            attackId={activePoint}
-            onProceed={handleContextProceed}
-            onAbort={handleContextAbort}
-          />
-        </CenteredOverlay>
-      )}
-      {focusMode === 'windows' && <WindowsOS />}
-      {focusMode === 'android' && <AndroidOS />}
-      {/* After a decision: the same neutral step, above the PC/phone overlays (C5). */}
-      <ScenarioFeedbackModal />
-      {allComplete && activeLayer === 'complete' && <CompletionScreen onExit={onExit} />}
 
       {/* Cinematic sweep overlay — scanning HUD shown only while the camera orbits */}
       {sweepActive && !sweepComplete && (

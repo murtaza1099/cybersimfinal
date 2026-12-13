@@ -89,7 +89,7 @@ export function PcDesktop({ level, world, items, decided = [], onInspect, onDeci
     if (!fresh.length) return
     const first = Object.keys(arrived.current).length === 0
     for (const i of fresh) arrived.current[i.eventId] = clock.time
-    const made = fresh.map((i) => noteOf(i, clock.time))
+    const made = fresh.filter((i) => hostOf(i).startsWith('pc.')).map((i) => noteOf(i, clock.time)) // C4: a phone or door beat is not a PC notification
     setNotes((n) => [...made.reverse(), ...n])
     if (!first) {
       setToasts((t) => [...made.map((m) => m.id), ...t])

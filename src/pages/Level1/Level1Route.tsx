@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect, useLayoutEffect } from 'react'
+import { useCallback, useMemo, useState, useEffect, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -12,6 +12,11 @@ import { useGameStore } from './stores/gameStore'
 import { supabase } from '@/lib/supabase'
 import { useWorldStore } from '@/world/useWorld'
 import { recordLevelComplete } from './stores/analytics'
+import { level1Variant } from './session/variant'
+import { createLevel1Api } from './session/level1Api'
+
+// Task C4: Level 1 v2 (server session) only with VITE_LEVEL1_V2=true, until Task E1 passes. Otherwise v1, unchanged.
+const VARIANT = level1Variant(import.meta.env)
 
 const STEPS = [
   { icon: Cpu,    label: 'LOADING ENVIRONMENT',      t: 0 },
@@ -144,10 +149,20 @@ export default function Level1Route() {
     if (simulationReady) setShowLoader(false)
   }, [simulationReady])
 
+  // v2: level1-session/finish has already recorded the result on the server; leaving only moves on.
+  const v2 = useMemo(() => VARIANT === 'v2' ? {
+    api: createLevel1Api((name, options) => supabase.functions.invoke(name, options)),
+    onDone: async (destination: 'dashboard' | 'level-2') => {
+      if (userId) await queryClient.invalidateQueries({ queryKey: ['employee', userId] })
+      navigate(destination === 'level-2' ? '/simulation/level-2' : '/dashboard')
+      return true
+    },
+  } : undefined, [navigate, queryClient, userId])
+
   return (
     <>
       {/* Simulation mounts immediately and loads in background while loader is visible */}
-      <Level1Simulation onExit={handleExit} onSceneReady={() => setSimulationReady(true)} />
+      <Level1Simulation onExit={handleExit} onSceneReady={() => setSimulationReady(true)} v2={v2} />
 
       <AnimatePresence>
         {showLoader && (

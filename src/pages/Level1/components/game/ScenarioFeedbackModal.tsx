@@ -21,6 +21,11 @@ export default function ScenarioFeedbackModal() {
     useCameraStore.getState().restoreInitial()
   }
 
+  return <RecordedStep heading={attack.displayName} onReturn={handleReturn} />
+}
+
+/** The neutral step itself (C4: v2 shows the same one). */
+export function RecordedStep({ heading, onReturn }: { heading: string; onReturn: () => void }) {
   return (
     <CenteredOverlay zIndex={300}>
       <section data-testid="response-recorded" style={{
@@ -31,7 +36,7 @@ export default function ScenarioFeedbackModal() {
         fontFamily: "'DM Sans',sans-serif",
       }}>
         <div style={{ ...mono, fontSize: 14, color: '#00f0ff', letterSpacing: '.14em', marginBottom: 12 }}>
-          {attack.displayName.toUpperCase()}
+          {heading.toUpperCase()}
         </div>
         <h1 style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 26, margin: '0 0 14px', color: '#e5e7eb', letterSpacing: '.08em' }}>
           RESPONSE RECORDED
@@ -39,7 +44,7 @@ export default function ScenarioFeedbackModal() {
         <p style={{ color: '#cbd5e1', fontSize: 15, lineHeight: 1.75, maxWidth: 680, margin: '0 0 28px' }}>
           Your response has been logged. How each situation went, and why, is shown at the end of the day.
         </p>
-        <button data-primary onClick={handleReturn} style={{
+        <button data-primary onClick={onReturn} style={{
           padding: '12px 22px',
           borderRadius: 10,
           border: '1px solid #00f0ff',

@@ -87,3 +87,19 @@ export const ATTACK_POINTS: AttackPointDef[] = [
     contextAudioCue: 'system_alert',
   },
 ]
+
+// ─── Task C4 (v2): where a beat happens. The server's beat host → the v1 hotspot, its anchor and camera. ─────────
+export type V2Place = 'pc' | 'phone' | 'deskPhone' | 'usb' | 'door'
+export const PLACE_OF_HOST: Record<string, V2Place> = {
+  'pc.mail': 'pc', 'pc.browser': 'pc', 'pc.popup': 'pc', 'pc.files': 'pc',
+  'mobile.sms': 'phone', deskPhone: 'deskPhone', usb: 'usb', lobbyDoor: 'door', 'npc.approach': 'door',
+}
+/** v1 hotspot id, anchor and camera per place (the scene, camera and look are v1's). */
+export const PLACES: Record<V2Place, { pointId: number; anchorKey: string; camKey: string; name: string }> = {
+  pc: { pointId: 1, anchorKey: 'PC_MONITOR_1', camKey: 'pc', name: 'Your workstation' },
+  phone: { pointId: 4, anchorKey: 'MOBILE_DESK', camKey: 'phone', name: 'Your phone' },
+  deskPhone: { pointId: 5, anchorKey: 'DESK_PHONE', camKey: 'landline', name: 'Desk phone' },
+  usb: { pointId: 6, anchorKey: 'WASHROOM', camKey: 'usb', name: 'By the lift' },
+  door: { pointId: 7, anchorKey: 'ENTRY_DOOR', camKey: 'door', name: 'Office door' },
+}
+export const placeOf = (host: string | undefined): V2Place => PLACE_OF_HOST[host ?? ''] ?? 'pc'

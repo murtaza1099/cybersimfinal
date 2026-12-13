@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-type OverlaySize = 'standard' | 'phone'
+type OverlaySize = 'standard' | 'phone' | 'fit' // fit (C4): the panel is as wide as its content
 
 interface Props {
   children: ReactNode
@@ -14,6 +14,7 @@ interface Props {
 export default function CenteredOverlay({ children, size = 'standard', className, onPointerDown, zIndex = 160 }: Props) {
   const panelSize: React.CSSProperties = size === 'phone'
     ? { width: 'min(390px, 92vw)', height: 'min(720px, 86vh)' }
+    : size === 'fit' ? { width: 'max-content', maxWidth: '96vw', maxHeight: '96vh' }
     : { width: 'min(920px, 92vw)', maxHeight: '88vh' }
 
   return (

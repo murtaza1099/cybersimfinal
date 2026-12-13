@@ -44,7 +44,7 @@ export function BrowserApp() {
     }
   }
   const closeTab = (t: PcItem) => {
-    after(pc.emit(t.eventId, 'browser.tab.close'))
+    after(pc.emit(t.eventId, 'browser.tab.close'), 'browser.tab.close')
     setClosed((c) => ({ ...c, [t.eventId]: true }))
     go({ kind: 'tab', id: HOME })
   }
@@ -55,15 +55,15 @@ export function BrowserApp() {
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <div role="tablist" aria-label="Tabs" style={{ display: 'flex', gap: 2, padding: '6px 8px 0', background: win.surface2, overflowX: 'auto' }}>
         {[{ id: HOME, title: `${pc.world.org.name} intranet`, item: null as PcItem | null }, ...tabs.map((t) => ({ id: t.eventId, title: titleOf(t), item: t }))].map((t) => (
-          <div key={t.id} role="tab" aria-selected={activeTab === t.id} aria-label={t.title} tabIndex={0} onClick={() => go({ kind: 'tab', id: t.id })}
+          <div key={t.id} role="tab" data-tab={t.id} aria-selected={activeTab === t.id} aria-label={t.title} tabIndex={0} onClick={() => go({ kind: 'tab', id: t.id })}
             style={{ display: 'flex', alignItems: 'center', gap: 6, maxWidth: 240, padding: '6px 10px', borderRadius: '6px 6px 0 0', cursor: 'pointer', background: activeTab === t.id ? win.surface : 'transparent' }}>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
-            {t.item && <button aria-label={`Close tab ${t.title}`} data-primary onClick={(e) => { e.stopPropagation(); closeTab(t.item!) }}
+            {t.item && <button aria-label={`Close tab ${t.title}`} data-primary data-control="browser.tab.close" onClick={(e) => { e.stopPropagation(); closeTab(t.item!) }}
               style={{ background: 'none', border: 'none', color: win.textDim, cursor: 'pointer', fontSize: win.fs }}>✕</button>}
           </div>
         ))}
       </div>
-      <AddressBar address={address} tab={tab} onStatus={setStatus} onReport={() => tab && after(pc.emit(tab.eventId, 'browser.report'))} />
+      <AddressBar address={address} tab={tab} onStatus={setStatus} onReport={() => tab && after(pc.emit(tab.eventId, 'browser.report'), 'browser.report')} />
       <div aria-label="Bookmarks" style={{ display: 'flex', gap: 4, padding: '4px 10px', borderBottom: `1px solid ${win.border}`, background: win.surface, overflowX: 'auto' }}>
         {bookmarks.map((b) => <button key={b.id} onClick={() => openBookmark(b)} style={{ background: 'none', border: 'none', color: win.text, cursor: 'pointer', padding: '4px 8px', fontSize: win.fs, fontFamily: win.font, whiteSpace: 'nowrap' }}>{b.title}</button>)}
       </div>
@@ -108,7 +108,7 @@ function AddressBar({ address, tab, onStatus, onReport }: { address: string; tab
       {menu && (
         <div role="menu" style={{ position: 'absolute', top: 44, right: 8, zIndex: 5, minWidth: 220, padding: 4, borderRadius: 8, background: win.surface2, border: `1px solid ${win.border}` }}>
           {['New tab', 'History', 'Downloads'].map((m) => <div key={m} role="menuitem" style={menuItem}>{m}</div>)}
-          <div role="menuitem" tabIndex={0} data-primary onClick={() => { setMenu(false); onReport() }} style={{ ...menuItem, cursor: tab ? 'pointer' : 'default', color: tab ? win.text : win.textDim }}>Report unsafe site</div>
+          <div role="menuitem" tabIndex={0} data-primary data-control="browser.report" onClick={() => { setMenu(false); onReport() }} style={{ ...menuItem, cursor: tab ? 'pointer' : 'default', color: tab ? win.text : win.textDim }}>Report unsafe site</div>
         </div>
       )}
     </div>
@@ -116,7 +116,7 @@ function AddressBar({ address, tab, onStatus, onReport }: { address: string; tab
 }
 
 /** A page of a browser item, by template. Buttons are the page's own (from content). */
-function Page({ item, onStatus, after }: { item: PcItem; onStatus: (s: string) => void; after: (r: EmitResult) => void }) {
+function Page({ item, onStatus, after }: { item: PcItem; onStatus: (s: string) => void; after: (r: EmitResult, control?: string) => void }) {
   const pc = usePc()
   const id = item.eventId
   const page = pageOf(item)
@@ -124,7 +124,7 @@ function Page({ item, onStatus, after }: { item: PcItem; onStatus: (s: string) =
   const [download, setDownload] = useState<{ arg: string; file: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const decided = pc.isDecided(id)
-  const emit = (c: string, arg?: string) => after(pc.emit(id, c, arg))
+  const emit = (c: string, arg?: string) => after(pc.emit(id, c, arg), c)
   const downloads = actionsOf(item, 'browser.download.run')
   const markers = bodyButtons(a.body)
   const clip = row(item, 'clipboard')
@@ -149,19 +149,19 @@ function Page({ item, onStatus, after }: { item: PcItem; onStatus: (s: string) =
         <form onSubmit={(e) => { e.preventDefault(); emit('browser.submit', actionsOf(item, 'browser.submit')[0]?.arg) }} style={{ display: 'grid', gap: 8, maxWidth: 360 }}>
           <label>Email<input aria-label="Email" defaultValue="" style={input} /></label>
           <label>Password<input aria-label="Password" type="password" style={input} /></label>
-          <Btn primary accent type="submit" disabled={decided}>{actionsOf(item, 'browser.submit')[0]?.label ?? 'Sign in'}</Btn>
+          <Btn primary accent type="submit" data-control="browser.submit" disabled={decided}>{actionsOf(item, 'browser.submit')[0]?.label ?? 'Sign in'}</Btn>
         </form>
       )}
       {page?.template === 'oauth-consent' && (
         <div style={{ display: 'flex', gap: 8 }}>
-          <Btn primary accent disabled={decided} onClick={() => emit('browser.consent.accept')}>Accept</Btn>
-          <Btn primary disabled={decided} onClick={() => emit('browser.consent.cancel')}>Cancel</Btn>
+          <Btn primary accent data-control="browser.consent.accept" disabled={decided} onClick={() => emit('browser.consent.accept')}>Accept</Btn>
+          <Btn primary data-control="browser.consent.cancel" disabled={decided} onClick={() => emit('browser.consent.cancel')}>Cancel</Btn>
         </div>
       )}
       {(markers.length > 0 || pageButtons.length > 0) && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {markers.map((m) => <Btn key={m} primary accent disabled={decided} onClick={() => marker(m)}>{m}</Btn>)}
-          {pageButtons.map((b) => <Btn key={b.id} primary accent disabled={decided} onClick={() => (b.control === 'browser.download.run' ? marker(b.label) : emit(b.control, b.arg))}>{b.label}</Btn>)}
+          {markers.map((m) => <Btn key={m} primary accent data-marker={m} disabled={decided} onClick={() => marker(m)}>{m}</Btn>)}
+          {pageButtons.map((b) => <Btn key={b.id} primary accent data-control={b.control === 'browser.download.run' ? undefined : `${b.control}:${b.arg}`} data-marker={b.control === 'browser.download.run' ? b.label : undefined} disabled={decided} onClick={() => (b.control === 'browser.download.run' ? marker(b.label) : emit(b.control, b.arg))}>{b.label}</Btn>)}
         </div>
       )}
       {copied && <div role="status" style={{ color: '#555' }}>Copied to clipboard.</div>}
@@ -170,8 +170,8 @@ function Page({ item, onStatus, after }: { item: PcItem; onStatus: (s: string) =
         <div role="region" aria-label="Downloads" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: 10, borderRadius: 6, background: '#fff', border: '1px solid #ccc' }}>
           <Glyph d={G.download} />
           <span style={{ fontFamily: win.mono }} onMouseEnter={() => { pc.inspect(id, ...rows(item, 'dl').map((r) => r.key)); onStatus(rows(item, 'dl').map((r) => `${r.label}: ${r.value}`).join(' · ')) }} onMouseLeave={() => onStatus('')}>{download.file}</span>
-          <Btn primary accent disabled={decided} onClick={() => emit('browser.download.run', download.arg)}>Open file</Btn>
-          <Btn primary disabled={decided} onClick={() => { emit('browser.download.discard'); setDownload(null) }}>Delete</Btn>
+          <Btn primary accent data-control={`browser.download.run:${download.arg}`} disabled={decided} onClick={() => emit('browser.download.run', download.arg)}>Open file</Btn>
+          <Btn primary data-control="browser.download.discard" disabled={decided} onClick={() => { emit('browser.download.discard'); setDownload(null) }}>Delete</Btn>
         </div>
       )}
       {decided && <ActionLines eventId={id} />}
@@ -180,7 +180,7 @@ function Page({ item, onStatus, after }: { item: PcItem; onStatus: (s: string) =
 }
 
 /** The company intranet: internal tools (portal checks) and the work lists with their buttons (work.action). */
-function Intranet({ onTool, after }: { onTool: (label: string) => void; after: (r: EmitResult) => void }) {
+function Intranet({ onTool, after }: { onTool: (label: string) => void; after: (r: EmitResult, control?: string) => void }) {
   const pc = usePc()
   const tools = [...new Set(pc.items.flatMap((i) => rowsOf(i).filter((r) => r.key.startsWith('verify.') && checkSurface(r.label ?? '') === 'portal').map((r) => r.label ?? '')))]
   const tables = new Map<string, { item: PcItem; rec: RecordRow }[]>()
@@ -202,7 +202,7 @@ function Intranet({ onTool, after }: { onTool: (label: string) => void; after: (
               {rec.fields?.map((f) => <div key={f.key} style={{ color: '#333' }}><span style={{ color: '#666' }}>{f.key}: </span>{f.value}</div>)}
               {!!rec.actions?.length && (
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {rec.actions.map((x) => <Btn key={x.key} primary accent disabled={pc.isDecided(item.eventId)} onClick={() => after(pc.emit(item.eventId, 'work.action', `${rec.id}.${x.key}`))}>{x.value}</Btn>)}
+                  {rec.actions.map((x) => <Btn key={x.key} primary accent data-control={`work.action:${rec.id}.${x.key}`} data-item={item.eventId} disabled={pc.isDecided(item.eventId)} onClick={() => after(pc.emit(item.eventId, 'work.action', `${rec.id}.${x.key}`), 'work.action')}>{x.value}</Btn>)}
                 </div>
               )}
             </div>
@@ -241,21 +241,22 @@ export function PopupBody({ item, onClose }: { item: PcItem; onClose: () => void
   const [info, setInfo] = useState(false)
   const decided = pc.isDecided(id)
   const url = row(item, 'popup.url')?.value ?? ''
-  const buttons = actionsOf(item, 'browser.submit')
+  // C4: the window's own buttons from the content (submit, run, uninstall, report a file).
+  const buttons = item.beat.actions.filter((x) => ['browser.submit', 'run.execute', 'files.delete', 'files.report', 'browser.page.action'].includes(x.control))
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', background: win.surface2 }}>
         <button aria-label="View site information" onClick={() => { setInfo((v) => !v); if (!info) pc.inspect(id, ...rows(item, 'popup').map((r) => r.key), ...(a.finePrint ? ['finePrint'] : [])) }} style={iconBtn}><Glyph d={url.startsWith('https') ? G.lock : G.info} size={16} /></button>
         <span style={{ flex: 1, fontFamily: win.mono, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</span>
-        <Btn primary disabled={decided} onClick={() => after(pc.emit(id, 'browser.report'))}>Report</Btn>
+        <Btn primary data-control="browser.report" onClick={() => after(pc.emit(id, 'browser.report'), 'browser.report')}>Report</Btn>
       </div>
       {info && <div style={{ padding: 12, background: win.surface2, borderBottom: `1px solid ${win.border}` }}><DetailRows eventId={id} rows={[...rows(item, 'popup'), ...(a.finePrint ? [{ key: 'finePrint', label: 'Publisher', value: a.finePrint }] : [])]} /></div>}
       <div style={{ flex: 1, overflowY: 'auto', padding: 18, background: '#fff', color: '#1b1b1b', display: 'grid', gap: 12, alignContent: 'start' }}>
         <h1 style={{ fontSize: 20, margin: 0 }}>{a.subject}</h1>
         <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{bodyText(a.body)}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {buttons.map((b) => <Btn key={b.id} primary accent disabled={decided} onClick={() => after(pc.emit(id, b.control, b.arg))}>{b.label}</Btn>)}
-          <Btn primary disabled={decided} onClick={() => { after(pc.emit(id, 'browser.tab.close')); onClose() }}>Close</Btn>
+          {buttons.map((b) => <Btn key={b.id} primary accent data-control={`${b.control}:${b.arg}`} disabled={decided} onClick={() => after(pc.emit(id, b.control, b.arg), b.control)}>{b.label}</Btn>)}
+          <Btn primary data-control="browser.tab.close" onClick={() => { after(pc.emit(id, 'browser.tab.close'), 'browser.tab.close'); onClose() }}>Close</Btn>
         </div>
         {a.finePrint && <small style={{ color: '#666', fontSize: win.fs }}>{a.finePrint}</small>}
         {decided && <ActionLines eventId={id} />}

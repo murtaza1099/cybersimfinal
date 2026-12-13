@@ -2,6 +2,23 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Plain Playwright config (replaces lovable-agent-playwright-config, which was never installed).
 // Runs against the Vite dev server with the local Supabase test stack, never production.
+const env = {
+  VITE_SUPABASE_URL: process.env.SUPABASE_TEST_URL ?? "http://localhost:54321",
+  VITE_SUPABASE_ANON_KEY: process.env.SUPABASE_TEST_ANON_KEY ?? "local-placeholder",
+};
+const v1Server = {
+  command: "npx vite --port 5173 --strictPort",
+  url: "http://localhost:5173",
+  reuseExistingServer: true,
+  timeout: 120_000,
+  // Local stack only. Anon key: `npx supabase status`; the placeholder still renders the login page.
+  env,
+};
+// Task C4: Level 1 v2 (VITE_LEVEL1_V2=true) on its own port, so the v1 suites on 5173 stay v1.
+const v2Server = { ...v1Server, command: "npx vite --port 5174 --strictPort", url: "http://localhost:5174", env: { ...env, VITE_LEVEL1_V2: "true" } };
+// PW_SERVER=v2 starts only the v2 server (tests/visual/level1-v2.spec.ts needs nothing else; saves memory).
+const servers = process.env.PW_SERVER === "v2" ? [v2Server] : process.env.PW_SERVER === "v1" ? [v1Server] : [v1Server, v2Server];
+
 export default defineConfig({
   testDir: "./tests",
   outputDir: "./tmp/playwright-results",
@@ -15,15 +32,5 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
-  webServer: {
-    command: "npx vite --port 5173 --strictPort",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 120_000,
-    // Local stack only. Anon key: `npx supabase status`; the placeholder still renders the login page.
-    env: {
-      VITE_SUPABASE_URL: process.env.SUPABASE_TEST_URL ?? "http://localhost:54321",
-      VITE_SUPABASE_ANON_KEY: process.env.SUPABASE_TEST_ANON_KEY ?? "local-placeholder",
-    },
-  },
+  webServer: servers,
 });

@@ -7,6 +7,7 @@ import { Glyph } from '../icons'
 import { G } from '../theme'
 import { ActionLines, Btn, DetailRows, Empty, StatusBar } from '../ui'
 import { useStatus } from '../useStatus'
+import { tookEffect } from '../effects'
 import { win } from '../theme'
 
 const TYPES: Record<string, string> = {
@@ -31,7 +32,7 @@ const evidence = (item: PcItem) => rowsOf(item).filter((r) => /^(file|zip|script
 
 export function FileExplorerApp() {
   const pc = usePc()
-  const sources = pc.items.filter((i) => hostOf(i) === 'pc.files')
+  const sources = pc.items.filter((i) => hostOf(i) === 'pc.files' || filesOf(i).length > 0 && hostOf(i) === 'pc.popup')
   const folders: Folder[] = []
   for (const i of sources) for (const f of filesOf(i)) {
     const path = f.folder ?? 'Downloads'
@@ -40,14 +41,21 @@ export function FileExplorerApp() {
   const focus = pc.focusOf('files')
   const [path, setPath] = useState<string>(() => folders.find((f) => f.owner?.eventId === focus)?.path ?? 'This PC')
   const [ejected, setEjected] = useState<Record<string, true>>({})
+  const [binned, setBinned] = useState<Record<string, true>>({})
   const [menu, setMenu] = useState<{ x: number; y: number; file: FileRow; item: PcItem } | null>(null)
   const [props, setProps] = useState<{ file: FileRow; item: PcItem } | null>(null)
   const [status, setStatus, after] = useStatus()
   const live = folders.filter((f) => !ejected[f.path])
   const folder = live.find((f) => f.path === path)
-  const entries = sources.flatMap((i) => filesOf(i).filter((f) => (f.folder ?? 'Downloads') === path).map((f) => ({ f, i })))
+  const entries = sources.flatMap((i) => filesOf(i).filter((f) => (f.folder ?? 'Downloads') === path && !binned[`${i.eventId}:${f.name}`]).map((f) => ({ f, i })))
 
-  const emit = (item: PcItem, c: string, arg?: string) => { const r = pc.emit(item.eventId, c, arg); after(r); return r }
+  // C4: Explorer's effect happens whatever matchAction says: Delete sends the file to the Recycle Bin, Eject removes the drive.
+  const emit = (item: PcItem, c: string, arg?: string) => {
+    const r = pc.emit(item.eventId, c, arg)
+    after(r, c)
+    if (tookEffect(r) && c === 'files.delete' && arg) setBinned((b) => ({ ...b, [`${item.eventId}:${arg}`]: true }))
+    return r
+  }
   const properties = (file: FileRow, item: PcItem) => {
     setProps({ file, item }); setMenu(null)
     if (file.name === subjectFile(item)) pc.inspect(item.eventId, ...evidence(item).map((r) => r.key))
@@ -57,7 +65,7 @@ export function FileExplorerApp() {
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }} onClick={() => setMenu(null)}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderBottom: `1px solid ${win.border}`, background: win.surface2 }}>
         <span style={{ flex: 1, fontFamily: win.mono, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{folder ? `This PC › ${folder.label}` : 'This PC'}</span>
-        {folder?.removable && folder.owner && <Btn primary disabled={pc.isDecided(folder.owner.eventId)} onClick={() => { if (emit(folder.owner!, 'files.eject') === 'decided') { setEjected((e) => ({ ...e, [folder.path]: true })); setPath('This PC') } }}>Eject</Btn>}
+        {folder?.removable && folder.owner && <Btn primary data-control="files.eject" onClick={() => { if (tookEffect(emit(folder.owner!, 'files.eject'))) { setEjected((e) => ({ ...e, [folder.path]: true })); setPath('This PC') } }}>Eject</Btn>}
       </div>
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <nav aria-label="Navigation pane" style={{ width: 200, flexShrink: 0, borderRight: `1px solid ${win.border}`, padding: 8, display: 'grid', alignContent: 'start', gap: 2, overflowY: 'auto' }}>
@@ -78,7 +86,7 @@ export function FileExplorerApp() {
               <thead><tr style={{ color: win.textDim, textAlign: 'left' }}>{['Name', 'Type', 'Size'].map((h) => <th key={h} style={{ padding: '6px 10px', fontWeight: 400 }}>{h}</th>)}</tr></thead>
               <tbody>
                 {entries.map(({ f, i }) => (
-                  <tr key={`${i.eventId}:${f.name}`} onDoubleClick={() => emit(i, 'files.open', f.name)} tabIndex={0}
+                  <tr key={`${i.eventId}:${f.name}`} data-file={f.name} onDoubleClick={() => emit(i, 'files.open', f.name)} tabIndex={0}
                     onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); const box = (e.currentTarget.closest('[data-window]') as HTMLElement).getBoundingClientRect(); setMenu({ x: e.clientX - box.left, y: e.clientY - box.top, file: f, item: i }) }}
                     onKeyDown={(e) => { if (e.key === 'Delete') emit(i, 'files.delete', f.name) }}
                     style={{ cursor: 'default' }}>
@@ -96,7 +104,7 @@ export function FileExplorerApp() {
       {menu && (
         <div role="menu" aria-label="File menu" style={{ position: 'absolute', left: menu.x, top: menu.y, zIndex: 20, minWidth: 200, padding: 4, borderRadius: 8, background: win.surface2, border: `1px solid ${win.border}`, boxShadow: '0 8px 24px rgba(0,0,0,.5)' }} onClick={(e) => e.stopPropagation()}>
           {([['Open', () => emit(menu.item, 'files.open', menu.file.name)], ['Delete', () => emit(menu.item, 'files.delete', menu.file.name)], ['Report to IT', () => emit(menu.item, 'files.report', menu.file.name)], ['Properties', () => properties(menu.file, menu.item)]] as [string, () => void][]).map(([l, fn]) => (
-            <div key={l} role="menuitem" tabIndex={0} onClick={() => { setMenu(null); fn() }} style={{ padding: '8px 12px', borderRadius: 4, cursor: 'pointer' }}>{l}</div>
+            <div key={l} role="menuitem" tabIndex={0} data-menu={l} onClick={() => { setMenu(null); fn() }} style={{ padding: '8px 12px', borderRadius: 4, cursor: 'pointer' }}>{l}</div>
           ))}
         </div>
       )}

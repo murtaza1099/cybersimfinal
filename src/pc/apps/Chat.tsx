@@ -5,6 +5,7 @@ import { chatContactOf, checkSurface } from '../checks'
 import { actionsOf, artifactOf, pageOf, rowsOf, usePc, type PcItem } from '../pcContext'
 import { ActionLines, Btn, Empty, StatusBar } from '../ui'
 import { useStatus } from '../useStatus'
+import { tookEffect } from '../effects'
 import { win } from '../theme'
 
 const THREAD_NAMES: Record<string, string> = { it: 'IT Service Desk', hr: 'HR', security: 'Security team', manager: 'My manager', finance: 'Finance', cfo: 'CFO' }
@@ -38,7 +39,7 @@ export function ChatApp() {
       <div role="list" aria-label="Chats" style={{ width: 'min(240px, 40%)', flexShrink: 0, borderRight: `1px solid ${win.border}`, overflowY: 'auto' }}>
         {list.length === 0 && <Empty>No chats yet.</Empty>}
         {list.map((c) => (
-          <div role="listitem" key={c.id} onClick={() => setOpenId(c.id)} style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: `1px solid ${win.border}`, background: c.id === openId ? win.surface3 : undefined }}>{c.name}</div>
+          <div role="listitem" key={c.id} data-convo={c.id} onClick={() => setOpenId(c.id)} style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: `1px solid ${win.border}`, background: c.id === openId ? win.surface3 : undefined }}>{c.name}</div>
         ))}
       </div>
       {open ? <Conversation key={open.id} convo={open} /> : <Empty>Select a chat</Empty>}
@@ -49,6 +50,7 @@ export function ChatApp() {
 function Conversation({ convo }: { convo: Convo }) {
   const pc = usePc()
   const [asked, setAsked] = useState<Record<string, true>>({})
+  const [said, setSaid] = useState<Record<string, string>>({})
   const [status, , after] = useStatus()
   const bubble = (mine: boolean, text: string, key: string) => (
     <div key={key} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '78%', padding: '8px 12px', borderRadius: 8, background: mine ? '#3b3f8f' : win.surface3, lineHeight: 1.5 }}>{text}</div>
@@ -69,9 +71,14 @@ function Conversation({ convo }: { convo: Convo }) {
           return (
             <div key={k} style={{ display: 'grid', gap: 6 }}>
               <div style={{ color: win.textDim }}>About "{topicOf(e.item)}"</div>
-              {decided ? <ActionLines eventId={e.item.eventId} /> : (
+              {said[k] && bubble(true, said[k], `${k}said`)}
+              {decided ? <ActionLines eventId={e.item.eventId} /> : !said[k] && (
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {e.replies!.map((r) => <Btn key={r.id} primary accent onClick={() => after(pc.emit(e.item.eventId, 'chat.reply.send', r.arg))}>{r.label}</Btn>)}
+                  {e.replies!.map((r) => <Btn key={r.id} primary accent data-control={`chat.reply.send:${r.arg}`} data-item={e.item.eventId} onClick={() => {
+                    const res = pc.emit(e.item.eventId, 'chat.reply.send', r.arg)
+                    after(res, 'chat.reply.send')
+                    if (tookEffect(res)) setSaid((m) => ({ ...m, [k]: r.label })) // C4: the message is sent either way
+                  }}>{r.label}</Btn>)}
                 </div>
               )}
             </div>

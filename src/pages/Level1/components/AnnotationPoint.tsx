@@ -62,9 +62,11 @@ interface Props {
   id: number
   displayLabel: string   // sequential letter shown on the marker (A, B, C…). Display only — `id` stays numeric.
   position: THREE.Vector3
+  /** Task C4 (v2): state and click come from the server session, not the v1 store. */
+  v2?: { state: 'current' | 'available'; onActivate: () => void; blocked: boolean }
 }
 
-const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, position }: Props) {
+const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, position, v2 }: Props) {
   const currentPointId  = useGameStore(s => s.currentPointId)
   const completedPoints = useGameStore(s => s.completedPoints)
   const startPoint      = useGameStore(s => s.startPoint)
@@ -75,8 +77,8 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
   const [locate, setLocate] = useState(false)
   const prevLocked = useRef(lockedToastVisible)
 
-  const state = unlockState(id, completedPoints, currentPointId)
-  const uiBlocked = activeLayer !== 'scene' && activeLayer !== 'complete'
+  const state = v2 ? (v2.state === 'current' ? 'current' : 'completed') : unlockState(id, completedPoints, currentPointId)
+  const uiBlocked = v2 ? v2.blocked : activeLayer !== 'scene' && activeLayer !== 'complete'
   // Far-future locked points are dimmer but still visible so user can see where attacks are
   const farFuture = state === 'locked' && id > currentPointId + 2
 
@@ -110,8 +112,10 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
   }, [lockedToastVisible, state])
 
   const handleClick = useCallback(() => {
-    if (!uiBlocked) startPoint(id)
-  }, [id, startPoint, uiBlocked])
+    if (uiBlocked) return
+    if (v2) v2.onActivate()
+    else startPoint(id)
+  }, [id, startPoint, uiBlocked, v2])
 
   const bubble: React.CSSProperties = {
     width: 36, height: 36, borderRadius: '50%',
@@ -170,7 +174,7 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
           {locate && <div className="ap-here">▾ HERE</div>}
           {/* Neutral prompt only — never the location or the attack type (no spoilers) */}
           {state !== 'locked' && (
-            <div className="ap-tooltip" style={tooltip}>{state === 'completed' ? '✓ REVIEW' : '▸ INSPECT'}</div>
+            <div className="ap-tooltip" style={tooltip}>{v2 ? '▸ OPEN' : state === 'completed' ? '✓ REVIEW' : '▸ INSPECT'}</div>
           )}
         </div>
         <div style={line} />

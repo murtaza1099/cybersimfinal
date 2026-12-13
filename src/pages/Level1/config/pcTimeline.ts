@@ -1,4 +1,6 @@
 import type { PcSubAttackId } from '../types'
+import type { BeatView, EventView } from '../../../../supabase/functions/level1-session/handlers'
+import type { PcItem } from '@/pc/pcContext'
 
 // ─── Declarative workday timeline for the Main Workstation session ────────────
 // Time-triggered (`at`, ms after session start) or action-triggered (`on` + `delay`).
@@ -61,3 +63,25 @@ export const PC_TIMELINE: PcTimelineEvent[] = [
   // Phase 3 — fear.
   { id: 'fake_defender', at: 50000, attackId: 'fake_defender', toast: { icon: 'shield', title: 'Windows Security', body: 'Threat found: Trojan:Win32/Wacatac.B!ml — action required', actionLabel: 'See details', action: 'openDefender' } },
 ]
+
+// ─── Task C4 (v2): the PC's items come from the server pack, not this timeline. ───────────────────────────────────
+// Every event that has arrived (pack order, up to the current one) gives the PC each beat seen so far as its own item
+// (`<eventId>#<n>`: a chain's later beat is a new item, not the decided one). Beats on other devices are included for
+// what they need on the PC (Chat threads, intranet records, bookmark and portal checks); the PC only announces pc.* hosts.
+
+export const pcItemId = (eventId: string, n: number) => `${eventId}#${n}`
+export const eventIdOf = (pcItemId: string) => pcItemId.replace(/#\d+$/, '')
+
+export function pcItemsFromPack(events: EventView[], arrived: number, beatsOf: (eventId: string) => BeatView[], isDecided: (eventId: string) => boolean): { items: PcItem[]; decided: string[] } {
+  const items: PcItem[] = []
+  const decided: string[] = []
+  for (const e of events.slice(0, arrived + 1)) {
+    const beats = beatsOf(e.eventId)
+    beats.forEach((beat, n) => {
+      const id = pcItemId(e.eventId, n)
+      items.push({ eventId: id, slot: e.slot, setting: e.setting, message: e.message, beat })
+      if (n < beats.length - 1 || isDecided(e.eventId)) decided.push(id)
+    })
+  }
+  return { items, decided }
+}
