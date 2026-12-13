@@ -136,6 +136,13 @@ function validTimeZone(tz: string | null | undefined): string {
   }
 }
 
+/** The calendar date (YYYY-MM-DD) at instant `at` in the org's time zone (default Asia/Karachi). Task D3: one shift per date. */
+export function orgDate(timeZone: string | null | undefined, at: Date): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: validTimeZone(timeZone), year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(at).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
 /** Offset (ms) of `timeZone` from UTC at instant `at`. */
 function offsetAt(timeZone: string, at: number): number {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {

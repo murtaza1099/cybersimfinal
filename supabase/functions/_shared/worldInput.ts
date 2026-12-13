@@ -1,5 +1,5 @@
 // The player's world input (org settings, key people, manager, colleagues) read with the service role.
-// Shared by level2-roster (Task A4) and level1-session (Task A5).
+// Shared by level2-shift (Task D3) and level1-session (Task A5).
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { NamedSlot, WorldInput } from "./world.ts";
 

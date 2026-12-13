@@ -6,21 +6,14 @@
  * Host -> Unity:  cybersim:pack | result-ack | session-end-ack
  */
 
-import { resolveTrainingRole, TRAINING_ROLES, type TrainingRole } from '../../../supabase/functions/_shared/roles';
+import { level2SaveKey, resolveTrainingRole, TRAINING_ROLES, type TrainingRole } from '../../../supabase/functions/_shared/roles';
 
-// Training roles now live with the server (Task A5); re-exported so existing imports keep working.
-export { resolveTrainingRole, TRAINING_ROLES, type TrainingRole };
+// Training roles and the save key live with the server (Tasks A5, D3); re-exported so existing imports keep working.
+export { level2SaveKey, resolveTrainingRole, TRAINING_ROLES, type TrainingRole };
 
 export const LEVEL2_BASE_PATH = '/level2/';
 export const LEVEL2_FRAME_URL = `${LEVEL2_BASE_PATH}index.html`;
 export const PACK_ACK_TIMEOUT_MS = 15_000;
-
-/** saveKey permits 1-64 of letters, digits, '.', '_' and '-'. It is scoped to the signed-in account. */
-export function level2SaveKey(userId: string): string {
-  const safe = userId.replace(/[^A-Za-z0-9._-]/g, '');
-  if (!safe) throw new Error('A signed-in account is required to start Level 2.');
-  return `l2.${safe}`.slice(0, 64);
-}
 
 export interface PackContext {
   userId: string;
@@ -30,62 +23,52 @@ export interface PackContext {
   role: TrainingRole;
   /** Unique per launch. */
   sessionId: string;
-  /** Real org people from the level2-roster Edge Function; omitted -> Unity uses its world-bible fallbacks. */
-  orgPeople?: Level2Person[];
 }
 
-/** One entry of org.people (docs/contracts/level2-shift.md). */
-export interface Level2Person {
-  slot: 'manager' | 'ceo' | 'cfo' | 'hr_partner' | 'it_service_desk' | 'finance_approver' | 'reception' | 'colleague';
-  fullName: string;
-  firstName: string;
-  jobTitle: string;
-}
+/** Server shifts (Task D3) only with VITE_LEVEL2_SERVER_SHIFTS=true: spec §10a keeps Level 2 on the static packs until
+ *  the bank packs pass Unity's checker and the role playthroughs (D4, E1). */
+export const level2ServerShifts = (env: Record<string, unknown>): boolean => env.VITE_LEVEL2_SERVER_SHIFTS === 'true';
 
-const ROSTER_SLOTS = new Set<string>(['manager', 'ceo', 'cfo', 'hr_partner', 'it_service_desk', 'finance_approver', 'reception', 'colleague']);
-const MAX_COLLEAGUES = 9;
-const tidy = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+type InvokeFn = (name: string, options: { method: 'POST'; body?: unknown }) => Promise<{ data: unknown; error: unknown }>;
 
-/** Keeps only contract fields of well-formed people: known slot, a name, named slots once, at most 9 colleagues. */
-export function sanitizeRoster(raw: unknown): Level2Person[] {
-  if (!Array.isArray(raw)) return [];
-  const out: Level2Person[] = [];
-  const seen = new Set<string>();
-  let colleagues = 0;
-  for (const p of raw) {
-    if (!p || typeof p !== 'object') continue;
-    const r = p as Record<string, unknown>;
-    const slot = typeof r.slot === 'string' ? r.slot : '';
-    const fullName = tidy(r.fullName);
-    if (!ROSTER_SLOTS.has(slot) || !fullName) continue;
-    const firstName = tidy(r.firstName) || fullName.split(' ')[0];
-    const jobTitle = tidy(r.jobTitle);
-    // Names reach the player verbatim; never let one carry a placeholder.
-    if ([fullName, firstName, jobTitle].some((v) => v.includes('{{'))) continue;
-    if (slot === 'colleague') {
-      if (colleagues >= MAX_COLLEAGUES) continue;
-      colleagues++;
-    } else {
-      if (seen.has(slot)) continue;
-      seen.add(slot);
-    }
-    out.push({ slot: slot as Level2Person['slot'], fullName, firstName, jobTitle });
-  }
-  return out;
-}
+const SHIFT_ERRORS: Record<string, string> = {
+  level2_locked: 'Finish Level 1 first to unlock your daily shift.',
+  no_org: 'Your account is not linked to an organisation yet. Ask your administrator.',
+  no_profile: 'Your account is not set up yet. Ask your administrator.',
+  content_unavailable: "Today's shift is not available yet. Try again later.",
+};
 
-type InvokeFn = (name: string, options: { method: 'POST' }) => Promise<{ data: unknown; error: unknown }>;
-
-/** The player's org roster from the level2-roster Edge Function, or undefined when it is unavailable. */
-export async function loadOrgRoster(invoke: InvokeFn): Promise<Level2Person[] | undefined> {
+/** Today's shift pack from level2-shift/start (docs/contracts/level2-shift.md). Throws a message for the player. */
+export async function loadShiftPack(invoke: InvokeFn): Promise<SessionPackLike> {
+  let res: { data: unknown; error: unknown };
   try {
-    const { data, error } = await invoke('level2-roster', { method: 'POST' });
-    const people = (data as { org?: { people?: unknown } } | null)?.org?.people;
-    if (error || !Array.isArray(people)) return undefined;
-    return sanitizeRoster(people);
+    res = await invoke('level2-shift/start', { method: 'POST', body: {} });
   } catch {
-    return undefined;
+    throw new Error("Today's shift could not be prepared. Check your connection and try again.");
   }
+  const pack = (res.data as { pack?: SessionPackLike } | null)?.pack;
+  if (res.error || !pack || typeof pack !== 'object') {
+    const ctx = (res.error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
+    const code = ctx?.json ? await ctx.json().then((b) => (b as { error?: string } | null)?.error).catch(() => undefined) : undefined;
+    throw new Error((code && SHIFT_ERRORS[code]) || "Today's shift could not be prepared. Try again.");
+  }
+  return pack;
+}
+
+/**
+ * Decision 2026-12-11: shifts show the org's real domain, but no link in Level 2 may open a real website.
+ * Level 2 is a same-origin iframe; this replaces its window.open so only same-origin pages can open.
+ */
+export function blockExternalNavigation(win: Window, origin: string): void {
+  const original = win.open.bind(win);
+  win.open = ((url?: string | URL, target?: string, features?: string) => {
+    try {
+      if (url !== undefined && new URL(String(url), origin).origin === origin) return original(url, target, features);
+    } catch {
+      /* unparsable: blocked */
+    }
+    return null;
+  }) as Window['open'];
 }
 
 /** Derives a harmless, never-routable domain for the pack's mail addresses. */
@@ -137,7 +120,6 @@ export function buildSessionPack(template: SessionPackLike, ctx: PackContext): S
   pack.saveKey = level2SaveKey(ctx.userId);
   pack.player = { ...(pack.player ?? {}), roleKey: ctx.role, displayName: ctx.displayName, firstName: first, email: ctx.email };
   pack.org = { ...(pack.org ?? {}), name: ctx.orgName, domain };
-  if (ctx.orgPeople) pack.org.people = sanitizeRoster(ctx.orgPeople);
   return pack;
 }
 

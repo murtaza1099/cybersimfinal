@@ -330,6 +330,7 @@ Domain (decided 2026-12-11): shift packs use the org's real `organizations.domai
 - [ ] **Step 1: Failing tests:** 5 attacks + 3 legit; ≤ 2 email attacks; callbacks from `onWrong` (wrong) and `onRight` (right), one step harder, capped at high; 2 weak-spot attacks from lowest-skill families; no repeats until the pool at that difficulty is empty, then oldest-seen first; `nextSkill` up after 2 correct, down after 1 wrong, floor low, cap high; second start same day → same pack; date boundary uses org time zone (23:59 vs 00:01 Asia/Karachi); forged `grade` ignored; safe key position not the same in > 40 % of beats; pack `org.people` equals `buildRoster` and every `{{people.<slot>}}` name in the pack's text is that roster person or the fallback for a missing slot. UNITY EditMode: a pack with `settings.attackCount=5, legitCount=3` and exactly 8 scenarios schedules all 8, `relaxed` empty.
 - [ ] **Step 2–4:** run → fail → implement → pass; deploy to test project; one real shift end-to-end on the Vercel preview.
 - [ ] **Step 5: Commit** WEB `feat(level2): daily shifts composed and graded on the server`; UNITY `feat(pack): honour server shift settings`
+  - WEB part done 2026-12-14 (`feat(level2): daily shifts …`): all Step 1 web tests + pgTAP 0010 + `level2-shift.int.test.ts` on the local stack; `level2-roster` removed; S3 final. Open: UNITY EditMode test and commit, deploy to the test project + one shift on the Vercel preview (local stack only so far).
 
 ### Task D4: Switch Level 2 content to the bank (UNITY + WEB)
 

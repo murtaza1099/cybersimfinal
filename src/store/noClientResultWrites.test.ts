@@ -1,10 +1,10 @@
 // Task A6 (and the A1 rule): the browser never writes results, points, progress or badges. Every write
-// goes through an Edge Function with the service role. level2_results / level2_sessions move server-side in D3.
+// goes through an Edge Function with the service role (level2_results / level2_sessions: level2-shift, Task D3).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const PROTECTED = ['points_ledger', 'level1_results', 'module_progress', 'badges_earned', 'events'];
+const PROTECTED = ['points_ledger', 'level1_results', 'module_progress', 'badges_earned', 'events', 'level2_results', 'level2_sessions'];
 const WRITE = new RegExp(String.raw`from\(\s*['"\x60](${PROTECTED.join('|')})['"\x60]\s*\)\s*\.(insert|upsert|update|delete)\(`, 'g');
 
 function sources(dir: string): string[] {

@@ -8,7 +8,13 @@ import { supabase } from '@/lib/supabase';
 import { Level2Host, type Level2Phase } from './level2Host';
 import { hasLevel2Access } from './level2Access';
 import { persistLevel2Result, persistLevel2SessionEnd } from './level2Storage';
-import { LEVEL2_BASE_PATH, LEVEL2_FRAME_URL, loadOrgRoster, resolveTrainingRole, type Level2Person, type SessionPackLike, type TrainingRole } from './level2Contract';
+import {
+  LEVEL2_BASE_PATH, LEVEL2_FRAME_URL, blockExternalNavigation, level2ServerShifts, loadShiftPack, resolveTrainingRole,
+  type SessionPackLike, type TrainingRole,
+} from './level2Contract';
+
+// Task D3: with VITE_LEVEL2_SERVER_SHIFTS=true today's shift comes from level2-shift/start; otherwise the static role pack.
+const SERVER_SHIFTS = level2ServerShifts(import.meta.env);
 
 export async function loadRoleTemplate(role: TrainingRole): Promise<SessionPackLike> {
   const res = await fetch(`${LEVEL2_BASE_PATH}StreamingAssets/Packs/${role}.json`, { cache: 'no-store' });
@@ -31,8 +37,6 @@ export default function Level2Route() {
   const userName = useAuthStore((s) => s.userName);
   const { employee, isError } = useEmployee(userId || '');
   const [orgName, setOrgName] = useState<string | null>(null);
-  // undefined = still loading; null = unavailable (Unity then uses its fallbacks).
-  const [orgPeople, setOrgPeople] = useState<Level2Person[] | null | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Level2Phase>('loading');
   const [message, setMessage] = useState<string>('');
@@ -55,15 +59,7 @@ export default function Level2Route() {
     return () => { cancelled = true; };
   }, [employee?.orgId]);
 
-  useEffect(() => {
-    if (!employee?.orgId) return;
-    let cancelled = false;
-    void loadOrgRoster((name, options) => supabase.functions.invoke(name, options))
-      .then((people) => { if (!cancelled) setOrgPeople(people ?? null); });
-    return () => { cancelled = true; };
-  }, [employee?.orgId]);
-
-  const ready = Boolean(userId && employee && orgName && orgPeople !== undefined);
+  const ready = Boolean(userId && employee && orgName);
   const unlocked = hasLevel2Access(employee);
 
   // The host listener is registered in this effect, which runs before the iframe below is rendered.
@@ -81,12 +77,13 @@ export default function Level2Route() {
         email: empEmail,
         orgName: orgName as string,
         role,
-        ...(orgPeople ? { orgPeople } : {}),
       },
-      loadTemplate: loadRoleTemplate,
-      persistResult: (payload, pack) => persistLevel2Result(userId, payload, pack),
-      persistSessionEnd: async (payload, pack) => {
-        await persistLevel2SessionEnd(userId, payload, pack);
+      ...(SERVER_SHIFTS
+        ? { loadPack: () => loadShiftPack((name, options) => supabase.functions.invoke(name, options)) }
+        : { loadTemplate: loadRoleTemplate }),
+      persistResult: (payload) => persistLevel2Result(payload),
+      persistSessionEnd: async (payload) => {
+        await persistLevel2SessionEnd(payload);
         void queryClient.invalidateQueries({ queryKey: ['level2-completed', userId] });
         void queryClient.invalidateQueries({ queryKey: ['employee', userId] });
       },
@@ -101,10 +98,15 @@ export default function Level2Route() {
       frameRef.current.contentWindow.postMessage({ type: 'cybersim:retry', payload: null }, window.location.origin);
     }
     return () => { host.dispose(); };
-  }, [ready, unlocked, userId, empName, empEmail, orgName, orgPeople, role, userName, attempt, queryClient]);
+  }, [ready, unlocked, userId, empName, empEmail, orgName, role, userName, attempt, queryClient]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const focusFrame = useCallback(() => frameRef.current?.focus(), []);
+  const onFrameLoad = useCallback(() => {
+    const win = frameRef.current?.contentWindow;
+    if (win) blockExternalNavigation(win, window.location.origin);
+    frameRef.current?.focus();
+  }, []);
 
   if (isError) return <Navigate to="/dashboard" replace />;
   if (employee && !unlocked) return <Navigate to="/dashboard" replace />;
@@ -118,7 +120,7 @@ export default function Level2Route() {
           title="CyberSim Level 2"
           className="absolute inset-0 w-full h-full border-0"
           allow="autoplay; fullscreen; clipboard-write"
-          onLoad={focusFrame}
+          onLoad={onFrameLoad}
         />
       )}
 

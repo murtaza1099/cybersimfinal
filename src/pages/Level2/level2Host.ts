@@ -4,6 +4,7 @@ import {
   evaluatePackAck,
   resultBelongsTo,
   sessionEndBelongsTo,
+  validateRoleTemplate,
   type PackAck,
   type PackContext,
   type ScenarioResultPayload,
@@ -20,7 +21,10 @@ export interface Level2HostDeps {
   /** Origin of the page that hosts the iframe (Level 2 is served from the same origin). */
   origin: string;
   context: Omit<PackContext, 'sessionId'>;
-  loadTemplate: (role: TrainingRole) => Promise<SessionPackLike>;
+  /** Static role pack (rollback mode, VITE_LEVEL2_SERVER_SHIFTS=false); filled in the browser. */
+  loadTemplate?: (role: TrainingRole) => Promise<SessionPackLike>;
+  /** Today's server-composed shift (Task D3), posted as the server built it. Wins over loadTemplate. */
+  loadPack?: () => Promise<SessionPackLike>;
   /** Must resolve only after the row is durable (insert or already stored). Rejection means "do not acknowledge". */
   persistResult: (payload: ScenarioResultPayload, pack: SessionPackLike) => Promise<void>;
   persistSessionEnd: (payload: SessionEndPayload, pack: SessionPackLike) => Promise<void>;
@@ -96,11 +100,8 @@ export class Level2Host {
     this.clearAckTimer();
     this.deps.onPhase('handshake');
     try {
-      const template = await this.deps.loadTemplate(this.deps.context.role);
+      const pack = await this.preparePack();
       if (this.disposed) return;
-      // A Retry inside Unity makes it send ready again; every attempt gets a fresh session id.
-      this.sessionId = (this.deps.newSessionId ?? defaultSessionId)();
-      const pack = buildSessionPack(template, { ...this.deps.context, sessionId: this.sessionId });
       this.pack = pack;
       this.post('cybersim:pack', pack);
       this.timer = (this.deps.setTimer ?? ((fn, ms) => setTimeout(fn, ms)))(
@@ -110,6 +111,23 @@ export class Level2Host {
     } catch (err) {
       this.fail(err instanceof Error ? err.message : 'The training pack could not be prepared.');
     }
+  }
+
+  private async preparePack(): Promise<SessionPackLike> {
+    if (this.deps.loadPack) {
+      // The server's shift id is the session id: a Retry inside Unity gets the same shift again.
+      const pack = await this.deps.loadPack();
+      const problem = validateRoleTemplate(pack, this.deps.context.role);
+      if (problem) throw new Error(problem);
+      if (JSON.stringify(pack).includes('{{')) throw new Error('The shift pack has unfilled placeholders.');
+      this.sessionId = String(pack.sessionId);
+      return pack;
+    }
+    if (!this.deps.loadTemplate) throw new Error('No training pack source is configured.');
+    const template = await this.deps.loadTemplate(this.deps.context.role);
+    // A Retry inside Unity makes it send ready again; every attempt gets a fresh session id.
+    this.sessionId = (this.deps.newSessionId ?? defaultSessionId)();
+    return buildSessionPack(template, { ...this.deps.context, sessionId: this.sessionId });
   }
 
   private onPackAck(ack: PackAck): void {

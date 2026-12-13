@@ -119,3 +119,31 @@ The flat `supportingData` copies beat 1, conditions included.
 
 **Your Q2, superseded:** `trigger.condition` is gone. The build now fails on it.
 
+## 2026-12-14: S3 is final, daily shifts come from the server (web Task D3)
+
+**Contract:** `docs/contracts/level2-shift.md` (status final). Read it whole; the short version:
+
+- The web host now posts a **server-composed shift** with `cybersim:pack`: exactly **8 scenarios** (5 attacks +
+  3 legitimate), `sessionId` = the shift id (the **same all day**: a Retry or refresh gets the same pack again),
+  `settings` with three new ints **`dayIndex`, `attackCount: 5`, `legitCount: 3`**. Every `{{token}}` is resolved.
+- `org.domain` is now the org's **real domain** (e.g. `acme.com`; fallback `<name>.example`). **No link may open a real
+  website:** treat `page.url` and URLs in text as labels for the in-game page (`page.template`), never
+  `Application.OpenURL`. The host also blocks `window.open` to other origins in the Level 2 iframe.
+- **Choice keys are re-mapped per beat each shift**; `choices` are sorted by the new key and `actions[].choiceKey` and
+  `beat<N> == <key>` conditions already use the new keys. Keep sending `choiceKey` exactly as shown in the pack.
+- The server **re-grades** every result from its own copy; your `grade`/`correct` are stored only as raw payload.
+- `bank` block: `references`, `mitre`, `whyThisRole`, `importedFrom`, `onWrong/onRight(+Fallback)` are no longer sent
+  (the server picks callbacks). `status`, `spoofedCallerId`, `bankId`, `family`, `twinId/twinOf` stay.
+- `level2-roster` is gone; `org.people` is part of the shift pack (same rules as 2026-12-11).
+
+**Asks for U (D3 UNITY part, `feat(pack): honour server shift settings`):**
+1. `CyberSimPack.cs` `PackSettings`: append `int dayIndex, attackCount, legitCount` (0 = not set); `CyberSimGame.cs`
+   (~998): when set, use them instead of `Data.day`, `attacksPerShift`, `legitimatePerShift`, so all 8 are scheduled and
+   `relaxed` stays empty (EditMode test in the plan).
+2. `ScenarioResult`: append `int beat` (0-based beat of the decision) — needed to grade chains exactly; without it the
+   server takes the first beat where the key ends the chain.
+3. Link handling: confirm no code path opens `page.url` or a text URL outside the game.
+
+Until U ships 1, JsonUtility ignores the new settings and your composer may schedule fewer than 8; results still
+grade correctly. Web flag: `VITE_LEVEL2_SERVER_SHIFTS=true` turns server shifts on (off until D4 + E1; otherwise the
+old static packs play and no results are stored).

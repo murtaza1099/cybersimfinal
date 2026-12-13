@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+
+const invoke = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke } } }));
+
 import {
+  blockExternalNavigation,
   buildSessionPack,
   evaluatePackAck,
   level2SaveKey,
@@ -7,12 +12,12 @@ import {
   resolveTrainingRole,
   resultBelongsTo,
   validateRoleTemplate,
-  sanitizeRoster,
-  loadOrgRoster,
-  type Level2Person,
+  level2ServerShifts,
+  loadShiftPack,
   type SessionPackLike,
 } from './level2Contract';
 import { Level2Host, type Level2Phase } from './level2Host';
+import { persistLevel2Result, persistLevel2SessionEnd } from './level2Storage';
 
 const template = (role: string, ids: string[] = [`${role}-01-a`, `${role}-02-b`]): SessionPackLike => ({
   contractVersion: 1,
@@ -64,48 +69,80 @@ describe('buildSessionPack', () => {
   });
 });
 
-describe('org roster in the pack (docs/contracts/level2-shift.md)', () => {
-  const ctx = { userId: 'user-1', displayName: 'Ada Lovelace', email: 'ada@acme.test', orgName: 'Acme', role: 'finance' as const, sessionId: 's-1' };
-  const people = [
-    { slot: 'manager', fullName: 'Hannah Ortiz', firstName: 'Hannah', jobTitle: 'Operations Manager' },
-    { slot: 'colleague', fullName: 'Tom Reid', firstName: 'Tom', jobTitle: '' },
-  ] satisfies Level2Person[];
-  it('puts the server roster into org.people unchanged', () => {
-    expect(buildSessionPack(template('finance'), { ...ctx, orgPeople: people }).org?.people).toEqual(people);
+describe('server shifts (Task D3)', () => {
+  const shift = (o: Partial<SessionPackLike> = {}): SessionPackLike => ({
+    contractVersion: 1, level: 2, sessionId: '5f000000-0000-4000-8000-000000000001', saveKey: 'l2.u-1', packVersion: 'bank-it-v1+shift-1',
+    player: { roleKey: 'it', displayName: 'Ada', firstName: 'Ada', email: '' },
+    org: { name: 'Acme', domain: 'acme.com', people: [] },
+    scenarios: [{ id: 'it-01-a' }, { id: 'it-02-b' }], ...o,
   });
-  it('no roster -> no org.people, so Unity uses its fallbacks', () => {
-    expect(buildSessionPack(template('finance'), ctx).org).not.toHaveProperty('people');
-  });
-  it('keeps only contract fields and drops malformed people', () => {
-    const messy = [
-      { slot: 'cfo', fullName: ' Lena Fischer ', jobTitle: 'CFO', phone: '555-0102', email: 'x@y' },
-      { slot: 'cto', fullName: 'Unknown Slot' },
-      { slot: 'ceo', fullName: '   ' },
-      { slot: 'reception', fullName: 'Front Desk', firstName: 7 },
-      'nonsense',
-    ] as unknown as Level2Person[];
-    expect(sanitizeRoster(messy)).toEqual([
-      { slot: 'cfo', fullName: 'Lena Fischer', firstName: 'Lena', jobTitle: 'CFO' },
-      { slot: 'reception', fullName: 'Front Desk', firstName: 'Front', jobTitle: '' },
-    ]);
-    expect(sanitizeRoster(null)).toEqual([]);
-  });
-  it('a roster name can never inject a placeholder', () => {
-    const pack = buildSessionPack(template('finance'), { ...ctx, orgPeople: [{ slot: 'ceo', fullName: '{{org_name}} Boss', firstName: 'x', jobTitle: '' }] });
-    expect(pack.org?.people).toEqual([]);
-  });
-});
 
-describe('loadOrgRoster', () => {
-  it('returns the people from level2-roster', async () => {
-    const invoke = vi.fn().mockResolvedValue({ data: { org: { name: 'Acme', domain: 'acme.example', people: [{ slot: 'ceo', fullName: 'Omar Siddiqui', firstName: 'Omar', jobTitle: '' }] } }, error: null });
-    expect(await loadOrgRoster(invoke)).toEqual([{ slot: 'ceo', fullName: 'Omar Siddiqui', firstName: 'Omar', jobTitle: '' }]);
-    expect(invoke).toHaveBeenCalledWith('level2-roster', { method: 'POST' });
+  it('server shifts only when VITE_LEVEL2_SERVER_SHIFTS is exactly "true" (spec §10a: off until D4/E1)', () => {
+    expect(level2ServerShifts({})).toBe(false);
+    expect(level2ServerShifts({ VITE_LEVEL2_SERVER_SHIFTS: 'false' })).toBe(false);
+    expect(level2ServerShifts({ VITE_LEVEL2_SERVER_SHIFTS: 'TRUE' })).toBe(false);
+    expect(level2ServerShifts({ VITE_LEVEL2_SERVER_SHIFTS: 'true' })).toBe(true);
   });
-  it('returns undefined on an error, a throw or a malformed answer (Level 2 still starts)', async () => {
-    expect(await loadOrgRoster(vi.fn().mockResolvedValue({ data: null, error: { message: 'x' } }))).toBeUndefined();
-    expect(await loadOrgRoster(vi.fn().mockRejectedValue(new Error('offline')))).toBeUndefined();
-    expect(await loadOrgRoster(vi.fn().mockResolvedValue({ data: { org: {} }, error: null }))).toBeUndefined();
+
+  it('loadShiftPack calls level2-shift/start and returns the pack untouched', async () => {
+    const fn = vi.fn().mockResolvedValue({ data: { shiftId: 'x', pack: shift() }, error: null });
+    expect(await loadShiftPack(fn)).toEqual(shift());
+    expect(fn).toHaveBeenCalledWith('level2-shift/start', { method: 'POST', body: {} });
+  });
+
+  it('loadShiftPack turns server errors into a message for the player', async () => {
+    const err = (code: string) => ({ data: null, error: { context: { json: async () => ({ error: code }) } } });
+    await expect(loadShiftPack(vi.fn().mockResolvedValue(err('level2_locked')))).rejects.toThrow(/Finish Level 1 first/);
+    await expect(loadShiftPack(vi.fn().mockResolvedValue(err('server_error')))).rejects.toThrow(/could not be prepared/);
+    await expect(loadShiftPack(vi.fn().mockRejectedValue(new Error('offline')))).rejects.toThrow(/connection/);
+  });
+
+  it('results and shift ends go to the Edge Function, never to the tables', async () => {
+    invoke.mockReset().mockResolvedValue({ data: { ok: true }, error: null });
+    await persistLevel2Result({ clientAttemptId: 'c1', sessionId: 's', scenarioId: 'it-01-a', grade: 'safe' });
+    await persistLevel2SessionEnd({ sessionEndId: 'e1', sessionId: 's', reason: 'day-complete' });
+    expect(invoke.mock.calls).toEqual([
+      ['level2-shift/result', { method: 'POST', body: { clientAttemptId: 'c1', sessionId: 's', scenarioId: 'it-01-a', grade: 'safe' } }],
+      ['level2-shift/session-end', { method: 'POST', body: { sessionEndId: 'e1', sessionId: 's', reason: 'day-complete' } }],
+    ]);
+    invoke.mockResolvedValueOnce({ data: null, error: new Error('503') });
+    await expect(persistLevel2Result({ clientAttemptId: 'c2' })).rejects.toThrow();
+  });
+
+  it('no link inside Level 2 opens another site', () => {
+    const opened: unknown[] = [];
+    const win = { open: (u?: string | URL) => { opened.push(String(u)); return {} as Window; } } as unknown as Window;
+    blockExternalNavigation(win, 'http://app.test');
+    expect(win.open('https://payroll.acme.com/login')).toBeNull();
+    expect(win.open('javascript:alert(1)')).toBeNull();
+    expect(win.open('http://app.test/level2/help.html')).not.toBeNull();
+    expect(opened).toEqual(['http://app.test/level2/help.html']);
+  });
+
+  it('the host posts the server pack as-is, keeps its session id on Retry and refuses a foreign role', async () => {
+    const posted: { type: string; payload: unknown }[] = [];
+    const frame = { postMessage: (m: { type: string; payload: unknown }) => posted.push(m) } as unknown as Window;
+    const target = new EventTarget() as unknown as Window;
+    const phases: Level2Phase[] = [];
+    const loadPack = vi.fn().mockResolvedValue(shift());
+    const host = new Level2Host({
+      frameWindow: () => frame, origin: 'http://app.test',
+      context: { userId: 'u-1', displayName: 'Ada', email: '', orgName: 'Acme', role: 'it' },
+      loadPack, persistResult: vi.fn(async () => {}), persistSessionEnd: vi.fn(async () => {}),
+      onPhase: (p) => phases.push(p), setTimer: () => 1, clearTimer: () => {},
+    }, target);
+    const send = (type: string, payload: unknown) =>
+      host.onMessage(new MessageEvent('message', { data: { type, payload }, origin: 'http://app.test', source: frame as MessageEventSource }));
+    await send('cybersim:ready', {});
+    expect(posted[0]).toEqual({ type: 'cybersim:pack', payload: shift() });
+    await send('cybersim:ready', { retryAttempt: 1 });
+    expect((posted[1].payload as SessionPackLike).sessionId).toBe(shift().sessionId);
+    await send('cybersim:result', { clientAttemptId: 'c1', sessionId: shift().sessionId, scenarioId: 'it-01-a' });
+    expect(posted.at(-1)).toEqual({ type: 'cybersim:result-ack', payload: { clientAttemptId: 'c1', saveKey: 'l2.u-1' } });
+
+    loadPack.mockResolvedValueOnce(shift({ player: { roleKey: 'hr' } }));
+    await send('cybersim:ready', {});
+    expect(phases.at(-1)).toBe('error');
   });
 });
 

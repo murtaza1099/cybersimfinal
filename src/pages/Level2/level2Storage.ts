@@ -1,46 +1,19 @@
 import { supabase } from '@/lib/supabase';
-import type { Json } from '@/lib/database.types';
-import type { ScenarioResultPayload, SessionEndPayload, SessionPackLike } from './level2Contract';
+import type { ScenarioResultPayload, SessionEndPayload } from './level2Contract';
 
-/** Throws when the row is not durably stored; "already stored" counts as success (idempotent replay). */
-export async function persistLevel2Result(userId: string, payload: ScenarioResultPayload, pack: SessionPackLike): Promise<void> {
-  const { error } = await supabase.from('level2_results').upsert(
-    {
-      user_id: userId,
-      client_attempt_id: String(payload.clientAttemptId),
-      session_id: String(payload.sessionId),
-      save_key: String(pack.saveKey),
-      role_key: String(pack.player?.roleKey),
-      scenario_id: String(payload.scenarioId),
-      family_id: typeof payload.familyId === 'string' ? payload.familyId : null,
-      is_attack: payload.isAttack === true,
-      grade: typeof payload.grade === 'string' ? payload.grade : null,
-      correct: typeof payload.correct === 'boolean' ? payload.correct : null,
-      payload: payload as unknown as Json,
-    },
-    { onConflict: 'user_id,client_attempt_id', ignoreDuplicates: true },
-  );
-  if (error) throw new Error(error.message);
+// Task D3: results and shift ends go to the level2-shift Edge Function, which re-grades them against its own copy of
+// the shift (client grades are ignored) and writes level2_results / level2_sessions. The browser writes neither (A1).
+
+/** Resolves only when the server stored the result (or already had it: idempotent on clientAttemptId). */
+export async function persistLevel2Result(payload: ScenarioResultPayload): Promise<void> {
+  const { error } = await supabase.functions.invoke('level2-shift/result', { method: 'POST', body: payload });
+  if (error) throw new Error(error instanceof Error ? error.message : 'Result not stored.');
 }
 
-export async function persistLevel2SessionEnd(userId: string, payload: SessionEndPayload, pack: SessionPackLike): Promise<void> {
-  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0);
-  const { error } = await supabase.from('level2_sessions').upsert(
-    {
-      user_id: userId,
-      session_end_id: String(payload.sessionEndId),
-      session_id: String(payload.sessionId),
-      save_key: String(pack.saveKey),
-      role_key: String(pack.player?.roleKey),
-      reason: typeof payload.reason === 'string' ? payload.reason : null,
-      played: num(payload.played),
-      safe: num(payload.safe),
-      duration_seconds: num(payload.durationSeconds),
-      payload: payload as unknown as Json,
-    },
-    { onConflict: 'user_id,session_end_id', ignoreDuplicates: true },
-  );
-  if (error) throw new Error(error.message);
+/** Resolves once the server recorded the shift end (idempotent on sessionEndId). */
+export async function persistLevel2SessionEnd(payload: SessionEndPayload): Promise<void> {
+  const { error } = await supabase.functions.invoke('level2-shift/session-end', { method: 'POST', body: payload });
+  if (error) throw new Error(error instanceof Error ? error.message : 'Shift end not stored.');
 }
 
 /** Cheap check used by the dashboard: has this employee finished at least one Level 2 shift? */

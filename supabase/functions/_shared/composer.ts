@@ -1,0 +1,171 @@
+// Task D3: the daily Level 2 shift composer (spec §9, §13.4). Pure: the Edge Function level2-shift feeds it the
+// role's bank index, the player's history and an rng, and stores what it returns. Ids are bank ids.
+//
+// A shift = 5 attacks + 3 legitimate:
+//   1–2 callbacks   onWrong (wrong) / onRight (right) of the most recent shift's attacks (Level 1 before the first
+//                   shift). A seen or missing target uses bank.on<X>Fallback; if that is seen too, an unseen attack
+//                   one step harder than the source (capped at high), same family first, else same lever.
+//                   Otherwise the callback is skipped.
+//   2 weak spots    from the lowest-skill families, at each family's staircase difficulty.
+//   breadth         the rest, each at its family's staircase difficulty.
+//   3 legitimate    distinct families.
+// Everywhere: ≤ 2 email attacks; no repeats while the pool at that difficulty has an unseen record, then the
+// oldest-seen record first.
+import type { Band, Difficulty } from "./scoring.ts";
+
+export interface BankEntry {
+  /** Bank id. */
+  id: string;
+  family: string;
+  lever: string;
+  difficulty: Difficulty;
+  isAttack: boolean;
+  /** First beat is an e-mail (PC_EMAIL). */
+  email: boolean;
+  twinOf: string | null;
+  onWrong: string | null;
+  onRight: string | null;
+  onWrongFallback: string | null;
+  onRightFallback: string | null;
+}
+
+/** Role → the records a shift for that role may use (role records + universal ones). */
+export type BankIndex = Record<string, BankEntry[]>;
+
+export interface Skill { difficulty: Difficulty; streak: number }
+
+export interface History {
+  band: Band;
+  level1: { attackId: string; correct: boolean }[];
+  level2: { attackId: string; correct: boolean; date: string }[];
+  /** Every record the player has met (Level 1 and Level 2), bank ids. */
+  seen: string[];
+  /** Staircase per family (skill_state). */
+  skill: Record<string, Skill>;
+}
+
+export interface ShiftPlan { attacks: string[]; legit: string[]; callbacks: string[] }
+
+export const ATTACKS_PER_SHIFT = 5;
+export const LEGIT_PER_SHIFT = 3;
+const MAX_EMAIL_ATTACKS = 2;
+const MAX_CALLBACKS = 2;
+const WEAK_SPOTS = 2;
+
+const ORDER: Difficulty[] = ["low", "medium", "high"];
+const rank = (d: Difficulty) => ORDER.indexOf(d);
+
+export function startDifficulty(band: Band): Difficulty {
+  return band === "Advanced" ? "high" : band === "Proficient" ? "medium" : "low";
+}
+
+export function harder(d: Difficulty): Difficulty {
+  return ORDER[Math.min(ORDER.length - 1, rank(d) + 1)];
+}
+
+/** Staircase: up after 2 correct in a row, down after 1 wrong; floor low, cap high. */
+export function nextSkill(s: Skill, correct: boolean): Skill {
+  if (!correct) return { difficulty: ORDER[Math.max(0, rank(s.difficulty) - 1)], streak: 0 };
+  if (s.streak + 1 >= 2) return { difficulty: ORDER[Math.min(ORDER.length - 1, rank(s.difficulty) + 1)], streak: 0 };
+  return { difficulty: s.difficulty, streak: s.streak + 1 };
+}
+
+export function composeShift(bank: BankIndex, role: string, history: History, rng: () => number): ShiftPlan {
+  const pool = bank[role] ?? [];
+  const byId = new Map(pool.map((e) => [e.id, e]));
+  const attacksPool = pool.filter((e) => e.isAttack);
+  const seen = new Set(history.seen);
+  for (const r of history.level1) seen.add(r.attackId);
+  for (const r of history.level2) seen.add(r.attackId);
+  // "" = seen before any dated Level 2 shift (Level 1), so it counts as the oldest.
+  const lastSeen = new Map<string, string>();
+  for (const id of seen) lastSeen.set(id, "");
+  for (const r of history.level2) if ((lastSeen.get(r.attackId) ?? "") < r.date) lastSeen.set(r.attackId, r.date);
+
+  const skillOf = (family: string): Skill => history.skill[family] ?? { difficulty: startDifficulty(history.band), streak: 0 };
+  const chosen: BankEntry[] = [];
+  const isChosen = (e: BankEntry) => chosen.some((c) => c.id === e.id);
+  const emailOk = (e: BankEntry) => !e.email || chosen.filter((c) => c.email).length < MAX_EMAIL_ATTACKS;
+  const usable = (e: BankEntry) => e.isAttack && !isChosen(e) && emailOk(e);
+  const unseen = (e: BankEntry) => !seen.has(e.id);
+  const random = <T>(xs: T[]): T => xs[Math.floor(rng() * xs.length) % xs.length];
+  const oldest = (xs: BankEntry[]): BankEntry | undefined => {
+    if (xs.length === 0) return undefined;
+    const min = xs.reduce((m, e) => ((lastSeen.get(e.id) ?? "") < m ? lastSeen.get(e.id) ?? "" : m), "￿");
+    return random(xs.filter((e) => (lastSeen.get(e.id) ?? "") === min));
+  };
+  /** Unseen first; a seen record only when the whole pool at that difficulty has nothing unseen left. */
+  const pickAt = (cands: BankEntry[], d: Difficulty): BankEntry | undefined => {
+    const ok = cands.filter(usable);
+    const fresh = ok.filter(unseen);
+    if (fresh.length) return random(fresh);
+    const poolHasUnseen = attacksPool.some((e) => e.difficulty === d && usable(e) && unseen(e));
+    return poolHasUnseen ? undefined : oldest(ok);
+  };
+
+  // 1. Callbacks.
+  const callbacks: BankEntry[] = [];
+  const latest = history.level2.reduce((m, r) => (r.date > m ? r.date : m), "");
+  const sources = (latest ? history.level2.filter((r) => r.date === latest) : history.level1)
+    .map((r) => ({ src: byId.get(r.attackId), correct: r.correct }))
+    .filter((r): r is { src: BankEntry; correct: boolean } => !!r.src && r.src.isAttack);
+  const ordered = [...sources.filter((r) => !r.correct), ...sources.filter((r) => r.correct)];
+  for (const { src, correct } of ordered) {
+    if (callbacks.length >= MAX_CALLBACKS) break;
+    const direct = [correct ? src.onRight : src.onWrong, correct ? src.onRightFallback : src.onWrongFallback]
+      .map((id) => (id ? byId.get(id) : undefined))
+      .find((e): e is BankEntry => !!e && usable(e) && unseen(e));
+    let pick = direct;
+    if (!pick) {
+      const want = harder(src.difficulty);
+      const fresh = attacksPool.filter((e) => usable(e) && unseen(e) && rank(e.difficulty) >= rank(want));
+      for (const match of [(e: BankEntry) => e.family === src.family, (e: BankEntry) => e.lever === src.lever]) {
+        const same = fresh.filter(match);
+        const exact = same.filter((e) => e.difficulty === want);
+        if (exact.length || same.length) { pick = random(exact.length ? exact : same); break; }
+      }
+    }
+    if (pick) { callbacks.push(pick); chosen.push(pick); }
+  }
+
+  // 2. Weak spots: lowest skill first (difficulty, then streak), then the better candidate (unseen, then oldest).
+  for (let n = 0; n < WEAK_SPOTS && chosen.length < ATTACKS_PER_SHIFT; n++) {
+    const families = [...new Set(attacksPool.map((e) => e.family))].filter((f) => !chosen.some((c) => c.family === f));
+    const options = families.flatMap((family) => {
+      const s = skillOf(family);
+      const e = pickAt(attacksPool.filter((x) => x.family === family && x.difficulty === s.difficulty), s.difficulty);
+      return e ? [{ e, s, quality: unseen(e) ? "" : `~${lastSeen.get(e.id) ?? ""}`, tie: rng() }] : [];
+    });
+    options.sort((a, b) =>
+      rank(a.s.difficulty) - rank(b.s.difficulty) || a.s.streak - b.s.streak
+      || (a.quality < b.quality ? -1 : a.quality > b.quality ? 1 : 0) || a.tie - b.tie);
+    if (options[0]) chosen.push(options[0].e);
+  }
+
+  // 3. Breadth: each at its family's staircase difficulty; new families first.
+  while (chosen.length < ATTACKS_PER_SHIFT) {
+    const atStair = attacksPool.filter((e) => e.difficulty === skillOf(e.family).difficulty);
+    const newFamily = atStair.filter((e) => !chosen.some((c) => c.family === e.family));
+    const fresh = (xs: BankEntry[]) => xs.filter((e) => usable(e) && unseen(e));
+    let pick: BankEntry | undefined =
+      fresh(newFamily).length ? random(fresh(newFamily)) : fresh(atStair).length ? random(fresh(atStair)) : undefined;
+    // Pool at the staircase difficulty used up: oldest seen there, then anything unseen, then the oldest of all.
+    pick ??= oldest(atStair.filter(usable)) ?? (fresh(attacksPool).length ? random(fresh(attacksPool)) : oldest(attacksPool.filter(usable)));
+    if (!pick) break;
+    chosen.push(pick);
+  }
+
+  // 4. Legitimate: distinct families, never the twin of a chosen attack; unseen first, then oldest.
+  const legit: BankEntry[] = [];
+  const twins = new Set(chosen.map((c) => c.id));
+  while (legit.length < LEGIT_PER_SHIFT) {
+    const ok = pool.filter((e) => !e.isAttack && !legit.some((l) => l.id === e.id || l.family === e.family)
+      && !(e.twinOf && twins.has(e.twinOf)));
+    const fresh = ok.filter(unseen);
+    const pick = fresh.length ? random(fresh) : oldest(ok);
+    if (!pick) break;
+    legit.push(pick);
+  }
+
+  return { attacks: chosen.map((e) => e.id), legit: legit.map((e) => e.id), callbacks: callbacks.map((e) => e.id) };
+}
