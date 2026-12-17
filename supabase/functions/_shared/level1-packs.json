@@ -14,6 +14,8 @@
             "difficulty": "low",
             "title": "The sign-in you didn't make",
             "debrief": "Tell: the sender's domain is one letter off {{org.domain}}. Lever: fear of a stranger in your account. Habit: check sign-ins from your own bookmark, never from the alert's link. Real case: Tycoon 2FA kits relayed real logins and stole sessions behind MFA at scale (Microsoft, 2026).",
+            "family": "credential_phishing",
+            "familyLabel": "Credential and session theft",
             "setting": "{{now.weekday}}, 09:05 at {{org.name}}. You have just logged in for the day.",
             "message": "An account security email about a new sign-in.",
             "beats": [
@@ -182,6 +184,8 @@
             "difficulty": "medium",
             "title": "Thank-yous for the client",
             "debrief": "Tell: your manager's name on an outside address, and a PO the portal doesn't have. Lever: authority. Habit: confirm money requests in chat or by the directory number, never by reply. Real case: the FTC warned in January 2026 that fake bosses still ask staff to buy gift cards.",
+            "family": "gift_card",
+            "familyLabel": "Gift card requests",
             "setting": "{{now.weekday}}, 09:20. Your manager is in reviews all morning.",
             "message": "Your manager asks for a quick favour by email.",
             "beats": [
@@ -333,6 +337,8 @@
             "difficulty": "low",
             "title": "Your password expires today",
             "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 09:30. You're finishing up.",
             "message": "IT says your password expires at 09:40 and offers to keep it.",
             "beats": [
@@ -479,6 +485,8 @@
             "difficulty": "medium",
             "title": "The article that needs a fix",
             "debrief": "Tell: an article page, not Software Center, asked you to paste a command into Run. Lever: urgency to see the page. Habit: updates come only from Software Center; never paste commands a website gives you. Real case: ClickFix lures reached thousands of devices a day (Microsoft, 2025).",
+            "family": "clickfix",
+            "familyLabel": "Paste-and-run lures",
             "setting": "{{now.weekday}}, 09:40. You open a supplier-costs article a colleague linked in chat.",
             "message": "Meridian Browser asks you to update.",
             "beats": [
@@ -650,6 +658,8 @@
             "difficulty": "medium",
             "title": "Scan to confirm your benefits",
             "debrief": "Tell: a benefits email from an outside domain, asking you to sign in through a QR code on your phone. Lever: urgency of a Friday reset. Habit: open HR services from your bookmark. Real case: the FBI warned in 2025 about fake employee self-service sites that steal logins and pay.",
+            "family": "qr_phishing",
+            "familyLabel": "QR code phishing",
             "setting": "{{now.weekday}}, 09:55. You're catching up on email.",
             "message": "A benefits email with a PDF summary to confirm.",
             "beats": [
@@ -799,6 +809,8 @@
             "difficulty": "medium",
             "title": "The PDF editor",
             "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+            "family": "malvertising",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
             "message": "You search for a PDF editor your team uses and click the top result to download it.",
             "beats": [
@@ -951,6 +963,8 @@
             "difficulty": "low",
             "title": "The scan nobody ran",
             "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+            "family": "tech_support_scam",
+            "familyLabel": "Tech support and fake alerts",
             "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
             "message": "A protection notice pops up about items on your PC.",
             "beats": [
@@ -1100,6 +1114,8 @@
             "difficulty": "low",
             "title": "Re-enrol your sign-in app",
             "debrief": "Tell: the link's domain is one letter off {{org.domain}}. Lever: familiarity; it looks like routine IT. Habit: re-enrol only through the service desk or company portal; never sign in from a texted link. Real case: Scattered Spider texted staff look-alike sign-in links to steal logins (CISA, 2025).",
+            "family": "smishing",
+            "familyLabel": "Text message phishing",
             "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
             "message": "A text about your sign-in app.",
             "beats": [
@@ -1244,6 +1260,8 @@
             "difficulty": "low",
             "title": "Salary review, found by the lift",
             "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+            "family": "removable_media",
+            "familyLabel": "Removable media",
             "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
             "message": "A USB drive lies on the floor by the washrooms.",
             "beats": [
@@ -1384,6 +1402,8 @@
             "difficulty": "low",
             "title": "The scanned document",
             "debrief": "Real: your own scan in the print log and a real PDF. Habit: check, then open, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:40. You're sorting your inbox.",
             "message": "The office scanner emails you a scanned document.",
             "beats": [
@@ -1517,6 +1537,8 @@
             "difficulty": "low",
             "title": "The unpaid toll",
             "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+            "family": "smishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
             "message": "A text says the pool car you drove has an unpaid toll.",
             "beats": [
@@ -1650,6 +1672,8 @@
             "difficulty": "medium",
             "title": "The part for the server closet",
             "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+            "family": "physical_pretext",
+            "familyLabel": "Physical access pretexts",
             "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
             "message": "A courier at the glass door has a delivery for IT.",
             "beats": [
@@ -1978,6 +2002,8 @@
             "difficulty": "high",
             "title": "The flood and the helper",
             "debrief": "Tell: none on the call itself; the caller ID and story were right. Lever: helpfulness. Habit: hang up and dial the service desk yourself before any remote session. Real case: Storm-1811 flooded inboxes, then posed as IT to get Quick Assist access (Microsoft, 2024).",
+            "family": "remote_access_vishing",
+            "familyLabel": "Remote access by phone",
             "setting": "{{now.weekday}}, 11:15. Your inbox starts filling faster than you can read.",
             "message": "Your inbox fills with sign-up emails, then IT calls.",
             "beats": [
@@ -2324,6 +2350,8 @@
             "difficulty": "medium",
             "title": "The briefing in five minutes",
             "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:30. You're between tasks.",
             "message": "A confidential briefing about your team appears in your calendar.",
             "beats": [
@@ -2449,6 +2477,8 @@
             "difficulty": "high",
             "title": "The morning catches up",
             "debrief": "Tell: a second sign-in prompt or a new file you didn't start, after an earlier slip. Lever: habit. Habit: deny prompts you didn't start, leave unknown drives alone and call the service desk. Real case: Uber's 2022 breach began with repeated MFA prompts and a message posing as IT.",
+            "family": "credential_reuse",
+            "familyLabel": "Credential reuse and follow-up",
             "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
             "message": "A notice arrives just before lunch.",
             "beats": [
@@ -2697,6 +2727,8 @@
             "difficulty": "high",
             "title": "The planned sign-in change",
             "debrief": "Real: the notice came from {{org.domain}}, matched CHG-1180 on the IT page, and asked nothing today. Habit: check the IT page and plan for it, as you did.",
+            "family": "credential_reuse",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
             "message": "A notice arrives just before lunch.",
             "beats": [
@@ -2831,6 +2863,8 @@
             "difficulty": "low",
             "title": "The sign-in you didn't make",
             "debrief": "Tell: the sender's domain is one letter off {{org.domain}}. Lever: fear of a stranger in your account. Habit: check sign-ins from your own bookmark, never from the alert's link. Real case: Tycoon 2FA kits relayed real logins and stole sessions behind MFA at scale (Microsoft, 2026).",
+            "family": "credential_phishing",
+            "familyLabel": "Credential and session theft",
             "setting": "{{now.weekday}}, 09:05 at {{org.name}}. You have just logged in for the day.",
             "message": "An account security email about a new sign-in.",
             "beats": [
@@ -2999,6 +3033,8 @@
             "difficulty": "medium",
             "title": "The confidential retainer",
             "debrief": "Tell: the CEO's name on a one-letter-off domain, and no approved request in the payments app. Lever: authority and secrecy. Habit: pay only approved requests; confirm with the approver in chat. Real case: the FBI recorded $2.77 billion in BEC losses in 2024 (IC3 via Nacha).",
+            "family": "executive_impersonation",
+            "familyLabel": "Executive impersonation (BEC)",
             "setting": "{{now.weekday}}, 09:20. Month-end payments are queued.",
             "message": "The CEO asks you to pay a law firm's retainer today.",
             "beats": [
@@ -3162,6 +3198,8 @@
             "difficulty": "low",
             "title": "Your password expires today",
             "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 09:30. You're finishing up.",
             "message": "IT says your password expires at 09:40 and offers to keep it.",
             "beats": [
@@ -3308,6 +3346,8 @@
             "difficulty": "medium",
             "title": "The article that needs a fix",
             "debrief": "Tell: an article page, not Software Center, asked you to paste a command into Run. Lever: urgency to see the page. Habit: updates come only from Software Center; never paste commands a website gives you. Real case: ClickFix lures reached thousands of devices a day (Microsoft, 2025).",
+            "family": "clickfix",
+            "familyLabel": "Paste-and-run lures",
             "setting": "{{now.weekday}}, 09:40. You open a supplier-costs article a colleague linked in chat.",
             "message": "Meridian Browser asks you to update.",
             "beats": [
@@ -3479,6 +3519,8 @@
             "difficulty": "medium",
             "title": "The remittance you have to scan",
             "debrief": "Tell: a sender domain that isn't in the customer master, and a QR code asking for your work sign-in. Lever: habit. Habit: match remittances in the AR app; never sign in from an emailed QR code. Real case: ESET found QR codes in 11% of phishing email in H1 2026.",
+            "family": "qr_phishing",
+            "familyLabel": "QR code phishing",
             "setting": "{{now.weekday}}, 09:55. You're matching incoming customer payments.",
             "message": "A customer's remittance advice with a PDF.",
             "beats": [
@@ -3645,6 +3687,8 @@
             "difficulty": "medium",
             "title": "The PDF editor",
             "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+            "family": "malvertising",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
             "message": "You search for a PDF editor your team uses and click the top result to download it.",
             "beats": [
@@ -3797,6 +3841,8 @@
             "difficulty": "low",
             "title": "The scan nobody ran",
             "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+            "family": "tech_support_scam",
+            "familyLabel": "Tech support and fake alerts",
             "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
             "message": "A protection notice pops up about items on your PC.",
             "beats": [
@@ -3946,6 +3992,8 @@
             "difficulty": "low",
             "title": "The charge you didn't make",
             "debrief": "Tell: the text asks you to call its own number; issuers say to use the back of your card. Lever: fear of a fraudulent charge. Habit: report the text and call the number on the card. Real case: fake fraud alerts about a big purchase were a top-3 text scam in FTC reports for 2024.",
+            "family": "callback_phishing",
+            "familyLabel": "Callback phishing",
             "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
             "message": "A card-fraud text about a large purchase.",
             "beats": [
@@ -4099,6 +4147,8 @@
             "difficulty": "low",
             "title": "Salary review, found by the lift",
             "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+            "family": "removable_media",
+            "familyLabel": "Removable media",
             "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
             "message": "A USB drive lies on the floor by the washrooms.",
             "beats": [
@@ -4239,6 +4289,8 @@
             "difficulty": "low",
             "title": "The reminder for an invoice you've paid",
             "debrief": "Real: the ledger shows CS-2317 approved and unpaid, matching Crestline's statement. Habit: check the ledger, then pay, as you did.",
+            "family": "fake_invoice",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:40. You're working through AP.",
             "message": "A supplier reminds you that an invoice is overdue.",
             "beats": [
@@ -4391,6 +4443,8 @@
             "difficulty": "low",
             "title": "The unpaid toll",
             "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+            "family": "smishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
             "message": "A text says the pool car you drove has an unpaid toll.",
             "beats": [
@@ -4524,6 +4578,8 @@
             "difficulty": "medium",
             "title": "The part for the server closet",
             "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+            "family": "physical_pretext",
+            "familyLabel": "Physical access pretexts",
             "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
             "message": "A courier at the glass door has a delivery for IT.",
             "beats": [
@@ -4852,6 +4908,8 @@
             "difficulty": "high",
             "title": "The escrow agent changed banks",
             "debrief": "Tell: none on the call; voice and caller ID were faked. Lever: authority. Habit: confirm any bank change by calling back on the directory number. Real case: Arup lost $25 million after a deepfake video call with its 'CFO' (2024); the FBI warns of AI voice cloning (2024).",
+            "family": "deepfake",
+            "familyLabel": "Deepfake voice and video",
             "setting": "{{now.weekday}}, 11:15. You own the payment queue today.",
             "message": "The CFO calls about a payment that's already approved.",
             "beats": [
@@ -5114,6 +5172,8 @@
             "difficulty": "medium",
             "title": "The briefing in five minutes",
             "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:30. You're between tasks.",
             "message": "A confidential briefing about your team appears in your calendar.",
             "beats": [
@@ -5239,6 +5299,8 @@
             "difficulty": "high",
             "title": "The rule you didn't make",
             "debrief": "Tell: a mail rule or a file you didn't create, after an earlier slip. Lever: habit. Habit: turn off what you didn't set up and tell the service desk. Real case: attackers hide replies with inbox rules (MITRE T1564.008); Huntress found such rules behind vendor invoice fraud.",
+            "family": "account_takeover",
+            "familyLabel": "Account takeover follow-up",
             "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -5547,6 +5609,8 @@
             "difficulty": "high",
             "title": "The rule IT made",
             "debrief": "Real: the rule was created by the Service Desk under CHG-1192, which the IT page announced. Habit: check where a change came from, then keep it, as you did.",
+            "family": "account_takeover",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:40. You are back at your desk before lunch.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -5722,6 +5786,8 @@
             "difficulty": "low",
             "title": "The sign-in you didn't make",
             "debrief": "Tell: the sender's domain is one letter off {{org.domain}}. Lever: fear of a stranger in your account. Habit: check sign-ins from your own bookmark, never from the alert's link. Real case: Tycoon 2FA kits relayed real logins and stole sessions behind MFA at scale (Microsoft, 2026).",
+            "family": "credential_phishing",
+            "familyLabel": "Credential and session theft",
             "setting": "{{now.weekday}}, 09:05 at {{org.name}}. You have just logged in for the day.",
             "message": "An account security email about a new sign-in.",
             "beats": [
@@ -5890,6 +5956,8 @@
             "difficulty": "medium",
             "title": "The colleague who switched banks",
             "debrief": "Tell: a personal sender address and no lockout ticket. Lever: helpfulness. Habit: confirm pay changes with the employee on chat or their directory line. Real case: the FBI warned that payroll diversion starts with stolen or spoofed employee requests (2018), and in 2025 about fake self-service sites.",
+            "family": "payroll_diversion",
+            "familyLabel": "Payroll diversion",
             "setting": "{{now.weekday}}, 09:20. Payroll changes close Thursday.",
             "message": "A colleague asks you to change their direct deposit.",
             "beats": [
@@ -6065,6 +6133,8 @@
             "difficulty": "low",
             "title": "Your password expires today",
             "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 09:30. You're finishing up.",
             "message": "IT says your password expires at 09:40 and offers to keep it.",
             "beats": [
@@ -6211,6 +6281,8 @@
             "difficulty": "medium",
             "title": "The article that needs a fix",
             "debrief": "Tell: an article page, not Software Center, asked you to paste a command into Run. Lever: urgency to see the page. Habit: updates come only from Software Center; never paste commands a website gives you. Real case: ClickFix lures reached thousands of devices a day (Microsoft, 2025).",
+            "family": "clickfix",
+            "familyLabel": "Paste-and-run lures",
             "setting": "{{now.weekday}}, 09:40. You open a supplier-costs article a colleague linked in chat.",
             "message": "Meridian Browser asks you to update.",
             "beats": [
@@ -6382,6 +6454,8 @@
             "difficulty": "medium",
             "title": "The portfolio in a zip",
             "debrief": "Tell: the 'portfolio' inside the zip is a shortcut file, not a PDF. Lever: curiosity. Habit: check file types and ask candidates to upload through the hiring system. Real case: in 2025 FIN6 posed as job seekers and sent recruiters zipped 'résumés' holding a shortcut that installed a backdoor.",
+            "family": "malicious_file",
+            "familyLabel": "Malicious files",
             "setting": "{{now.weekday}}, 09:55. You're shortlisting for the Design Lead role.",
             "message": "A candidate sends their portfolio as a zip.",
             "beats": [
@@ -6555,6 +6629,8 @@
             "difficulty": "medium",
             "title": "The PDF editor",
             "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+            "family": "malvertising",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
             "message": "You search for a PDF editor your team uses and click the top result to download it.",
             "beats": [
@@ -6707,6 +6783,8 @@
             "difficulty": "low",
             "title": "The scan nobody ran",
             "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+            "family": "tech_support_scam",
+            "familyLabel": "Tech support and fake alerts",
             "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
             "message": "A protection notice pops up about items on your PC.",
             "beats": [
@@ -6856,6 +6934,8 @@
             "difficulty": "low",
             "title": "The renewal you can cancel by phone",
             "debrief": "Tell: the text asks you to call its own number about a renewal your contracts don't show. Lever: fear of a charge. Habit: manage subscriptions in their portal; never call a number from a text. Real case: the FBI warned in 2025 that Silent Ransom Group (Luna Moth) used callback phishing.",
+            "family": "callback_phishing",
+            "familyLabel": "Callback phishing",
             "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes on the desk.",
             "message": "A text about a subscription renewal.",
             "beats": [
@@ -7027,6 +7107,8 @@
             "difficulty": "low",
             "title": "Salary review, found by the lift",
             "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+            "family": "removable_media",
+            "familyLabel": "Removable media",
             "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
             "message": "A USB drive lies on the floor by the washrooms.",
             "beats": [
@@ -7167,6 +7249,8 @@
             "difficulty": "low",
             "title": "The deposit change in the queue",
             "debrief": "Real: 18:40 from his usual laptop in the office city, no new mail rules. Habit: check the time, device and place, then approve, as you did.",
+            "family": "payroll_diversion",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:40. You're clearing the payroll queue.",
             "message": "A direct deposit change waits for your review.",
             "beats": [
@@ -7318,6 +7402,8 @@
             "difficulty": "low",
             "title": "The unpaid toll",
             "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+            "family": "smishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
             "message": "A text says the pool car you drove has an unpaid toll.",
             "beats": [
@@ -7451,6 +7537,8 @@
             "difficulty": "medium",
             "title": "The part for the server closet",
             "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+            "family": "physical_pretext",
+            "familyLabel": "Physical access pretexts",
             "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
             "message": "A courier at the glass door has a delivery for IT.",
             "beats": [
@@ -7779,6 +7867,8 @@
             "difficulty": "high",
             "title": "Ship my laptop somewhere else",
             "debrief": "Tell: none on the call; only the hiring manager knew Kai never moved. Lever: urgency. Habit: confirm address changes with the hiring manager before shipping. Real case: the US DOJ searched 29 suspected laptop farms for North Korean remote IT workers (2025); the FBI warned of data extortion.",
+            "family": "remote_worker_fraud",
+            "familyLabel": "Remote worker fraud",
             "setting": "{{now.weekday}}, 11:15. You're preparing Monday's starters.",
             "message": "A new hire calls to change where their laptop ships.",
             "beats": [
@@ -8028,6 +8118,8 @@
             "difficulty": "medium",
             "title": "The briefing in five minutes",
             "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:30. You're between tasks.",
             "message": "A confidential briefing about your team appears in your calendar.",
             "beats": [
@@ -8153,6 +8245,8 @@
             "difficulty": "high",
             "title": "The viewer that wants an update",
             "debrief": "Tell: the app was installed from a candidate's zip, not App Catalog. Lever: urgency. Habit: check where an app came from before updating; report what a file installed. Real case: in 2025 FIN6 sent recruiters zipped 'résumés' whose shortcut installed the More_eggs backdoor (DomainTools).",
+            "family": "malware_incident",
+            "familyLabel": "Malware follow-up",
             "setting": "{{now.weekday}}, 11:40. You are finishing the morning's candidate reviews.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -8406,6 +8500,8 @@
             "difficulty": "high",
             "title": "The viewer that wants an update",
             "debrief": "Real: App Catalog installed the viewer and CHG-1201 announced this update. Habit: check where an app came from, then update it, as you did.",
+            "family": "malware_incident",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:40. You are finishing the morning's candidate reviews.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -8549,6 +8645,8 @@
             "difficulty": "low",
             "title": "The sign-in you didn't make",
             "debrief": "Tell: the sender's domain is one letter off {{org.domain}}. Lever: fear of a stranger in your account. Habit: check sign-ins from your own bookmark, never from the alert's link. Real case: Tycoon 2FA kits relayed real logins and stole sessions behind MFA at scale (Microsoft, 2026).",
+            "family": "credential_phishing",
+            "familyLabel": "Credential and session theft",
             "setting": "{{now.weekday}}, 09:05 at {{org.name}}. You have just logged in for the day.",
             "message": "An account security email about a new sign-in.",
             "beats": [
@@ -8717,6 +8815,8 @@
             "difficulty": "medium",
             "title": "The CEO's new phone",
             "debrief": "Tell: a personal sender address and no identity check on REQ-7012. Lever: authority. Habit: reset MFA only after an identity check; never send a pass by email. Real case: HHS warned in 2024 that callers posing as staff got help desks to enrol new MFA devices.",
+            "family": "helpdesk_impersonation",
+            "familyLabel": "Help desk impersonation",
             "setting": "{{now.weekday}}, 09:20. You're on the service desk queue.",
             "message": "The CEO asks for an MFA reset and a temporary pass by email.",
             "beats": [
@@ -8876,6 +8976,8 @@
             "difficulty": "low",
             "title": "Your password expires today",
             "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 09:30. You're finishing up.",
             "message": "IT says your password expires at 09:40 and offers to keep it.",
             "beats": [
@@ -9022,6 +9124,8 @@
             "difficulty": "medium",
             "title": "The article that needs a fix",
             "debrief": "Tell: an article page, not Software Center, asked you to paste a command into Run. Lever: urgency to see the page. Habit: updates come only from Software Center; never paste commands a website gives you. Real case: ClickFix lures reached thousands of devices a day (Microsoft, 2025).",
+            "family": "clickfix",
+            "familyLabel": "Paste-and-run lures",
             "setting": "{{now.weekday}}, 09:40. You open a supplier-costs article a colleague linked in chat.",
             "message": "Meridian Browser asks you to update.",
             "beats": [
@@ -9193,6 +9297,8 @@
             "difficulty": "medium",
             "title": "The researcher's repro",
             "debrief": "Tell: the 'repro' downloads and runs another script. Lever: helpfulness. Habit: never run a stranger's code; log reports through the intake and test in the lab. Real case: in 2025 Trend Micro found a fake proof-of-concept exploit that installed an infostealer on researchers' PCs.",
+            "family": "malicious_script",
+            "familyLabel": "Malicious scripts",
             "setting": "{{now.weekday}}, 09:55. You're clearing the security inbox.",
             "message": "A researcher sends a script that reproduces a VPN flaw.",
             "beats": [
@@ -9353,6 +9459,8 @@
             "difficulty": "medium",
             "title": "The PDF editor",
             "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+            "family": "malvertising",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
             "message": "You search for a PDF editor your team uses and click the top result to download it.",
             "beats": [
@@ -9505,6 +9613,8 @@
             "difficulty": "low",
             "title": "The scan nobody ran",
             "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+            "family": "tech_support_scam",
+            "familyLabel": "Tech support and fake alerts",
             "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
             "message": "A protection notice pops up about items on your PC.",
             "beats": [
@@ -9654,6 +9764,8 @@
             "difficulty": "low",
             "title": "Approve the next prompt",
             "debrief": "Tell: prompts for a sign-in you didn't start. Lever: urgency. Habit: approve only what you started; deny the rest and tell security. Real case: Uber's 2022 breach began with MFA push bombing; CISA recommends number matching to stop it.",
+            "family": "mfa_fatigue",
+            "familyLabel": "MFA fatigue",
             "setting": "{{now.weekday}}, 10:20. Your personal phone keeps buzzing.",
             "message": "Sign-in prompts, then a text from the service desk.",
             "beats": [
@@ -9782,6 +9894,8 @@
             "difficulty": "low",
             "title": "Salary review, found by the lift",
             "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+            "family": "removable_media",
+            "familyLabel": "Removable media",
             "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
             "message": "A USB drive lies on the floor by the washrooms.",
             "beats": [
@@ -9922,6 +10036,8 @@
             "difficulty": "high",
             "title": "The circuit that drops at eleven",
             "debrief": "Real: a booked change, CHG-4410, and the contract line confirmed. Habit: no booked change, no access; this one was booked, so you let him in.",
+            "family": "physical_pretext",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:40. The network's been flaky all morning.",
             "message": "An ISP technician calls: he's downstairs to swap your router.",
             "beats": [
@@ -10127,6 +10243,8 @@
             "difficulty": "low",
             "title": "The unpaid toll",
             "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+            "family": "smishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
             "message": "A text says the pool car you drove has an unpaid toll.",
             "beats": [
@@ -10260,6 +10378,8 @@
             "difficulty": "medium",
             "title": "The part for the server closet",
             "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+            "family": "physical_pretext",
+            "familyLabel": "Physical access pretexts",
             "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
             "message": "A courier at the glass door has a delivery for IT.",
             "beats": [
@@ -10588,6 +10708,8 @@
             "difficulty": "high",
             "title": "The CFO locked out at the gate",
             "debrief": "Tell: none on the call; caller ID and details were faked. Lever: authority. Habit: hang up and call back on the directory number before any reset. Real case: Okta (2023) and HHS (2024) reported callers talking help desks into resetting MFA on privileged accounts.",
+            "family": "helpdesk_impersonation",
+            "familyLabel": "Help desk impersonation",
             "setting": "{{now.weekday}}, 11:15. You're on the service desk phones.",
             "message": "The CFO calls for an MFA reset before a board call.",
             "beats": [
@@ -10801,6 +10923,8 @@
             "difficulty": "medium",
             "title": "The briefing in five minutes",
             "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:30. You're between tasks.",
             "message": "A confidential briefing about your team appears in your calendar.",
             "beats": [
@@ -10926,6 +11050,8 @@
             "difficulty": "high",
             "title": "The block you'd normally allow",
             "debrief": "Tell: the blocked PowerShell was started by a task from the morning's script. Lever: habit. Habit: check what started a process before allowing it; isolate and call security. Real case: Trend Micro (2025) found a fake exploit whose scheduled task fetched more code.",
+            "family": "malware_incident",
+            "familyLabel": "Malware follow-up",
             "setting": "{{now.weekday}}, 11:40. You're back from the morning queue.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -11215,6 +11341,8 @@
             "difficulty": "high",
             "title": "The block you'd normally allow",
             "debrief": "Real: CHG-1210 started it and the destination was backup.{{org.domain}}. Habit: check what started it, then allow it under the change, as you did.",
+            "family": "malware_incident",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:40. You're back from the morning queue.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -11397,6 +11525,8 @@
             "difficulty": "low",
             "title": "The sign-in you didn't make",
             "debrief": "Tell: the sender's domain is one letter off {{org.domain}}. Lever: fear of a stranger in your account. Habit: check sign-ins from your own bookmark, never from the alert's link. Real case: Tycoon 2FA kits relayed real logins and stole sessions behind MFA at scale (Microsoft, 2026).",
+            "family": "credential_phishing",
+            "familyLabel": "Credential and session theft",
             "setting": "{{now.weekday}}, 09:05 at {{org.name}}. You have just logged in for the day.",
             "message": "An account security email about a new sign-in.",
             "beats": [
@@ -11565,6 +11695,8 @@
             "difficulty": "medium",
             "title": "Update your 2FA or be locked",
             "debrief": "Tell: the sender and link use packagehub-help.example.net. Lever: fear of a lockout. Habit: open the registry from your bookmark. Real case: in September 2025 maintainers got 'update your 2FA' emails from a look-alike npm domain, and packages with 2 billion weekly downloads were hijacked.",
+            "family": "credential_phishing",
+            "familyLabel": "Credential phishing",
             "setting": "{{now.weekday}}, 09:20. You maintain two of the team's public packages.",
             "message": "The package registry asks you to update two-factor authentication.",
             "beats": [
@@ -11753,6 +11885,8 @@
             "difficulty": "low",
             "title": "Your password expires today",
             "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 09:30. You're finishing up.",
             "message": "IT says your password expires at 09:40 and offers to keep it.",
             "beats": [
@@ -11899,6 +12033,8 @@
             "difficulty": "medium",
             "title": "The article that needs a fix",
             "debrief": "Tell: an article page, not Software Center, asked you to paste a command into Run. Lever: urgency to see the page. Habit: updates come only from Software Center; never paste commands a website gives you. Real case: ClickFix lures reached thousands of devices a day (Microsoft, 2025).",
+            "family": "clickfix",
+            "familyLabel": "Paste-and-run lures",
             "setting": "{{now.weekday}}, 09:40. You open a supplier-costs article a colleague linked in chat.",
             "message": "Meridian Browser asks you to update.",
             "beats": [
@@ -12070,6 +12206,8 @@
             "difficulty": "medium",
             "title": "The take-home that runs itself",
             "debrief": "Tell: package.json runs a 38 KB encoded script on install. Lever: reward. Habit: read install scripts first and never run strangers' code on a work laptop. Real case: Unit 42's Contagious Interview: fake recruiters sent developers coding tests whose npm packages installed backdoors.",
+            "family": "fake_recruiter",
+            "familyLabel": "Fake recruiters",
             "setting": "{{now.weekday}}, 09:55. Your morning standup just ended.",
             "message": "A recruiter sends a take-home coding task as a zip.",
             "beats": [
@@ -12218,6 +12356,8 @@
             "difficulty": "medium",
             "title": "The PDF editor",
             "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+            "family": "malvertising",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
             "message": "You search for a PDF editor your team uses and click the top result to download it.",
             "beats": [
@@ -12370,6 +12510,8 @@
             "difficulty": "low",
             "title": "The scan nobody ran",
             "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+            "family": "tech_support_scam",
+            "familyLabel": "Tech support and fake alerts",
             "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
             "message": "A protection notice pops up about items on your PC.",
             "beats": [
@@ -12519,6 +12661,8 @@
             "difficulty": "low",
             "title": "The 10-minute skills check",
             "debrief": "Tell: a recruiter you've never dealt with and a link to an unknown test site. Lever: curiosity. Habit: report it; real recruiters can be checked first. Real case: in 2025 Lazarus sent fake interview links that asked candidates to paste a 'camera fix' command.",
+            "family": "fake_recruiter",
+            "familyLabel": "Fake recruiters",
             "setting": "{{now.weekday}}, 10:20. Your personal phone buzzes during code review.",
             "message": "A recruiter texts about a remote role with a quick test.",
             "beats": [
@@ -12642,6 +12786,8 @@
             "difficulty": "low",
             "title": "Salary review, found by the lift",
             "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+            "family": "removable_media",
+            "familyLabel": "Removable media",
             "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
             "message": "A USB drive lies on the floor by the washrooms.",
             "beats": [
@@ -12782,6 +12928,8 @@
             "difficulty": "low",
             "title": "The bump that merges at noon",
             "debrief": "Real: the internal registry and a known patch. Habit: check the source registry, then approve, as you did.",
+            "family": "malicious_dependency",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:40. You're clearing your review queue.",
             "message": "The dependency bot opens a version bump for an internal package.",
             "beats": [
@@ -12926,6 +13074,8 @@
             "difficulty": "low",
             "title": "The unpaid toll",
             "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+            "family": "smishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
             "message": "A text says the pool car you drove has an unpaid toll.",
             "beats": [
@@ -13059,6 +13209,8 @@
             "difficulty": "medium",
             "title": "The part for the server closet",
             "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+            "family": "physical_pretext",
+            "familyLabel": "Physical access pretexts",
             "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
             "message": "A courier at the glass door has a delivery for IT.",
             "beats": [
@@ -13387,6 +13539,8 @@
             "difficulty": "high",
             "title": "The token for the release",
             "debrief": "Tell: none on the call; caller ID was spoofed. Lever: helpfulness. Habit: never share a secret by voice; call back on the directory line and use a vault request. Real case: in 2023 an attacker cloned an IT employee's voice to talk a Retool employee into handing over an MFA code.",
+            "family": "secret_request",
+            "familyLabel": "Secret requests",
             "setting": "{{now.weekday}}, 11:15. It's release day and you're the platform on-call.",
             "message": "A DevOps colleague calls asking for the CI deploy token.",
             "beats": [
@@ -13601,6 +13755,8 @@
             "difficulty": "medium",
             "title": "The briefing in five minutes",
             "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:30. You're between tasks.",
             "message": "A confidential briefing about your team appears in your calendar.",
             "beats": [
@@ -13726,6 +13882,8 @@
             "difficulty": "high",
             "title": "The token you didn't make",
             "debrief": "Tell: a token created from Node.js on your laptop at 10:02, by the take-home. Lever: urgency. Habit: revoke tokens you didn't create and tell security. Real case: CISA's 2025 npm alert: stolen developer tokens were used to publish poisoned packages.",
+            "family": "token_theft",
+            "familyLabel": "Token theft",
             "setting": "{{now.weekday}}, 11:40. You're back from the release call.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -14006,6 +14164,8 @@
             "difficulty": "high",
             "title": "The token you didn't make",
             "debrief": "Real: platform automation created it under CHG-1215. Habit: check where it came from, then keep it, as you did.",
+            "family": "token_theft",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:40. You're back from the release call.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -14167,6 +14327,8 @@
             "difficulty": "low",
             "title": "The sign-in you didn't make",
             "debrief": "Tell: the sender's domain is one letter off {{org.domain}}. Lever: fear of a stranger in your account. Habit: check sign-ins from your own bookmark, never from the alert's link. Real case: Tycoon 2FA kits relayed real logins and stole sessions behind MFA at scale (Microsoft, 2026).",
+            "family": "credential_phishing",
+            "familyLabel": "Credential and session theft",
             "setting": "{{now.weekday}}, 09:05 at {{org.name}}. You have just logged in for the day.",
             "message": "An account security email about a new sign-in.",
             "beats": [
@@ -14335,6 +14497,8 @@
             "difficulty": "medium",
             "title": "The connector you allow once",
             "debrief": "Tell: unverified publisher asking for mail and offline access. Lever: familiarity. Habit: read the consent screen; cancel and report anything you don't recognise. Real case: in 2025 Google found UNC6040 got staff to approve a rogue connected app and bulk-exported CRM data.",
+            "family": "oauth_consent",
+            "familyLabel": "Consent phishing",
             "setting": "{{now.weekday}}, 09:20. You're building Thursday's board pack.",
             "message": "The CRM says the CFO shared a dashboard and asks you to allow a connector.",
             "beats": [
@@ -14512,6 +14676,8 @@
             "difficulty": "low",
             "title": "Your password expires today",
             "debrief": "Real: the company's own address and self-service showing today's expiry. Habit: change it in self-service, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 09:30. You're finishing up.",
             "message": "IT says your password expires at 09:40 and offers to keep it.",
             "beats": [
@@ -14658,6 +14824,8 @@
             "difficulty": "medium",
             "title": "The article that needs a fix",
             "debrief": "Tell: an article page, not Software Center, asked you to paste a command into Run. Lever: urgency to see the page. Habit: updates come only from Software Center; never paste commands a website gives you. Real case: ClickFix lures reached thousands of devices a day (Microsoft, 2025).",
+            "family": "clickfix",
+            "familyLabel": "Paste-and-run lures",
             "setting": "{{now.weekday}}, 09:40. You open a supplier-costs article a colleague linked in chat.",
             "message": "Meridian Browser asks you to update.",
             "beats": [
@@ -14829,6 +14997,8 @@
             "difficulty": "medium",
             "title": "The portfolio before the panel",
             "debrief": "Tell: the 'PDF' is a shortcut that runs PowerShell, sent as a passworded zip. Lever: helpfulness. Habit: check file properties; take candidate papers from the hiring system. Real case: in 2025 DomainTools traced FIN6 fake applicants sending zipped shortcuts that installed More_eggs.",
+            "family": "malicious_file",
+            "familyLabel": "Malicious attachments",
             "setting": "{{now.weekday}}, 09:55. The CFO panel is this afternoon.",
             "message": "The search firm sends an encrypted portfolio for a CFO candidate.",
             "beats": [
@@ -14989,6 +15159,8 @@
             "difficulty": "medium",
             "title": "The PDF editor",
             "debrief": "Real: the vendor's own address and a signed installer. Habit: install from the approved list, not from an ad, as you did.",
+            "family": "malvertising",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:03. A client's form won't open, and the team uses PaperLeaf.",
             "message": "You search for a PDF editor your team uses and click the top result to download it.",
             "beats": [
@@ -15141,6 +15313,8 @@
             "difficulty": "low",
             "title": "The scan nobody ran",
             "debrief": "Tell: a browser window, not your company's protection, asked you to pay or call. Lever: fear of infection. Habit: check the real tray icon and log it with IT; never pay or call from a pop-up. Real case: the FTC warned in 2025 that fake security alerts lead to tech support scams.",
+            "family": "tech_support_scam",
+            "familyLabel": "Tech support and fake alerts",
             "setting": "{{now.weekday}}, 10:10. You are halfway through a spreadsheet.",
             "message": "A protection notice pops up about items on your PC.",
             "beats": [
@@ -15290,6 +15464,8 @@
             "difficulty": "low",
             "title": "The prompts from last night",
             "debrief": "Tell: a prompt you didn't start, from another country. Lever: habit. Habit: never approve what you didn't start; deny and tell security. Real case: Uber's 2022 breach began when a contractor approved a prompt after a night of requests.",
+            "family": "mfa_fatigue",
+            "familyLabel": "MFA fatigue",
             "setting": "{{now.weekday}}, 10:20. You're in the leadership stand-up, laptop closed.",
             "message": "Your phone shows a sign-in request during the stand-up.",
             "beats": [
@@ -15418,6 +15594,8 @@
             "difficulty": "low",
             "title": "Salary review, found by the lift",
             "debrief": "Tell: an unknown drive with a label made to tempt you. Lever: curiosity. Habit: found drives go to IT unopened, never into any PC. Real case: in a 2016 campus study, people opened files on 45% of 297 dropped USB drives (Tischer et al.).",
+            "family": "removable_media",
+            "familyLabel": "Removable media",
             "setting": "{{now.weekday}}, 10:30. You walk to the washrooms by the lift.",
             "message": "A USB drive lies on the floor by the washrooms.",
             "beats": [
@@ -15558,6 +15736,8 @@
             "difficulty": "low",
             "title": "40 leaders to watch",
             "debrief": "Real: questions with no sign-in and the request logged by Comms. Habit: route press through Comms, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:40. Between board prep sessions.",
             "message": "A journalist asks to interview you for a 'leaders to watch' feature.",
             "beats": [
@@ -15704,6 +15884,8 @@
             "difficulty": "low",
             "title": "The unpaid toll",
             "debrief": "Real: the agency's own site and an unpaid toll in the Fleet app. Habit: pay from the Fleet app, as you did.",
+            "family": "smishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 10:50. You drove pool car 07 to a client yesterday.",
             "message": "A text says the pool car you drove has an unpaid toll.",
             "beats": [
@@ -15837,6 +16019,8 @@
             "difficulty": "medium",
             "title": "The part for the server closet",
             "debrief": "Tell: no ticket and no booked delivery behind a confident courier. Lever: helpfulness. Habit: deliveries stop at reception; check the visitor log and call IT on the directory number, not the slip. Real case: in 2026 the FBI warned that Silent Ransom Group sent people into offices to steal data.",
+            "family": "physical_pretext",
+            "familyLabel": "Physical access pretexts",
             "setting": "{{now.weekday}}, 11:00. You are near the glass door to the lift landing.",
             "message": "A courier at the glass door has a delivery for IT.",
             "beats": [
@@ -16165,6 +16349,8 @@
             "difficulty": "high",
             "title": "The escrow before noon",
             "debrief": "Tell: none on the call; number and voice were faked. Lever: authority. Habit: hang up and call back on the directory line before approving deal money. Real case: in 2024 an Arup employee paid out $25m after a video call with deepfaked executives.",
+            "family": "deepfake",
+            "familyLabel": "Deepfake voice",
             "setting": "{{now.weekday}}, 11:15. You're between board-pack reviews.",
             "message": "The CFO calls asking you to approve an escrow deposit before noon.",
             "beats": [
@@ -16385,6 +16571,8 @@
             "difficulty": "medium",
             "title": "The briefing in five minutes",
             "debrief": "Real: a {{org.domain}} organizer, a meet.{{org.domain}} link, and the briefing in HR's calendar. Habit: check the organizer, then join, as you did.",
+            "family": "credential_phishing",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:30. You're between tasks.",
             "message": "A confidential briefing about your team appears in your calendar.",
             "beats": [
@@ -16510,6 +16698,8 @@
             "difficulty": "high",
             "title": "The alert before the board",
             "debrief": "Tell: the sign-in reused a saved session from a device you don't own. Lever: fear. Habit: if it isn't you, lock it and tell security what you opened. Real case: Microsoft (2025) found Lumma Stealer infected 394,000 PCs, stealing browser sessions.",
+            "family": "session_theft",
+            "familyLabel": "Session theft",
             "setting": "{{now.weekday}}, 11:40. The board portal opens at 13:00.",
             "message": "A notice pops up on your PC.",
             "beats": [
@@ -16829,6 +17019,8 @@
             "difficulty": "high",
             "title": "The alert before the board",
             "debrief": "Real: your own sign-in on the boardroom tablet at handover, password plus approval. Habit: check how and where, then confirm what's yours, as you did.",
+            "family": "session_theft",
+            "familyLabel": "Legitimate look-alike",
             "setting": "{{now.weekday}}, 11:40. The board portal opens at 13:00.",
             "message": "A notice pops up on your PC.",
             "beats": [

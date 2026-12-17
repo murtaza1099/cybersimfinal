@@ -26,6 +26,17 @@ describe('CompletionScreen', () => {
     expect(summary).toHaveTextContent('12:34')
   })
 
+  it('shows the Level 2 starting difficulty per channel and per attack family (L1-POLISH phase 1)', () => {
+    render(<CompletionScreen outcome={{ ...OUTCOME, ratings: {
+      channels: [{ channel: 'email', label: 'Email', rating: 'easy' }, { channel: 'in_person', label: 'In person', rating: 'hard' }],
+      families: [{ family: 'qr', label: 'QR phishing', rating: 'medium' }],
+    } }} onContinue={() => true} onDashboard={() => {}} />)
+    const t = screen.getByRole('table', { name: 'Level 2 starting difficulty' })
+    expect(within(t).getByText('Email').closest('tr')).toHaveTextContent('Easy')
+    expect(within(t).getByText('In person').closest('tr')).toHaveTextContent('Hard')
+    expect(within(t).getByText('QR phishing').closest('tr')).toHaveTextContent('Medium')
+  })
+
   it('lists every item with Correct or Wrong, attacks and legitimate apart', () => {
     render(<CompletionScreen outcome={OUTCOME} onContinue={() => true} onDashboard={() => {}} />)
     const attacks = screen.getByRole('table', { name: /attacks/i })

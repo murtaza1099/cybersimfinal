@@ -3,6 +3,7 @@
 // grades every decision against attack_answer_keys, scores with _shared/scoring.ts and writes every result.
 // Pure: all I/O goes through SessionStore (index.ts = Supabase, handlers.fixture.ts = memory).
 import { scoreSession, type Band, type DecisionRecord, type Difficulty, type Grade } from "../_shared/scoring.ts";
+import { CHANNEL_LABEL, rateLevel1, ratingOf, skillSeeds, type Channel, type Rating } from "../_shared/ratings.ts";
 import { resolveTrainingRole, type TrainingRole } from "../_shared/roles.ts";
 import { buildWorld, level1SimStart, resolveTokens, type WorldInput, type WorldState } from "../_shared/world.ts";
 import { ConditionError, conditionRefs, evaluateCondition, parseCondition, type Condition, type ConditionContext } from "../_shared/conditions.ts";
@@ -30,6 +31,8 @@ export interface ContentBeat {
 
 export interface ContentRecord {
   id: string; isAttack: boolean; difficulty: Difficulty; title: string; debrief: string;
+  /** Bank family id and label (L1-POLISH: Level 1 rates each family). */
+  family?: string; familyLabel?: string;
   setting?: string; message?: string; beats: ContentBeat[];
 }
 
@@ -91,6 +94,8 @@ export interface SessionStore {
   /** Atomically claims an unfinished session and writes results; false if it was already finished. */
   recordResult(w: FinishWrite): Promise<boolean>;
   recordLegacy(w: LegacyWrite): Promise<void>;
+  /** skill_state seeds from the Level 1 ratings; an existing row (Level 2 progress) is kept. */
+  seedSkills(userId: string, rows: { family: string; difficulty: Difficulty }[]): Promise<void>;
 }
 
 export class HttpError extends Error {
@@ -408,6 +413,11 @@ export interface FinishResult {
   score: number; band: Band; totalSeconds: number;
   /** kind: shown on the end screen only (C5); the pack sent during play never says which events are attacks. */
   events: { eventId: string; kind: "attack" | "legit"; title: string; correct: boolean; debrief: string }[];
+  /** Level 2 starting difficulty, per attack family and per channel (L1-POLISH phase 1). */
+  ratings: {
+    families: { family: string; label: string; rating: Rating }[];
+    channels: { channel: Channel; label: string; rating: Rating }[];
+  };
 }
 
 export async function finish(store: SessionStore, userId: string, raw: unknown): Promise<FinishResult> {
@@ -427,9 +437,11 @@ export async function finish(store: SessionStore, userId: string, raw: unknown):
       grade: final?.grade ?? "timeout",
       openedAtMs: final?.openedAt ?? 0, decidedAtMs: final?.decidedAt ?? 0, tellsInspected: final?.tells ?? 0,
     };
-    return { slot: e.slot, record, d };
+    return { slot: e.slot, record, d, medium: record.beats[row?.beat ?? 0]?.medium ?? record.beats[0]?.medium ?? null };
   });
   const scored = scoreSession(played.map((p) => p.d));
+  const rated = rateLevel1(played.map((p) => ({ family: p.record.family ?? null, medium: p.medium, isAttack: p.record.isAttack, grade: p.d.grade })));
+  const labelOf = new Map(played.map((p) => [p.record.family, p.record.familyLabel]));
 
   const modules = new Map<string, { points: number; max: number }>();
   played.forEach((p, i) => {
@@ -448,7 +460,13 @@ export async function finish(store: SessionStore, userId: string, raw: unknown):
     events: played.map((p, i) => resolved({
       eventId: p.d.eventId, kind: p.record.isAttack ? "attack" : "legit", title: p.record.title, correct: scored.events[i].correct, debrief: p.record.debrief,
     }, world)),
+    ratings: {
+      families: Object.entries(rated.families).map(([family, d]) => ({ family, label: labelOf.get(family) || family, rating: ratingOf(d) })),
+      channels: Object.entries(rated.channels).map(([c, d]) => ({ channel: c as Channel, label: CHANNEL_LABEL[c as Channel], rating: ratingOf(d!) })),
+    },
   };
+  // Idempotent (existing rows are kept), so a repeated finish may seed again.
+  await store.seedSkills(userId, skillSeeds(rated));
   if (s.finishedAt !== null) return result;
 
   await store.recordResult({

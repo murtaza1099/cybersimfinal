@@ -27,8 +27,8 @@ function beat(
   };
 }
 
-function record(id: string, isAttack: boolean, difficulty: "low" | "medium" | "high", beats: ContentBeat[]): ContentRecord {
-  return { id, isAttack, difficulty, title: `Title ${id} at {{org.name}}`, debrief: `Debrief ${id}: {{org.domain}}`, setting: "Morning at {{org.name}}.", message: "", beats };
+function record(id: string, isAttack: boolean, difficulty: "low" | "medium" | "high", beats: ContentBeat[], family = `fam-${id}`): ContentRecord {
+  return { id, isAttack, difficulty, family, familyLabel: `Family ${id}`, title: `Title ${id} at {{org.name}}`, debrief: `Debrief ${id}: {{org.domain}}`, setting: "Morning at {{org.name}}.", message: "", beats };
 }
 
 export const fixturePack = (role = "finance"): Level1RolePack => ({
@@ -39,14 +39,14 @@ export const fixturePack = (role = "finance"): Level1RolePack => ({
         [{ key: "a", grade: "unsafe" }, { key: "b", grade: "safe", reaction: "Reported." }, { key: "c", grade: "unsafe", halfRight: true }]),
     ]) },
     { eventId: "fx-usb", slot: "D", record: record("fx-usb", true, "low", [
-      beat("A USB by the lift", [["plug", "a"], ["hand-in", "b"]], [{ key: "a", grade: "unsafe" }, { key: "b", grade: "safe" }], { host: "usb" }),
+      beat("A USB by the lift", [["plug", "a"], ["hand-in", "b"]], [{ key: "a", grade: "unsafe" }, { key: "b", grade: "safe" }], { host: "usb", medium: "USB" }),
     ]) },
     { eventId: "fx-courier", slot: "E", record: record("fx-courier", true, "medium", [
       beat("Courier at the door", [["let-in", "a"], ["ask-id", "b"]],
         [{ key: "a", grade: "unsafe" }, { key: "b", grade: "safe", endsChain: false } as Choice],
-        { host: "lobbyDoor", dialogue: { start: "v1", nodes: [{ id: "v1", speaker: "Courier", text: "Parcel for the server room.", replies: [{ text: "Come in.", action: "let-in" }, { text: "Which company?", next: "v2" }] }, { id: "v2", speaker: "Courier", text: "Quick Parcel.", replies: [{ text: "Show me your ID.", action: "ask-id" }] }] } }),
+        { host: "lobbyDoor", medium: "DOOR_VISITOR", dialogue: { start: "v1", nodes: [{ id: "v1", speaker: "Courier", text: "Parcel for the server room.", replies: [{ text: "Come in.", action: "let-in" }, { text: "Which company?", next: "v2" }] }, { id: "v2", speaker: "Courier", text: "Quick Parcel.", replies: [{ text: "Show me your ID.", action: "ask-id" }] }] } }),
       beat("Courier: sign here", [["sign-desk", "a"], ["escort", "b"]], [{ key: "a", grade: "safe" }, { key: "b", grade: "unsafe" }],
-        { host: "lobbyDoor", condition: "beat1 == b" }),
+        { host: "lobbyDoor", medium: "DOOR_VISITOR", condition: "beat1 == b" }),
     ]) },
     { eventId: "fx-admin-alert", slot: "F",
       record: record("fx-admin-alert", true, "high", [
@@ -89,6 +89,8 @@ export interface MemoryStore extends SessionStore {
   sessions: SessionRow[];
   rows: DecisionRow[];
   writes: FinishWrite[];
+  /** skill_state rows: user → family → difficulty. */
+  skills: Record<string, Record<string, string>>;
   legacy: LegacyWrite[];
   clock: { t: number };
 }
@@ -100,7 +102,7 @@ export function memoryStore(opts: { jobRoles?: Record<string, string | null>; pa
   const packs = opts.packs ?? { finance: fixturePack("finance"), general: fixturePack("general") };
   const allKeys = Object.values(packs).flatMap((p) => (p ? fixtureAnswerKeys(p) : []));
   const store: MemoryStore = {
-    sessions: [], rows: [], writes: [], legacy: [], clock,
+    sessions: [], rows: [], writes: [], legacy: [], skills: {}, clock,
     now: () => clock.t,
     randomId: () => crypto.randomUUID().replace(/-/g, "").slice(0, 10),
     async profile(userId) {
@@ -139,6 +141,10 @@ export function memoryStore(opts: { jobRoles?: Record<string, string | null>; pa
       return true;
     },
     async recordLegacy(w) { store.legacy.push(structuredClone(w)); },
+    async seedSkills(userId, rows) {
+      const mine = (store.skills[userId] ??= {});
+      for (const r of rows) mine[r.family] ??= r.difficulty; // on conflict do nothing: Level 2 progress wins
+    },
   };
   return store;
 }

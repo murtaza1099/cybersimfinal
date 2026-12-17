@@ -17,7 +17,6 @@ if (typeof document !== 'undefined' && !document.getElementById('intro-kf')) {
     .intro-begin-btn  { animation: introBtnIn 500ms ease forwards; transition: background 200ms ease, box-shadow 200ms ease; }
     .intro-begin-btn:hover { background: rgba(0,240,255,0.1) !important; box-shadow: 0 0 30px rgba(0,240,255,0.4) !important; }
     .intro-divider    { animation: introDividerIn 500ms ease forwards; transform-origin: left center; }
-    .intro-subline    { animation: introBtnIn 400ms ease forwards; }
     .intro-skip:hover { color: ${colors.textDim} !important; }
   `
   document.head.appendChild(s)
@@ -38,90 +37,45 @@ interface Props {
 }
 
 export default function IntroSequence({ onComplete }: Props) {
-  // ── Personalisation: pull the signed-in employee straight from the stores ──
-  const userId   = useAuthStore(s => s.userId)
-  const orgId    = useAuthStore(s => s.orgId)
-  const userName = useAuthStore(s => s.userName) // full name, e.g. "Murtaza Hasnat"
-  const employee = useDataStore(s => s.getEmployee(userId ?? ''))
-  const org      = useDataStore(s => s.getOrg(orgId ?? ''))
-
-  // Normalise raw store strings — never render them raw. First name is title-cased,
-  // the org name has its first letter capitalised, and the surname is whatever
-  // words follow the first.
-  // Task C2: names and the clock come from the world (server), not from the device or local strings.
+  // ── Personalisation. Task C2: names and the clock come from the world (server), not the device. ──
+  const orgId          = useAuthStore(s => s.orgId)
+  const org            = useDataStore(s => s.getOrg(orgId ?? ''))
   const world          = useWorld()
-  const rawFullName    = world.player.displayName || userName || employee?.name || 'Agent'
   const firstName      = world.player.firstName
-  const lastName       = rawFullName.split(' ').slice(1).join(' ')
-  const designation    = employee?.jobRole ?? 'ANALYST'
   const rawOrg         = world.org.name || org?.name || 'your organisation'
   const orgNameDisplay = rawOrg.charAt(0).toUpperCase() + rawOrg.slice(1)
 
-  // "MURTAZA HASNAT" (or just "MURTAZA" when there's no surname — no stray space).
-  const agentName = [firstName, lastName].filter(Boolean).join(' ').toUpperCase()
-
-  // ── The narration script, personalised. 13 blocks, exact copy / style / pauses. ──
+  // ── The narration script, personalised: a title, then a short story in the second person (L1-POLISH). ──
   const script = useMemo<Block[]>(() => {
+    const story: React.CSSProperties = { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted, lineHeight: 1.85 }
     const blocks: Omit<Block, 'i'>[] = [
-      // BLOCK 1
-      { text: '// CYBERSIM PLATFORM v2.1 — SESSION AUTHENTICATED',
-        pauseAfter: 200,
-        style: { fontFamily: fonts.mono, fontSize: 10, color: colors.border, letterSpacing: '0.18em' } },
-      // BLOCK 2
-      { text: `// AGENT: ${agentName} — ${designation.toUpperCase()}`,
-        pauseAfter: 200,
-        style: { fontFamily: fonts.mono, fontSize: 10, color: colors.textDim, letterSpacing: '0.18em', marginTop: 6 } },
-      // BLOCK 3
-      { text: `// ORGANISATION: ${orgNameDisplay.toUpperCase()} // CLEARANCE: LEVEL 1`,
-        pauseAfter: 600,
-        style: { fontFamily: fonts.mono, fontSize: 10, color: colors.textDim, letterSpacing: '0.18em', marginTop: 6 } },
-      // BLOCK 4  (a divider fades in just before this — see render)
       { text: 'SIMULATION: LEVEL 1 — SECURITY FUNDAMENTALS',
         pauseAfter: 400,
         style: { fontFamily: fonts.display, fontSize: 12, color: colors.cyan, letterSpacing: '0.28em', fontWeight: 700 } },
-      // BLOCK 5
       { text: `${greetingFor(Number(world.clock.localTime.slice(0, 2)))}, ${firstName}.`,
         pauseAfter: 500,
         style: { fontFamily: fonts.body, fontSize: 18, color: colors.textPrimary, fontWeight: 500, lineHeight: 1.6, marginTop: 18 } },
-      // BLOCK 6
-      { text: `You have been assigned to ${orgNameDisplay} headquarters, Floor 3.`,
-        pauseAfter: 200,
-        style: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted, lineHeight: 1.85, marginTop: 6 } },
-      // BLOCK 7
-      { text: `Today is ${world.clock.weekday}. The time is ${world.clock.localTime}. Most of your colleagues are not in yet.`,
+      { text: `First day at ${orgNameDisplay}. ${world.clock.weekday}, ${world.clock.localTime}. Your badge works, your password is new, and nobody here knows your face yet.`,
+        pauseAfter: 500,
+        style: { ...story, marginTop: 6 } },
+      { text: 'Your inbox is already filling up. Your phone has buzzed twice.',
+        pauseAfter: 700,
+        style: story },
+      { text: 'Someone out there knows you are new, too.',
+        pauseAfter: 600,
+        style: { ...story, fontSize: 15, color: '#ff8899', marginTop: 12 } },
+      { text: 'They are counting on you wanting to help, and not wanting to look slow.',
         pauseAfter: 400,
-        style: { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted, lineHeight: 1.85 } },
-      // BLOCK 8
-      { text: 'The office looks quiet. It is not.',
-        pauseAfter: 800,
-        style: { fontFamily: fonts.body, fontSize: 15, color: '#c8d0de', lineHeight: 1.85, fontStyle: 'italic', marginTop: 12 } },
-      // BLOCK 9
-      { text: 'Some of what reaches you today will not be what it seems.',
-        pauseAfter: 200,
-        style: { fontFamily: fonts.body, fontSize: 14, color: '#ff8899', lineHeight: 1.85, marginTop: 12 } },
-      // BLOCK 10
-      { text: 'The people behind it are not waiting for a system vulnerability.',
-        pauseAfter: 200,
-        style: { fontFamily: fonts.body, fontSize: 14, color: '#ff8899', lineHeight: 1.85 } },
-      // BLOCK 11
-      { text: 'They are waiting for you to make one wrong decision.',
-        pauseAfter: 900,
-        style: { fontFamily: fonts.body, fontSize: 15, color: colors.red, lineHeight: 1.85, fontWeight: 600 } },
-      // BLOCK 12
-      { text: 'Phishing. Vishing. Pretexting. USB baiting. Social engineering in every form.',
-        pauseAfter: 400,
-        style: { fontFamily: fonts.body, fontSize: 13, color: colors.textDim, lineHeight: 1.85, marginTop: 12 } },
-      // BLOCK 13
-      { text: 'MISSION: Identify each threat. Respond correctly. Do not let them in.',
+        style: { ...story, color: '#ff8899' } },
+      { text: 'All they need today is one yes.',
         pauseAfter: 1400,
-        style: { fontFamily: fonts.display, fontSize: 12, color: colors.green, letterSpacing: '0.14em', fontWeight: 700, lineHeight: 1.6, marginTop: 16 } },
+        style: { ...story, fontSize: 15, color: colors.red, fontWeight: 600 } },
     ]
     return blocks.map((b, i) => ({ i, ...b }))
-  }, [agentName, designation, firstName, orgNameDisplay, world.clock.localTime, world.clock.weekday])
+  }, [firstName, orgNameDisplay, world.clock.localTime, world.clock.weekday])
 
   const [typed, setTyped]             = useState<Block[]>([])
   const [showButton, setShowButton]   = useState(false)
-  const [showSubline, setShowSubline] = useState(false)
   const [fading, setFading]           = useState(false)
   const doneRef                       = useRef(false)
 
@@ -166,7 +120,7 @@ export default function IntroSequence({ onComplete }: Props) {
           if (lineIdx < script.length) {
             schedule(typeLine, block.pauseAfter)
           } else {
-            // After the final block + its 1400ms pause, fade in the BEGIN button.
+            // After the final block + its pause, fade in the BEGIN button.
             schedule(() => setShowButton(true), block.pauseAfter)
           }
         }
@@ -181,13 +135,6 @@ export default function IntroSequence({ onComplete }: Props) {
       useAudioStore.getState().stopLoop('keyboard_typing')
     }
   }, [script])
-
-  // The "// simulation ready" line fades in 300ms after the BEGIN button appears.
-  useEffect(() => {
-    if (!showButton) return
-    const t = setTimeout(() => setShowSubline(true), 300)
-    return () => clearTimeout(t)
-  }, [showButton])
 
   const finish = (withFade: boolean) => {
     if (doneRef.current) return
@@ -244,8 +191,8 @@ export default function IntroSequence({ onComplete }: Props) {
           const isLast = idx === typed.length - 1
           return (
             <div key={idx}>
-              {/* 1px cyan rule fades in between block 3 and block 4 */}
-              {l.i === 3 && (
+              {/* 1px cyan rule fades in under the title */}
+              {l.i === 1 && (
                 <div className="intro-divider" style={{
                   height: 1, background: 'rgba(0,240,255,0.15)',
                   margin: '20px 0',
@@ -279,15 +226,6 @@ export default function IntroSequence({ onComplete }: Props) {
               [ BEGIN MISSION → ]
             </button>
 
-            {showSubline && (
-              <div className="intro-subline" style={{
-                marginTop: 14,
-                fontFamily: fonts.mono, fontSize: 9, color: colors.border,
-                letterSpacing: '0.12em',
-              }}>
-                // simulation ready
-              </div>
-            )}
           </>
         )}
       </div>

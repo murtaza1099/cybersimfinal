@@ -163,6 +163,7 @@ function l1Beat(beat: Rec, condition: string | undefined): ContentBeat {
 function l1Record(r: Rec, conditions: (string | undefined)[]): ContentRecord {
   return {
     id: r.id, isAttack: r.isAttack, difficulty: r.bank.difficulty, title: r.title, debrief: r.debrief,
+    family: r.bank.family, familyLabel: r.familyLabel,
     setting: r.setting ?? '', message: r.message ?? '',
     beats: r.beats.map((b: Rec, i: number) => l1Beat(b, conditions[i])),
   };

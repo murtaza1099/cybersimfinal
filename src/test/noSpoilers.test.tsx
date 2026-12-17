@@ -70,12 +70,19 @@ afterEach(() => {
 })
 
 describe('intro', () => {
+  it('has no platform header lines and no "simulation ready" line (L1-POLISH)', () => {
+    render(<IntroSequence onComplete={() => {}} />)
+    act(() => { vi.advanceTimersByTime(120_000) })
+    const text = document.body.textContent ?? ''
+    expect(text).not.toMatch(/CYBERSIM PLATFORM|AGENT:|ORGANISATION:|simulation ready/)
+    expect(text).toContain('All they need today is one yes.')
+  })
   it('greets by the sim hour, names the sim weekday and time, and shows the world org', () => {
     render(<IntroSequence onComplete={() => {}} />)
     act(() => { vi.advanceTimersByTime(120_000) })
     const text = document.body.textContent ?? ''
     expect(text).toContain('Good morning, Sara.')
-    expect(text).toContain('Today is Monday. The time is 09:00.')
+    expect(text).toContain('First day at Acme Test. Monday, 09:00.')
     expect(text).toContain('Acme Test')
     expect(text).not.toContain('Good afternoon')
     expectClean('intro')
@@ -83,9 +90,8 @@ describe('intro', () => {
   it('never tells the player how many attacks there are (C3)', () => {
     render(<IntroSequence onComplete={() => {}} />)
     act(() => { vi.advanceTimersByTime(120_000) })
-    act(() => { vi.advanceTimersByTime(1_000) }) // the subline fades in after BEGIN
     const text = document.body.textContent ?? ''
-    expect(text).toContain('simulation ready')
+    expect(text).toContain('BEGIN MISSION')
     expect(text).not.toMatch(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(threat|attack)/i)
     expect(text).not.toMatch(/threats? active|neutralised/i)
   })

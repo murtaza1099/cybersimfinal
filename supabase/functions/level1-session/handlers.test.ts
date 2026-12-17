@@ -299,6 +299,27 @@ describe("finish", () => {
     ]);
   });
 
+  it("rates each attack family and channel and seeds skill_state for Level 2 (L1-POLISH phase 1)", async () => {
+    const store = memoryStore();
+    const { sessionId, pack } = await begin(store);
+    // Email attack (A4) wrong, USB attack right, courier (in person) right over both beats.
+    await decide(store, U1, { sessionId, eventId: "fx-a4", actionId: act(pack, "open-qr", "fx-a4"), tells: [] });
+    await decide(store, U1, { sessionId, eventId: "fx-usb", actionId: act(pack, "hand-in", "fx-usb"), tells: [] });
+    const next = await decide(store, U1, { sessionId, eventId: "fx-courier", actionId: act(pack, "ask-id", "fx-courier"), tells: [] });
+    await decide(store, U1, { sessionId, eventId: "fx-courier", actionId: act(next.nextBeat!, "sign-desk"), tells: [] });
+    store.skills[U1] = { "fam-fx-usb": "low" }; // a Level 2 row already there is kept
+    const res = await finish(store, U1, { sessionId });
+    expect(res.ratings.channels).toEqual(expect.arrayContaining([
+      { channel: "email", label: "Email", rating: "easy" },
+      { channel: "in_person", label: "In person", rating: "hard" },
+      { channel: "usb", label: "USB", rating: "hard" },
+    ]));
+    expect(res.ratings.families).toContainEqual({ family: "fam-fx-a4", label: "Family fx-a4", rating: "easy" });
+    expect(store.skills[U1]).toMatchObject({
+      "channel:email": "low", "channel:in_person": "high", "fam-fx-a4": "low", "fam-fx-courier": "high", "fam-fx-usb": "low",
+    });
+  });
+
   it("starts a new session after finishing", async () => {
     const store = memoryStore();
     const a = await begin(store);

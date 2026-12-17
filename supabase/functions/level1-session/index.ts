@@ -97,6 +97,14 @@ const store: SessionStore = {
     fail(error);
     return data === true;
   },
+  async seedSkills(userId, rows) {
+    if (rows.length === 0) return;
+    const { error } = await admin.from("skill_state").upsert(
+      rows.map((r) => ({ user_id: userId, family: r.family, difficulty: r.difficulty, streak: 0, version: 1 })),
+      { onConflict: "user_id,family", ignoreDuplicates: true },
+    );
+    fail(error);
+  },
   async recordLegacy(w) {
     const { error } = await admin.rpc("level1_record_result", {
       p_user: w.userId, p_session: null, p_score: w.score, p_band: null, p_details: w.details,

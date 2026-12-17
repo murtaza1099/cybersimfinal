@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useGameStore } from '../stores/gameStore'
 import { elapsedMsAt, formatElapsed, useElapsedStore } from '../session/elapsed'
 import { v1Outcome } from '../session/v1Outcome'
-import type { Band, Level1Outcome, Level1OutcomeRow } from '../session/outcome'
+import type { Band, Level1Outcome, Level1OutcomeRow, Level1Rating } from '../session/outcome'
 import type { Level1ExitResult } from '../App'
 
 // Task C5: the only place the player learns how they did: score / 1000, band, total time, Correct/Wrong per item
@@ -36,6 +36,37 @@ function ResultTable({ label, rows }: { label: string; rows: Level1OutcomeRow[] 
           </tr>
         ))}
       </tbody>
+    </table>
+  )
+}
+
+const RATING: Record<Level1Rating, { text: string; color: string }> = {
+  easy: { text: 'Easy', color: '#ffbb44' }, medium: { text: 'Medium', color: CYAN }, hard: { text: 'Hard', color: GREEN },
+}
+
+/** Where Level 2 starts the player: per channel, then per attack family. */
+function StartingDifficulty({ ratings }: { ratings: NonNullable<Level1Outcome['ratings']> }) {
+  const groups = [
+    { head: 'By channel', rows: ratings.channels.map(c => ({ key: `c-${c.channel}`, label: c.label, rating: c.rating })) },
+    { head: 'By attack type', rows: ratings.families.map(f => ({ key: `f-${f.family}`, label: f.label, rating: f.rating })) },
+  ].filter(g => g.rows.length > 0)
+  if (groups.length === 0) return null
+  return (
+    <table aria-label="Level 2 starting difficulty" style={{ ...panel, borderCollapse: 'collapse', display: 'table' }}>
+      <caption style={{ ...panelHead, captionSide: 'top', border: '1px solid #1a1f2a', borderBottom: 'none', borderRadius: '10px 10px 0 0' }}>
+        LEVEL 2 STARTING DIFFICULTY
+      </caption>
+      {groups.map(g => (
+        <tbody key={g.head}>
+          <tr><th colSpan={2} style={{ ...mono, fontSize: 12, color: MUTED, letterSpacing: '0.08em', textAlign: 'left', padding: '10px 20px 4px', fontWeight: 400 }}>{g.head.toUpperCase()}</th></tr>
+          {g.rows.map(r => (
+            <tr key={r.key} style={{ borderBottom: '1px solid #1a1f2a' }}>
+              <td style={{ ...body, fontSize: 15, color: '#d1d5db', padding: '8px 20px' }}>{r.label}</td>
+              <td style={{ ...mono, fontSize: 14, color: RATING[r.rating].color, padding: '8px 20px', textAlign: 'right' }}>{RATING[r.rating].text}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
     </table>
   )
 }
@@ -98,6 +129,7 @@ export function CompletionScreen({ outcome, onContinue, onDashboard }: Props) {
 
         <ResultTable label="Attacks" rows={attacks} />
         <ResultTable label="Legitimate" rows={legit} />
+        {outcome.ratings && <StartingDifficulty ratings={outcome.ratings} />}
 
         {/* Reviews: what each item was, after the results */}
         <section aria-label="Review" style={{ ...panel, padding: 0 }}>

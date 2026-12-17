@@ -126,6 +126,14 @@ describe("level1-session (local stack)", () => {
     expect(row.data!.score).toBe(done.body.score);
     expect(row.data!.details).toMatchObject({ version: 2, role: "finance", band: done.body.band });
     expect(row.data!.details.events.find((x: { eventId: string }) => x.eventId === "finance-admin-pc-alert").attackId).toBe("finance-admin-pc-alert");
+    // L1-POLISH phase 1: the ratings seed skill_state (family rows + "channel:<c>" rows) for the Level 2 composer.
+    const toDiff = { easy: "low", medium: "medium", hard: "high" } as const;
+    const skills = await admin.from("skill_state").select("family, difficulty, version").eq("user_id", fin.id);
+    expect(skills.error).toBeNull();
+    const got = Object.fromEntries(skills.data!.map((r) => [r.family, r.difficulty]));
+    for (const c of done.body.ratings.channels as { channel: string; rating: keyof typeof toDiff }[]) expect(got[`channel:${c.channel}`]).toBe(toDiff[c.rating]);
+    for (const f of done.body.ratings.families as { family: string; rating: keyof typeof toDiff }[]) expect(got[f.family]).toBe(toDiff[f.rating]);
+    expect(got["channel:email"]).toBe("low"); // the QR remittance email was answered unsafely
     console.log(`E2E finance: score ${done.body.score} (${done.body.band}), ${done.body.events.filter((x: { correct: boolean }) => x.correct).length}/${done.body.events.length} correct`);
   });
 

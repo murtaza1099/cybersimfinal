@@ -15,4 +15,11 @@ export interface Level1Outcome {
   band: Band
   totalSeconds: number
   events: Level1OutcomeRow[]
+  /** Level 2 starting difficulty from this run (server-rated; absent on v1 plays). */
+  ratings?: {
+    families: { family: string; label: string; rating: Level1Rating }[]
+    channels: { channel: string; label: string; rating: Level1Rating }[]
+  }
 }
+
+export type Level1Rating = 'easy' | 'medium' | 'hard'

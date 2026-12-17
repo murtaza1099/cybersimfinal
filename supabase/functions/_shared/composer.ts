@@ -7,6 +7,8 @@
 //                   one step harder than the source (capped at high), same family first, else same lever.
 //                   Otherwise the callback is skipped.
 //   2 weak spots    from the lowest-skill families, at each family's staircase difficulty.
+// A record's staircase: its family's skill_state row, else its channel's row ("channel:<channel>", seeded from the
+// Level 1 ratings), else the Level 1 band.
 //   breadth         the rest, each at its family's staircase difficulty.
 //   3 legitimate    distinct families.
 // Everywhere: ≤ 2 email attacks; no repeats while the pool at that difficulty has an unseen record, then the
@@ -22,6 +24,8 @@ export interface BankEntry {
   isAttack: boolean;
   /** First beat is an e-mail (PC_EMAIL). */
   email: boolean;
+  /** Channel of the first beat (_shared/ratings.ts channelOf). */
+  channel?: string | null;
   twinOf: string | null;
   onWrong: string | null;
   onRight: string | null;
@@ -82,7 +86,10 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
   for (const id of seen) lastSeen.set(id, "");
   for (const r of history.level2) if ((lastSeen.get(r.attackId) ?? "") < r.date) lastSeen.set(r.attackId, r.date);
 
-  const skillOf = (family: string): Skill => history.skill[family] ?? { difficulty: startDifficulty(history.band), streak: 0 };
+  const skillFor = (e: BankEntry): Skill =>
+    history.skill[e.family] ?? (e.channel ? history.skill[`channel:${e.channel}`] : undefined)
+    ?? { difficulty: startDifficulty(history.band), streak: 0 };
+  const atOwnStair = (e: BankEntry) => e.difficulty === skillFor(e).difficulty;
   const chosen: BankEntry[] = [];
   const isChosen = (e: BankEntry) => chosen.some((c) => c.id === e.id);
   const emailOk = (e: BankEntry) => !e.email || chosen.filter((c) => c.email).length < MAX_EMAIL_ATTACKS;
@@ -132,9 +139,15 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
   for (let n = 0; n < WEAK_SPOTS && chosen.length < ATTACKS_PER_SHIFT; n++) {
     const families = [...new Set(attacksPool.map((e) => e.family))].filter((f) => !chosen.some((c) => c.family === f));
     const options = families.flatMap((family) => {
-      const s = skillOf(family);
-      const e = pickAt(attacksPool.filter((x) => x.family === family && x.difficulty === s.difficulty), s.difficulty);
-      return e ? [{ e, s, quality: unseen(e) ? "" : `~${lastSeen.get(e.id) ?? ""}`, tie: rng() }] : [];
+      const inFamily = attacksPool.filter((x) => x.family === family);
+      // A family on two channels can have two staircases: try the lower one first.
+      const stairs = [...new Map(inFamily.map((x) => [skillFor(x).difficulty, skillFor(x)])).values()]
+        .sort((a, b) => rank(a.difficulty) - rank(b.difficulty) || a.streak - b.streak);
+      for (const s of stairs) {
+        const e = pickAt(inFamily.filter((x) => atOwnStair(x) && x.difficulty === s.difficulty), s.difficulty);
+        if (e) return [{ e, s, quality: unseen(e) ? "" : `~${lastSeen.get(e.id) ?? ""}`, tie: rng() }];
+      }
+      return [];
     });
     options.sort((a, b) =>
       rank(a.s.difficulty) - rank(b.s.difficulty) || a.s.streak - b.s.streak
@@ -144,7 +157,7 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
 
   // 3. Breadth: each at its family's staircase difficulty; new families first.
   while (chosen.length < ATTACKS_PER_SHIFT) {
-    const atStair = attacksPool.filter((e) => e.difficulty === skillOf(e.family).difficulty);
+    const atStair = attacksPool.filter(atOwnStair);
     const newFamily = atStair.filter((e) => !chosen.some((c) => c.family === e.family));
     const fresh = (xs: BankEntry[]) => xs.filter((e) => usable(e) && unseen(e));
     let pick: BankEntry | undefined =

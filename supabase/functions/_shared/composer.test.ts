@@ -207,3 +207,41 @@ describe("composeShift", () => {
     expect([...s.attacks, ...s.legit]).not.toContain("hr-only");
   });
 });
+
+describe("Level 1 ratings seed the first shift (L1-POLISH phase 1)", () => {
+  /** Email families m1–m3 and in-person families p1–p3, 2 attacks per difficulty; one legit per family. */
+  function channelBank(): BankIndex {
+    const out: BankEntry[] = [];
+    for (const [family, channel] of [["m1", "email"], ["m2", "email"], ["m3", "email"], ["p1", "in_person"], ["p2", "in_person"], ["p3", "in_person"]] as const) {
+      for (const difficulty of DIFFS) for (let n = 0; n < 2; n++) {
+        out.push(entry({ id: `${family}-${difficulty}-${n}`, family, difficulty, channel, email: channel === "email" }));
+      }
+      out.push(entry({ id: `${family}-legit`, family, isAttack: false, channel }));
+    }
+    return { general: out };
+  }
+
+  it("weak at email + strong in person → email attacks start low, in-person attacks medium/high", () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const b = channelBank();
+      const plan = composeShift(b, "general", history({
+        band: "Developing",
+        skill: { "channel:email": { difficulty: "low", streak: 0 }, "channel:in_person": { difficulty: "high", streak: 0 } },
+      }), seeded(seed));
+      const picked = plan.attacks.map((id) => byId(b).get(id)!);
+      expect(picked).toHaveLength(5);
+      for (const e of picked.filter((x) => x.channel === "email")) expect(e.difficulty).toBe("low");
+      for (const e of picked.filter((x) => x.channel === "in_person")) expect(["medium", "high"]).toContain(e.difficulty);
+      expect(picked.some((x) => x.channel === "email")).toBe(true);
+      expect(picked.some((x) => x.channel === "in_person")).toBe(true);
+    }
+  });
+
+  it("a family row from Level 1 wins over its channel row", () => {
+    const b = channelBank();
+    const plan = composeShift(b, "general", history({
+      skill: { "channel:email": { difficulty: "low", streak: 0 }, m1: { difficulty: "high", streak: 0 } },
+    }), seeded(3));
+    for (const e of plan.attacks.map((id) => byId(b).get(id)!).filter((x) => x.family === "m1")) expect(e.difficulty).toBe("high");
+  });
+});

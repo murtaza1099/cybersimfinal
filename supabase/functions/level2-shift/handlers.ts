@@ -6,6 +6,7 @@
 // session-end: Correct/Wrong per scenario from the server's own grades; records the shift end once.
 // Pure: all I/O goes through ShiftStore (index.ts = Supabase, handlers.fixture.ts = memory).
 import { composeShift, LEGIT_PER_SHIFT, ATTACKS_PER_SHIFT, nextSkill, startDifficulty, type BankEntry, type BankIndex, type History, type Skill } from "../_shared/composer.ts";
+import { channelOf } from "../_shared/ratings.ts";
 import { level2SaveKey, resolveTrainingRole, type TrainingRole } from "../_shared/roles.ts";
 import type { Band, Difficulty, Grade } from "../_shared/scoring.ts";
 import { buildRoster, buildWorld, orgDate, resolveTokens, type RosterPerson, type WorldInput, type WorldState } from "../_shared/world.ts";
@@ -140,7 +141,7 @@ export function bankIndexOf(role: string, content: Level2RolePack): BankIndex {
   const ref = (id: string | null) => (id ? bankIdOf.get(id) ?? id : null);
   const entries: BankEntry[] = content.scenarios.map((s) => ({
     id: s.bank.bankId, family: s.bank.family, lever: s.bank.lever, difficulty: s.bank.difficulty, isAttack: s.isAttack,
-    email: s.medium === "PC_EMAIL", twinOf: ref(s.bank.twinOf), onWrong: ref(s.bank.onWrong), onRight: ref(s.bank.onRight),
+    email: s.medium === "PC_EMAIL", channel: channelOf(s.medium), twinOf: ref(s.bank.twinOf), onWrong: ref(s.bank.onWrong), onRight: ref(s.bank.onRight),
     onWrongFallback: ref(s.bank.onWrongFallback), onRightFallback: ref(s.bank.onRightFallback),
   }));
   return { [role]: entries };
@@ -323,7 +324,11 @@ export async function result(store: ShiftStore, userId: string, raw: unknown): P
   }
   const band = (await store.level1(userId))?.band ?? "Beginner";
   for (let i = 0; i < SKILL_RETRIES; i++) {
-    const cur = (await store.skills(userId))[k.family] ?? { difficulty: startDifficulty(band), streak: 0, version: 0 };
+    // No family row yet: start from the channel's Level 1 rating, else the band (L1-POLISH phase 1).
+    const skills = await store.skills(userId);
+    const ch = channelOf(scenario.medium);
+    const seed = ch ? skills[`channel:${ch}`] : undefined;
+    const cur = skills[k.family] ?? { difficulty: seed?.difficulty ?? startDifficulty(band), streak: 0, version: 0 };
     const out = await store.recordResult(userId, row, { family: k.family, next: nextSkill(cur, correct), expectedVersion: cur.version });
     if (out !== "conflict") return { ok: true };
   }
