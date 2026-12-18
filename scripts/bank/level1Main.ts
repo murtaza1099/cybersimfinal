@@ -262,7 +262,7 @@ const usb = record({
   },
   {
     when: '09:35', host: 'pc.files', medium: 'PC_FILES', trigger: 'Computer', notification: 'USB drive (E:) · HR_PAYROLL_Q4', condition: 'beat1 == a',
-    artifact: art({ subject: 'Drive E: (HR_PAYROLL_Q4)', body: 'Drive from unknown manufacturer · Volume label: HR_PAYROLL_Q4 · Last modified: Today 6:14 AM' }),
+    artifact: art({ subject: 'HR_PAYROLL_Q4', body: 'Drive from unknown manufacturer · Volume label: HR_PAYROLL_Q4 · Last modified: Today 6:14 AM' }),
     npc: none,
     files: [
       { name: USB_FILES[0], size: '4.2 MB', folder: 'E:/', kind: 'file' },

@@ -6,9 +6,9 @@
 // and the door. Needs BASELINE_KEY, SUPABASE_TEST_ANON_KEY and SUPABASE_TEST_SERVICE_ROLE_KEY (local only: switches
 // the seeded employee's job_role and clears its unfinished session). Screenshots → tmp/visual/C4/.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 
-const OUT = 'tmp/visual/C4'
+const OUT = 'tmp/visual/L1-RESET'
 mkdirSync(OUT, { recursive: true })
 const KEY = process.env.BASELINE_KEY
 const API = process.env.SUPABASE_TEST_URL ?? 'http://localhost:54321'
@@ -213,7 +213,7 @@ async function onDeskPhone(p: Page, eventId: string, beat: BBeat, a: BAction, ch
     }
   }
   if (path) {
-    for (const r of path) await phone.locator(`[data-reply="${r}"]`).click()
+    for (const r of path) await phone.locator(`[data-reply="${r}"]`).first().click({ timeout: 60_000 })
     return
   }
   if (a.control === 'phone.hangup') return phone.getByRole('button', { name: ringing ? 'Hang up' : 'Decline' }).first().click()
@@ -237,7 +237,7 @@ function dialoguePath(d: { start: string; nodes: Node[] }, actionId: string): st
     if (!node) continue
     for (const r of node.replies) {
       if (r.action === actionId) return [...path, `action:${actionId}`]
-      if (r.next) queue.push([r.next, [...path, `next:${r.next}`]])
+      if (r.next) queue.push([r.next, r.text ? [...path, `next:${r.next}`] : path]) // a blank reply: the line moves on by itself
     }
   }
   return null
@@ -268,16 +268,18 @@ async function perform(p: Page, eventId: string, n: number, beat: BBeat, a: BAct
   await openPlace(p, place) // usb, door: the visitor's conversation can decide too
   const card = p.getByTestId('world-card')
   const path = beat.dialogue ? dialoguePath(beat.dialogue, a.id) : null
-  if (path && a.control !== 'phone.dial') { for (const r of path) await card.locator(`[data-reply="${r}"]`).click(); return }
+  if (path && a.control !== 'phone.dial') { for (const r of path) await card.locator(`[data-reply="${r}"]`).first().click({ timeout: 60_000 }); return }
   return card.locator(`[data-control="${a.control}:${a.arg}"]`).click()
 }
 
-const SPOILERS = /\bpts\b|SCORE|THREAT|INVESTIGATE|\{\{|TechCorp|Correct|Wrong/
+const SPOILERS = /\bpts\b|SCORE|THREAT|INVESTIGATE|\{\{|TechCorp|Correct|Wrong|RESPONSE RECORDED/
 
 async function playDay(p: Page, role: string, mode: 'safe' | 'unsafe', shots: { sizes: boolean; zoom: number }) {
   const shot = new Set<string>()
   const checks: string[] = []
   const tag = `${role}-${mode}`
+  const log = (line: string) => { console.log(`[attack] ${tag} | ${line}`); appendFileSync(`${OUT}/attacks.log`, `${tag} | ${line}\n`) }
+  const voice = (line: string) => { console.log(`[voice] ${tag} | ${line}`); appendFileSync(`${OUT}/voice.log`, `${tag} | ${line}\n`) }
   const capture = async (what: string) => {
     if (shot.has(what)) return
     shot.add(what)
@@ -296,6 +298,10 @@ async function playDay(p: Page, role: string, mode: 'safe' | 'unsafe', shots: { 
     if (!s.cur.beat) { await p.waitForFunction(() => { const st = (window as any).__level1.session.getState(); return !st.current() || !!st.beatOf(st.current().eventId) }); s = await snap(p) }
     const { eventId, n, beat } = s.cur!
     const a = await pick(role, eventId, beat!, mode)
+    const g = await grades()
+    const { rec, idx, b } = contentOf(role, eventId, beat!)
+    const grade = g.get(`${rec.id}|${idx}|${b.actions[beat!.actions.indexOf(a)].choiceKey}`)
+    log(`${eventId}#${idx} | ${beat!.host} | ${a.label} (${a.control}${a.arg ? `:${a.arg}` : ''}) | ${grade}`)
     await toScene(p)
     await p.getByTestId('v2-notice').waitFor({ timeout: 15_000 }).catch(() => {})
     await capture(`notice-${PLACE[beat!.host]}`)
@@ -307,7 +313,18 @@ async function playDay(p: Page, role: string, mode: 'safe' | 'unsafe', shots: { 
       return st.status === 'error' || st.decided.includes(id) || st.beatsOf(id).length > k
     }, [eventId, n] as const, { timeout: 120_000 }) // the client retries a 503 / slow cold start with backoff
     expect((await snap(p)).status, `server answered ${eventId}`).not.toBe('error')
-    if (await visible(p.getByTestId('response-recorded'))) await capture('recorded')
+    expect(await visible(p.getByTestId('response-recorded')), 'no "Response recorded" screen').toBe(false)
+    if (beat!.dialogue) {
+      // Every line said: a voice, and the subtitle on screen is the same text.
+      const said = await p.evaluate(() => (window as unknown as { __l1voice?: { who: string; text: string; voice: string }[] }).__l1voice ?? [])
+      const shown = await p.locator('[data-testid="dialogue"]').allInnerTexts().catch(() => [] as string[])
+      for (const node of beat!.dialogue.nodes) {
+        const v = said.find((x) => x.text === node.text)
+        if (!v) continue // a line on a path not taken
+        const sub = shown.join('\n').includes(node.text ?? '') || !(await visible(p.locator('[data-testid="dialogue"]')))
+        voice(`${eventId} | ${node.speaker}: ${node.text} | ${v.voice} | ${v.voice !== 'none' && sub ? 'OK' : 'missing'}`)
+      }
+    }
   }
   await toScene(p)
   await p.getByTestId('result-summary').waitFor({ timeout: 60_000 })
