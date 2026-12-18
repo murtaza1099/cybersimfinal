@@ -1,15 +1,14 @@
-// Task C4: the v2 devices against real beats (level1-packs.json, tokens left in: these tests are about controls).
+// Task C4: the v2 devices against real bank beats (tokens left in: these tests are about controls). Since L1-RESET
+// Level 1 ships main's six attacks; the bank records still exercise every control of the devices.
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import packs from '../../../../supabase/functions/_shared/level1-packs.json'
 import type { BeatView } from '../../../../supabase/functions/level1-session/handlers'
 import DeskPhoneV2 from './DeskPhoneV2'
 import PhoneV2 from './PhoneV2'
 import type { DeviceApi } from './kit'
 
-type Raw = { eventId: string; record: { beats: (BeatView & { actions: { id: string; control: string; arg: string; label: string }[] })[] } }
-const events = (packs as unknown as { roles: Record<string, { events: Raw[] }> }).roles.general.events
-const beat = (eventId: string, n: number) => events.find((e) => e.eventId === eventId)!.record.beats[n] as BeatView
+const records = import.meta.glob('../../../../content/attack-bank/records/*.json', { eager: true, import: 'default' }) as Record<string, { id: string; beats: BeatView[] }>
+const beat = (id: string, n: number) => Object.values(records).find((r) => r.id === id)!.beats[n]
 const api = (over: Partial<DeviceApi> = {}): DeviceApi & { emit: ReturnType<typeof vi.fn> } => ({
   emit: vi.fn(() => 'unbound' as const), decideAction: vi.fn(), inspect: vi.fn(), isDecided: () => false,
   dial: vi.fn(() => ({ kind: 'noAnswer' as const })), ...over,
@@ -62,8 +61,7 @@ describe('personal phone', () => {
 
   it('a link whose row key is bare "link" taps with the bound action\'s arg (software-engineer recruiter text)', () => {
     const SE = 'software-engineer-recruiter-test-text'
-    const raw = (packs as unknown as { roles: Record<string, { events: Raw[] }> }).roles['software-engineer'].events.find((e) => e.eventId === SE)!
-    const b = raw.record.beats[0] as BeatView
+    const b = beat(SE, 0)
     const a = api()
     render(<PhoneV2 threads={[{ eventId: SE, beat: b }]} current={SE} api={a} clock="10:20" onClose={() => {}} />)
     fireEvent.click(screen.getByRole('link', { name: /skillcheck/ }))

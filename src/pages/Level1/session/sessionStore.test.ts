@@ -42,17 +42,16 @@ function actionFor(role: string, eventId: string, key: string, beat = 0): string
 beforeEach(() => { sessionStorage.clear(); s().reset() })
 
 describe('role slots from the server session', () => {
-  it('finance A2 is the CEO wire, hr A2 is the payroll change, A1 is the same mail', async () => {
+  it('L1-RESET: every role plays main\'s six attacks, identical across roles', async () => {
     await s().start(server('Accounts Payable').api)
-    const finance = { a1: bySlot('A1'), a2: bySlot('A2') }
+    const finance = s().pack!.events
     s().reset()
     await s().start(server('HR Generalist').api)
-    const hr = { a1: bySlot('A1'), a2: bySlot('A2') }
     expect(s().pack!.role).toBe('hr')
-    expect(finance.a2.eventId).toBe('finance-ceo-wire-request')
-    expect(hr.a2.eventId).toBe('hr-friday-deposit-change')
-    expect(hr.a1.eventId).toBe(finance.a1.eventId)
-    expect(hr.a1.beat!.artifact).toEqual(finance.a1.beat!.artifact)
+    const hr = s().pack!.events
+    expect(hr.map((e) => e.eventId)).toEqual(['l1main-workstation', 'l1main-bank-text', 'l1main-helpdesk-call', 'l1main-usb-washroom', 'l1main-courier-door', 'l1main-admin-process'])
+    expect(hr.map((e) => e.eventId)).toEqual(finance.map((e) => e.eventId))
+    expect(hr.map((e) => e.beat!.artifact)).toEqual(finance.map((e) => e.beat!.artifact))
   })
 
   it('the v2 session store keeps no score, points or grade', async () => {
@@ -61,28 +60,23 @@ describe('role slots from the server session', () => {
     expect(keys).not.toMatch(/score|points|grade|band/i)
   })
 
-  it('slot F: the consequence beat only after an unsafe A4 (b) or D (a), otherwise the legitimate alert', async () => {
-    const F = 'general-admin-pc-alert'
-    const run = async (a4: string, d: string) => {
+  it('the USB: plug it in → the drive opens on the PC; leave it and report → decided at once', async () => {
+    const run = async (key: string) => {
       sessionStorage.clear() // each in-memory server calls its session s1
       s().reset()
       await s().start(server('Office Administrator').api)
-      expect(s().pack!.role).toBe('general')
-      expect(bySlot('F').beat).toBeNull() // deferred: the server picks it when F opens
-      await s().decide(bySlot('A4').eventId, actionFor('general', bySlot('A4').eventId, a4))
-      await s().decide(bySlot('D').eventId, actionFor('general', bySlot('D').eventId, d))
-      await s().open(F)
-      return s().beatOf(F)!.host
+      const d = bySlot('D').eventId
+      await s().decide(d, actionFor('general', d, key))
+      return { decided: s().isDecided(d), hosts: s().beatsOf(d).map((b) => b.host) }
     }
-    expect(await run('b', 'b')).toBe('mobile.sms') // scanned the QR → the account-recovery text
-    expect(await run('a', 'a')).toBe('pc.files') // plugged the USB in → the drive on the admin PC
-    expect(await run('a', 'b')).toBe('pc.mail') // neither → the legitimate twin
+    expect(await run('a')).toEqual({ decided: false, hosts: ['usb', 'pc.files'] })
+    expect(await run('b')).toEqual({ decided: true, hosts: ['usb'] })
   })
 
   it('a network failure on decide retries, and a double click never double-submits', async () => {
     const srv = server('Accounts Payable', { failDecide: 1 })
     await s().start(srv.api)
-    const a1 = bySlot('A1').eventId
+    const a1 = bySlot('B').eventId
     const id = actionFor('finance', a1, 'b')
     await Promise.all([s().decide(a1, id, ['from']), s().decide(a1, id, ['from'])])
     const decides = srv.calls.filter((c) => c.name === 'decide')
@@ -93,20 +87,19 @@ describe('role slots from the server session', () => {
     expect(s().current()?.eventId).not.toBe(a1)
   })
 
-  it('a chain beat replaces the event beat and can move to another device', async () => {
+  it('a chain beat replaces the event beat (the workstation: one mail after another)', async () => {
     await s().start(server('Office Administrator').api)
-    const c = bySlot('C').eventId // general: the inbox flood mail, then the "IT" call on the desk phone
+    const c = bySlot('A1').eventId
     expect(s().beatOf(c)!.host).toBe('pc.mail')
-    await s().decide(c, actionFor('general', c, 'a'))
+    await s().decide(c, actionFor('general', c, 'b'))
     expect(s().isDecided(c)).toBe(false)
-    expect(s().beatOf(c)!.host).toBe('deskPhone')
-    expect(s().beatsOf(c).map((b) => b.host)).toEqual(['pc.mail', 'deskPhone'])
+    expect(s().beatsOf(c).map((b) => b.host)).toEqual(['pc.mail', 'pc.mail'])
   })
 
   it('finish returns the server outcome for the end screen', async () => {
     await s().start(server('Accounts Payable').api)
     await s().finish()
-    expect(s().outcome!.events).toHaveLength(15)
+    expect(s().outcome!.events).toHaveLength(6)
     expect(s().status).toBe('finished')
   })
 })

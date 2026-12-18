@@ -2426,6 +2426,36 @@
       "family": "Legitimate look-alike",
       "familyId": "removable_media"
     },
+    "l1main-admin-process": {
+      "bankId": "l1main-admin-process",
+      "family": "Malware incident",
+      "familyId": "malware_incident"
+    },
+    "l1main-bank-text": {
+      "bankId": "l1main-bank-text",
+      "family": "Text message phishing",
+      "familyId": "smishing"
+    },
+    "l1main-courier-door": {
+      "bankId": "l1main-courier-door",
+      "family": "Physical access pretexts",
+      "familyId": "physical_pretext"
+    },
+    "l1main-helpdesk-call": {
+      "bankId": "l1main-helpdesk-call",
+      "family": "Remote access by phone",
+      "familyId": "remote_access_vishing"
+    },
+    "l1main-usb-washroom": {
+      "bankId": "l1main-usb-washroom",
+      "family": "Removable media",
+      "familyId": "removable_media"
+    },
+    "l1main-workstation": {
+      "bankId": "l1main-workstation",
+      "family": "Credential and session theft",
+      "familyId": "credential_phishing"
+    },
     "software-engineer-admin-pc-alert": {
       "bankId": "software-engineer-admin-pc-alert",
       "family": "Token theft",

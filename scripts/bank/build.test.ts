@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { validateRoleTemplate } from '../../src/pages/Level2/level2Contract';
 import { conditionRefs, parseCondition } from '../../supabase/functions/_shared/conditions';
-import { BLUEPRINT_PATH, RECORDS_DIR, buildBank, conditionProblems, loadBlueprint, loadRecords, type Blueprint, type BuildResult, type Rec } from './build';
+import { BLUEPRINT_PATH, RECORDS_DIR, buildBank, conditionProblems, loadBlueprint, loadRecords, withMainLevel1, type Blueprint, type BuildResult, type Rec } from './build';
 import { ROLES } from './validate';
 
 const ROOT = join(__dirname, '..', '..');
@@ -180,7 +180,7 @@ describe('build: Level 1', () => {
     for (const role of ROLES) {
       const file = JSON.parse(readFileSync(join(ROOT, `content/build/level1/${role}.json`), 'utf8'));
       expect(shared.roles[role]).toEqual(file);
-      expect(file).toEqual(JSON.parse(JSON.stringify(out.level1[role])));
+      expect(file).toEqual(JSON.parse(JSON.stringify(withMainLevel1(out).level1[role])));
     }
   });
 });
@@ -233,7 +233,7 @@ describe('build: Level 2', () => {
     }
     expect(out.families.ids['exec-u-found-usb-lift']).toMatchObject({ bankId: 'universal-found-usb-lift' });
     const disk = JSON.parse(readFileSync(join(ROOT, 'content/build/families.json'), 'utf8'));
-    expect(disk).toEqual(JSON.parse(JSON.stringify(out.families)));
+    expect(disk).toEqual(JSON.parse(JSON.stringify(withMainLevel1(out).families)));
   });
 
   it('Level-1-only host pc.popup never appears in a Level 2 pack', () => {

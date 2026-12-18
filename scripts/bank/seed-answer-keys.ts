@@ -4,7 +4,7 @@
 // and refuses any non-local URL. Never run against production (CLAUDE.md hard rules; production only in Task E1).
 import { execSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
-import { buildBank, loadBlueprint, loadRecords } from './build';
+import { buildBank, loadBlueprint, loadRecords, withMainLevel1 } from './build';
 
 const env = Object.fromEntries(
   execSync('npx supabase status -o env', { encoding: 'utf8' })
@@ -16,7 +16,7 @@ const env = Object.fromEntries(
 const url = env.API_URL;
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(url ?? '')) throw new Error(`Refusing non-local URL: ${url}`);
 
-const res = buildBank(loadRecords(), loadBlueprint());
+const res = withMainLevel1(buildBank(loadRecords(), loadBlueprint()));
 if (res.errors.length) throw new Error(`bank build has errors:\n${res.errors.join('\n')}`);
 
 const admin = createClient(url, env.SERVICE_ROLE_KEY, { auth: { persistSession: false } });

@@ -33,6 +33,8 @@ export interface ContentRecord {
   id: string; isAttack: boolean; difficulty: Difficulty; title: string; debrief: string;
   /** Bank family id and label (L1-POLISH: Level 1 rates each family). */
   family?: string; familyLabel?: string;
+  /** L1-RESET: a multi-step scenario (main's workstation, the USB drive) is graded on its worst step, not its last. */
+  gradeAllBeats?: boolean;
   setting?: string; message?: string; beats: ContentBeat[];
 }
 
@@ -391,9 +393,18 @@ export async function decide(
     const keys = await store.answerKeys([current.record.id]);
     const key = keys.find((k) => k.beat === current.beat && k.choiceKey === choiceKey);
     if (!key) throw new HttpError(500, "answer_key_missing");
+    let grade = key.grade;
+    if (current.record.gradeAllBeats) {
+      const first = current.beat - (nextPath.length - 1);
+      for (let i = 0; i < nextPath.length - 1; i++) {
+        const k = keys.find((x) => x.beat === first + i && x.choiceKey === nextPath[i]);
+        if (!k) throw new HttpError(500, "answer_key_missing");
+        if (GRADE_RANK[k.grade] < GRADE_RANK[grade]) grade = k.grade;
+      }
+    }
     row = {
       sessionId: s.id, eventId: b.eventId, attackId: current.record.id, beat: current.beat,
-      choiceKey, grade: key.grade, tells: tellCount, openedAt: existing?.openedAt ?? now, decidedAt: now,
+      choiceKey, grade, tells: tellCount, openedAt: existing?.openedAt ?? now, decidedAt: now,
     };
   }
   const saved = existing ? await store.updateDecision(row, existing.beat) : await store.insertDecision(row);
@@ -402,6 +413,9 @@ export async function decide(
   const reaction = resolved(reactionOf(current.record, current.beat, choiceKey), world);
   return next !== null ? { reaction, nextBeat: viewOf(current.record, next, nextPath) } : { reaction };
 }
+
+/** Worst first: a chain graded on all its steps takes its lowest-valued step (scoring.ts VALUE order). */
+const GRADE_RANK: Record<KeyGrade, number> = { unsafe: 0, overcautious: 1, partial: 2, safe: 3 };
 
 /** Level 1 places → attack_modules ids (the v1 hotspot mapping, until Task A6's taxonomy). */
 const SLOT_MODULE: Record<string, string> = {

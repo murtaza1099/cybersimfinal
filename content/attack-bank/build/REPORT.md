@@ -2,14 +2,14 @@
 
 | Role | Level 1 events | Level 2 scenarios |
 |---|---:|---:|
-| general | 15 (5 legit) | 97 |
-| finance | 15 (5 legit) | 97 |
-| hr | 15 (5 legit) | 95 |
-| it | 15 (5 legit) | 95 |
-| software-engineer | 15 (5 legit) | 97 |
-| exec | 15 (5 legit) | 97 |
+| general | 6 (0 legit) | 97 |
+| finance | 6 (0 legit) | 97 |
+| hr | 6 (0 legit) | 95 |
+| it | 6 (0 legit) | 95 |
+| software-engineer | 6 (0 legit) | 97 |
+| exec | 6 (0 legit) | 97 |
 
-Answer-key rows: 581.
+Answer-key rows: 616.
 
 ## Conditions and retimed twins
 
