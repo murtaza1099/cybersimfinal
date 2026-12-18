@@ -29,8 +29,22 @@ export interface Level1V2Props {
   onDone: (destination: 'dashboard' | 'level-2') => Promise<boolean> | boolean
 }
 
+// The screen comes up out of the zoom: a short fade and grow, never a jump cut.
+if (typeof document !== 'undefined' && !document.getElementById('v2-open-kf')) {
+  const el = document.createElement('style')
+  el.id = 'v2-open-kf'
+  el.textContent = '@keyframes v2DeviceIn { from { opacity: 0; transform: scale(.94) } to { opacity: 1; transform: none } } .v2-device-in { animation: v2DeviceIn 280ms ease-out both }'
+  document.head.appendChild(el)
+}
+
 /** L1-RESET: after every decision a short toast, never a full "response recorded" screen. */
 const SAVED_MS = 2000
+/** The next attack arrives this long after the last one was answered (one buzz/ring/knock as it arrives). */
+export const ARRIVE_MS = 3000
+/** Upper bound for the camera's zoom before a device opens (the dolly usually settles sooner). */
+const ZOOM_MAX_MS = 1400
+/** After the last answer at a place with nothing more to show, this long before the camera goes back. */
+const BACK_MS = 900
 
 export default function Level1V2({ api, started, onDone }: Level1V2Props) {
   const st = useSessionStore()
@@ -50,20 +64,53 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
   useEffect(() => { if (started && st.status === 'idle') { useReadStore.getState().reset(); void st.start(api) } }, [started, st, api])
 
   const events = useMemo(() => st.pack?.events ?? [], [st.pack])
-  const cur = st.current()
-  const curIdx = cur ? events.indexOf(cur) : events.length - 1
+  const next = st.current()
+  // The next attack waits ARRIVE_MS after the last was answered; until then nothing new shows or sounds.
+  // A chain's later beat (same event) is not a new attack and follows at once.
+  const [arrivedId, setArrivedId] = useState<string | null>(null)
+  const firstArrival = useRef(true)
+  useEffect(() => {
+    if (!next || st.status !== 'playing' || arrivedId === next.eventId) return
+    const t = setTimeout(() => { firstArrival.current = false; setArrivedId(next.eventId) }, firstArrival.current ? 0 : ARRIVE_MS)
+    return () => clearTimeout(t)
+  }, [next, st.status, arrivedId])
+  const cur = next && next.eventId === arrivedId ? next : null
+  const curIdx = cur ? events.indexOf(cur) : next ? events.indexOf(next) - 1 : events.length - 1
   const curBeat = cur ? st.beatOf(cur.eventId) : null
   const curPlace = curBeat ? placeOf(curBeat.host) : null
 
-  // Each event is opened when it becomes current (slot F's beat is chosen by the server here).
+  // Each event is opened when it arrives (slot F's beat is chosen by the server here).
   useEffect(() => { if (cur && st.status === 'playing') void st.open(cur.eventId) }, [cur, st])
 
   // All decided → the server scores the day (once the last "Progress saved" has shown).
-  useEffect(() => { if (st.status === 'playing' && st.pack && !cur && !saved) void st.finish() }, [st, cur, saved])
+  useEffect(() => { if (st.status === 'playing' && st.pack && !next && !saved) void st.finish() }, [st, next, saved])
+  // The day is over: put the device away, so "End of day" and the results show over the office.
+  useEffect(() => { if (st.status === 'finishing' || st.status === 'finished') { zoomRun.current++; setZooming(null); setDevice(null) } }, [st.status])
 
   // The scene: hotspots (the current place glows; PC, phone and desk phone are always there), camera, device open.
-  const openDevice = useCallback((p: V2Place) => { setDevice(p); useCameraStore.getState().focusOn(PLACES[p].camKey) }, [])
-  const close = useCallback(() => { setDevice(null); useCameraStore.getState().restoreInitial() }, [])
+  // Zoom first, then the screen: the camera dollies to the place, and the device opens once it is there.
+  const [zooming, setZooming] = useState<V2Place | null>(null)
+  const zoomRun = useRef(0)
+  const openDevice = useCallback((p: V2Place) => {
+    const run = ++zoomRun.current
+    setZooming(p)
+    void useCameraStore.getState().focusOn(PLACES[p].camKey, ZOOM_MAX_MS).then(() => {
+      if (zoomRun.current !== run) return
+      setZooming(null)
+      setDevice(p)
+    })
+  }, [])
+  const close = useCallback(() => { zoomRun.current++; setZooming(null); setDevice(null); useCameraStore.getState().restoreInitial() }, [])
+  // After answering at the USB stick or the door: a chain that moves to the PC (the stick was plugged in) goes to
+  // the PC, where the drive is now; otherwise, with nothing left to show there, back to the office (never a zoomed
+  // camera with no card and blocked markers).
+  useEffect(() => {
+    if (device !== 'usb' && device !== 'door') return
+    if (cur && curPlace === device) return
+    if (cur && curPlace === 'pc' && st.beatsOf(cur.eventId).length > 1) { openDevice('pc'); return }
+    const t = setTimeout(close, BACK_MS)
+    return () => clearTimeout(t)
+  }, [device, curPlace, cur, st, openDevice, close])
   // Esc = back one level: a phone, desk phone or world card closes back to the office (the PC and the phone handle
   // their own inner levels first and call close when there is nothing left to go back from).
   useEffect(() => {
@@ -77,10 +124,10 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
     const places = [...new Set([...(curPlace ? [curPlace] : []), ...always])]
     useV2Scene.getState().set({
       pins: st.status === 'playing' ? places.map((p) => ({ pointId: PLACES[p].pointId, state: p === curPlace ? 'current' as const : 'available' as const })) : [],
-      deviceOpen: device !== null,
+      deviceOpen: device !== null || zooming !== null,
       onPin: (pointId) => { const p = places.find((x) => PLACES[x].pointId === pointId); if (p) openDevice(p) },
     })
-  }, [curPlace, device, st.status, openDevice])
+  }, [curPlace, device, zooming, st.status, openDevice])
   useEffect(() => () => useV2Scene.getState().set({ pins: [], deviceOpen: false }), [])
 
   // A new thing happening somewhere: its sound (v1 cues).
@@ -154,7 +201,7 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
     <>
       {/* The objective: a small box saying where something is happening now (the beat's own notification and the event's
           setting, from the server). No buttons: the glowing "?" in the office opens it. */}
-      {cur && curBeat && curPlace && device !== curPlace && (
+      {cur && curBeat && curPlace && device !== curPlace && zooming !== curPlace && (
         <div data-testid="v2-notice" data-place={curPlace} role="status" style={{ position: 'fixed', ...(device ? { top: 12, left: '50%', transform: 'translateX(-50%)' } : { top: 72, right: 20 }), zIndex: device ? 180 : 150, width: 'min(340px, calc(100vw - 24px))', padding: '10px 14px', borderRadius: 10, background: 'rgba(6,10,18,.9)', border: '1px solid rgba(0,240,255,0.3)', color: '#e5e7eb', fontFamily: body, display: 'grid', gap: 4, boxShadow: '0 10px 30px rgba(0,0,0,.5)', pointerEvents: 'none' }}>
           <div style={{ fontFamily: mono, fontSize: 12, color: cyan, letterSpacing: '.08em' }}>{PLACES[curPlace].name.toUpperCase()}</div>
           {curBeat.notification && <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{curBeat.notification}</div>}
@@ -164,8 +211,8 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
 
       {device === 'pc' && (
         <div data-testid="v2-pc" style={{ position: 'fixed', inset: 0, zIndex: 160, background: 'rgba(5,7,13,.92)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <div data-pc-frame style={{ width: 'min(1280px, calc(100vw - 16px))', height: 'min(800px, calc(100vh - 56px))', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(76,194,255,0.2)', boxShadow: '0 32px 80px rgba(0,0,0,0.85)' }}>
-            <PcDesktop level={1} world={world} items={pc.items} decided={pc.decided} onExit={close}
+          <div data-pc-frame className="v2-device-in" style={{ width: 'min(1280px, calc(100vw - 16px))', height: 'min(800px, calc(100vh - 56px))', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(76,194,255,0.2)', boxShadow: '0 32px 80px rgba(0,0,0,0.85)' }}>
+            <PcDesktop level={1} world={world} items={pc.items} decided={pc.decided} onExit={close} autoplay
               onInspect={(id, f) => st.inspect(eventIdOf(id), f)}
               onDecision={(d) => { const e = eventIdOf(d.eventId); if (!st.isDecided(e)) decideOnce(e, d.actionId) }} />
           </div>
@@ -178,14 +225,14 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
       )}
       {device === 'deskPhone' && (
         <CenteredOverlay size="fit" zIndex={170}>
-          <DeskPhoneV2 api={deviceApi} onClose={close} onUsePc={() => openDevice('pc')}
+          <div className="v2-device-in"><DeskPhoneV2 api={deviceApi} onClose={close} onUsePc={() => openDevice('pc')}
             call={curPlace === 'deskPhone' && cur && curBeat ? { eventId: cur.eventId, beat: curBeat } : null}
-            contacts={contactsFrom(arrived.map((e) => st.beatOf(e.eventId)))} />
+            contacts={contactsFrom(arrived.map((e) => st.beatOf(e.eventId)))} /></div>
         </CenteredOverlay>
       )}
       {(device === 'usb' || device === 'door') && cur && curBeat && curPlace === device && (
         <CenteredOverlay size="fit" zIndex={170}>
-          <WorldCardV2 key={beatKey(cur.eventId)} eventId={cur.eventId} beat={curBeat} heading={PLACES[device].name} api={deviceApi} onClose={close} />
+          <div className="v2-device-in"><WorldCardV2 key={beatKey(cur.eventId)} eventId={cur.eventId} beat={curBeat} heading={PLACES[device].name} api={deviceApi} onClose={close} /></div>
         </CenteredOverlay>
       )}
 

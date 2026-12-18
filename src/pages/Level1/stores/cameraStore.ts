@@ -12,7 +12,8 @@ interface CameraState {
   initialTarget: THREE.Vector3
   setControlsRef: (ref: RefObject<CameraControls>) => void
   setInitialPose: (pos: THREE.Vector3, target: THREE.Vector3) => void
-  focusOn: (camKey: string) => void
+  /** Dolly to a place; resolves when the camera has arrived (or after maxMs, whichever is first). */
+  focusOn: (camKey: string, maxMs?: number) => Promise<void>
   restoreInitial: () => void
 }
 
@@ -27,15 +28,15 @@ export const useCameraStore = create<CameraState>()((set, get) => ({
     set({ initialPos: pos, initialTarget: target })
   },
 
-  focusOn(camKey) {
+  focusOn(camKey, maxMs = 1400) {
     const ref = get().controlsRef?.current
-    if (!ref) return
+    if (!ref) return Promise.resolve()
     const cam = CAM_POSITIONS[camKey as CamKey]
-    if (!cam) return
+    if (!cam) return Promise.resolve()
 
     // Disable orbit while dollying
     ref.enabled = false
-    ref.setLookAt(
+    const moved = ref.setLookAt(
       cam.pos.x,    cam.pos.y,    cam.pos.z,
       cam.target.x, cam.target.y, cam.target.z,
       true
@@ -50,6 +51,7 @@ export const useCameraStore = create<CameraState>()((set, get) => ({
       r.minAzimuthAngle = -Math.PI * 0.25
       r.maxAzimuthAngle =  Math.PI * 0.25
     }, 1400)
+    return Promise.race([Promise.resolve(moved).then(() => undefined), new Promise<void>((res) => setTimeout(res, maxMs))])
   },
 
   restoreInitial() {

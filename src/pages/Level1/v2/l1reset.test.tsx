@@ -117,3 +117,21 @@ describe('the workstation', () => {
     expect(onExit).toHaveBeenCalled()
   })
 })
+
+describe('main\'s USB stick, once plugged in', () => {
+  const USB = 'l1main-usb-washroom'
+  beforeEach(() => { useWorldStore.setState({ world: FIXTURE_WORLD }); useWorldStore.getState().startClock() })
+  afterEach(() => useWorldStore.getState().reset())
+
+  it('opens on the PC in File Explorer on the drive, with the drive\'s options as buttons', () => {
+    const onDecision = vi.fn()
+    const drive: PcItem = { eventId: `${USB}#1`, slot: 'D', setting: '', message: '', beat: beat(USB, 1) }
+    render(<PcDesktop level={1} world={FIXTURE_WORLD} items={[{ ...drive, eventId: `${USB}#0`, beat: beat(USB, 0) }, drive]} decided={[`${USB}#0`]} onInspect={vi.fn()} onDecision={onDecision} autoplay />)
+    const explorer = within(screen.getByRole('dialog', { name: /File Explorer/ }))
+    expect(explorer.getByText(/This PC › .*\(E:\)/)).toBeInTheDocument() // opened on the drive, not "This PC"
+    const options = within(screen.getByTestId('drive-options'))
+    expect(options.getAllByRole('button').map((b) => b.textContent)).toEqual(beat(USB, 1).actions.map((a) => a.label))
+    fireEvent.click(options.getByRole('button', { name: 'Report to IT' }))
+    expect(onDecision).toHaveBeenCalledWith(expect.objectContaining({ eventId: `${USB}#1` }))
+  })
+})

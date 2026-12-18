@@ -56,6 +56,7 @@ export function FileExplorerApp() {
     if (tookEffect(r) && c === 'files.delete' && arg) setBinned((b) => ({ ...b, [`${item.eventId}:${arg}`]: true }))
     return r
   }
+  const eject = (f: Folder) => { if (f.owner && tookEffect(emit(f.owner, 'files.eject'))) { setEjected((e) => ({ ...e, [f.path]: true })); setPath('This PC') } }
   const properties = (file: FileRow, item: PcItem) => {
     setProps({ file, item }); setMenu(null)
     if (file.name === subjectFile(item)) pc.inspect(item.eventId, ...evidence(item).map((r) => r.key))
@@ -65,8 +66,16 @@ export function FileExplorerApp() {
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }} onClick={() => setMenu(null)}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderBottom: `1px solid ${win.border}`, background: win.surface2 }}>
         <span style={{ flex: 1, fontFamily: win.mono, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{folder ? `This PC › ${folder.label}` : 'This PC'}</span>
-        {folder?.removable && folder.owner && <Btn primary data-control="files.eject" onClick={() => { if (tookEffect(emit(folder.owner!, 'files.eject'))) { setEjected((e) => ({ ...e, [folder.path]: true })); setPath('This PC') } }}>Eject</Btn>}
+        {folder?.removable && folder.owner && <Btn primary data-control="files.eject" onClick={() => eject(folder)}>Eject</Btn>}
       </div>
+      {/* L1-RESET: an unknown drive shows what you can do with it (the beat's own options), not only a right-click menu. */}
+      {folder?.removable && folder.owner && !pc.isDecided(folder.owner.eventId) && (
+        <div data-testid="drive-options" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '8px 10px', borderBottom: `1px solid ${win.border}`, background: win.surface }}>
+          {folder.owner.beat.actions.filter((a) => a.control.startsWith('files.')).map((a) => (
+            <Btn key={a.id} data-action={a.id} onClick={() => (a.control === 'files.eject' ? eject(folder) : emit(folder.owner!, a.control, a.arg))}>{a.label}</Btn>
+          ))}
+        </div>
+      )}
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <nav aria-label="Navigation pane" style={{ width: 200, flexShrink: 0, borderRight: `1px solid ${win.border}`, padding: 8, display: 'grid', alignContent: 'start', gap: 2, overflowY: 'auto' }}>
           {[{ path: 'This PC', label: 'This PC' }, ...live].map((f) => (

@@ -77,6 +77,14 @@ describe('intro', () => {
     expect(text).not.toMatch(/CYBERSIM PLATFORM|AGENT:|ORGANISATION:|simulation ready/)
     expect(text).toContain('All they need today is one yes.')
   })
+  it('has no "SIMULATION: LEVEL 1" title and types each line once, however long it runs', () => {
+    render(<IntroSequence onComplete={() => {}} />)
+    act(() => { vi.advanceTimersByTime(180_000) })
+    const text = document.body.textContent ?? ''
+    expect(text).not.toMatch(/SIMULATION: LEVEL 1/i)
+    expect(text.split('All they need today is one yes.')).toHaveLength(2)
+    expect(text.match(/Good morning, /g)).toHaveLength(1)
+  })
   it('greets by the sim hour, names the sim weekday and time, and shows the world org', () => {
     render(<IntroSequence onComplete={() => {}} />)
     act(() => { vi.advanceTimersByTime(120_000) })

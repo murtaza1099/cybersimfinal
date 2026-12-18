@@ -33,6 +33,8 @@ export interface PcDesktopProps {
   onUnbound?: (eventId: string, control: string, arg?: string) => void
   /** Esc with nothing left to close on the PC: leave the desk (L1-RESET: Esc = back one level). */
   onExit?: () => void
+  /** AutoPlay: a drive that arrives undecided opens in File Explorer on that drive (Level 1 sets it). */
+  autoplay?: boolean
 }
 
 const APP_OF_HOST: Record<string, AppId> = { 'pc.mail': 'mail', 'pc.browser': 'browser', 'pc.popup': 'browser', 'pc.files': 'files' }
@@ -50,7 +52,7 @@ function noteOf(item: PcItem, time: string): Note {
   }
 }
 
-export function PcDesktop({ level, world, items, decided = [], onInspect, onDecision, onUnbound, onExit }: PcDesktopProps) {
+export function PcDesktop({ level, world, items, decided = [], onInspect, onDecision, onUnbound, onExit, autoplay = false }: PcDesktopProps) {
   const clock = useSimClock()
   const readMails = useReadStore((r) => r.read)
   const areaRef = useRef<HTMLDivElement>(null)
@@ -100,7 +102,9 @@ export function PcDesktop({ level, world, items, decided = [], onInspect, onDeci
       for (const m of made) setTimeout(() => setToasts((t) => t.filter((x) => x !== m.id)), TOAST_MS)
     }
     for (const i of fresh) if (hostOf(i) === 'pc.popup' && !decided.includes(i.eventId)) openWindow(`popup:${i.eventId}`, artifactOf(i).subject || 'Window', GEOMETRY.popup)
-  }, [items, clock.time, decided, openWindow])
+    // L1-RESET: a drive that was just plugged in opens in File Explorer, like Windows' AutoPlay.
+    if (autoplay) for (const i of fresh) if (hostOf(i) === 'pc.files' && !decided.includes(i.eventId)) openApp('files', i.eventId)
+  }, [items, clock.time, decided, openWindow, openApp, autoplay])
 
   // ── the two outputs ──
   const inspect = useCallback((eventId: string, ...fields: string[]) => {

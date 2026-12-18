@@ -30,6 +30,9 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
+    // PW_GPU=1: draw the 3D scene on the machine's GPU. Software WebGL takes so much CPU on a busy machine that the
+    // local Edge Functions hit their CPU limit ("worker exceeded its resource limits") and sign-in hangs.
+    ...(process.env.PW_GPU ? { launchOptions: { args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] } } : {}),
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
   webServer: servers,

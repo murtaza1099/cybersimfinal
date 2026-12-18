@@ -46,16 +46,17 @@ export default function IntroSequence({ onComplete }: Props) {
   const orgNameDisplay = rawOrg.charAt(0).toUpperCase() + rawOrg.slice(1)
 
   // ── The narration script, personalised: a title, then a short story in the second person (L1-POLISH). ──
+  // The in-world clock ticks; freeze the time the intro first saw, or every tick would rebuild the
+  // script and restart the typewriter on top of the lines already typed.
+  const clockRef = useRef({ localTime: world.clock.localTime, weekday: world.clock.weekday })
+  const { localTime, weekday } = clockRef.current
   const script = useMemo<Block[]>(() => {
     const story: React.CSSProperties = { fontFamily: fonts.body, fontSize: 14, color: colors.textMuted, lineHeight: 1.85 }
     const blocks: Omit<Block, 'i'>[] = [
-      { text: 'SIMULATION: LEVEL 1 — SECURITY FUNDAMENTALS',
-        pauseAfter: 400,
-        style: { fontFamily: fonts.display, fontSize: 12, color: colors.cyan, letterSpacing: '0.28em', fontWeight: 700 } },
-      { text: `${greetingFor(Number(world.clock.localTime.slice(0, 2)))}, ${firstName}.`,
+      { text: `${greetingFor(Number(localTime.slice(0, 2)))}, ${firstName}.`,
         pauseAfter: 500,
-        style: { fontFamily: fonts.body, fontSize: 18, color: colors.textPrimary, fontWeight: 500, lineHeight: 1.6, marginTop: 18 } },
-      { text: `First day at ${orgNameDisplay}. ${world.clock.weekday}, ${world.clock.localTime}. Your badge works, your password is new, and nobody here knows your face yet.`,
+        style: { fontFamily: fonts.body, fontSize: 18, color: colors.textPrimary, fontWeight: 500, lineHeight: 1.6 } },
+      { text: `First day at ${orgNameDisplay}. ${weekday}, ${localTime}. Your badge works, your password is new, and nobody here knows your face yet.`,
         pauseAfter: 500,
         style: { ...story, marginTop: 6 } },
       { text: 'Your inbox is already filling up. Your phone has buzzed twice.',
@@ -72,7 +73,7 @@ export default function IntroSequence({ onComplete }: Props) {
         style: { ...story, fontSize: 15, color: colors.red, fontWeight: 600 } },
     ]
     return blocks.map((b, i) => ({ i, ...b }))
-  }, [firstName, orgNameDisplay, world.clock.localTime, world.clock.weekday])
+  }, [firstName, orgNameDisplay, localTime, weekday])
 
   const [typed, setTyped]             = useState<Block[]>([])
   const [showButton, setShowButton]   = useState(false)
@@ -99,6 +100,9 @@ export default function IntroSequence({ onComplete }: Props) {
       if (!kb.playing()) kb.play()
     }
 
+    // A restart (the org or name arrived late) types the script from the top, never on top of old lines.
+    setTyped([])
+    setShowButton(false)
     let lineIdx = 0
     const typeLine = () => {
       if (cancelled || lineIdx >= script.length) return
@@ -191,13 +195,6 @@ export default function IntroSequence({ onComplete }: Props) {
           const isLast = idx === typed.length - 1
           return (
             <div key={idx}>
-              {/* 1px cyan rule fades in under the title */}
-              {l.i === 1 && (
-                <div className="intro-divider" style={{
-                  height: 1, background: 'rgba(0,240,255,0.15)',
-                  margin: '20px 0',
-                }} />
-              )}
               <div style={l.style}>
                 {l.text}
                 {isLast && !showButton && <span className="intro-caret">|</span>}

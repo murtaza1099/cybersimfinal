@@ -37,7 +37,9 @@ interface AudioState {
   fadeIn: (name: string, targetVolume: number, durationMs: number) => void
 }
 
-const CFG: Record<string, { volume: number; loop?: boolean }> = {
+// `once`: the recording repeats (sms_notification is 15 buzzes over 30 s, the landline 9 rings over 24 s);
+// only its first [startMs, durationMs] is played, so a cue is one buzz or one ring.
+const CFG: Record<string, { volume: number; loop?: boolean; once?: [number, number] }> = {
   ambient_office_loop:   { volume: 0.14, loop: true },
   scenario_tension_loop: { volume: 0.13, loop: true },
   ui_click:              { volume: 0.26 },
@@ -45,8 +47,8 @@ const CFG: Record<string, { volume: number; loop?: boolean }> = {
   correct_sting:         { volume: 0.50 },
   wrong_glitch:          { volume: 0.45 },
   score_gain:            { volume: 0.38 },
-  sms_notification:      { volume: 0.42 },
-  phone_ring_landline:   { volume: 0.55 }, // L1-RESET: a call rings once, it does not loop
+  sms_notification:      { volume: 0.22, once: [0, 1800] },  // one soft vibration
+  phone_ring_landline:   { volume: 0.55, once: [0, 2000] },  // L1-RESET: a call rings once, it does not loop
   door_knock:            { volume: 0.55 },
   email_notification:    { volume: 0.40 },
   keyboard_typing:       { volume: 0.18, loop: true },
@@ -72,6 +74,7 @@ export const useAudioStore = create<AudioState>()((set, get) => ({
         src: [`/audio/${name}.mp3`],
         volume: cfg.volume,
         loop: cfg.loop ?? false,
+        ...(cfg.once ? { sprite: { once: cfg.once } } : {}),
         preload: true,
         html5: false,
         onloaderror: () => undefined,
@@ -100,6 +103,8 @@ export const useAudioStore = create<AudioState>()((set, get) => ({
     try {
       if (CFG[name]?.loop) {
         if (!s.playing()) s.play()
+      } else if (CFG[name]?.once) {
+        s.play('once')
       } else {
         s.play()
       }

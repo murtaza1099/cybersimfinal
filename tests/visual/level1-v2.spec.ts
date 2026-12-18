@@ -17,7 +17,10 @@ const BASE = 'http://localhost:5174'
 const SIZES: [number, number][] = [[1366, 768], [1440, 900], [1920, 1080]]
 
 test.use({ baseURL: BASE, launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] } })
-test.describe.configure({ mode: 'serial' })
+// One at a time (one test employee), but a failed run does not skip the rest.
+test.describe.configure({ mode: 'default' })
+/** PW_FAST=1: play only, no screenshots (the 3-size captures take most of a run's time). */
+const FAST = !!process.env.PW_FAST
 
 // ── content and answer keys (Node side) ──────────────────────────────────────────────────────────────────────────
 type CAction = { id: string; control: string; arg: string; choiceKey: string; label: string }
@@ -85,9 +88,13 @@ const DEVICE: Record<string, string> = { pc: 'v2-pc', phone: 'personal-phone', d
 
 async function login(p: Page) {
   await p.goto('/')
-  await p.getByPlaceholder('ORG-XXXXXXXX / EMP-XXXXXXXX').fill(KEY!)
-  await p.locator('button[type="submit"]').click()
-  await p.waitForURL('**/dashboard', { timeout: 60_000, waitUntil: 'commit' })
+  // A busy machine can push the local key-login function past its CPU limit; sign in again rather than fail the day.
+  for (let attempt = 1; ; attempt++) {
+    await p.getByPlaceholder('ORG-XXXXXXXX / EMP-XXXXXXXX').fill(KEY!)
+    await p.locator('button[type="submit"]').click()
+    try { await p.waitForURL('**/dashboard', { timeout: 30_000, waitUntil: 'commit' }); return }
+    catch (e) { if (attempt >= 4) throw e; await p.reload() }
+  }
 }
 async function enter(p: Page) {
   await p.goto('/simulation/level-1')
@@ -281,7 +288,7 @@ async function playDay(p: Page, role: string, mode: 'safe' | 'unsafe', shots: { 
   const log = (line: string) => { console.log(`[attack] ${tag} | ${line}`); appendFileSync(`${OUT}/attacks.log`, `${tag} | ${line}\n`) }
   const voice = (line: string) => { console.log(`[voice] ${tag} | ${line}`); appendFileSync(`${OUT}/voice.log`, `${tag} | ${line}\n`) }
   const capture = async (what: string) => {
-    if (shot.has(what)) return
+    if (FAST || shot.has(what)) return
     shot.add(what)
     if (!shots.sizes) return p.screenshot({ path: `${OUT}/${tag}-${what}.png` })
     const vp = p.viewportSize()!
@@ -336,7 +343,7 @@ const ROLES: [string, string][] = [['general', 'Office Administrator'], ['financ
 
 test.describe('Level 1 v2: one full session per role', () => {
   test.skip(!KEY || !SERVICE, 'BASELINE_KEY and SUPABASE_TEST_SERVICE_ROLE_KEY (local) are needed')
-  test.setTimeout(900_000)
+  test.setTimeout(1_800_000) // a whole day through the real UI; a busy machine needs well over 15 min
   test.afterAll(async () => { if (KEY && SERVICE) await prepareEmployee('general') })
 
   for (const [role, jobRole] of ROLES) {
@@ -348,7 +355,7 @@ test.describe('Level 1 v2: one full session per role', () => {
         const p = await ctx.newPage()
         await login(p)
         await enter(p)
-        const r = await playDay(p, role, mode, { sizes: role === 'general', zoom })
+        const r = await playDay(p, role, mode, { sizes: role === 'general' && !FAST, zoom })
         expect(r.role).toBe(role)
         expect(r.status).toBe('finished')
         console.log(`${role} all-${mode}: ${r.band} ${r.score} · ${r.checks.join(' · ') || 'no desk-phone checks'}`)
@@ -360,6 +367,7 @@ test.describe('Level 1 v2: one full session per role', () => {
   }
 
   test('general all-safe at 150 % (screens at 3 sizes)', async ({ browser }) => {
+    test.skip(FAST, 'PW_FAST: no screenshot run')
     await prepareEmployee('Office Administrator')
     const ctx = await browser.newContext({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1.5 })
     const p = await ctx.newPage()
