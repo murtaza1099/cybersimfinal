@@ -1,7 +1,7 @@
 // Task C4: the personal phone (Messages). Threads by sender; links and phone numbers in a text are tappable; the
 // sign-in prompt has Approve/Deny; smart replies send; the menu has Call, Block number and Report spam. Like real
 // Android, these are always there, bound by the beat or not: the effect is the same either way.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BeatView } from '../../../../supabase/functions/level1-session/handlers'
 import CenteredOverlay from '../components/ui/CenteredOverlay'
 import { artifactOf, bodyText, body, cyan, mono, rowsOf, type DeviceApi, type DialResult } from './kit'
@@ -15,7 +15,9 @@ export interface PhoneProps {
 }
 
 const EFFECT: Record<string, string> = { 'sms.block': 'Number blocked.', 'sms.report': 'Reported as spam.', 'sms.link.tap': 'Opening link…', 'sms.reply.send': 'Sent.', 'mfa.approve': 'Approved.', 'mfa.deny': 'Denied.', 'phone.ignore': 'Phone silenced.' }
-const TOKEN = /(https?:\/\/[^\s]+|\b\d{3}-\d{4}\b)/g
+// A link (with or without a scheme, e.g. a shortened bit.ly/… link) or a phone number.
+const TOKEN = /(https?:\/\/[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/[^\s]+|\b\d{3}-\d{4}\b)/gi
+const isLink = (part: string) => /^(https?:\/\/|[a-z0-9-]+(?:\.[a-z0-9-]+)+\/)/i.test(part)
 
 export default function PhoneV2({ threads, current, api, clock, onClose }: PhoneProps) {
   const [open, setOpen] = useState<string | null>(current)
@@ -33,6 +35,20 @@ export default function PhoneV2({ threads, current, api, clock, onClose }: Phone
     return r
   }
   const dial = (n: string) => { setMenu(false); setCall({ ...api.dial(n), number: n }) }
+  // Esc = back one level: the call screen, the menu, the details, the conversation, then the phone itself.
+  const esc = useRef<() => void>(() => {})
+  esc.current = () => {
+    if (call) return setCall(null)
+    if (menu) return setMenu(false)
+    if (details) return setDetails(false)
+    if (open) { setOpen(null); return }
+    onClose()
+  }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); esc.current() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
 
   return (
     <CenteredOverlay size="phone" zIndex={170} onPointerDown={(e) => e.stopPropagation()}>
@@ -92,6 +108,7 @@ function Thread({ t, api, act, dial, sent, menu, setMenu, details, setDetails, o
   const mfa = beat.actions.filter((x) => x.control.startsWith('mfa.'))
   const replies = beat.actions.filter((x) => x.control === 'sms.reply.send')
   const silence = beat.actions.find((x) => x.control === 'phone.ignore')
+  const calls = beat.actions.filter((x) => x.control === 'phone.dial')
   const looked = rows.filter((r) => !r.key.startsWith('verify.'))
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -116,7 +133,7 @@ function Thread({ t, api, act, dial, sent, menu, setMenu, details, setDetails, o
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div data-testid="sms-bubble" style={{ alignSelf: 'flex-start', maxWidth: '88%', padding: '10px 12px', borderRadius: 14, background: '#1f2937', whiteSpace: 'pre-wrap', lineHeight: 1.5, fontSize: 15, wordBreak: 'break-word' }}>
           {bodyText(a.body).split(TOKEN).map((part, i) => (
-            /^https?:\/\//.test(part) ? <a key={i} href="#" data-control="sms.link.tap" onClick={(e) => { e.preventDefault(); act(eventId, 'sms.link.tap', linkArg(part)) }} style={{ color: '#7dd3fc' }}>{part}</a>
+            isLink(part) ? <a key={i} href="#" data-control="sms.link.tap" onClick={(e) => { e.preventDefault(); act(eventId, 'sms.link.tap', linkArg(part)) }} style={{ color: '#7dd3fc' }}>{part}</a>
               : /^\d{3}-\d{4}$/.test(part) ? <a key={i} href="#" data-dial={part} onClick={(e) => { e.preventDefault(); dial(part) }} style={{ color: '#7dd3fc' }}>{part}</a>
                 : <span key={i}>{part}</span>
           ))}
@@ -129,9 +146,10 @@ function Thread({ t, api, act, dial, sent, menu, setMenu, details, setDetails, o
         )}
         {sent.map((s, i) => <div key={i} style={{ alignSelf: 'flex-end', maxWidth: '80%', padding: '8px 12px', borderRadius: 14, background: '#3b3f8f', fontSize: 15 }}>{s}</div>)}
       </div>
-      {!decided && (replies.length > 0 || silence) && (
+      {!decided && (replies.length > 0 || silence || calls.length > 0) && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '6px 10px' }}>
           {replies.map((r) => <button key={r.id} data-primary data-control={`sms.reply.send:${r.arg}`} onClick={() => act(eventId, 'sms.reply.send', r.arg, r.label)} style={pill(false)}>{r.label}</button>)}
+          {calls.map((c) => <button key={c.id} data-primary data-dial={c.arg} onClick={() => dial(c.arg)} style={pill(false)}>{c.label}</button>)}
           {silence && <button data-primary data-control="phone.ignore" onClick={() => act(eventId, 'phone.ignore')} style={pill(false)}>{silence.label}</button>}
         </div>
       )}

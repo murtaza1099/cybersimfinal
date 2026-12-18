@@ -327,14 +327,14 @@ function OfficeScene({ onReady, sweepComplete, v2 }: { onReady: () => void; swee
         const pin = v2Pins.find(p => p.pointId === a.id)
         const pos = ANCHORS[a.anchorKey as AnchorKey]
         if (!pin || !pos) return null
-        return <AnnotationPoint key={a.id} id={a.id} displayLabel={String.fromCharCode(65 + index)} position={pos}
+        return <AnnotationPoint key={a.id} id={a.id} displayLabel="?" position={pos}
           v2={{ state: pin.state, blocked: v2Blocked, onActivate: () => v2OnPin(a.id) }} />
       })}
       {!v2 && sweepComplete && ATTACK_POINTS.map((a, index) => {
         if (index >= revealedCount) return null
         const pos = ANCHORS[a.anchorKey as AnchorKey]
         if (!pos) { console.error(`Missing anchor: ${a.anchorKey}`); return null }
-        return <AnnotationPoint key={a.id} id={a.id} displayLabel={String.fromCharCode(65 + index)} position={pos} />
+        return <AnnotationPoint key={a.id} id={a.id} displayLabel="?" position={pos} />
       })}
     </>
   )

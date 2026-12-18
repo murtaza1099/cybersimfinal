@@ -1276,7 +1276,7 @@
                     "control": "files.eject",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "⏏ Eject Drive Without Opening",
+                    "label": "Eject Drive Without Opening",
                     "lines": []
                   },
                   {
@@ -1284,7 +1284,15 @@
                     "control": "files.report",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "📋 Report to IT",
+                    "label": "Report to IT",
+                    "lines": []
+                  },
+                  {
+                    "id": "files-delete-6",
+                    "control": "files.delete",
+                    "arg": "",
+                    "choiceKey": "c",
+                    "label": "Delete",
                     "lines": []
                   }
                 ],
@@ -1296,12 +1304,12 @@
                   },
                   {
                     "key": "c",
-                    "text": "Open README - payroll export.txt",
+                    "text": "Open README - payroll export.txt / Delete",
                     "reaction": ""
                   },
                   {
                     "key": "b",
-                    "text": "⏏ Eject Drive Without Opening / 📋 Report to IT",
+                    "text": "Eject Drive Without Opening / Report to IT",
                     "reaction": ""
                   }
                 ]
@@ -2809,7 +2817,7 @@
                     "control": "files.eject",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "⏏ Eject Drive Without Opening",
+                    "label": "Eject Drive Without Opening",
                     "lines": []
                   },
                   {
@@ -2817,7 +2825,15 @@
                     "control": "files.report",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "📋 Report to IT",
+                    "label": "Report to IT",
+                    "lines": []
+                  },
+                  {
+                    "id": "files-delete-6",
+                    "control": "files.delete",
+                    "arg": "",
+                    "choiceKey": "c",
+                    "label": "Delete",
                     "lines": []
                   }
                 ],
@@ -2829,12 +2845,12 @@
                   },
                   {
                     "key": "c",
-                    "text": "Open README - payroll export.txt",
+                    "text": "Open README - payroll export.txt / Delete",
                     "reaction": ""
                   },
                   {
                     "key": "b",
-                    "text": "⏏ Eject Drive Without Opening / 📋 Report to IT",
+                    "text": "Eject Drive Without Opening / Report to IT",
                     "reaction": ""
                   }
                 ]
@@ -4342,7 +4358,7 @@
                     "control": "files.eject",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "⏏ Eject Drive Without Opening",
+                    "label": "Eject Drive Without Opening",
                     "lines": []
                   },
                   {
@@ -4350,7 +4366,15 @@
                     "control": "files.report",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "📋 Report to IT",
+                    "label": "Report to IT",
+                    "lines": []
+                  },
+                  {
+                    "id": "files-delete-6",
+                    "control": "files.delete",
+                    "arg": "",
+                    "choiceKey": "c",
+                    "label": "Delete",
                     "lines": []
                   }
                 ],
@@ -4362,12 +4386,12 @@
                   },
                   {
                     "key": "c",
-                    "text": "Open README - payroll export.txt",
+                    "text": "Open README - payroll export.txt / Delete",
                     "reaction": ""
                   },
                   {
                     "key": "b",
-                    "text": "⏏ Eject Drive Without Opening / 📋 Report to IT",
+                    "text": "Eject Drive Without Opening / Report to IT",
                     "reaction": ""
                   }
                 ]
@@ -5875,7 +5899,7 @@
                     "control": "files.eject",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "⏏ Eject Drive Without Opening",
+                    "label": "Eject Drive Without Opening",
                     "lines": []
                   },
                   {
@@ -5883,7 +5907,15 @@
                     "control": "files.report",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "📋 Report to IT",
+                    "label": "Report to IT",
+                    "lines": []
+                  },
+                  {
+                    "id": "files-delete-6",
+                    "control": "files.delete",
+                    "arg": "",
+                    "choiceKey": "c",
+                    "label": "Delete",
                     "lines": []
                   }
                 ],
@@ -5895,12 +5927,12 @@
                   },
                   {
                     "key": "c",
-                    "text": "Open README - payroll export.txt",
+                    "text": "Open README - payroll export.txt / Delete",
                     "reaction": ""
                   },
                   {
                     "key": "b",
-                    "text": "⏏ Eject Drive Without Opening / 📋 Report to IT",
+                    "text": "Eject Drive Without Opening / Report to IT",
                     "reaction": ""
                   }
                 ]
@@ -7408,7 +7440,7 @@
                     "control": "files.eject",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "⏏ Eject Drive Without Opening",
+                    "label": "Eject Drive Without Opening",
                     "lines": []
                   },
                   {
@@ -7416,7 +7448,15 @@
                     "control": "files.report",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "📋 Report to IT",
+                    "label": "Report to IT",
+                    "lines": []
+                  },
+                  {
+                    "id": "files-delete-6",
+                    "control": "files.delete",
+                    "arg": "",
+                    "choiceKey": "c",
+                    "label": "Delete",
                     "lines": []
                   }
                 ],
@@ -7428,12 +7468,12 @@
                   },
                   {
                     "key": "c",
-                    "text": "Open README - payroll export.txt",
+                    "text": "Open README - payroll export.txt / Delete",
                     "reaction": ""
                   },
                   {
                     "key": "b",
-                    "text": "⏏ Eject Drive Without Opening / 📋 Report to IT",
+                    "text": "Eject Drive Without Opening / Report to IT",
                     "reaction": ""
                   }
                 ]
@@ -8941,7 +8981,7 @@
                     "control": "files.eject",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "⏏ Eject Drive Without Opening",
+                    "label": "Eject Drive Without Opening",
                     "lines": []
                   },
                   {
@@ -8949,7 +8989,15 @@
                     "control": "files.report",
                     "arg": "",
                     "choiceKey": "b",
-                    "label": "📋 Report to IT",
+                    "label": "Report to IT",
+                    "lines": []
+                  },
+                  {
+                    "id": "files-delete-6",
+                    "control": "files.delete",
+                    "arg": "",
+                    "choiceKey": "c",
+                    "label": "Delete",
                     "lines": []
                   }
                 ],
@@ -8961,12 +9009,12 @@
                   },
                   {
                     "key": "c",
-                    "text": "Open README - payroll export.txt",
+                    "text": "Open README - payroll export.txt / Delete",
                     "reaction": ""
                   },
                   {
                     "key": "b",
-                    "text": "⏏ Eject Drive Without Opening / 📋 Report to IT",
+                    "text": "Eject Drive Without Opening / Report to IT",
                     "reaction": ""
                   }
                 ]

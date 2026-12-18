@@ -43,6 +43,18 @@ export function BrowserApp() {
       pc.inspect(i.eventId, r.key)
     }
   }
+  // A decided tab has done its job: it closes, back to the intranet home (L1-RESET).
+  const decidedTabs = tabs.filter((t) => pc.isDecided(t.eventId)).map((t) => t.eventId).join(',')
+  useEffect(() => {
+    if (!decidedTabs) return
+    const ids = decidedTabs.split(',')
+    const timer = setTimeout(() => {
+      setClosed((c) => ({ ...c, ...Object.fromEntries(ids.map((id) => [id, true as const])) }))
+      if (activeTab && ids.includes(activeTab)) { setView({ kind: 'tab', id: HOME }); pc.setFocus('browser', HOME) }
+    }, 900)
+    return () => clearTimeout(timer)
+  }, [decidedTabs]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const closeTab = (t: PcItem) => {
     after(pc.emit(t.eventId, 'browser.tab.close'), 'browser.tab.close')
     setClosed((c) => ({ ...c, [t.eventId]: true }))

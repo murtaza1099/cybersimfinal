@@ -1,7 +1,8 @@
 // Task C4: shared pieces of the v2 device overlays (phone, desk phone, world cards). Level 1's look: dark glass,
 // cyan accents, JetBrains Mono labels, DM Sans text (≥ 14 px).
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import type { BeatView } from '../../../../supabase/functions/level1-session/handlers'
+import { speak } from './voice'
 
 export const mono = "'JetBrains Mono',monospace"
 export const display = "'Orbitron',sans-serif"
@@ -52,26 +53,37 @@ export function Panel({ heading, onClose, closeLabel = 'Back to office', childre
   )
 }
 
-/** A spoken conversation (desk phone, a visitor): lines so far, then the replies of the current node. */
+/** A spoken conversation (desk phone, a visitor): lines so far, then the replies of the current node. Each line is
+ *  spoken (voice.ts) and shown as its subtitle; a node whose only reply is blank moves on once its line is said. */
 export function Dialogue({ beat, eventId, api, extra }: { beat: BeatView; eventId: string; api: DeviceApi; extra?: ReactNode }) {
   const d = beat.dialogue
   const [nodeId, setNodeId] = useState(d?.start ?? '')
   const [said, setSaid] = useState<{ who: string; text: string }[]>([])
+  const node = d?.nodes.find((n) => n.id === nodeId)
+  const auto = node && node.replies.length === 1 && !node.replies[0].text && node.replies[0].next ? node.replies[0].next : null
+  useEffect(() => {
+    if (!node?.text) return
+    return speak(node.speaker ?? '', node.text, () => {
+      if (!auto) return
+      setSaid((s) => [...s, { who: node.speaker ?? '', text: node.text ?? '' }])
+      setNodeId(auto)
+    })
+  }, [node, auto])
   if (!d) return null
-  const node = d.nodes.find((n) => n.id === nodeId)
   const decided = api.isDecided(eventId)
+  const replies = node?.replies.filter((r) => r.text) ?? []
   return (
     <div data-testid="dialogue" style={{ display: 'grid', gap: 10 }}>
       {said.map((l, i) => <Line key={i} who={l.who} text={l.text} />)}
-      {node?.text && <Line who={node.speaker ?? ''} text={node.text} />}
-      {!decided && node && (
+      {node?.text && <Line who={node.speaker ?? ''} text={node.text} current />}
+      {!decided && node && replies.length > 0 && (
         <div style={{ display: 'grid', gap: 8 }}>
-          {node.replies.map((r, i) => (
+          {replies.map((r, i) => (
             <Button key={i} data-reply={r.action ? `action:${r.action}` : `next:${r.next}`} onClick={() => {
               setSaid((s) => [...s, ...(node.text ? [{ who: node.speaker ?? '', text: node.text }] : []), { who: 'You', text: r.text }])
               if (r.action) api.decideAction(eventId, r.action)
               else if (r.next) setNodeId(r.next)
-            }}>“{r.text}”</Button>
+            }}>{r.text}</Button>
           ))}
           {extra}
         </div>
@@ -79,6 +91,6 @@ export function Dialogue({ beat, eventId, api, extra }: { beat: BeatView; eventI
     </div>
   )
 }
-export const Line = ({ who, text }: { who: string; text: string }) => (
-  <div style={{ lineHeight: 1.55 }}><span style={{ fontFamily: mono, fontSize: 13, color: who === 'You' ? '#a5b4fc' : cyan, marginRight: 8 }}>{who}</span>{text}</div>
+export const Line = ({ who, text, current }: { who: string; text: string; current?: boolean }) => (
+  <div data-subtitle={current ? '' : undefined} style={{ lineHeight: 1.55 }}><span style={{ fontFamily: mono, fontSize: 13, color: who === 'You' ? '#a5b4fc' : cyan, marginRight: 8 }}>{who}</span>{text}</div>
 )

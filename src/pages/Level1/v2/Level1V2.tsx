@@ -2,12 +2,12 @@
 // what happens comes from the pack, in order. The current event's notification shows where it is happening (PC,
 // phone, desk phone, by the lift, at the door); the device opens there and every button goes through the shared
 // action model (src/pc/actions.ts): a bound control decides (sent to the server), anything else does what it does in
-// real life. After a decision: the neutral recorded step (C5), except at the PC when the next thing is the PC too
-// (it simply arrives). No score, grade or verdict until finish(); the end screen shows the server's outcome.
+// real life. After a decision: a 2 s "Progress saved" toast (L1-RESET), and the next thing simply arrives. No score, grade or verdict until finish(); the end screen shows the server's outcome.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { matchAction, lastSevenDigits } from '@/pc/actions'
 import { checkSurface } from '@/pc/checks'
 import { PcDesktop } from '@/pc/Desktop'
+import { useReadStore } from '@/pc/readStore'
 import { useSimClock, useWorld } from '@/world/useWorld'
 import { ATTACK_POINTS, PLACES, placeOf, type V2Place } from '../config/attacks'
 import { eventIdOf, pcItemsFromPack } from '../config/pcTimeline'
@@ -16,7 +16,6 @@ import type { Level1Api } from '../session/level1Api'
 import { useCameraStore } from '../stores/cameraStore'
 import { useAudioStore } from '../stores/audioStore'
 import { CompletionScreen } from '../components/CompletionScreen'
-import { RecordedStep } from '../components/game/ScenarioFeedbackModal'
 import CenteredOverlay from '../components/ui/CenteredOverlay'
 import DeskPhoneV2, { contactsFrom } from './DeskPhoneV2'
 import PhoneV2 from './PhoneV2'
@@ -30,17 +29,25 @@ export interface Level1V2Props {
   onDone: (destination: 'dashboard' | 'level-2') => Promise<boolean> | boolean
 }
 
-const GO: Record<V2Place, string> = { pc: 'Go to your desk', phone: 'Check your phone', deskPhone: 'Pick up the desk phone', usb: 'Go and look', door: 'Go to the door' }
+/** L1-RESET: after every decision a short toast, never a full "response recorded" screen. */
+const SAVED_MS = 2000
 
 export default function Level1V2({ api, started, onDone }: Level1V2Props) {
   const st = useSessionStore()
   const world = useWorld()
   const clock = useSimClock()
   const [device, setDevice] = useState<V2Place | null>(null)
-  const [recorded, setRecorded] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const flashSaved = useCallback(() => {
+    setSaved(true)
+    if (savedTimer.current) clearTimeout(savedTimer.current)
+    savedTimer.current = setTimeout(() => setSaved(false), SAVED_MS)
+  }, [])
+  useEffect(() => () => { if (savedTimer.current) clearTimeout(savedTimer.current) }, [])
   const sent = useRef(new Set<string>()) // event#beat already decided here (a second click never sends a second decision)
 
-  useEffect(() => { if (started && st.status === 'idle') void st.start(api) }, [started, st, api])
+  useEffect(() => { if (started && st.status === 'idle') { useReadStore.getState().reset(); void st.start(api) } }, [started, st, api])
 
   const events = useMemo(() => st.pack?.events ?? [], [st.pack])
   const cur = st.current()
@@ -51,32 +58,29 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
   // Each event is opened when it becomes current (slot F's beat is chosen by the server here).
   useEffect(() => { if (cur && st.status === 'playing') void st.open(cur.eventId) }, [cur, st])
 
-  // After a decision: the recorded step, unless the PC simply carries on with the next item.
-  const decidedCount = st.decided.length
-  const prev = useRef<number | null>(null)
-  useEffect(() => {
-    if (prev.current === null) { prev.current = decidedCount; return }
-    if (decidedCount > prev.current && device) {
-      if (!(device === 'pc' && curPlace === 'pc')) setRecorded(PLACES[device].name)
-    }
-    prev.current = decidedCount
-  }, [decidedCount, device, curPlace])
-
-  // All decided → the server scores the day.
-  useEffect(() => { if (st.status === 'playing' && st.pack && !cur && !recorded && !device) void st.finish() }, [st, cur, recorded, device])
+  // All decided → the server scores the day (once the last "Progress saved" has shown).
+  useEffect(() => { if (st.status === 'playing' && st.pack && !cur && !saved) void st.finish() }, [st, cur, saved])
 
   // The scene: hotspots (the current place glows; PC, phone and desk phone are always there), camera, device open.
   const openDevice = useCallback((p: V2Place) => { setDevice(p); useCameraStore.getState().focusOn(PLACES[p].camKey) }, [])
   const close = useCallback(() => { setDevice(null); useCameraStore.getState().restoreInitial() }, [])
+  // Esc = back one level: a phone, desk phone or world card closes back to the office (the PC and the phone handle
+  // their own inner levels first and call close when there is nothing left to go back from).
+  useEffect(() => {
+    if (!device || device === 'pc' || device === 'phone') return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [device, close])
   useEffect(() => {
     const always: V2Place[] = ['pc', 'phone', 'deskPhone']
     const places = [...new Set([...(curPlace ? [curPlace] : []), ...always])]
     useV2Scene.getState().set({
       pins: st.status === 'playing' ? places.map((p) => ({ pointId: PLACES[p].pointId, state: p === curPlace ? 'current' as const : 'available' as const })) : [],
-      deviceOpen: device !== null || recorded !== null,
+      deviceOpen: device !== null,
       onPin: (pointId) => { const p = places.find((x) => PLACES[x].pointId === pointId); if (p) openDevice(p) },
     })
-  }, [curPlace, device, recorded, st.status, openDevice])
+  }, [curPlace, device, st.status, openDevice])
   useEffect(() => () => useV2Scene.getState().set({ pins: [], deviceOpen: false }), [])
 
   // A new thing happening somewhere: its sound (v1 cues).
@@ -93,7 +97,7 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
     const k = beatKey(eventId)
     if (sent.current.has(k)) return false
     sent.current.add(k)
-    void st.decide(eventId, actionId)
+    void st.decide(eventId, actionId).then(flashSaved)
     return true
   }
   const deviceApi: DeviceApi = {
@@ -148,20 +152,20 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
 
   return (
     <>
-      {/* Where something is happening now (the beat's own notification and the event's setting, from the server). */}
-      {cur && curBeat && curPlace && device !== curPlace && !recorded && (
-        <div data-testid="v2-notice" data-place={curPlace} style={{ position: 'fixed', left: '50%', ...(device ? { top: 12 } : { bottom: 28 }), transform: 'translateX(-50%)', zIndex: device ? 180 : 150, width: 'min(640px, calc(100vw - 24px))', padding: '14px 18px', borderRadius: 12, background: 'rgba(6,10,18,.94)', border: '1px solid rgba(0,240,255,0.3)', color: '#e5e7eb', fontFamily: body, display: 'grid', gap: 8, boxShadow: '0 16px 48px rgba(0,0,0,.6)' }}>
-          <div style={{ fontFamily: mono, fontSize: 13, color: cyan, letterSpacing: '.08em' }}>{PLACES[curPlace].name.toUpperCase()}</div>
-          {curBeat.notification && <div style={{ fontSize: 17, fontWeight: 600 }}>{curBeat.notification}</div>}
-          {st.beatsOf(cur.eventId).length === 1 && cur.setting && <div style={{ fontSize: 15, color: '#cbd5e1', lineHeight: 1.55 }}>{cur.setting}</div>}
-          <div><Button primary data-go={curPlace} onClick={() => openDevice(curPlace)}>{GO[curPlace]}</Button></div>
+      {/* The objective: a small box saying where something is happening now (the beat's own notification and the event's
+          setting, from the server). No buttons: the glowing "?" in the office opens it. */}
+      {cur && curBeat && curPlace && device !== curPlace && (
+        <div data-testid="v2-notice" data-place={curPlace} role="status" style={{ position: 'fixed', ...(device ? { top: 12, left: '50%', transform: 'translateX(-50%)' } : { top: 72, right: 20 }), zIndex: device ? 180 : 150, width: 'min(340px, calc(100vw - 24px))', padding: '10px 14px', borderRadius: 10, background: 'rgba(6,10,18,.9)', border: '1px solid rgba(0,240,255,0.3)', color: '#e5e7eb', fontFamily: body, display: 'grid', gap: 4, boxShadow: '0 10px 30px rgba(0,0,0,.5)', pointerEvents: 'none' }}>
+          <div style={{ fontFamily: mono, fontSize: 12, color: cyan, letterSpacing: '.08em' }}>{PLACES[curPlace].name.toUpperCase()}</div>
+          {curBeat.notification && <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{curBeat.notification}</div>}
+          {st.beatsOf(cur.eventId).length === 1 && cur.setting && <div style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>{cur.setting}</div>}
         </div>
       )}
 
       {device === 'pc' && (
         <div data-testid="v2-pc" style={{ position: 'fixed', inset: 0, zIndex: 160, background: 'rgba(5,7,13,.92)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <div data-pc-frame style={{ width: 'min(1280px, calc(100vw - 16px))', height: 'min(800px, calc(100vh - 56px))', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(76,194,255,0.2)', boxShadow: '0 32px 80px rgba(0,0,0,0.85)' }}>
-            <PcDesktop level={1} world={world} items={pc.items} decided={pc.decided}
+            <PcDesktop level={1} world={world} items={pc.items} decided={pc.decided} onExit={close}
               onInspect={(id, f) => st.inspect(eventIdOf(id), f)}
               onDecision={(d) => { const e = eventIdOf(d.eventId); if (!st.isDecided(e)) decideOnce(e, d.actionId) }} />
           </div>
@@ -185,7 +189,9 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
         </CenteredOverlay>
       )}
 
-      {recorded && <RecordedStep heading={recorded} onReturn={() => { setRecorded(null); close() }} />}
+      {saved && (
+        <div data-testid="progress-saved" role="status" style={{ position: 'fixed', left: '50%', bottom: 28, transform: 'translateX(-50%)', zIndex: 400, padding: '10px 18px', borderRadius: 10, background: 'rgba(6,10,18,.94)', border: `1px solid ${cyan}66`, color: '#e5e7eb', fontFamily: mono, fontSize: 14, letterSpacing: '.06em', pointerEvents: 'none' }}>Progress saved</div>
+      )}
       {st.status === 'finishing' && (
         <CenteredOverlay zIndex={320}><div style={{ fontFamily: display, color: cyan, letterSpacing: '.14em', padding: 32 }}>END OF DAY</div></CenteredOverlay>
       )}

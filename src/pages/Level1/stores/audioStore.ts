@@ -46,7 +46,7 @@ const CFG: Record<string, { volume: number; loop?: boolean }> = {
   wrong_glitch:          { volume: 0.45 },
   score_gain:            { volume: 0.38 },
   sms_notification:      { volume: 0.42 },
-  phone_ring_landline:   { volume: 0.55, loop: true },
+  phone_ring_landline:   { volume: 0.55 }, // L1-RESET: a call rings once, it does not loop
   door_knock:            { volume: 0.55 },
   email_notification:    { volume: 0.40 },
   keyboard_typing:       { volume: 0.18, loop: true },

@@ -1,6 +1,7 @@
 // Task C3: Mail. Inbox of pc.mail items; reading pane with full message details (neutral: mail.headers), link hover
 // (neutral: mail.link.hover), invite details (neutral: calendar.open); the standard toolbar emits decisive controls.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useReadStore } from '../readStore'
 import { isExternalSender } from '@/world/useWorld'
 import { actionsOf, artifactOf, bodyText, filesOf, hostOf, parseSender, row, rowsOf, rows, usePc, type PcItem } from '../pcContext'
 import { ActionLines, Btn, DetailRows, Empty, StatusBar } from '../ui'
@@ -19,19 +20,23 @@ const PAGE_CONTROLS = ['run.execute', 'browser.consent.accept', 'browser.consent
 
 export function MailApp() {
   const pc = usePc()
-  const [folderOf, setFolderOf] = useState<Record<string, Folder>>({})
+  const folderOf = useReadStore((r) => r.folderOf) as Record<string, Folder>
+  const moveFolder = useReadStore((r) => r.moveTo)
   const [folder, setFolder] = useState<Folder>('Inbox')
   const [sent, setSent] = useState<Sent[]>([])
-  const [read, setRead] = useState<Record<string, true>>({})
+  const read = useReadStore((r) => r.read)
+  const markRead = useReadStore((r) => r.markRead)
   const all = pc.items.filter((i) => hostOf(i) === 'pc.mail').reverse()
   const inFolder = (f: Folder) => all.filter((m) => (folderOf[m.eventId] ?? 'Inbox') === f)
   const mails = inFolder(folder)
   const selectedId = pc.focusOf('mail')
   const mail = mails.find((m) => m.eventId === selectedId)
+  // Opened from a notification or the list alike: once shown, it is read for good.
+  useEffect(() => { if (mail) markRead(mail.eventId) }, [mail, markRead])
 
-  const select = (id: string) => { pc.setFocus('mail', id); setRead((r) => ({ ...r, [id]: true })) }
+  const select = (id: string) => { pc.setFocus('mail', id); markRead(id) }
   const moveTo = (id: string, f: Folder) => {
-    setFolderOf((m) => ({ ...m, [id]: f }))
+    moveFolder(id, f)
     if (f !== folder) pc.setFocus('mail', undefined)
   }
   const openFolder = (f: Folder) => { setFolder(f); pc.setFocus('mail', undefined) }

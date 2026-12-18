@@ -17,6 +17,7 @@ import { SecurityApp } from './apps/Security'
 import { ChatApp } from './apps/Chat'
 import { APP_TITLES, PINNED, PcContext, actionsOf, artifactOf, hostOf, type AppId, type EmitResult, type PcApi, type PcDecision, type PcItem } from './pcContext'
 import { Btn } from './ui'
+import { useReadStore } from './readStore'
 import { win } from './theme'
 
 export interface PcDesktopProps {
@@ -30,6 +31,8 @@ export interface PcDesktopProps {
   onDecision: (d: PcDecision) => void
   /** A decisive control this beat does not bind: nothing is decided (C4 decides what, if anything, to record). */
   onUnbound?: (eventId: string, control: string, arg?: string) => void
+  /** Esc with nothing left to close on the PC: leave the desk (L1-RESET: Esc = back one level). */
+  onExit?: () => void
 }
 
 const APP_OF_HOST: Record<string, AppId> = { 'pc.mail': 'mail', 'pc.browser': 'browser', 'pc.popup': 'browser', 'pc.files': 'files' }
@@ -47,8 +50,9 @@ function noteOf(item: PcItem, time: string): Note {
   }
 }
 
-export function PcDesktop({ level, world, items, decided = [], onInspect, onDecision, onUnbound }: PcDesktopProps) {
+export function PcDesktop({ level, world, items, decided = [], onInspect, onDecision, onUnbound, onExit }: PcDesktopProps) {
   const clock = useSimClock()
+  const readMails = useReadStore((r) => r.read)
   const areaRef = useRef<HTMLDivElement>(null)
   const [wins, setWins] = useState<WindowState[]>([])
   const [focused, setFocused] = useState<string | null>(null)
@@ -136,13 +140,33 @@ export function PcDesktop({ level, world, items, decided = [], onInspect, onDeci
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Tab' && e.altKey) { e.preventDefault(); if (order.length > 1) setSwitcher((s) => ((s ?? 0) + 1) % order.length); return }
     if ((e.key === 'r' || e.key === 'R') && e.metaKey) { e.preventDefault(); setRun(true); return }
-    if (e.key === 'Escape') { setStart(false); setCenter(false); setMenu(null); setSwitcher(null) }
   }
+  // Esc = back one level: an open menu or dialog, then the top window, then the desk itself.
+  const escRef = useRef<() => void>(() => {})
+  escRef.current = () => {
+    if (run) return setRun(false)
+    if (start || center || menu || switcher !== null) { setStart(false); setCenter(false); setMenu(null); setSwitcher(null); return }
+    const top = wins.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0]
+    if (top) return closeWindow(top.id)
+    onExit?.()
+  }
+  useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); escRef.current() } }
+    window.addEventListener('keydown', onEsc, true)
+    return () => window.removeEventListener('keydown', onEsc, true)
+  }, [])
+  // A decided pop-up has done its job: its window closes (as a finished browser tab does).
+  useEffect(() => {
+    const done = wins.filter((w) => w.id.startsWith('popup:') && (decisions[w.id.slice(6)] || decided.includes(w.id.slice(6))))
+    if (!done.length) return
+    const t = setTimeout(() => setWins((ws) => ws.filter((w) => !done.some((d) => d.id === w.id))), 900)
+    return () => clearTimeout(t)
+  }, [wins, decisions, decided])
   const onKeyUp = (e: React.KeyboardEvent) => {
     if (e.key === 'Alt' && switcher !== null) { const target = order[switcher]; setSwitcher(null); if (target) front(target.id) }
   }
 
-  const unread: Partial<Record<AppId, number>> = { mail: items.filter((i) => hostOf(i) === 'pc.mail' && !decisions[i.eventId] && !decided.includes(i.eventId) && focusMap.mail !== i.eventId).length }
+  const unread: Partial<Record<AppId, number>> = { mail: items.filter((i) => hostOf(i) === 'pc.mail' && !readMails[i.eventId] && !decisions[i.eventId] && !decided.includes(i.eventId) && focusMap.mail !== i.eventId).length }
   const openNote = (n: Note) => {
     setToasts((t) => t.filter((x) => x !== n.id)); setCenter(false)
     const item = items.find((i) => i.eventId === n.eventId)

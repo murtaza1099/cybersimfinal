@@ -11,6 +11,9 @@ export default function WorldCardV2({ eventId, beat, heading, api, onClose }: { 
   const [looked, setLooked] = useState<Record<string, true>>({})
   const decided = api.isDecided(eventId)
   const lookable = rowsOf(beat).filter((r) => !r.key.startsWith('verify.'))
+  // A choice the conversation already offers as a reply is not offered twice (L1-RESET: no duplicate options).
+  const spoken = new Set((beat.dialogue?.nodes ?? []).flatMap((n) => n.replies.map((r) => r.action).filter(Boolean)))
+  const acts = beat.actions.filter((x) => !spoken.has(x.id))
   return (
     <Panel heading={heading} onClose={onClose} testId="world-card">
       {a.subject && <div style={{ fontSize: 18, fontWeight: 600 }}>{a.subject}</div>}
@@ -30,10 +33,10 @@ export default function WorldCardV2({ eventId, beat, heading, api, onClose }: { 
         </div>
       )}
       {beat.dialogue && <Dialogue key={eventId + beat.dialogue.start} beat={beat} eventId={eventId} api={api} />}
-      {!decided && (
+      {!decided && acts.length > 0 && (
         <div style={{ display: 'grid', gap: 8 }}>
           <div style={{ fontFamily: mono, fontSize: 13, color: '#9ca3af' }}>WHAT DO YOU DO?</div>
-          {beat.actions.map((x) => (
+          {acts.map((x) => (
             <Button key={x.id} primary data-control={`${x.control}:${x.arg}`} onClick={() => (x.control === 'phone.dial' ? api.dial(x.arg) : api.emit(eventId, x.control, x.arg))}>{x.label}</Button>
           ))}
         </div>
