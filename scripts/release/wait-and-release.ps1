@@ -81,7 +81,23 @@ function Get-BuildState {
   return ($parts -join '|')
 }
 
+function ConvertFrom-Secret([Security.SecureString]$Value) {
+  $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Value)
+  try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+}
+
 if (-not $Rehearse) {
+  # Asked first so nobody has to wait for it. It stays a SecureString, out of the environment that the tests and the
+  # build inherit, until the production checks start.
+  [console]::beep(900, 400)
+  do {
+    $sec = Read-Host 'Production session-pooler URI (hidden, memory only)' -AsSecureString
+    $uri = ConvertFrom-Secret $sec
+    $ok = $uri -match '^postgres(ql)?://' -and $uri -match $ProdRef
+    $uri = $null; $Matches = $null
+    if (-not $ok) { Write-Host "That is not a postgres:// URI of project $ProdRef." -ForegroundColor Yellow }
+  } until ($ok)
+  Write-Host 'Accepted. Keep this window open; the local checks take about 7 minutes.' -ForegroundColor Green
   Write-Host "Waiting for a Unity build newer than $Since in $BuildDir (every $PollSeconds s)." -ForegroundColor Cyan
   $last = $null
   while ($true) {
@@ -138,16 +154,8 @@ if (-not $Rehearse) {
 # ---- 3. production, read-only ----
 if ($Rehearse) { $env:PROD_DB_URL = 'postgresql://postgres:postgres@127.0.0.1:5432/' + $RehearseDb }
 else {
-  Write-Report 'Local checks passed; waiting for the production DB URI to run the read-only checks'
-  [console]::beep(900, 400)
-  do {
-    $sec = Read-Host 'Production session-pooler URI (hidden, memory only)' -AsSecureString
-    $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
-    $env:PROD_DB_URL = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
-    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
-    $ok = $env:PROD_DB_URL -match '^postgres(ql)?://' -and $env:PROD_DB_URL -match $ProdRef
-    if (-not $ok) { Write-Host "That is not a postgres:// URI of project $ProdRef." -ForegroundColor Yellow }
-  } until ($ok)
+  Write-Report 'Local checks passed; running the read-only production checks'
+  $env:PROD_DB_URL = ConvertFrom-Secret $sec
   Invoke-Check 'R1 functions list' 'r1-functions.txt' "npx supabase functions list --remote=$ProdRef"
   Invoke-Check 'R2a migration list' 'r2a-migrations.txt' "npx supabase migration list --remote=$ProdRef"
   Invoke-Check 'R4 secrets (names)' 'r4-secrets.txt' "npx supabase secrets list --remote=$ProdRef"
