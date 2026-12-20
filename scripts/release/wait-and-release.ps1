@@ -108,19 +108,11 @@ if (-not $Rehearse) {
   if ($drift) { Stop-Release 'G5 no diff' ($drift -join ' ') }
   Add-Row 'G5 no diff' 'PASS'
   # G1 first: it fails fastest, and needs a quiet PC (a starved one kills function workers and stalls Unity's loading).
-  $quiet = 0; $giveUp = (Get-Date).AddMinutes(45)
-  while ($quiet -lt 4) {
-    $cpu = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
-    if ($cpu -lt 35) { $quiet++ } else { $quiet = 0; Write-Host ("[{0:HH:mm:ss}] PC busy ({1}% CPU), waiting before the Level 2 run" -f (Get-Date), $cpu) }
-    if ((Get-Date) -gt $giveUp) { Stop-Release 'G1 Level 2' 'the PC stayed busy for 45 minutes; close other heavy programs and start again' }
-    Start-Sleep -Seconds 5
-  }
-  $sampler = Start-Job -ArgumentList "$Out\g1-load.csv" -ScriptBlock { param($f) while ($true) {
-    $c = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
-    "$(Get-Date -Format 'HH:mm:ss'),$c,$([math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024))" | Add-Content $f
-    Start-Sleep -Seconds 20 } }
+  node scripts/release/pc-load.mjs wait 45 45
+  if ($LASTEXITCODE -ne 0) { Stop-Release 'G1 Level 2' 'the PC stayed busy for 45 minutes; close other heavy programs and start again' }
+  $sampler = Start-Process node -PassThru -WindowStyle Hidden -ArgumentList 'scripts/release/pc-load.mjs', 'log', """$Out\g1-load.csv"""
   $code = Invoke-Logged 'g1-l2.log' """$Bash"" scripts/release/run-g1.sh l2"
-  Stop-Job $sampler; Remove-Job $sampler -Force
+  Stop-Process -Id $sampler.Id -Confirm:$false
   $load = @(Import-Csv "$Out\g1-load.csv" -Header t, cpu, free)
   $loadText = "CPU avg $([math]::Round(($load | Measure-Object cpu -Average).Average))%, lowest free memory $(($load | Measure-Object free -Minimum).Minimum) MB"
   if ($code -ne 0) { Stop-Release 'G1 Level 2 (General, IT, 2 days)' "exit $code, see g1-l2.log. $loadText" }

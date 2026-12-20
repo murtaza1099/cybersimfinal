@@ -11,7 +11,7 @@
 // Day 2: the day-1 shift row is moved back one calendar day (service role, local only), so /start composes day 2.
 // Needs BASELINE_KEY, SUPABASE_TEST_ANON_KEY, SUPABASE_TEST_SERVICE_ROLE_KEY (local). Output: tmp/visual/L2-G1/.
 import { expect, test, type Frame, type Page } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 
 const OUT = 'tmp/visual/L2-G1'
 mkdirSync(OUT, { recursive: true })
@@ -26,7 +26,9 @@ const CHANNEL: Record<string, string> = {
 }
 const SPOILERS = /\bpts\b|SCORE|THREAT|INVESTIGATE|\{\{|TechCorp/
 
-test.use({ baseURL: BASE, launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] } })
+// No trace: it copies every response, the 82 MB Unity data file included, and day 2 then never finished loading (the
+// same build loads in 21-29 s without it). Unity's console goes to OUT/<role>-console.log instead.
+test.use({ baseURL: BASE, trace: 'off', launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] } })
 test.describe.configure({ mode: 'default' })
 
 type Choice = { key: string; grade?: string; halfRight?: boolean }
@@ -65,7 +67,9 @@ async function login(p: Page) {
 }
 
 /** Every frame records cybersim:* messages it receives: the parent gets Unity's, the iframe gets the host's. */
-async function recordMessages(p: Page) {
+async function recordMessages(p: Page, log: string) {
+  p.on('console', (m) => appendFileSync(log, `${new Date().toISOString().slice(11, 23)} ${m.type()}: ${m.text().slice(0, 300)}\n`))
+  p.on('crash', () => appendFileSync(log, 'PAGE CRASHED\n'))
   await p.addInitScript(() => {
     const w = window as unknown as { __cs: unknown[] }
     w.__cs = []
@@ -146,9 +150,11 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
   for (const [role, jobRole] of ROLES) {
     test(`${role}: day 1 and day 2 stored and graded by the server`, async ({ browser }) => {
       const me = await prepare(jobRole)
+      const log = `${OUT}/${role}-console.log`
+      writeFileSync(log, '')
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
       let p = await ctx.newPage()
-      await recordMessages(p)
+      await recordMessages(p, log)
       await login(p)
 
       // Day 1: General all safe, IT all unsafe (exercises the onWrong callbacks on day 2).
@@ -170,7 +176,7 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
       // The player comes back the next day: a new tab, still signed in, with day 1's Unity instance gone.
       await p.close()
       p = await ctx.newPage()
-      await recordMessages(p)
+      await recordMessages(p, log)
       const d2 = await openDay(p, `${role}-day2`)
       checkPack(d2.pack, 2, role)
       const seen = new Set(d1.pack.scenarios.filter((s) => s.isAttack).map((s) => s.id))
