@@ -34,10 +34,20 @@ describe('the real bank', () => {
     expect(validateBank(`${BANK}/examples`, { final: false }).errors).toEqual([]);
   });
 
-  it('all 108 current Level 2 scenarios load against the schema with a stub bank block', () => {
+  it('the Unity build ships exactly the bank packs minus its exclusions, and every scenario loads against the schema', () => {
     const dir = 'public/level2/StreamingAssets/Packs';
-    const scenarios = readdirSync(dir).filter((f) => f.endsWith('.json')).flatMap((f) => read(join(dir, f)).scenarios as Rec[]);
-    expect(scenarios).toHaveLength(108);
+    const gate = read(`${BANK}/unity-gate.json`).roles as Record<string, { excluded: string[] }>;
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files.map((f) => f.replace('.json', '')).sort()).toEqual(Object.keys(gate).sort());
+    const scenarios = files.flatMap((f) => {
+      const role = f.replace('.json', '');
+      const shipped = read(join(dir, f)).scenarios as Rec[];
+      // Proposed CAPTCHA records are Unity-only until they are approved into the bank (unityGate.ts).
+      const proposed = (id: string) => id.startsWith(`${role}-captcha-`) || id.startsWith(`${role}-u-captcha-`);
+      const bank = (read(`${BANK}/build/level2/${f}`).scenarios as Rec[]).map((r) => r.id).filter((id) => !gate[role].excluded.includes(id));
+      expect(shipped.map((r) => r.id).filter((id) => !proposed(id)).sort(), role).toEqual(bank.sort());
+      return shipped;
+    });
     const stub = {
       status: 'draft', scope: 'universal', difficulty: 'low', lever: 'none', family: 'imported', channels: ['pc.mail'],
       references: [{ label: 'stub', url: 'https://example.com/a', primary: true }, { label: 'stub', url: 'https://example.com/b', primary: false }],

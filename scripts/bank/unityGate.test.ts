@@ -21,6 +21,24 @@ describe('compareWithUnity', () => {
     expect(res.errors.join('\n')).toMatch(/hr-old/);
   });
 
+  it('lets through Unity-only proposed CAPTCHA records (<role>-captcha-… / <role>-u-captcha-…), never served, listed as notes', () => {
+    const res = compareWithUnity(
+      { hr: pack('hr-a') },
+      { hr: pack('hr-a', 'hr-captcha-team-lunch', 'hr-u-captcha-parcel-tracking') },
+    );
+    expect(res.errors).toEqual([]);
+    expect(res.excluded).toEqual({ hr: [] });
+    expect(res.unityOnly).toEqual({ hr: ['hr-captcha-team-lunch', 'hr-u-captcha-parcel-tracking'] });
+  });
+
+  it('still refuses a CAPTCHA id the web build has but with different content, and other Unity-only ids', () => {
+    const changed = compareWithUnity({ hr: pack('hr-captcha-x') }, { hr: { scenarios: [sc('hr-captcha-x', 'changed')] } });
+    expect(changed.errors.join('\n')).toMatch(/hr-captcha-x.*differs/);
+    const other = compareWithUnity({ hr: pack('hr-a') }, { hr: pack('hr-a', 'hr-recaptcha', 'it-captcha-x') });
+    expect(other.errors.join('\n')).toMatch(/hr-recaptcha/);
+    expect(other.errors.join('\n')).toMatch(/it-captcha-x/);
+  });
+
   it('refuses a Unity scenario whose content differs from the web build', () => {
     const res = compareWithUnity({ hr: pack('hr-a') }, { hr: { scenarios: [sc('hr-a', 'changed')] } });
     expect(res.errors.join('\n')).toMatch(/hr-a.*differs/);

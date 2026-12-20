@@ -1,0 +1,109 @@
+{
+  "lines": [
+    {
+      "speaker": "Alex",
+      "id": "smalltalk-it-morning",
+      "role": "it",
+      "slot": "morning",
+      "text": "Morning! How's your setup today?"
+    },
+    {
+      "speaker": "Alex",
+      "id": "smalltalk-it-late",
+      "role": "it",
+      "slot": "late",
+      "text": "I'm just clearing the last few tickets. How's it going?"
+    },
+    {
+      "speaker": "Alex",
+      "id": "smalltalk-it-midday",
+      "role": "it",
+      "slot": "midday",
+      "text": "I'm between tickets. How's your day going?"
+    },
+    {
+      "speaker": "Emily",
+      "id": "smalltalk-finance-morning",
+      "role": "finance",
+      "slot": "morning",
+      "text": "Morning! I'm getting a head start on the invoices."
+    },
+    {
+      "speaker": "Emily",
+      "id": "smalltalk-finance-late",
+      "role": "finance",
+      "slot": "late",
+      "text": "Almost done balancing the books for today."
+    },
+    {
+      "speaker": "Emily",
+      "id": "smalltalk-finance-midday",
+      "role": "finance",
+      "slot": "midday",
+      "text": "I'm taking a break from spreadsheets. Have you had lunch?"
+    },
+    {
+      "speaker": "Sarah",
+      "id": "smalltalk-security-morning",
+      "role": "security",
+      "slot": "morning",
+      "text": "Morning! It's been busy at the front desk."
+    },
+    {
+      "speaker": "Sarah",
+      "id": "smalltalk-security-late",
+      "role": "security",
+      "slot": "late",
+      "text": "I'm getting ready for the evening handover."
+    },
+    {
+      "speaker": "Sarah",
+      "id": "smalltalk-security-midday",
+      "role": "security",
+      "slot": "midday",
+      "text": "Quiet afternoon at the front desk so far."
+    },
+    {
+      "speaker": "Sales",
+      "id": "smalltalk-sales-morning",
+      "role": "sales",
+      "slot": "morning",
+      "text": "Morning! I've got a few client calls lined up."
+    },
+    {
+      "speaker": "Sales",
+      "id": "smalltalk-sales-late",
+      "role": "sales",
+      "slot": "late",
+      "text": "That's my last call for today."
+    },
+    {
+      "speaker": "Sales",
+      "id": "smalltalk-sales-midday",
+      "role": "sales",
+      "slot": "midday",
+      "text": "I've got a few minutes before my next call."
+    },
+    {
+      "speaker": "Staff",
+      "id": "smalltalk-staff-morning",
+      "role": "staff",
+      "slot": "morning",
+      "text": "Morning! How's your day starting out?"
+    },
+    {
+      "speaker": "Staff",
+      "id": "smalltalk-staff-late",
+      "role": "staff",
+      "slot": "late",
+      "text": "Nearly there. How did your day go?"
+    },
+    {
+      "speaker": "Staff",
+      "id": "smalltalk-staff-midday",
+      "role": "staff",
+      "slot": "midday",
+      "text": "Hey, have you had a chance to grab lunch?"
+    }
+  ]
+}

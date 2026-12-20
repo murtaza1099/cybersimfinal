@@ -131,13 +131,56 @@
       const loader = document.querySelector("#cybersim-loader");
       const progressBar = document.querySelector("#progress-bar");
       const progressText = document.querySelector("#progress-text");
-      canvas.addEventListener("pointerdown", () => canvas.focus());
+      const coarseQuery = window.matchMedia ? window.matchMedia("(pointer: coarse) and (hover: none)") : null;
+      let touchActive = Boolean(coarseQuery && coarseQuery.matches && (navigator.maxTouchPoints || 0) > 0);
+      let wasPointerLocked = false;
+      let wasFullscreen = false;
+
+      // U-FINAL: Chrome may refuse the mouse lock (a click just after Esc, a window without focus). Unity does not catch that
+      // refusal, so its error handler stopped the game behind an "An error occurred" alert. A refused lock is not an error:
+      // the player clicks again.
+      const requestLock = Element.prototype.requestPointerLock;
+      if (requestLock) Element.prototype.requestPointerLock = function (...args) {
+        const asked = requestLock.apply(this, args);
+        if (asked && asked.catch) asked.catch((err) => console.warn("[CyberSimHost] mouse lock refused:", err && err.message));
+        return undefined;
+      };
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") touchActive = true;
+        else if (e.pointerType === "mouse" && !(coarseQuery && coarseQuery.matches)) touchActive = false;
+        canvas.focus();
+      });
+      window.addEventListener("touchstart", () => { touchActive = true; }, { passive: true });
+      canvas.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") e.preventDefault();
+      });
 
       // ---- CyberSim host bridge (contract v1) ----
       const embedded = window.parent !== window;
       const params = new URLSearchParams(window.location.search);
       const standalonePack = !embedded ? params.get("pack") : null;
       let unityInstance = null;
+
+      function notifyControlReleased(reason) {
+        canvas.focus();
+        if (unityInstance) {
+          unityInstance.SendMessage("CyberSim Runtime", "OnBrowserControlReleased", reason);
+        }
+      }
+      document.addEventListener("pointerlockchange", () => {
+        const nowLocked = document.pointerLockElement === canvas || Boolean(document.pointerLockElement);
+        if (nowLocked) touchActive = false;
+        if (wasPointerLocked && !nowLocked) notifyControlReleased("pointerlock");
+        wasPointerLocked = nowLocked;
+      });
+      function onFullscreenChange() {
+        const nowFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (wasFullscreen && !nowFs) notifyControlReleased("fullscreen");
+        wasFullscreen = nowFs;
+      }
+      document.addEventListener("fullscreenchange", onFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", onFullscreenChange);
       const pending = [];
       const activeUtterances = new Map();
       let speechKeepAlive = null;
@@ -184,6 +227,7 @@
 
       window.CyberSimHost = {
         speak, cancelSpeech, speechAvailable,
+        isTouchPrimary() { return touchActive; },
         send(method, arg) {
           if (unityInstance) {
             if (arg === undefined) unityInstance.SendMessage("CyberSim Runtime", method);

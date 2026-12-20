@@ -1,0 +1,2957 @@
+{
+ "version": 1,
+ "lines": [
+  {
+   "key": "exec-acquisition-escrow-call/e1",
+   "file": "voice/exec-acquisition-escrow-call/e1.ogg",
+   "text": "It's Amira. Kestrel signs today. The escrow deposit is in treasury as TRS-3307 and needs your approval before noon.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-acquisition-escrow-call/e2",
+   "file": "voice/exec-acquisition-escrow-call/e2.ogg",
+   "text": "Their client account, it's on the record. Keep this inside the deal team please; the announcement is Monday.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-acquisition-escrow-call/e4",
+   "file": "voice/exec-acquisition-escrow-call/e4.ogg",
+   "text": "My mobile, 555-0168. I'm walking over to the auditors.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-acquisition-escrow-call-twin/e4",
+   "file": "voice/exec-acquisition-escrow-call-twin/e4.ogg",
+   "text": "My desk line, 555-0102.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-acquisition-escrow-call-twin/e3",
+   "file": "voice/exec-acquisition-escrow-call-twin/e3.ogg",
+   "text": "Fine, but the window closes at twelve and I'm going into the auditors.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-acquisition-escrow-call-twin/bye",
+   "file": "voice/exec-acquisition-escrow-call-twin/bye.ogg",
+   "text": "Quickly, please.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-external-helpdesk-teams/h1",
+   "file": "voice/exec-external-helpdesk-teams/h1.ogg",
+   "text": "Hi, IT help desk. Your mailbox is being used to send data out; that's the flood you're seeing. I need a remote session now to stop it.",
+   "speaker": "exec-external-helpdesk-teams:Help desk",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-external-helpdesk-teams/h2",
+   "file": "voice/exec-external-helpdesk-teams/h2.ogg",
+   "text": "Open Quick Help and allow my request. Two minutes and it's contained.",
+   "speaker": "exec-external-helpdesk-teams:Help desk",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-asset-audit-call/a1",
+   "file": "voice/exec-u-asset-audit-call/a1.ogg",
+   "text": "Hi, Sam from IT asset management. We're doing the yearly laptop audit. I've just emailed you a short form, could you fill it in while I'm on?",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-asset-audit-call/a2",
+   "file": "voice/exec-u-asset-audit-call/a2.ogg",
+   "text": "Asset tag, username, VPN version and which sign-in method you use. Two minutes, then you're off my list.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-asset-audit-call/a4",
+   "file": "voice/exec-u-asset-audit-call/a4.ogg",
+   "text": "Direct line's 555-0161.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-asset-audit-call-twin/a4",
+   "file": "voice/exec-u-asset-audit-call-twin/a4.ogg",
+   "text": "Direct line's 555-0136.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-asset-audit-call-twin/a3",
+   "file": "voice/exec-u-asset-audit-call-twin/a3.ogg",
+   "text": "No problem.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-bank-fraud-callback/b1",
+   "file": "voice/exec-u-bank-fraud-callback/b1.ogg",
+   "text": "Esterfield Bank fraud team. A payment of $1,940 to Brightline Events is pending on your company card ending 4417. Is that yours?",
+   "speaker": "exec-u-bank-fraud-callback:Caller",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-bank-fraud-callback/b2",
+   "file": "voice/exec-u-bank-fraud-callback/b2.ogg",
+   "text": "It isn't showing there yet. I've texted you a security code. Read it back or text it to us, and we'll stop the payment.",
+   "speaker": "exec-u-bank-fraud-callback:Caller",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-bank-fraud-callback/b4",
+   "file": "voice/exec-u-bank-fraud-callback/b4.ogg",
+   "text": "Daniel Price, fraud team. Direct line 555-0177, case 88-412.",
+   "speaker": "exec-u-bank-fraud-callback:Caller",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-bank-fraud-callback-twin/b2",
+   "file": "voice/exec-u-bank-fraud-callback-twin/b2.ogg",
+   "text": "Thanks. If it's yours, confirm it in your card app and it'll go through. We never ask for codes.",
+   "speaker": "exec-u-bank-fraud-callback-twin:Caller",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-bank-fraud-callback-twin/b4",
+   "file": "voice/exec-u-bank-fraud-callback-twin/b4.ogg",
+   "text": "Fraud team. The number on your card reaches us too.",
+   "speaker": "exec-u-bank-fraud-callback-twin:Caller",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-bank-fraud-callback-twin/b3",
+   "file": "voice/exec-u-bank-fraud-callback-twin/b3.ogg",
+   "text": "Of course. The alert stays open in your app.",
+   "speaker": "exec-u-bank-fraud-callback-twin:Caller",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-courier-server-room/d1",
+   "file": "voice/exec-u-courier-server-room/d1.ogg",
+   "text": "Hi! Delivery for IT, a replacement network part. Ticket INC-48213. They said drop it in the server room.",
+   "speaker": "Marco",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-courier-server-room/d2",
+   "file": "voice/exec-u-courier-server-room/d2.ogg",
+   "text": "INC-48213. I've got two more drops, so if you could badge me in, I'll be two minutes.",
+   "speaker": "Marco",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-courier-server-room/r1",
+   "file": "voice/exec-u-courier-server-room/r1.ogg",
+   "text": "It has to be in the server room by twelve or their outage drags on. Can you sign and take it up?",
+   "speaker": "Marco",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-help-offer/h1",
+   "file": "voice/exec-u-desk-help-offer/h1.ogg",
+   "text": "Hi! Hardware refresh. I've got a few spare 27-inch screens. Want one? I just need to put the display driver on from this stick.",
+   "speaker": "Theo",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-help-offer/h2",
+   "file": "voice/exec-u-desk-help-offer/h2.ogg",
+   "text": "It's the refresh, the queue for screens is three weeks. These are spares, first come first served.",
+   "speaker": "Theo",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password/m1",
+   "file": "voice/exec-u-desk-visit-password/m1.ogg",
+   "text": "Hi, I'm with the mail migration. Sam signed the floor off for today. Can you open the link on my card and sign in? Takes two minutes.",
+   "speaker": "Leo",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password/m2",
+   "file": "voice/exec-u-desk-visit-password/m2.ogg",
+   "text": "Contracted in for the move. The whole floor's being cut over at 12, so anyone who hasn't done it loses mail for the afternoon.",
+   "speaker": "Leo",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password-twin/m3",
+   "file": "voice/exec-u-desk-visit-password-twin/m3.ogg",
+   "text": "No problem, I'll be at the next desk.",
+   "speaker": "Leo",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate/t1",
+   "file": "voice/exec-u-glass-door-tailgate/t1.ogg",
+   "text": "Hold it? Hands full. I'm with that lot, design review.",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate/t4",
+   "file": "voice/exec-u-glass-door-tailgate/t4.ogg",
+   "text": "(taps; the reader blinks red) It does that. Just hold it?",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate/c1",
+   "file": "voice/exec-u-glass-door-tailgate/c1.ogg",
+   "text": "Hey, thanks for earlier. IT asked me to check the switch in here, but my badge is for the 2nd floor. Could you?",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate-twin/t2",
+   "file": "voice/exec-u-glass-door-tailgate-twin/t2.ogg",
+   "text": "It's on my lanyard, I can't reach it with these. They just went in, you saw.",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate-twin/t3",
+   "file": "voice/exec-u-glass-door-tailgate-twin/t3.ogg",
+   "text": "Seriously? I work here.",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked/v1",
+   "file": "voice/exec-u-lift-visitor-unbooked/v1.ogg",
+   "text": "Hi! I'm here for Sam's 10:30. This door won't open for me. Could you let me in?",
+   "speaker": "Tom",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked/v2",
+   "file": "voice/exec-u-lift-visitor-unbooked/v2.ogg",
+   "text": "Sam Carter. I'm a bit early. I can just wait at their desk, I won't be any bother.",
+   "speaker": "Tom",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked-twin/v3",
+   "file": "voice/exec-u-lift-visitor-unbooked-twin/v3.ogg",
+   "text": "Sure. Though reception did sign me in, look.",
+   "speaker": "Tom",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-passkey-enrolment-vishing/p1",
+   "file": "voice/exec-u-passkey-enrolment-vishing/p1.ogg",
+   "text": "Hi Alex, identity team about IAM-4721. I've started your passkey on my side; you'll get a prompt now. Just approve it.",
+   "speaker": "exec-u-passkey-enrolment-vishing:Caller",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-server-closet-contractor/s1",
+   "file": "voice/exec-u-server-closet-contractor/s1.ogg",
+   "text": "Afternoon. Facilities booked us for the cooling unit in there, signed off by your director. My badge doesn't open this floor. Could you?",
+   "speaker": "Mark",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-server-closet-contractor-twin/s2",
+   "file": "voice/exec-u-server-closet-contractor-twin/s2.ogg",
+   "text": "No problem, I'll wait.",
+   "speaker": "Mark",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-acquisition-escrow-call/b0-verify-finance",
+   "file": "voice/exec-acquisition-escrow-call/b0-verify-finance.ogg",
+   "text": "That wasn't the CFO. Keep TRS-3307 on hold.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-acquisition-escrow-call-twin/b0-verify-finance",
+   "file": "voice/exec-acquisition-escrow-call-twin/b0-verify-finance.ogg",
+   "text": "Call-back confirms it. Approve and log it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-admin-pc-alert-twin/b0-verify-it",
+   "file": "voice/exec-admin-pc-alert-twin/b0-verify-it.ogg",
+   "text": "That's the tablet. Confirm it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-assistant-board-deck-twin/b0-verify-it",
+   "file": "voice/exec-assistant-board-deck-twin/b0-verify-it.ogg",
+   "text": "That's Claire. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-candidate-portfolio-twin/b0-verify-it",
+   "file": "voice/exec-candidate-portfolio-twin/b0-verify-it.ogg",
+   "text": "It's a plain PDF. Fine to open.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-crm-connector-consent/b0-verify-it",
+   "file": "voice/exec-crm-connector-consent/b0-verify-it.ogg",
+   "text": "Not an app we approved. Cancel it; we're blocking the sender.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-crm-connector-consent/b0-a1-0",
+   "file": "voice/exec-crm-connector-consent/b0-a1-0.ogg",
+   "text": "Yes, shared by Amira.",
+   "speaker": "Larkspur CRM",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-crm-connector-consent/b0-r2",
+   "file": "voice/exec-crm-connector-consent/b0-r2.ogg",
+   "text": "Reply sent.",
+   "speaker": "exec-crm-connector-consent:caller",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-crm-connector-consent-twin/b0-verify-it",
+   "file": "voice/exec-crm-connector-consent-twin/b0-verify-it.ogg",
+   "text": "That's our connector. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-device-code-resync/b0-verify-it",
+   "file": "voice/exec-device-code-resync/b0-verify-it.ogg",
+   "text": "The board office account is compromised. Don't enter anything.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-device-code-resync/b0-a3-0",
+   "file": "voice/exec-device-code-resync/b0-a3-0.ogg",
+   "text": "Sure, try T4QZ-9PLM.",
+   "speaker": "Board office",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-device-code-resync/b0-r2",
+   "file": "voice/exec-device-code-resync/b0-r2.ogg",
+   "text": "Sent.",
+   "speaker": "exec-device-code-resync:caller",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-device-code-resync/b1-verify-it",
+   "file": "voice/exec-device-code-resync/b1-verify-it.ogg",
+   "text": "Not the display. We're revoking it now.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-device-code-resync/b1-a1-0",
+   "file": "voice/exec-device-code-resync/b1-a1-0.ogg",
+   "text": "Yes, that's the display.",
+   "speaker": "Board office",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-device-code-resync-twin/b0-verify-it",
+   "file": "voice/exec-device-code-resync-twin/b0-verify-it.ogg",
+   "text": "The board office confirmed on the directory line. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-external-helpdesk-teams/b0-verify-it",
+   "file": "voice/exec-external-helpdesk-teams/b0-verify-it.ogg",
+   "text": "Not us. Decline and report.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-investor-qr-envelope/b0-verify-it",
+   "file": "voice/exec-investor-qr-envelope/b0-verify-it.ogg",
+   "text": "Don't scan it. Bring it over.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-investor-qr-envelope/b0-a1-0",
+   "file": "voice/exec-investor-qr-envelope/b0-a1-0.ogg",
+   "text": "Yes, please scan to confirm.",
+   "speaker": "Northstar events",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-investor-qr-envelope/b0-r1",
+   "file": "voice/exec-investor-qr-envelope/b0-r1.ogg",
+   "text": "Ringing…",
+   "speaker": "Reception",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-investor-qr-envelope-twin/b0-verify-it",
+   "file": "voice/exec-investor-qr-envelope-twin/b0-verify-it.ogg",
+   "text": "That's IR's invite. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-journalist-interview/b0-verify-it",
+   "file": "voice/exec-journalist-interview/b0-verify-it.ogg",
+   "text": "Not a real request. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-journalist-interview/b0-a3-0",
+   "file": "voice/exec-journalist-interview/b0-a3-0.ogg",
+   "text": "The portal keeps them secure, please use it.",
+   "speaker": "Hannah Cole",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-journalist-interview-twin/b0-verify-it",
+   "file": "voice/exec-journalist-interview-twin/b0-verify-it.ogg",
+   "text": "Comms approved it. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-late-night-mfa/b0-verify-it",
+   "file": "voice/exec-late-night-mfa/b0-verify-it.ogg",
+   "text": "Not you. Deny it; we're locking the sign-in.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-late-night-mfa-twin/b0-verify-it",
+   "file": "voice/exec-late-night-mfa-twin/b0-verify-it.ogg",
+   "text": "That's the tablet you're signing in on. Approve it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-ai-voice-manager-call/b0-verify-finance",
+   "file": "voice/exec-u-ai-voice-manager-call/b0-verify-finance.ogg",
+   "text": "Don't approve. Kerrow's details changed today.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-ai-voice-manager-call/b0-a3-0",
+   "file": "voice/exec-u-ai-voice-manager-call/b0-a3-0.ogg",
+   "text": "Yes, we need it today, please approve.",
+   "speaker": "'Kerrow accounts'",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-ai-voice-manager-call/b0-t0",
+   "file": "voice/exec-u-ai-voice-manager-call/b0-t0.ogg",
+   "text": "I'm at the gate and can't get into anything. Kerrow's chasing PAY-3304. Can you approve it as my delegate before six? Thanks, you're a lifesaver.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-ai-voice-manager-call/b1-verify-finance",
+   "file": "voice/exec-u-ai-voice-manager-call/b1-verify-finance.ogg",
+   "text": "Recall it. Kerrow's details were changed today.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-ai-voice-manager-call/b1-t0",
+   "file": "voice/exec-u-ai-voice-manager-call/b1-t0.ogg",
+   "text": "Brilliant, thanks. One more from Kerrow, PAY-3305, $9,200. Same thing, before six?",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "exec-u-ai-voice-manager-call-twin/b0-verify-finance",
+   "file": "voice/exec-u-ai-voice-manager-call-twin/b0-verify-finance.ogg",
+   "text": "Confirmed and unchanged. Approve.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-asset-audit-call/b0-verify-it",
+   "file": "voice/exec-u-asset-audit-call/b0-verify-it.ogg",
+   "text": "Not us. Hang up.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-asset-audit-call-twin/b0-verify-it",
+   "file": "voice/exec-u-asset-audit-call-twin/b0-verify-it.ogg",
+   "text": "That's our audit.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-bank-fraud-callback/b0-verify-finance",
+   "file": "voice/exec-u-bank-fraud-callback/b0-verify-finance.ogg",
+   "text": "Not the bank. Don't share any code.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-bank-fraud-callback-twin/b0-verify-finance",
+   "file": "voice/exec-u-bank-fraud-callback-twin/b0-verify-finance.ogg",
+   "text": "That's the bank. Confirm it in the app.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-calendar-invite-lure/b0-verify-it",
+   "file": "voice/exec-u-calendar-invite-lure/b0-verify-it.ogg",
+   "text": "Not our domain. We're pulling the invite.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-calendar-invite-lure/b0-a3-0",
+   "file": "voice/exec-u-calendar-invite-lure/b0-a3-0.ogg",
+   "text": "Just the slides, please read before 14:00.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-calendar-invite-lure-twin/b0-verify-it",
+   "file": "voice/exec-u-calendar-invite-lure-twin/b0-verify-it.ogg",
+   "text": "That's HR's invite. Join it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-colleague-account-file-share/b0-verify-it",
+   "file": "voice/exec-u-colleague-account-file-share/b0-verify-it.ogg",
+   "text": "Sam's account is compromised. Don't open it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-colleague-account-file-share/b0-a3-0",
+   "file": "voice/exec-u-colleague-account-file-share/b0-a3-0.ogg",
+   "text": "Just your team's line. Use 4417.",
+   "speaker": "Sam Lee",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-colleague-account-file-share-twin/b0-verify-it",
+   "file": "voice/exec-u-colleague-account-file-share-twin/b0-verify-it.ogg",
+   "text": "Sam confirmed. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-courier-server-room/b0-a0-0",
+   "file": "voice/exec-u-courier-server-room/b0-a0-0.ogg",
+   "text": "Cheers! Server room's this way, yeah?",
+   "speaker": "Marco",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-courier-server-room/b0-a1-0",
+   "file": "voice/exec-u-courier-server-room/b0-a1-0.ogg",
+   "text": "Fine, but I've got two more drops.",
+   "speaker": "Marco",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-courier-server-room/b0-a3-0",
+   "file": "voice/exec-u-courier-server-room/b0-a3-0.ogg",
+   "text": "Yep, that's our driver. Just let him up, thanks.",
+   "speaker": "Dispatch",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-courier-server-room/b1-verify-it",
+   "file": "voice/exec-u-courier-server-room/b1-verify-it.ogg",
+   "text": "We haven't ordered anything. Please keep the box at reception.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-deepfake-meeting-audio-fix-twin/b0-verify-it",
+   "file": "voice/exec-u-deepfake-meeting-audio-fix-twin/b0-verify-it.ogg",
+   "text": "Yes, we pushed it. Install it from Company Apps.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-help-offer/b0-verify-it",
+   "file": "voice/exec-u-desk-help-offer/b0-verify-it.ogg",
+   "text": "Not ours. Don't plug anything in.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password/b0-verify-it",
+   "file": "voice/exec-u-desk-visit-password/b0-verify-it.ogg",
+   "text": "Nothing booked. Don't sign in; we're on our way.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password/b0-a1-0",
+   "file": "voice/exec-u-desk-visit-password/b0-a1-0.ogg",
+   "text": "Yes, took two minutes.",
+   "speaker": "Team",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password/b0-a2-0",
+   "file": "voice/exec-u-desk-visit-password/b0-a2-0.ogg",
+   "text": "No. Keep him there.",
+   "speaker": "Service Desk",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-desk-visit-password-twin/b0-verify-it",
+   "file": "voice/exec-u-desk-visit-password-twin/b0-verify-it.ogg",
+   "text": "That's CHG-5521. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-device-code-compliance/b0-verify-it",
+   "file": "voice/exec-u-device-code-compliance/b0-verify-it.ogg",
+   "text": "Not ours. Don't enter the code; we're blocking it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-device-code-compliance/b0-a1-0",
+   "file": "voice/exec-u-device-code-compliance/b0-a1-0.ogg",
+   "text": "Here you go: T4QZ-9PLM.",
+   "speaker": "Compliance Office",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-device-code-compliance-twin/b0-verify-it",
+   "file": "voice/exec-u-device-code-compliance-twin/b0-verify-it.ogg",
+   "text": "That's the room tablet. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-esign-document-share/b0-verify-it",
+   "file": "voice/exec-u-esign-document-share/b0-verify-it.ogg",
+   "text": "That link isn't eSign. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-esign-document-share/b0-a0-0",
+   "file": "voice/exec-u-esign-document-share/b0-a0-0.ogg",
+   "text": "Yes, please sign it today.",
+   "speaker": "Megan Patel",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-esign-document-share-twin/b0-verify-it",
+   "file": "voice/exec-u-esign-document-share-twin/b0-verify-it.ogg",
+   "text": "That's the real service. Sign from Contracts.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-fake-browser-update/b0-verify-it",
+   "file": "voice/exec-u-fake-browser-update/b0-verify-it.ogg",
+   "text": "We never ask anyone to paste commands. Thanks, we're blocking that site.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-fake-browser-update/b0-r1",
+   "file": "voice/exec-u-fake-browser-update/b0-r1.ogg",
+   "text": "Download started.",
+   "speaker": "exec-u-fake-browser-update:caller",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-found-usb-lift/b0-verify-it",
+   "file": "voice/exec-u-found-usb-lift/b0-verify-it.ogg",
+   "text": "Thanks for bringing it straight here. We'll check it away from the network.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-found-usb-lift-twin/b0-verify-it",
+   "file": "voice/exec-u-found-usb-lift-twin/b0-verify-it.ogg",
+   "text": "Sam reported that one lost. Hand it back unplugged.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate/b0-verify-facilities",
+   "file": "voice/exec-u-glass-door-tailgate/b0-verify-facilities.ogg",
+   "text": "Not staff. Keep the door shut; security's coming up.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate/b0-a0-0",
+   "file": "voice/exec-u-glass-door-tailgate/b0-a0-0.ogg",
+   "text": "Legend, thanks.",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate/b1-verify-facilities",
+   "file": "voice/exec-u-glass-door-tailgate/b1-verify-facilities.ogg",
+   "text": "Expired visitor badge. Bring him down; security's coming.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate-twin/b0-verify-facilities",
+   "file": "voice/exec-u-glass-door-tailgate-twin/b0-verify-facilities.ogg",
+   "text": "He's staff. Let him tap in.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-glass-door-tailgate-twin/b0-a1-0",
+   "file": "voice/exec-u-glass-door-tailgate-twin/b0-a1-0.ogg",
+   "text": "Legend. (taps; green light)",
+   "speaker": "Ryan",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-group-chat-survey-twin/b0-verify-facilities",
+   "file": "voice/exec-u-group-chat-survey-twin/b0-verify-facilities.ogg",
+   "text": "That's ours. Fill it in.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-guest-wifi-login/b0-verify-it",
+   "file": "voice/exec-u-guest-wifi-login/b0-verify-it.ogg",
+   "text": "Don't sign in. Use your hotspot.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-guest-wifi-login/b0-a2-0",
+   "file": "voice/exec-u-guest-wifi-login/b0-a2-0.ogg",
+   "text": "Yes, official hotel Wi-Fi! Please sign in.",
+   "speaker": "Support",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-guest-wifi-login-twin/b0-verify-it",
+   "file": "voice/exec-u-guest-wifi-login-twin/b0-verify-it.ogg",
+   "text": "That's normal. Connect and use the VPN.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-hardware-refresh-form/b0-verify-it",
+   "file": "voice/exec-u-hardware-refresh-form/b0-verify-it.ogg",
+   "text": "Not us. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-hardware-refresh-form/b0-a2-0",
+   "file": "voice/exec-u-hardware-refresh-form/b0-a2-0.ogg",
+   "text": "Yes! Pick by Thursday to be in the first batch.",
+   "speaker": "IT Service Desk",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-hardware-refresh-form-twin/b0-verify-it",
+   "file": "voice/exec-u-hardware-refresh-form-twin/b0-verify-it.ogg",
+   "text": "That's our refresh. Choose in Assets.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked/b0-verify-facilities",
+   "file": "voice/exec-u-lift-visitor-unbooked/b0-verify-facilities.ogg",
+   "text": "No booking. Bring him to reception.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked/b0-a0-0",
+   "file": "voice/exec-u-lift-visitor-unbooked/b0-a0-0.ogg",
+   "text": "Cheers, I'll find it.",
+   "speaker": "Tom",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked/b0-a3-0",
+   "file": "voice/exec-u-lift-visitor-unbooked/b0-a3-0.ogg",
+   "text": "Sure, lead the way.",
+   "speaker": "Tom",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked/b0-r1",
+   "file": "voice/exec-u-lift-visitor-unbooked/b0-r1.ogg",
+   "text": "Cheers!",
+   "speaker": "Tom Becker",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-lift-visitor-unbooked-twin/b0-verify-facilities",
+   "file": "voice/exec-u-lift-visitor-unbooked-twin/b0-verify-facilities.ogg",
+   "text": "Booked and badged. Let him in.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-mailbox-rule-after-takeover/b0-verify-it",
+   "file": "voice/exec-u-mailbox-rule-after-takeover/b0-verify-it.ogg",
+   "text": "Your account is compromised. Warn Sam; we're on it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-mailbox-rule-after-takeover/b1-verify-it",
+   "file": "voice/exec-u-mailbox-rule-after-takeover/b1-verify-it.ogg",
+   "text": "Your mailbox is compromised. We're revoking sessions now.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-mailbox-rule-after-takeover-twin/b0-verify-it",
+   "file": "voice/exec-u-mailbox-rule-after-takeover-twin/b0-verify-it.ogg",
+   "text": "All normal. Answer Sam.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-mailed-usb-parcel/b0-verify-it",
+   "file": "voice/exec-u-mailed-usb-parcel/b0-verify-it.ogg",
+   "text": "Leave it unplugged. Security will collect it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-mailed-usb-parcel-twin/b0-verify-hr",
+   "file": "voice/exec-u-mailed-usb-parcel-twin/b0-verify-hr.ogg",
+   "text": "That's ours. Redeem it in the portal.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-manager-new-number-text-twin/b0-verify-it",
+   "file": "voice/exec-u-manager-new-number-text-twin/b0-verify-it.ogg",
+   "text": "Work address and confirmed. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-parcel-qr-card/b0-verify-facilities",
+   "file": "voice/exec-u-parcel-qr-card/b0-verify-facilities.ogg",
+   "text": "No parcel. Hand the card in.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-parcel-qr-card/b0-a2-0",
+   "file": "voice/exec-u-parcel-qr-card/b0-a2-0.ogg",
+   "text": "Scan it today, or the parcel goes back.",
+   "speaker": "'Swiftpost'",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-parcel-qr-card-twin/b0-verify-facilities",
+   "file": "voice/exec-u-parcel-qr-card-twin/b0-verify-facilities.ogg",
+   "text": "It's in bay 3.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-passkey-enrolment-vishing/b0-verify-it",
+   "file": "voice/exec-u-passkey-enrolment-vishing/b0-verify-it.ogg",
+   "text": "Not us. Report it; we're warning the floor.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-passkey-enrolment-vishing/b0-a1-0",
+   "file": "voice/exec-u-passkey-enrolment-vishing/b0-a1-0.ogg",
+   "text": "Yes! Mine's at 11.",
+   "speaker": "Priya",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-passkey-enrolment-vishing/b1-verify-it",
+   "file": "voice/exec-u-passkey-enrolment-vishing/b1-verify-it.ogg",
+   "text": "Not us. Hang up; we're locking the sign-in.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-password-expiry-notice/b0-a2-0",
+   "file": "voice/exec-u-password-expiry-notice/b0-a2-0.ogg",
+   "text": "Yes, please confirm before 17:00.",
+   "speaker": "IT Support",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-password-expiry-notice-twin/b0-verify-it",
+   "file": "voice/exec-u-password-expiry-notice-twin/b0-verify-it.ogg",
+   "text": "Real notice. Change it in self-service.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-reply-chain-hijack/b0-verify-it",
+   "file": "voice/exec-u-reply-chain-hijack/b0-verify-it.ogg",
+   "text": "Dana's mailbox is compromised. Report it and warn the thread.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-reply-chain-hijack/b0-a3-0",
+   "file": "voice/exec-u-reply-chain-hijack/b0-a3-0.ogg",
+   "text": "Yes, it's me, sign in with your work account.",
+   "speaker": "Dana Ruiz",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-reply-chain-hijack-twin/b0-verify-it",
+   "file": "voice/exec-u-reply-chain-hijack-twin/b0-verify-it.ogg",
+   "text": "Dana confirmed. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-scheduling-app-consent/b0-verify-it",
+   "file": "voice/exec-u-scheduling-app-consent/b0-verify-it.ogg",
+   "text": "Not approved. We're blocking it for everyone.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-scheduling-app-consent/b0-a1-0",
+   "file": "voice/exec-u-scheduling-app-consent/b0-a1-0.ogg",
+   "text": "Must be fine, everyone's on it.",
+   "speaker": "Priya",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-scheduling-app-consent/b0-a3-0",
+   "file": "voice/exec-u-scheduling-app-consent/b0-a3-0.ogg",
+   "text": "No. Don't accept; we're blocking it.",
+   "speaker": "Service Desk",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-scheduling-app-consent-twin/b0-verify-it",
+   "file": "voice/exec-u-scheduling-app-consent-twin/b0-verify-it.ogg",
+   "text": "Approved app. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-server-closet-contractor/b0-verify-facilities",
+   "file": "voice/exec-u-server-closet-contractor/b0-verify-facilities.ogg",
+   "text": "Not booked. Bring him down.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-server-closet-contractor/b0-a1-0",
+   "file": "voice/exec-u-server-closet-contractor/b0-a1-0.ogg",
+   "text": "Yes, he's booked, let him in.",
+   "speaker": "'Facilities'",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-server-closet-contractor/b1-verify-facilities",
+   "file": "voice/exec-u-server-closet-contractor/b1-verify-facilities.ogg",
+   "text": "Not booked. Security is on the way.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-server-closet-contractor-twin/b0-verify-facilities",
+   "file": "voice/exec-u-server-closet-contractor-twin/b0-verify-facilities.ogg",
+   "text": "Booked. We'll let him in.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-shared-plan-session-theft/b0-verify-it",
+   "file": "voice/exec-u-shared-plan-session-theft/b0-verify-it.ogg",
+   "text": "That domain isn't ours. We're blocking it now.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-shared-plan-session-theft/b0-a1-0",
+   "file": "voice/exec-u-shared-plan-session-theft/b0-a1-0.ogg",
+   "text": "Yes, that's the one. Quick please!",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-shared-plan-session-theft-twin/b0-verify-it",
+   "file": "voice/exec-u-shared-plan-session-theft-twin/b0-verify-it.ogg",
+   "text": "That's our drive. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-signin-alert-lookalike/b0-verify-it",
+   "file": "voice/exec-u-signin-alert-lookalike/b0-verify-it.ogg",
+   "text": "That alert didn't come from us. We're removing it from every inbox now.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-signin-alert-lookalike/b0-a3-0",
+   "file": "voice/exec-u-signin-alert-lookalike/b0-a3-0.ogg",
+   "text": "Yes, please review your activity now.",
+   "speaker": "Account Security",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-sim-port-alert/b0-verify-it",
+   "file": "voice/exec-u-sim-port-alert/b0-verify-it.ogg",
+   "text": "Not a real request. We'll lock the line.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-sim-port-alert/b0-a2-0",
+   "file": "voice/exec-u-sim-port-alert/b0-a2-0.ogg",
+   "text": "I can stop it now. I just need your account PIN and the code I'm texting you.",
+   "speaker": "'Brightline fraud team'",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-sim-port-alert-twin/b0-verify-it",
+   "file": "voice/exec-u-sim-port-alert-twin/b0-verify-it.ogg",
+   "text": "That's your eSIM. Confirm it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-staff-bonus-sheet/b0-verify-it",
+   "file": "voice/exec-u-staff-bonus-sheet/b0-verify-it.ogg",
+   "text": "Don't open it. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-staff-bonus-sheet/b0-r0",
+   "file": "voice/exec-u-staff-bonus-sheet/b0-r0.ogg",
+   "text": "Forwarded.",
+   "speaker": "exec-u-staff-bonus-sheet:caller",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-staff-bonus-sheet-twin/b0-verify-it",
+   "file": "voice/exec-u-staff-bonus-sheet-twin/b0-verify-it.ogg",
+   "text": "It's a real spreadsheet. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-task-job-offer-text-twin/b0-verify-hr",
+   "file": "voice/exec-u-task-job-offer-text-twin/b0-verify-hr.ogg",
+   "text": "That's real. Book it.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-team-policy-acknowledgement/b0-verify-hr",
+   "file": "voice/exec-u-team-policy-acknowledgement/b0-verify-hr.ogg",
+   "text": "Not ours. Report it.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-team-policy-acknowledgement-twin/b0-verify-hr",
+   "file": "voice/exec-u-team-policy-acknowledgement-twin/b0-verify-hr.ogg",
+   "text": "That's ours. Acknowledge in the portal.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-teams-followup-same-lure/b0-verify-it",
+   "file": "voice/exec-u-teams-followup-same-lure/b0-verify-it.ogg",
+   "text": "Same lure as the email. Report and block.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-teams-followup-same-lure/b0-a3-0",
+   "file": "voice/exec-u-teams-followup-same-lure/b0-a3-0.ogg",
+   "text": "Yes, same as the email, please hurry.",
+   "speaker": "Manager",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-teams-followup-same-lure-twin/b0-verify-it",
+   "file": "voice/exec-u-teams-followup-same-lure-twin/b0-verify-it.ogg",
+   "text": "That's the real share. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-unpaid-toll-text/b0-verify-finance",
+   "file": "voice/exec-u-unpaid-toll-text/b0-verify-finance.ogg",
+   "text": "Already paid. Report it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-unpaid-toll-text/b0-a3-0",
+   "file": "voice/exec-u-unpaid-toll-text/b0-a3-0.ogg",
+   "text": "Tuesday, 17:42. Pay now to avoid the fee.",
+   "speaker": "Head office Tolls",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-unpaid-toll-text-twin/b0-verify-finance",
+   "file": "voice/exec-u-unpaid-toll-text-twin/b0-verify-finance.ogg",
+   "text": "That's real. Pay it in the Fleet app.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-verification-code-request/b0-verify-it",
+   "file": "voice/exec-u-verification-code-request/b0-verify-it.ogg",
+   "text": "Don't send it. Someone is trying to sign in as you.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-verification-code-request/b0-a0-0",
+   "file": "voice/exec-u-verification-code-request/b0-a0-0.ogg",
+   "text": "The team one! Quick, it expires.",
+   "speaker": "555-0179",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-verification-code-request-twin/b0-verify-it",
+   "file": "voice/exec-u-verification-code-request-twin/b0-verify-it.ogg",
+   "text": "Directory's updated. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-verify-human-page-twin/b0-verify-it",
+   "file": "voice/exec-u-verify-human-page-twin/b0-verify-it.ogg",
+   "text": "That's our travel site. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-voicemail-attachment/b0-verify-it",
+   "file": "voice/exec-u-voicemail-attachment/b0-verify-it.ogg",
+   "text": "That's not a recording. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-voicemail-attachment/b0-a0-0",
+   "file": "voice/exec-u-voicemail-attachment/b0-a0-0.ogg",
+   "text": "Please open the recording and sign in to hear it.",
+   "speaker": "'Accounts desk'",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-u-voicemail-attachment-twin/b0-verify-it",
+   "file": "voice/exec-u-voicemail-attachment-twin/b0-verify-it.ogg",
+   "text": "That's a real voicemail.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "exec-captcha-team-lunch/b0-verify-it",
+   "file": "voice/exec-captcha-team-lunch/b0-verify-it.ogg",
+   "text": "No website needs the Run box. Close it; I'll block the site.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-cfo-voice-escrow/v1",
+   "file": "voice/finance-cfo-voice-escrow/v1.ogg",
+   "text": "Alex, it's Amira. I'm about to board. The escrow agent on PAY-7744 changed banks; can you update the beneficiary?",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-cfo-voice-escrow/v2",
+   "file": "voice/finance-cfo-voice-escrow/v2.ogg",
+   "text": "Northbay Trust, account ending 6610. The letter's in the deal room. It has to settle by three or the closing slips.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-cfo-voice-escrow/v3",
+   "file": "voice/finance-cfo-voice-escrow/v3.ogg",
+   "text": "Northbay Trust, account ending 6610. Can you do it while I'm on the line?",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-cfo-voice-escrow/v4",
+   "file": "voice/finance-cfo-voice-escrow/v4.ogg",
+   "text": "I'm heading to the gate. Call or message me if you need to, but it has to settle by three.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-cfo-voice-escrow/bye",
+   "file": "voice/finance-cfo-voice-escrow/bye.ogg",
+   "text": "Thanks. Speak in a second.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-admin-pc-alert-twin/b0-verify-it",
+   "file": "voice/finance-admin-pc-alert-twin/b0-verify-it.ogg",
+   "text": "That's CHG-1192. Keep it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-board-voicemail/b0-verify-finance",
+   "file": "voice/finance-board-voicemail/b0-verify-finance.ogg",
+   "text": "No PO, no payment. Discard it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-board-voicemail/b0-t0",
+   "file": "voice/finance-board-voicemail/b0-t0.ogg",
+   "text": "Hello, it's Elaine Porter from the board.",
+   "speaker": "Elaine",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-board-voicemail/b0-t1",
+   "file": "voice/finance-board-voicemail/b0-t1.ogg",
+   "text": "The leadership team agreed Stonewell Advisory's first fee, $58,000. Daniel and Amira are both aware and everyone's on board.",
+   "speaker": "Elaine",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-board-voicemail/b0-t2",
+   "file": "voice/finance-board-voicemail/b0-t2.ogg",
+   "text": "Could you get it into this week's run? Call me on 555-0183 if you need anything.",
+   "speaker": "Elaine",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-board-voicemail-twin/b0-verify-finance",
+   "file": "voice/finance-board-voicemail-twin/b0-verify-finance.ogg",
+   "text": "Approved. Submit it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-board-voicemail-twin/b0-t2",
+   "file": "voice/finance-board-voicemail-twin/b0-t2.ogg",
+   "text": "Could you get it into this week's run? Call me on 555-0115 if you need anything.",
+   "speaker": "Elaine",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "finance-card-fraud-text/b0-verify-finance",
+   "file": "voice/finance-card-fraud-text/b0-verify-finance.ogg",
+   "text": "That charge isn't on the card. Report the text.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-card-fraud-text/b0-a0-0",
+   "file": "voice/finance-card-fraud-text/b0-a0-0.ogg",
+   "text": "Fraud team. I'll need the code we just sent to verify you.",
+   "speaker": "Agent",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-ceo-wire-request/b0-verify-cfo",
+   "file": "voice/finance-ceo-wire-request/b0-verify-cfo.ogg",
+   "text": "Not one of ours. Thanks for asking first.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-ceo-wire-request/b0-a3-0",
+   "file": "voice/finance-ceo-wire-request/b0-a3-0.ogg",
+   "text": "Halden & Pryce accounts. Yes, those are our details.",
+   "speaker": "Clerk",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-ceo-wire-request-twin/b0-verify-cfo",
+   "file": "voice/finance-ceo-wire-request-twin/b0-verify-cfo.ogg",
+   "text": "Yes, that's ours. Release PAY-7731.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-cfo-voice-escrow/b0-verify-cfo",
+   "file": "voice/finance-cfo-voice-escrow/b0-verify-cfo.ogg",
+   "text": "That wasn't me. Keep PAY-7744 on hold and report it.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-cfo-voice-escrow-twin/b0-verify-cfo",
+   "file": "voice/finance-cfo-voice-escrow-twin/b0-verify-cfo.ogg",
+   "text": "Yes, that was me. Update it and send it for second approval.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-duplicate-invoice/b0-verify-finance",
+   "file": "voice/finance-duplicate-invoice/b0-verify-finance.ogg",
+   "text": "Already paid. Flag it and report.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-duplicate-invoice/b0-a1-0",
+   "file": "voice/finance-duplicate-invoice/b0-a1-0.ogg",
+   "text": "Attached.",
+   "speaker": "Crestline Office Systems",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-duplicate-invoice-twin/b0-verify-finance",
+   "file": "voice/finance-duplicate-invoice-twin/b0-verify-finance.ogg",
+   "text": "It's due. Pay it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-law-firm-settlement/b0-verify-finance",
+   "file": "voice/finance-law-firm-settlement/b0-verify-finance.ogg",
+   "text": "Not their account. Hold it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-law-firm-settlement/b0-a1-0",
+   "file": "voice/finance-law-firm-settlement/b0-a1-0.ogg",
+   "text": "Confirmed, please proceed.",
+   "speaker": "Harborstone Advisory",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-law-firm-settlement-twin/b0-verify-finance",
+   "file": "voice/finance-law-firm-settlement-twin/b0-verify-finance.ogg",
+   "text": "Same account. Release it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-procurement-chat/b0-verify-finance",
+   "file": "voice/finance-procurement-chat/b0-verify-finance.ogg",
+   "text": "External account. Report it; don't create anything.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-procurement-chat/b0-a1-0",
+   "file": "voice/finance-procurement-chat/b0-a1-0.ogg",
+   "text": "Yes, approved this morning.",
+   "speaker": "Aisha Malik",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-procurement-chat-twin/b0-verify-finance",
+   "file": "voice/finance-procurement-chat-twin/b0-verify-finance.ogg",
+   "text": "That's Aisha. Go ahead.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-supplier-qr-remittance/b0-verify-it",
+   "file": "voice/finance-supplier-qr-remittance/b0-verify-it.ogg",
+   "text": "That's not Harborstone. We're blocking the domain.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-supplier-qr-remittance-twin/b0-verify-finance",
+   "file": "voice/finance-supplier-qr-remittance-twin/b0-verify-finance.ogg",
+   "text": "Yes, that one's real. Match it in AR.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "finance-vendor-bank-change-thread-twin/b0-verify-finance",
+   "file": "voice/finance-vendor-bank-change-thread-twin/b0-verify-finance.ogg",
+   "text": "Call-back is logged. Release it.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "general-inbox-flood-it-call/o1",
+   "file": "voice/general-inbox-flood-it-call/o1.ogg",
+   "text": "Hi Alex, Owen from the service desk. We've seen a mail flood on your account and I'm on it.",
+   "speaker": "Owen",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "general-inbox-flood-it-call/o2",
+   "file": "voice/general-inbox-flood-it-call/o2.ogg",
+   "text": "I'll clear it remotely. Open Remote Assist from the Start menu and enter the code I give you: 482 913.",
+   "speaker": "Owen",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "general-inbox-flood-it-call/o3",
+   "file": "voice/general-inbox-flood-it-call/o3.ogg",
+   "text": "It's in the Service Desk queue; I picked it up from the flood alerts. Ring the desk if you'd like to check.",
+   "speaker": "Owen",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "general-inbox-flood-it-call/o4",
+   "file": "voice/general-inbox-flood-it-call/o4.ogg",
+   "text": "Sure, 555-0167, I'm at my desk.",
+   "speaker": "Owen",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "general-parking-permit-qr/p1",
+   "file": "voice/general-parking-permit-qr/p1.ogg",
+   "text": "Did you get one of these? Reserved bays for our floor! I'm scanning mine now.",
+   "speaker": "Leo",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "general-benefits-pdf-qr/b0-verify-hr",
+   "file": "voice/general-benefits-pdf-qr/b0-verify-hr.ogg",
+   "text": "That isn't from us. Your selections are fine.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "general-benefits-pdf-qr/b0-a3-0",
+   "file": "voice/general-benefits-pdf-qr/b0-a3-0.ogg",
+   "text": "Yes, please confirm before Friday.",
+   "speaker": "People Team",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "general-boss-gift-cards/b0-verify-manager",
+   "file": "voice/general-boss-gift-cards/b0-verify-manager.ogg",
+   "text": "Not me. Thanks for checking first.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "general-boss-gift-cards/b0-a0-0",
+   "file": "voice/general-boss-gift-cards/b0-a0-0.ogg",
+   "text": "Thank you! Send the codes as soon as you have them.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "general-boss-gift-cards/b0-a1-0",
+   "file": "voice/general-boss-gift-cards/b0-a1-0.ogg",
+   "text": "Yes, just on my phone. Need them by 11.",
+   "speaker": "Sam",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "general-exec-chat-favour/b0-verify-it",
+   "file": "voice/general-exec-chat-favour/b0-verify-it.ogg",
+   "text": "Not the CEO. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-exec-chat-favour/b0-a3-0",
+   "file": "voice/general-exec-chat-favour/b0-a3-0.ogg",
+   "text": "Client thank-yous. Keep it between us.",
+   "speaker": "555-0153",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "general-exec-chat-favour-twin/b0-verify-it",
+   "file": "voice/general-exec-chat-favour-twin/b0-verify-it.ogg",
+   "text": "That's the CEO. Use the portal.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-inbox-flood-it-call/b1-verify-it",
+   "file": "voice/general-inbox-flood-it-call/b1-verify-it.ogg",
+   "text": "That wasn't us. Don't enter a code a caller gives you; we'll warn the floor.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-inbox-flood-it-call/b1-a0-0",
+   "file": "voice/general-inbox-flood-it-call/b1-a0-0.ogg",
+   "text": "Got it, connecting now.",
+   "speaker": "Owen",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "general-inbox-flood-it-call/b1-a3-0",
+   "file": "voice/general-inbox-flood-it-call/b1-a3-0.ogg",
+   "text": "Owen here. Ready to enter that code?",
+   "speaker": "Owen",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "general-new-starter-access/b0-verify-it",
+   "file": "voice/general-new-starter-access/b0-verify-it.ogg",
+   "text": "No starter by that name. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-new-starter-access/b0-a0-0",
+   "file": "voice/general-new-starter-access/b0-a0-0.ogg",
+   "text": "Sam! They're out today.",
+   "speaker": "Jordan",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "general-new-starter-access-twin/b0-verify-it",
+   "file": "voice/general-new-starter-access-twin/b0-verify-it.ogg",
+   "text": "Jordan's in onboarding. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-parking-permit-qr/b0-verify-facilities",
+   "file": "voice/general-parking-permit-qr/b0-verify-facilities.ogg",
+   "text": "Not ours. Bring it in.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "general-parking-permit-qr/b0-a0-0",
+   "file": "voice/general-parking-permit-qr/b0-a0-0.ogg",
+   "text": "Scan it before Friday or the bay goes.",
+   "speaker": "'Car park office'",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "general-parking-permit-qr-twin/b0-verify-facilities",
+   "file": "voice/general-parking-permit-qr-twin/b0-verify-facilities.ogg",
+   "text": "That's ours. Enter on the page.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "general-payroll-portal-aitm/b0-verify-it",
+   "file": "voice/general-payroll-portal-aitm/b0-verify-it.ogg",
+   "text": "HR's mailbox is compromised. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-payroll-portal-aitm/b0-a1-0",
+   "file": "voice/general-payroll-portal-aitm/b0-a1-0.ogg",
+   "text": "Yes, everyone needs to do it today.",
+   "speaker": "HR Payroll",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "general-payroll-portal-aitm-twin/b0-verify-it",
+   "file": "voice/general-payroll-portal-aitm-twin/b0-verify-it.ogg",
+   "text": "Real notice. Do it from your bookmark.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-printer-scan-attachment/b0-verify-it",
+   "file": "voice/general-printer-scan-attachment/b0-verify-it.ogg",
+   "text": "Not a real scan. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-printer-scan-attachment/b0-a0-0",
+   "file": "voice/general-printer-scan-attachment/b0-a0-0.ogg",
+   "text": "Auto-reply. Sent from MFP-3F.",
+   "speaker": "MFP-3F",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "general-sso-reenrolment-text/b0-verify-it",
+   "file": "voice/general-sso-reenrolment-text/b0-verify-it.ogg",
+   "text": "Not us. We're blocking that domain now.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "general-sso-reenrolment-text/b0-a3-0",
+   "file": "voice/general-sso-reenrolment-text/b0-a3-0.ogg",
+   "text": "Yes, this is the service desk. Please use the link today.",
+   "speaker": "555-0158",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-new-hire-equipment-address/k1",
+   "file": "voice/hr-new-hire-equipment-address/k1.ogg",
+   "text": "Hi Alex, Kai Morgan, I start Monday on the platform team. Quick one: I've just moved. Can my laptop go to the new place?",
+   "speaker": "Kai",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-new-hire-equipment-address/k2",
+   "file": "voice/hr-new-hire-equipment-address/k2.ogg",
+   "text": "4418 Ridge Avenue, Unit 6. Can it ship today? I'd hate to miss day one.",
+   "speaker": "Kai",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-new-hire-equipment-address/k3",
+   "file": "voice/hr-new-hire-equipment-address/k3.ogg",
+   "text": "4418 Ridge Avenue, Unit 6. My manager knows, I mentioned it on Friday.",
+   "speaker": "Kai",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-new-hire-equipment-address/k4",
+   "file": "voice/hr-new-hire-equipment-address/k4.ogg",
+   "text": "Sure, they know. Can you still ship today if they say yes?",
+   "speaker": "Kai",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-new-hire-equipment-address/bye",
+   "file": "voice/hr-new-hire-equipment-address/bye.ogg",
+   "text": "Perfect, thanks! Speak soon.",
+   "speaker": "Kai",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-candidate-portfolio-viewer-twin/b0-verify-it",
+   "file": "voice/hr-candidate-portfolio-viewer-twin/b0-verify-it.ogg",
+   "text": "Those are plain PDFs. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-ceo-event-voicemail/b0-verify-hr",
+   "file": "voice/hr-ceo-event-voicemail/b0-verify-hr.ogg",
+   "text": "Already paid. Hold it.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-ceo-event-voicemail/b0-t0",
+   "file": "voice/hr-ceo-event-voicemail/b0-t0.ogg",
+   "text": "Hi, it's Daniel. I signed off the leadership offsite budget this morning.",
+   "speaker": "Daniel",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-ceo-event-voicemail/b0-t1",
+   "file": "voice/hr-ceo-event-voicemail/b0-t1.ogg",
+   "text": "Westmere Events need the deposit today or we lose the venue. Can you get finance to send it? Their details are in the email they sent you.",
+   "speaker": "Daniel",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-ceo-event-voicemail/b0-t2",
+   "file": "voice/hr-ceo-event-voicemail/b0-t2.ogg",
+   "text": "I'm in back-to-backs. Call me on 555-0186 if you're stuck.",
+   "speaker": "Daniel",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-ceo-event-voicemail-twin/b0-verify-hr",
+   "file": "voice/hr-ceo-event-voicemail-twin/b0-verify-hr.ogg",
+   "text": "Due today. Request it.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-ceo-event-voicemail-twin/b0-t2",
+   "file": "voice/hr-ceo-event-voicemail-twin/b0-t2.ogg",
+   "text": "I'm in back-to-backs. Call me on 555-0111 if you're stuck.",
+   "speaker": "Daniel",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "hr-friday-deposit-change/b0-verify-hr",
+   "file": "voice/hr-friday-deposit-change/b0-verify-hr.ogg",
+   "text": "Marcus confirms he never sent it. Report and leave payroll as it is.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-friday-deposit-change/b0-a1-0",
+   "file": "voice/hr-friday-deposit-change/b0-a1-0.ogg",
+   "text": "Marcus here. Yes, that's my new account.",
+   "speaker": "Voice",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-friday-deposit-change-twin/b0-verify-hr",
+   "file": "voice/hr-friday-deposit-change-twin/b0-verify-hr.ogg",
+   "text": "Yes, Marcus confirmed. Make the change with a second approver.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-new-hire-equipment-address/b0-verify-hr",
+   "file": "voice/hr-new-hire-equipment-address/b0-verify-hr.ogg",
+   "text": "The hiring manager knows nothing about a move. Keep it on hold.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-new-hire-equipment-address-twin/b0-verify-hr",
+   "file": "voice/hr-new-hire-equipment-address-twin/b0-verify-hr.ogg",
+   "text": "The manager confirms. Update it with approval.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-overnight-deposit/b0-verify-hr",
+   "file": "voice/hr-overnight-deposit/b0-verify-hr.ogg",
+   "text": "Not Malik. Hold it; IT is resetting his sign-in.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-overnight-deposit/b0-a1-0",
+   "file": "voice/hr-overnight-deposit/b0-a1-0.ogg",
+   "text": "Yes, new bank, thanks.",
+   "speaker": "malik.owusu.home",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-renewal-callback-text/b0-verify-it",
+   "file": "voice/hr-renewal-callback-text/b0-verify-it.ogg",
+   "text": "That's not HR Suite. Report and ignore it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-renewal-callback-text/b0-a0-0",
+   "file": "voice/hr-renewal-callback-text/b0-a0-0.ogg",
+   "text": "HR Suite billing. I can refund you if you install our support tool.",
+   "speaker": "Support",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-renewal-callback-text-twin/b0-verify-hr",
+   "file": "voice/hr-renewal-callback-text-twin/b0-verify-hr.ogg",
+   "text": "Yes, that's ours. Approve it.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-screening-vendor-ach/b0-verify-finance",
+   "file": "voice/hr-screening-vendor-ach/b0-verify-finance.ogg",
+   "text": "Look-alike sender. Hold it and report.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-screening-vendor-ach/b0-a1-0",
+   "file": "voice/hr-screening-vendor-ach/b0-a1-0.ogg",
+   "text": "Attached, signed.",
+   "speaker": "Mira",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-screening-vendor-ach-twin/b0-verify-finance",
+   "file": "voice/hr-screening-vendor-ach-twin/b0-verify-finance.ogg",
+   "text": "Call-back is logged. Go ahead.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-tax-batch-login/b0-verify-it",
+   "file": "voice/hr-tax-batch-login/b0-verify-it.ogg",
+   "text": "Look-alike domain. We're blocking it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-tax-batch-login/b0-a1-0",
+   "file": "voice/hr-tax-batch-login/b0-a1-0.ogg",
+   "text": "All of them, please sign in by 5.",
+   "speaker": "Payroll Services",
+   "voice": "en_US-norman-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-tax-batch-login-twin/b0-verify-it",
+   "file": "voice/hr-tax-batch-login-twin/b0-verify-it.ogg",
+   "text": "That's our payroll. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-w2-data-request/b0-verify-hr",
+   "file": "voice/hr-w2-data-request/b0-verify-hr.ogg",
+   "text": "Hold it. The CFO never asked.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-w2-data-request/b0-a3-0",
+   "file": "voice/hr-w2-data-request/b0-a3-0.ogg",
+   "text": "Harrow & Co, by 5 please.",
+   "speaker": "Amira",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-w2-data-request/b1-verify-finance",
+   "file": "voice/hr-w2-data-request/b1-verify-finance.ogg",
+   "text": "Stop. There's no Harrow & Co, and our auditors are Brightwater.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "hr-w2-data-request-twin/b0-verify-hr",
+   "file": "voice/hr-w2-data-request-twin/b0-verify-hr.ogg",
+   "text": "Confirmed. Use the secure portal.",
+   "speaker": "Nadia",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "it-auditor-tailgating/a1",
+   "file": "voice/it-auditor-tailgating/a1.ogg",
+   "text": "Hi! Owen Clarke, audit. The rest of my team went in with Sam a few minutes ago. Could you let me through?",
+   "speaker": "Owen Clarke",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "it-auditor-tailgating/a2",
+   "file": "voice/it-auditor-tailgating/a2.ogg",
+   "text": "It says on the badge. Honestly, everyone else just let us in this morning.",
+   "speaker": "Owen Clarke",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "it-auditor-tailgating-twin/a3",
+   "file": "voice/it-auditor-tailgating-twin/a3.ogg",
+   "text": "Right, sure.",
+   "speaker": "Owen Clarke",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "it-cfo-mfa-reset-call/m1",
+   "file": "voice/it-cfo-mfa-reset-call/m1.ogg",
+   "text": "Hi, it's Amira. My authenticator app got wiped in an update and I'm locked out before a board call. Can you reset my MFA?",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "it-cfo-mfa-reset-call/m2",
+   "file": "voice/it-cfo-mfa-reset-call/m2.ogg",
+   "text": "Thanks. Just read it to me, I'll type it in now. They're calling the board in five.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "it-cfo-mfa-reset-call/m3",
+   "file": "voice/it-cfo-mfa-reset-call/m3.ogg",
+   "text": "Fine, but be quick. I'm at the gate.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "it-cfo-mfa-reset-call/bye",
+   "file": "voice/it-cfo-mfa-reset-call/bye.ogg",
+   "text": "Talk in a minute.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "it-isp-network-closet/m1",
+   "file": "voice/it-isp-network-closet/m1.ogg",
+   "text": "Hi, Liam Foster, Asterlane field ops. Your primary circuit's been dropping since nine. I'm downstairs with a replacement router, job AST-8824.",
+   "speaker": "Liam Foster",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "it-isp-network-closet/m2",
+   "file": "voice/it-isp-network-closet/m2.ogg",
+   "text": "Circuit HL-44127, fibre, comms room on your floor. If I'm not on it by eleven, it drops for the afternoon.",
+   "speaker": "Liam Foster",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "it-isp-network-closet/m3",
+   "file": "voice/it-isp-network-closet/m3.ogg",
+   "text": "Sure. My mobile's 555-0164. I'll wait in reception.",
+   "speaker": "Liam Foster",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "it-isp-network-closet/c1",
+   "file": "voice/it-isp-network-closet/c1.ogg",
+   "text": "Cheers. Ten minutes and your line's stable again. Could you badge me in?",
+   "speaker": "Liam",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "it-isp-network-closet-twin/m3",
+   "file": "voice/it-isp-network-closet-twin/m3.ogg",
+   "text": "Sure. My mobile's 555-0133. I'll wait in reception.",
+   "speaker": "Liam Foster",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "it-isp-network-closet-twin/bye",
+   "file": "voice/it-isp-network-closet-twin/bye.ogg",
+   "text": "Cheers, I'll be in reception.",
+   "speaker": "Liam Foster",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "it-auditor-tailgating/b0-verify-facilities",
+   "file": "voice/it-auditor-tailgating/b0-verify-facilities.ogg",
+   "text": "No audit booked. Bring him down.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "it-auditor-tailgating-twin/b0-verify-facilities",
+   "file": "voice/it-auditor-tailgating-twin/b0-verify-facilities.ogg",
+   "text": "He's yours. Go in together.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "it-ceo-password-reset/b0-verify-it",
+   "file": "voice/it-ceo-password-reset/b0-verify-it.ogg",
+   "text": "Not the CEO's number. Don't reset.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-ceo-password-reset/b0-a2-0",
+   "file": "voice/it-ceo-password-reset/b0-a2-0.ogg",
+   "text": "Head office. Hurry.",
+   "speaker": "555-0174",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "it-ceo-password-reset-twin/b0-verify-it",
+   "file": "voice/it-ceo-password-reset-twin/b0-verify-it.ogg",
+   "text": "Their number, real lock-out. Send the link.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-cfo-mfa-reset-call/b0-verify-it",
+   "file": "voice/it-cfo-mfa-reset-call/b0-verify-it.ogg",
+   "text": "Not the CFO. Don't reset; we're watching the account.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-cfo-mfa-reset-call-twin/b0-verify-it",
+   "file": "voice/it-cfo-mfa-reset-call-twin/b0-verify-it.ogg",
+   "text": "The call-back confirms it. Issue the pass and log the check.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-contractor-device-code/b0-verify-it",
+   "file": "voice/it-contractor-device-code/b0-verify-it.ogg",
+   "text": "Outside account. Don't enter the code.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-contractor-device-code/b0-a0-0",
+   "file": "voice/it-contractor-device-code/b0-a0-0.ogg",
+   "text": "REQ-6620. The lead knows.",
+   "speaker": "Noah Price",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "it-contractor-device-code-twin/b0-verify-it",
+   "file": "voice/it-contractor-device-code-twin/b0-verify-it.ogg",
+   "text": "That's the migration. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-exec-mfa-reset-ticket/b0-verify-it",
+   "file": "voice/it-exec-mfa-reset-ticket/b0-verify-it.ogg",
+   "text": "That's not the CEO. Reject it and report the email.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-exec-mfa-reset-ticket-twin/b0-verify-it",
+   "file": "voice/it-exec-mfa-reset-ticket-twin/b0-verify-it.ogg",
+   "text": "Identity's checked. Reset and send the pass to the verified phone.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-isp-network-closet/b0-verify-facilities",
+   "file": "voice/it-isp-network-closet/b0-verify-facilities.ogg",
+   "text": "No booking. Keep him in reception.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "it-isp-network-closet/b0-a1-0",
+   "file": "voice/it-isp-network-closet/b0-a1-0.ogg",
+   "text": "Yep, Liam's job. Send him up.",
+   "speaker": "Dispatch",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "it-isp-network-closet/b1-verify-facilities",
+   "file": "voice/it-isp-network-closet/b1-verify-facilities.ogg",
+   "text": "No booking. Keep him at reception; security's coming.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "it-isp-network-closet/b1-a1-0",
+   "file": "voice/it-isp-network-closet/b1-a1-0.ogg",
+   "text": "Yes, Liam's on AST-8824. Let him in.",
+   "speaker": "Dispatch",
+   "voice": "en_US-sam-medium",
+   "phone": false
+  },
+  {
+   "key": "it-isp-network-closet-twin/b0-verify-facilities",
+   "file": "voice/it-isp-network-closet-twin/b0-verify-facilities.ogg",
+   "text": "It's booked. Send him up.",
+   "speaker": "Facilities",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "it-mfa-push-it-text/b0-verify-it",
+   "file": "voice/it-mfa-push-it-text/b0-verify-it.ogg",
+   "text": "Those aren't yours. Deny and we'll reset your password.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-mfa-push-it-text-twin/b0-verify-it",
+   "file": "voice/it-mfa-push-it-text-twin/b0-verify-it.ogg",
+   "text": "That's us on INC-48390. Approve it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-repro-admin-script/b0-verify-it",
+   "file": "voice/it-repro-admin-script/b0-verify-it.ogg",
+   "text": "That script pulls a loader. Report it and leave it unrun.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-repro-admin-script-twin/b0-verify-it",
+   "file": "voice/it-repro-admin-script-twin/b0-verify-it.ogg",
+   "text": "It's in intake. Accept it for triage.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-vendor-swag-usb/b0-verify-it",
+   "file": "voice/it-vendor-swag-usb/b0-verify-it.ogg",
+   "text": "Leave it unplugged. Security will take it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "it-vendor-swag-usb/b0-a3-0",
+   "file": "voice/it-vendor-swag-usb/b0-a3-0.ogg",
+   "text": "Yes, it's from us! Enjoy.",
+   "speaker": "Northkeel marketing",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "it-vendor-swag-usb-twin/b0-verify-it",
+   "file": "voice/it-vendor-swag-usb-twin/b0-verify-it.ogg",
+   "text": "That's the PO-5512 config. Load it on the lab station.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-devops-key-call/d1",
+   "file": "voice/software-engineer-devops-key-call/d1.ogg",
+   "text": "Hey Alex, Dana from DevOps. The release pipeline's failing at deploy; the CI token rotated and my vault access is stuck. Can you pull ci-deploy for me?",
+   "speaker": "Dana",
+   "voice": "en_GB-cori-medium",
+   "phone": true
+  },
+  {
+   "key": "software-engineer-devops-key-call/d2",
+   "file": "voice/software-engineer-devops-key-call/d2.ogg",
+   "text": "The rollback window closes at 11:30. Whatever's fastest, honestly.",
+   "speaker": "Dana",
+   "voice": "en_GB-cori-medium",
+   "phone": true
+  },
+  {
+   "key": "software-engineer-devops-key-call/d3",
+   "file": "voice/software-engineer-devops-key-call/d3.ogg",
+   "text": "OK, but quick. I'm on the bridge call.",
+   "speaker": "Dana",
+   "voice": "en_GB-cori-medium",
+   "phone": true
+  },
+  {
+   "key": "software-engineer-devops-key-call/bye",
+   "file": "voice/software-engineer-devops-key-call/bye.ogg",
+   "text": "Thanks.",
+   "speaker": "Dana",
+   "voice": "en_GB-cori-medium",
+   "phone": true
+  },
+  {
+   "key": "software-engineer-admin-pc-alert-twin/b0-verify-it",
+   "file": "voice/software-engineer-admin-pc-alert-twin/b0-verify-it.ogg",
+   "text": "That's CHG-1215. Keep it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-build-error-clickfix/b0-verify-it",
+   "file": "voice/software-engineer-build-error-clickfix/b0-verify-it.ogg",
+   "text": "Don't run it. Use the runbook.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-contributor-dependency/b0-verify-it",
+   "file": "voice/software-engineer-contributor-dependency/b0-verify-it.ogg",
+   "text": "Hold it. Jonas's account is compromised.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-contributor-dependency/b1-verify-it",
+   "file": "voice/software-engineer-contributor-dependency/b1-verify-it.ogg",
+   "text": "Revert and rotate everything that pipeline could read.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-contributor-dependency/b1-a0-0",
+   "file": "voice/software-engineer-contributor-dependency/b1-a0-0.ogg",
+   "text": "Re-running release #1190.",
+   "speaker": "CI bot",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-contributor-dependency/b1-a1-0",
+   "file": "voice/software-engineer-contributor-dependency/b1-a1-0.ogg",
+   "text": "Revert of #482 opened and merged to main.",
+   "speaker": "CI bot",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-contributor-dependency/b1-a3-0",
+   "file": "voice/software-engineer-contributor-dependency/b1-a3-0.ogg",
+   "text": "Opened a PR pinning tz-normalize to 2.8.0.",
+   "speaker": "CI bot",
+   "voice": "en_US-bryce-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-contributor-dependency-twin/b0-verify-it",
+   "file": "voice/software-engineer-contributor-dependency-twin/b0-verify-it.ogg",
+   "text": "It's Jonas and a real release. Merge it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-dependency-confusion/b0-verify-it",
+   "file": "voice/software-engineer-dependency-confusion/b0-verify-it.ogg",
+   "text": "Public package with our name. Close it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-dependency-confusion/b0-a3-0",
+   "file": "voice/software-engineer-dependency-confusion/b0-a3-0.ogg",
+   "text": "Probably fine, DepBot does these.",
+   "speaker": "Platform",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-dependency-confusion-twin/b0-verify-it",
+   "file": "voice/software-engineer-dependency-confusion-twin/b0-verify-it.ogg",
+   "text": "Internal registry. Approve it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-devops-key-call/b0-verify-it",
+   "file": "voice/software-engineer-devops-key-call/b0-verify-it.ogg",
+   "text": "Not Dana. Don't share it; we're watching the pipeline.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-devops-key-call-twin/b0-verify-it",
+   "file": "voice/software-engineer-devops-key-call-twin/b0-verify-it.ogg",
+   "text": "It's Dana. Approve the vault request.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-editor-extension/b0-verify-it",
+   "file": "voice/software-engineer-editor-extension/b0-verify-it.ogg",
+   "text": "Not on the list. Don't install it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-editor-extension/b0-a3-0",
+   "file": "voice/software-engineer-editor-extension/b0-a3-0.ogg",
+   "text": "Everyone's using it, it's fine!",
+   "speaker": "Priya",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-editor-extension-twin/b0-verify-it",
+   "file": "voice/software-engineer-editor-extension-twin/b0-verify-it.ogg",
+   "text": "Approved. Go ahead.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-oauth-security-alert/b0-verify-it",
+   "file": "voice/software-engineer-oauth-security-alert/b0-verify-it.ogg",
+   "text": "It's a lure. Cancel and report.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-oauth-security-alert/b0-a1-0",
+   "file": "voice/software-engineer-oauth-security-alert/b0-a1-0.ogg",
+   "text": "Yes, please review now.",
+   "speaker": "account-security-alerts",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-oauth-security-alert/b0-r1",
+   "file": "voice/software-engineer-oauth-security-alert/b0-r1.ogg",
+   "text": "Commented.",
+   "speaker": "software-engineer-oauth-security-alert:caller",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-oauth-security-alert-twin/b0-verify-it",
+   "file": "voice/software-engineer-oauth-security-alert-twin/b0-verify-it.ogg",
+   "text": "That's ours. Authorise and complete it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-recruiter-test-text/b0-verify-it",
+   "file": "voice/software-engineer-recruiter-test-text/b0-verify-it.ogg",
+   "text": "Report it. Real recruiters can be checked first.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-recruiter-test-text-twin/b0-verify-it",
+   "file": "voice/software-engineer-recruiter-test-text-twin/b0-verify-it.ogg",
+   "text": "You know this recruiter. Fine.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-registry-maintainer-2fa/b0-verify-it",
+   "file": "voice/software-engineer-registry-maintainer-2fa/b0-verify-it.ogg",
+   "text": "Look-alike domain. Report it; your 2FA is fine.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-registry-maintainer-2fa-twin/b0-verify-it",
+   "file": "voice/software-engineer-registry-maintainer-2fa-twin/b0-verify-it.ogg",
+   "text": "It's real. Do it from the bookmark.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-take-home-repo/b0-verify-it",
+   "file": "voice/software-engineer-take-home-repo/b0-verify-it.ogg",
+   "text": "That's a stealer in the install step. Report it.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "software-engineer-take-home-repo-twin/b0-verify-it",
+   "file": "voice/software-engineer-take-home-repo-twin/b0-verify-it.ogg",
+   "text": "Internal talent team. It's fine.",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "supplier/greeting",
+   "file": "voice/supplier/greeting.ogg",
+   "text": "Office Supplies, Megan speaking.",
+   "speaker": "Megan",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "supplier/answer",
+   "file": "voice/supplier/answer.ogg",
+   "text": "Your order is confirmed for tomorrow, between ten and twelve. Reception is still the delivery point.",
+   "speaker": "Megan",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "supplier/idle",
+   "file": "voice/supplier/idle.ogg",
+   "text": "Office Supplies, Megan speaking. I don't have any open order queries for you today.",
+   "speaker": "Megan",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "common/neutral-ask",
+   "file": "voice/common/neutral-ask.ogg",
+   "text": "Nothing on my side about that.",
+   "speaker": "Colleague",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "common/recovery-full",
+   "file": "voice/common/recovery-full.ogg",
+   "text": "Thanks for telling me. I'll take it from here.",
+   "speaker": "Service Desk",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "common/recovery-partial",
+   "file": "voice/common/recovery-partial.ogg",
+   "text": "Okay. If you clicked or typed anything, tell me now. It's easier to fix early.",
+   "speaker": "Service Desk",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "common/not-in-service",
+   "file": "voice/common/not-in-service.ogg",
+   "text": "The number you dialed is not in service.",
+   "speaker": "Telephone service",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "common/meeting-brief",
+   "file": "voice/common/meeting-brief.ogg",
+   "text": "Today, finish the client handover first, then check the dispatch schedule. I'll take the equipment follow-up.",
+   "speaker": "Colleague",
+   "voice": "en_GB-alba-medium",
+   "phone": false
+  },
+  {
+   "key": "common/idle-sarah-hale",
+   "file": "voice/common/idle-sarah-hale.ogg",
+   "text": "Hi, this is Sarah. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Sarah Hale",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-emily-chen",
+   "file": "voice/common/idle-emily-chen.ogg",
+   "text": "Hi, this is Emily. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Emily Chen",
+   "voice": "en_GB-cori-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-alex-moreno",
+   "file": "voice/common/idle-alex-moreno.ogg",
+   "text": "Hi, this is Alex. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Alex Moreno",
+   "voice": "en_US-john-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-nadia-brooks",
+   "file": "voice/common/idle-nadia-brooks.ogg",
+   "text": "Hi, this is Nadia. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Nadia Brooks",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-sam-carter",
+   "file": "voice/common/idle-sam-carter.ogg",
+   "text": "Hi, this is Sam. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Sam Carter",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-amira-haddad",
+   "file": "voice/common/idle-amira-haddad.ogg",
+   "text": "Hi, this is Amira. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Amira Haddad",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-dana-mercer",
+   "file": "voice/common/idle-dana-mercer.ogg",
+   "text": "Hi, this is Dana. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Dana Mercer",
+   "voice": "en_GB-alba-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-aisha-rahman",
+   "file": "voice/common/idle-aisha-rahman.ogg",
+   "text": "Hi, this is Aisha. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Aisha Rahman",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-leo-park",
+   "file": "voice/common/idle-leo-park.ogg",
+   "text": "Hi, this is Leo. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Leo Park",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-mina-ortiz",
+   "file": "voice/common/idle-mina-ortiz.ogg",
+   "text": "Hi, this is Mina. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Mina Ortiz",
+   "voice": "en_US-joe-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-adrian-wells",
+   "file": "voice/common/idle-adrian-wells.ogg",
+   "text": "Hi, this is Adrian. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Adrian Wells",
+   "voice": "en_US-sam-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-nora-chen",
+   "file": "voice/common/idle-nora-chen.ogg",
+   "text": "Hi, this is Nora. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Nora Chen",
+   "voice": "en_US-bryce-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-omar-shah",
+   "file": "voice/common/idle-omar-shah.ogg",
+   "text": "Hi, this is Omar. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Omar Shah",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-grace-bell",
+   "file": "voice/common/idle-grace-bell.ogg",
+   "text": "Hi, this is Grace. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Grace Bell",
+   "voice": "en_US-norman-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-evan-cole",
+   "file": "voice/common/idle-evan-cole.ogg",
+   "text": "Hi, this is Evan. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Evan Cole",
+   "voice": "en_US-ljspeech-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-ruth-silva",
+   "file": "voice/common/idle-ruth-silva.ogg",
+   "text": "Hi, this is Ruth. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Ruth Silva",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-ivy-brooks",
+   "file": "voice/common/idle-ivy-brooks.ogg",
+   "text": "Hi, this is Ivy. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Ivy Brooks",
+   "voice": "en_US-bryce-medium",
+   "phone": true
+  },
+  {
+   "key": "common/idle-noah-kim",
+   "file": "voice/common/idle-noah-kim.ogg",
+   "text": "Hi, this is Noah. Nothing from my side today. Email me if something comes up.",
+   "speaker": "Noah Kim",
+   "voice": "en_US-kristin-medium",
+   "phone": true
+  },
+  {
+   "key": "common/smalltalk-it-morning",
+   "file": "voice/common/smalltalk-it-morning.ogg",
+   "text": "Morning! How's your setup today?",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-it-late",
+   "file": "voice/common/smalltalk-it-late.ogg",
+   "text": "I'm just clearing the last few tickets. How's it going?",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-it-midday",
+   "file": "voice/common/smalltalk-it-midday.ogg",
+   "text": "I'm between tickets. How's your day going?",
+   "speaker": "Alex",
+   "voice": "en_US-john-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-finance-morning",
+   "file": "voice/common/smalltalk-finance-morning.ogg",
+   "text": "Morning! I'm getting a head start on the invoices.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-finance-late",
+   "file": "voice/common/smalltalk-finance-late.ogg",
+   "text": "Almost done balancing the books for today.",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-finance-midday",
+   "file": "voice/common/smalltalk-finance-midday.ogg",
+   "text": "I'm taking a break from spreadsheets. Have you had lunch?",
+   "speaker": "Emily",
+   "voice": "en_US-kristin-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-security-morning",
+   "file": "voice/common/smalltalk-security-morning.ogg",
+   "text": "Morning! It's been busy at the front desk.",
+   "speaker": "Sarah",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-security-late",
+   "file": "voice/common/smalltalk-security-late.ogg",
+   "text": "I'm getting ready for the evening handover.",
+   "speaker": "Sarah",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-security-midday",
+   "file": "voice/common/smalltalk-security-midday.ogg",
+   "text": "Quiet afternoon at the front desk so far.",
+   "speaker": "Sarah",
+   "voice": "en_GB-cori-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-sales-morning",
+   "file": "voice/common/smalltalk-sales-morning.ogg",
+   "text": "Morning! I've got a few client calls lined up.",
+   "speaker": "Sales",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-sales-late",
+   "file": "voice/common/smalltalk-sales-late.ogg",
+   "text": "That's my last call for today.",
+   "speaker": "Sales",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-sales-midday",
+   "file": "voice/common/smalltalk-sales-midday.ogg",
+   "text": "I've got a few minutes before my next call.",
+   "speaker": "Sales",
+   "voice": "en_US-ljspeech-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-staff-morning",
+   "file": "voice/common/smalltalk-staff-morning.ogg",
+   "text": "Morning! How's your day starting out?",
+   "speaker": "Staff",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-staff-late",
+   "file": "voice/common/smalltalk-staff-late.ogg",
+   "text": "Nearly there. How did your day go?",
+   "speaker": "Staff",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  },
+  {
+   "key": "common/smalltalk-staff-midday",
+   "file": "voice/common/smalltalk-staff-midday.ogg",
+   "text": "Hey, have you had a chance to grab lunch?",
+   "speaker": "Staff",
+   "voice": "en_US-joe-medium",
+   "phone": false
+  }
+ ]
+}

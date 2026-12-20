@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AnswerKeyRow } from './build';
-import { buildBank, loadBlueprint, loadRecords } from './build';
+import { buildBank, loadBlueprint, loadRecords, withMainLevel1 } from './build';
 
 const lit = (s: string | number) => (typeof s === 'number' ? String(s) : `'${s.replace(/'/g, "''")}'`);
 
@@ -29,14 +29,20 @@ export function answerKeysSql(rows: AnswerKeyRow[]): string {
   ].join('\n');
 }
 
+/** The rows production needs: the bank's plus Level 1's (l1-reset: main's six attacks), as npm run bank:build. */
+export function releaseAnswerKeys(): AnswerKeyRow[] {
+  const res = withMainLevel1(buildBank(loadRecords(), loadBlueprint()));
+  if (res.errors.length) throw new Error(res.errors.join('\n'));
+  return res.answerKeys;
+}
+
 function main() {
   const out = process.argv[2];
   if (!out) { console.error('usage: npx tsx scripts/bank/answer-keys-sql.ts <out.sql>'); process.exit(1); }
-  const res = buildBank(loadRecords(), loadBlueprint());
-  if (res.errors.length) { console.error(res.errors.join('\n')); process.exit(1); }
+  const rows = releaseAnswerKeys();
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, answerKeysSql(res.answerKeys));
-  console.log(`answer-keys-sql: ${res.answerKeys.length} rows -> ${out}`);
+  writeFileSync(out, answerKeysSql(rows));
+  console.log(`answer-keys-sql: ${rows.length} rows -> ${out}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

@@ -27,9 +27,19 @@ function sortKeys(v: unknown): unknown {
   return v;
 }
 
+/**
+ * Unity U11 (HANDOFF-TO-WEB 2026-12-18) appends proposed fake-CAPTCHA records that are not in the bank yet:
+ * `<role>-captcha-…` and `<role>-u-captcha-…`. The server composes only from this web build, so it can never serve
+ * them; they are reported, not refused, until they are approved into the bank.
+ */
+const proposedCaptcha = (role: string, id: string) => id.startsWith(`${role}-captcha-`) || id.startsWith(`${role}-u-captcha-`);
+
 /** Which web scenarios Unity left out; errors when Unity's packs are not a subset of this web build. */
-export function compareWithUnity(web: Record<string, Pack>, unity: Record<string, Pack | undefined>): { excluded: Record<string, string[]>; errors: string[] } {
+export function compareWithUnity(web: Record<string, Pack>, unity: Record<string, Pack | undefined>): {
+  excluded: Record<string, string[]>; errors: string[]; unityOnly: Record<string, string[]>;
+} {
   const excluded: Record<string, string[]> = {};
+  const unityOnly: Record<string, string[]> = {};
   const errors: string[] = [];
   for (const [role, pack] of Object.entries(web)) {
     const u = unity[role];
@@ -38,13 +48,15 @@ export function compareWithUnity(web: Record<string, Pack>, unity: Record<string
     const shipped = new Set<string>();
     for (const s of u.scenarios) {
       const w = byId.get(s.id);
+      if (!w && proposedCaptcha(role, s.id)) { (unityOnly[role] ??= []).push(s.id); continue; }
       if (!w) errors.push(`${role}: Unity ships ${s.id}, which this bank build does not have (sync again)`);
       else if (!same(w, s)) errors.push(`${role}: ${s.id} differs between Unity and this bank build (sync again)`);
       shipped.add(s.id);
     }
     excluded[role] = pack.scenarios.map((s) => s.id).filter((id) => !shipped.has(id)).sort();
+    if (unityOnly[role]) unityOnly[role].sort();
   }
-  return { excluded, errors };
+  return { excluded, errors, unityOnly };
 }
 
 /** The server copy: role packs minus the scenarios Unity left out. */
@@ -71,7 +83,9 @@ function main() {
   const read = (p: string) => (existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as Pack) : undefined);
   const web = Object.fromEntries(ROLES.map((r) => [r, read(join(WEB_LEVEL2, `${r}.json`))!]));
   const unity = Object.fromEntries(ROLES.map((r) => [r, read(join(unityRoot, 'Assets/StreamingAssets/Packs', `${r}.json`))]));
-  const { excluded, errors } = compareWithUnity(web, unity);
+  const { excluded, errors, unityOnly } = compareWithUnity(web, unity);
+  const proposed = Object.values(unityOnly).flat();
+  if (proposed.length) console.log(`bank:unity-gate: note: Unity ships ${proposed.length} proposed CAPTCHA record(s) not in the bank (never served): ${proposed.join(', ')}`);
   if (errors.length) { console.error(errors.join('\n')); console.error(`bank:unity-gate: ${errors.length} error(s); nothing written.`); process.exit(1); }
   const unityCommit = execFileSync('git', ['-C', unityRoot, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
   const gate: UnityGate & { note: string } = {
