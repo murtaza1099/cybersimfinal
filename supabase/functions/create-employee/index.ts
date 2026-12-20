@@ -6,20 +6,20 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
-const admin = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), {
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: {
     autoRefreshToken: false,
     persistSession: false
   }
 });
-const json = (body, status = 200)=>new Response(JSON.stringify(body), {
+const json = (body: unknown, status = 200)=>new Response(JSON.stringify(body), {
     status,
     headers: {
       ...cors,
       "Content-Type": "application/json"
     }
   });
-function genKey(prefix) {
+function genKey(prefix: string) {
   const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
   const hex = Array.from(bytes).map((b)=>b.toString(16).padStart(2, "0")).join("");
@@ -77,7 +77,7 @@ Deno.serve(async (req)=>{
     error: cErr?.message ?? "create_failed"
   }, 400);
   const uid = created.user.id;
-  const patch = {
+  const patch: Record<string, unknown> = {
     full_name: fullName
   };
   if (jobRole !== null) patch.job_role = jobRole;

@@ -3,8 +3,10 @@ import { buildRoster, buildWorld } from "../_shared/world.ts";
 import { level2SaveKey, TRAINING_ROLES } from "../_shared/roles.ts";
 import unityGate from "../../../content/attack-bank/unity-gate.json" with { type: "json" };
 import fallbackPeople from "../_shared/fallback-people.json" with { type: "json" };
+import { composeShift, SHIFT_CHANNELS } from "../_shared/composer.ts";
+import { channelOf } from "../_shared/ratings.ts";
 import {
-  buildShiftPack, HttpError, PAGE_TEMPLATES, result, sessionEnd, start, type ShiftPack, type ShiftScenario,
+  bankIndexOf, buildShiftPack, HttpError, PAGE_TEMPLATES, result, sessionEnd, start, type ShiftPack, type ShiftScenario,
 } from "./handlers.ts";
 import { MemoryShiftStore, ORG_INPUT, roles, seeded } from "./handlers.fixture.ts";
 
@@ -23,12 +25,38 @@ async function code(p: Promise<unknown>): Promise<string> {
   try { await p; return "ok"; } catch (e) { return e instanceof HttpError ? `${e.status} ${e.code}` : String(e); }
 }
 
+describe("shift channel mix on the real role packs", () => {
+  it("every role: 7 attacks = 2 email, 2 in person, 1 phone call, 1 SMS, 1 web; 3 legit (many seeds and bands)", () => {
+    expect(Object.keys(roles).sort()).toEqual(["exec", "finance", "general", "hr", "it", "software-engineer"]);
+    for (const [role, content] of Object.entries(roles)) {
+      const index = bankIndexOf(role, content);
+      const byId = new Map(index[role].map((e) => [e.id, e]));
+      for (const band of ["Beginner", "Proficient", "Advanced"] as const) {
+        for (let seed = 1; seed <= 40; seed++) {
+          const plan = composeShift(index, role, { band, level1: [], level2: [], seen: [], skill: {} }, seeded(seed));
+          const mix: Record<string, number> = {};
+          for (const id of plan.attacks) { const c = byId.get(id)!.channel!; mix[c] = (mix[c] ?? 0) + 1; }
+          expect(mix, `${role} ${band} seed ${seed}`).toEqual(SHIFT_CHANNELS);
+          expect(plan.legit, `${role} ${band} seed ${seed}`).toHaveLength(3);
+        }
+      }
+    }
+  });
+
+  it("the composed pack's attack mediums match the mix (start, finance)", async () => {
+    const { pack } = await start(store, "u-1", {});
+    const mix: Record<string, number> = {};
+    for (const s of attacksOf(pack)) { const c = channelOf(s.medium)!; mix[c] = (mix[c] ?? 0) + 1; }
+    expect(mix).toEqual(SHIFT_CHANNELS);
+  });
+});
+
 describe("start", () => {
-  it("composes 8 scenarios (5 attacks + 3 legit) with the shift settings, ids from the role pack", async () => {
+  it("composes 10 scenarios (7 attacks + 3 legit) with the shift settings, ids from the role pack", async () => {
     const { shiftId, pack, dayIndex } = await start(store, "u-1", {});
-    expect(pack.scenarios).toHaveLength(8);
-    expect(attacksOf(pack)).toHaveLength(5);
-    expect(pack.settings).toMatchObject({ dayIndex: 1, attackCount: 5, legitCount: 3 });
+    expect(pack.scenarios).toHaveLength(10);
+    expect(attacksOf(pack)).toHaveLength(7);
+    expect(pack.settings).toMatchObject({ dayIndex: 1, attackCount: 7, legitCount: 3 });
     expect(dayIndex).toBe(1);
     expect(pack).toMatchObject({ contractVersion: 1, level: 2, sessionId: shiftId, saveKey: level2SaveKey("u-1") });
     expect(pack.player).toMatchObject({ roleKey: "finance", displayName: "Ada Lovelace", firstName: "Ada", email: "u-1@acme.com" });
@@ -261,7 +289,7 @@ describe("session-end", () => {
     expect(out.scenarios.map((x) => x.scenarioId)).toEqual(pack.scenarios.map((x) => x.id));
     expect(out.scenarios.find((x) => x.scenarioId === a.id)).toMatchObject({ kind: "attack", correct: true });
     expect(out.scenarios.find((x) => x.scenarioId === b.id)).toMatchObject({ kind: "attack", correct: false });
-    expect(out.scenarios.filter((x) => x.correct === null)).toHaveLength(6);
+    expect(out.scenarios.filter((x) => x.correct === null)).toHaveLength(8);
     expect(JSON.stringify(out)).not.toMatch(/score|points|\{\{/i);
     await sessionEnd(store, "u-1", body);
     expect(store.sessionRows).toHaveLength(1);
@@ -277,7 +305,8 @@ describe("session-end", () => {
 
 describe("history feeds the composer", () => {
   it("never repeats a record already served while unseen ones remain", async () => {
-    // Developing → low; finance has 14 low attacks, so two days (10) never need a repeat.
+    // Developing → low; two days (14 attacks) never need a repeat: a channel short of unseen low attacks takes an
+    // unseen one at another difficulty before it repeats.
     const served = new Set<string>();
     for (let day = 0; day < 2; day++) {
       store.t += 86_400_000;
@@ -289,7 +318,7 @@ describe("history feeds the composer", () => {
     }
   });
 
-  it("Task D4: 20 days per role, wrong answers included, never serve a scenario Unity left out; always 5 + 3", async () => {
+  it("Task D4: 20 days per role, wrong answers included, never serve a scenario Unity left out; always 7 + 3", async () => {
     const gate = unityGate as { roles: Record<string, { excluded: string[] }> };
     for (const role of TRAINING_ROLES) {
       const out = new Set(gate.roles[role].excluded);
@@ -299,8 +328,8 @@ describe("history feeds the composer", () => {
       for (let day = 0; day < 20; day++) {
         store.t += 86_400_000;
         const { pack, shiftId } = await start(store, user, {});
-        expect(pack.scenarios.length, role).toBe(8);
-        expect(attacksOf(pack).length, role).toBe(5);
+        expect(pack.scenarios.length, role).toBe(10);
+        expect(attacksOf(pack).length, role).toBe(7);
         for (const s of pack.scenarios) expect(out.has(s.id), `${role} day ${day + 1}: ${s.id}`).toBe(false);
         // Answer every attack wrong on odd days, so the callback path (onWrong → fallback) is exercised too.
         if (day % 2) for (const s of attacksOf(pack)) await result(store, user, resultFor(shiftId, s, shownChoice(s, 0, "unsafe")?.key ?? s.beats[0].choices[0].key));

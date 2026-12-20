@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  composeShift, harder, nextSkill, startDifficulty, type BankEntry, type BankIndex, type History,
+  ATTACKS_PER_SHIFT, composeShift, harder, nextSkill, SHIFT_CHANNELS, startDifficulty, type BankEntry, type BankIndex, type History,
 } from "./composer.ts";
 import type { Difficulty } from "./scoring.ts";
 
@@ -24,12 +24,18 @@ const entry = (o: Partial<BankEntry> & { id: string }): BankEntry => ({
   onWrong: null, onRight: null, onWrongFallback: null, onRightFallback: null, ...o,
 });
 
+/** Channel of a fixture family's non-email attacks; one chat family that a shift never uses. */
+const FAMILY_CHANNEL: Record<string, string> = { f1: "in_person", f2: "in_person", f3: "phone", f4: "sms", f5: "web", f6: "chat" };
+
 /** 6 families × 3 difficulties × 3 attacks (every third an email), one legit twin per family and difficulty. */
 function bank(extra: BankEntry[] = []): BankIndex {
   const out: BankEntry[] = [];
   FAMILIES.forEach((family, fi) => DIFFS.forEach((difficulty) => {
     for (let n = 0; n < 3; n++) {
-      out.push(entry({ id: `${family}-${difficulty}-${n}`, family, difficulty, lever: fi % 2 ? "urgency" : "authority", email: n === 0 }));
+      out.push(entry({
+        id: `${family}-${difficulty}-${n}`, family, difficulty, lever: fi % 2 ? "urgency" : "authority", email: n === 0,
+        channel: n === 0 ? "email" : FAMILY_CHANNEL[family],
+      }));
     }
     out.push(entry({ id: `${family}-${difficulty}-legit`, family, difficulty, isAttack: false, twinOf: `${family}-${difficulty}-1` }));
   }));
@@ -66,23 +72,46 @@ describe("startDifficulty / harder / nextSkill (staircase)", () => {
 });
 
 describe("composeShift", () => {
-  it("picks 5 attacks and 3 legit, all distinct and from the role's bank", () => {
+  it("picks 7 attacks and 3 legit, all distinct and from the role's bank", () => {
     const b = bank();
     const s = composeShift(b, "general", history(), seeded(1));
-    expect(s.attacks).toHaveLength(5);
+    expect(ATTACKS_PER_SHIFT).toBe(7);
+    expect(s.attacks).toHaveLength(7);
     expect(s.legit).toHaveLength(3);
-    expect(new Set([...s.attacks, ...s.legit]).size).toBe(8);
+    expect(new Set([...s.attacks, ...s.legit]).size).toBe(10);
     const m = byId(b);
     expect(s.attacks.every((id) => m.get(id)?.isAttack)).toBe(true);
     expect(s.legit.every((id) => m.get(id)?.isAttack === false)).toBe(true);
   });
 
-  it("never more than 2 email attacks (over many seeds)", () => {
+  it("channel mix is exactly 2 email, 2 in person, 1 phone call, 1 SMS, 1 web (over many seeds and bands)", () => {
+    expect(SHIFT_CHANNELS).toEqual({ email: 2, in_person: 2, phone: 1, sms: 1, web: 1 });
     const b = bank();
     const m = byId(b);
-    for (let seed = 0; seed < 200; seed++) {
-      const s = composeShift(b, "general", history(), seeded(seed));
-      expect(s.attacks.filter((id) => m.get(id)!.email).length).toBeLessThanOrEqual(2);
+    for (const band of ["Beginner", "Proficient", "Advanced"] as const) {
+      for (let seed = 0; seed < 100; seed++) {
+        const s = composeShift(b, "general", history({ band }), seeded(seed));
+        const mix: Record<string, number> = {};
+        for (const id of s.attacks) mix[m.get(id)!.channel!] = (mix[m.get(id)!.channel!] ?? 0) + 1;
+        expect(mix).toEqual(SHIFT_CHANNELS);
+      }
+    }
+  });
+
+  it("callbacks and weak spots never push a channel over its quota", () => {
+    // Three wrong answers whose onWrong targets are all phone calls: only one phone call fits.
+    const b = bank([
+      entry({ id: "a", family: "f1", onWrong: "f3-low-1" }),
+      entry({ id: "b", family: "f1", onWrong: "f3-low-2" }),
+      entry({ id: "c", family: "f1", onWrong: "f3-medium-1" }),
+    ]);
+    const m = byId(b);
+    for (let seed = 0; seed < 30; seed++) {
+      const s = composeShift(b, "general", history({
+        level2: ["a", "b", "c"].map((attackId) => ({ attackId, correct: false, date: "2026-12-10" })), seen: ["a", "b", "c"],
+      }), seeded(seed));
+      expect(s.attacks.filter((id) => m.get(id)!.channel === "phone")).toHaveLength(1);
+      expect(s.attacks).toHaveLength(7);
     }
   });
 
@@ -98,7 +127,7 @@ describe("composeShift", () => {
   it("callbacks: onWrong after a wrong answer, onRight after a right one", () => {
     const b = bank([
       entry({ id: "src-wrong", family: "f1", onWrong: "f2-medium-1", onRight: "f3-medium-1" }),
-      entry({ id: "src-right", family: "f4", onWrong: "f5-medium-1", onRight: "f6-medium-1" }),
+      entry({ id: "src-right", family: "f4", onWrong: "f5-medium-1", onRight: "f1-medium-1" }),
     ]);
     const s = composeShift(b, "general", history({
       level2: [
@@ -107,7 +136,7 @@ describe("composeShift", () => {
       ],
       seen: ["src-wrong", "src-right"],
     }), seeded(3));
-    expect(s.callbacks.sort()).toEqual(["f2-medium-1", "f6-medium-1"]);
+    expect(s.callbacks.sort()).toEqual(["f1-medium-1", "f2-medium-1"]);
     expect(s.attacks).toEqual(expect.arrayContaining(s.callbacks));
   });
 
@@ -179,26 +208,33 @@ describe("composeShift", () => {
 
   it("no repeats while the pool at that difficulty has unseen attacks", () => {
     const b = bank();
-    const lowAttacks = b.general.filter((e) => e.isAttack && e.difficulty === "low").map((e) => e.id);
-    const seen = lowAttacks.slice(0, lowAttacks.length - 5);
+    // One unseen low attack left per channel slot (2 email, 2 in person, phone, sms, web); the rest seen.
+    const keep = ["f1-low-0", "f2-low-0", "f1-low-1", "f2-low-1", "f3-low-1", "f4-low-1", "f5-low-1"];
+    const seen = b.general.filter((e) => e.isAttack && e.difficulty === "low" && !keep.includes(e.id)).map((e) => e.id);
     const s = composeShift(b, "general", history({ seen }), seeded(9));
     for (const id of s.attacks) expect(seen).not.toContain(id);
   });
 
   it("when the pool at that difficulty is empty, the oldest-seen attack comes first", () => {
-    const one = (id: string, family: string, email = false) => entry({ id, family, email });
+    const one = (id: string, family: string, channel: string) => entry({ id, family, channel, email: channel === "email" });
     const b: BankIndex = {
       general: [
-        one("a1", "f1"), one("a2", "f2"), one("a3", "f3"), one("a4", "f4"), one("a5", "f5"), one("a6", "f6"),
+        one("a1", "f1", "email"), one("a2", "f2", "email"), one("a3", "f3", "email"),
+        one("a4", "f4", "in_person"), one("a5", "f5", "in_person"), one("a6", "f6", "in_person"),
+        one("a7", "f1", "phone"), one("a8", "f2", "sms"), one("a9", "f3", "web"),
         ...FAMILIES.map((f) => entry({ id: `${f}-legit`, family: f, isAttack: false })),
       ],
     };
-    const dates: Record<string, string> = { a1: "2026-12-05", a2: "2026-12-01", a3: "2026-12-02", a4: "2026-12-03", a5: "2026-12-04", a6: "2026-12-06" };
+    const dates: Record<string, string> = {
+      a1: "2026-12-05", a2: "2026-12-01", a3: "2026-12-02", a4: "2026-12-03", a5: "2026-12-06", a6: "2026-12-04",
+      a7: "2026-12-07", a8: "2026-12-07", a9: "2026-12-07",
+    };
     const s = composeShift(b, "general", history({
       level2: Object.entries(dates).map(([attackId, date]) => ({ attackId, correct: true, date })),
       seen: Object.keys(dates),
     }), seeded(10));
-    expect(s.attacks.sort()).toEqual(["a1", "a2", "a3", "a4", "a5"]);
+    // Email: a2, a3 older than a1. In person: a4, a6 older than a5.
+    expect(s.attacks.sort()).toEqual(["a2", "a3", "a4", "a6", "a7", "a8", "a9"]);
   });
 
   it("uses only the requested role's bank", () => {
@@ -209,10 +245,10 @@ describe("composeShift", () => {
 });
 
 describe("Level 1 ratings seed the first shift (L1-POLISH phase 1)", () => {
-  /** Email families m1–m3 and in-person families p1–p3, 2 attacks per difficulty; one legit per family. */
+  /** Email families m1–m3, in-person families p1–p3, one phone, SMS and web family; 2 attacks per difficulty; one legit per family. */
   function channelBank(): BankIndex {
     const out: BankEntry[] = [];
-    for (const [family, channel] of [["m1", "email"], ["m2", "email"], ["m3", "email"], ["p1", "in_person"], ["p2", "in_person"], ["p3", "in_person"]] as const) {
+    for (const [family, channel] of [["m1", "email"], ["m2", "email"], ["m3", "email"], ["p1", "in_person"], ["p2", "in_person"], ["p3", "in_person"], ["c1", "phone"], ["s1", "sms"], ["w1", "web"]] as const) {
       for (const difficulty of DIFFS) for (let n = 0; n < 2; n++) {
         out.push(entry({ id: `${family}-${difficulty}-${n}`, family, difficulty, channel, email: channel === "email" }));
       }
@@ -229,7 +265,7 @@ describe("Level 1 ratings seed the first shift (L1-POLISH phase 1)", () => {
         skill: { "channel:email": { difficulty: "low", streak: 0 }, "channel:in_person": { difficulty: "high", streak: 0 } },
       }), seeded(seed));
       const picked = plan.attacks.map((id) => byId(b).get(id)!);
-      expect(picked).toHaveLength(5);
+      expect(picked).toHaveLength(7);
       for (const e of picked.filter((x) => x.channel === "email")) expect(e.difficulty).toBe("low");
       for (const e of picked.filter((x) => x.channel === "in_person")) expect(["medium", "high"]).toContain(e.difficulty);
       expect(picked.some((x) => x.channel === "email")).toBe(true);

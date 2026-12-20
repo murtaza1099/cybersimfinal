@@ -76,14 +76,14 @@ afterAll(async () => {
 describe("level2-shift (local stack)", () => {
   let pack: Pack;
 
-  it("start: today's shift with 8 scenarios, the real domain and the org roster", async () => {
+  it("start: today's shift with 10 scenarios, the real domain and the org roster", async () => {
     const r = await call("start", {}, player.token);
     expect(r.status).toBe(200);
     pack = r.body.pack;
     expect(r.body.shiftId).toBe(pack.sessionId);
-    expect(pack.scenarios).toHaveLength(8);
-    expect(pack.scenarios.filter((s) => s.isAttack)).toHaveLength(5);
-    expect(pack.settings).toMatchObject({ dayIndex: 1, attackCount: 5, legitCount: 3 });
+    expect(pack.scenarios).toHaveLength(10);
+    expect(pack.scenarios.filter((s) => s.isAttack)).toHaveLength(7);
+    expect(pack.settings).toMatchObject({ dayIndex: 1, attackCount: 7, legitCount: 3 });
     expect(pack.org.domain).toBe("d3org.com");
     expect(pack.org.people).toEqual([
       { slot: "manager", fullName: "Hannah Ortiz", firstName: "Hannah", jobTitle: "Operations Manager" },
@@ -129,7 +129,7 @@ describe("level2-shift (local stack)", () => {
     const body = { sessionEndId: `end-${run}`, sessionId: pack.sessionId, reason: "day-complete", durationSeconds: 300, played: 8, safe: 8 };
     const r = await call("session-end", body, player.token);
     expect(r.status).toBe(200);
-    expect(r.body.scenarios).toHaveLength(8);
+    expect(r.body.scenarios).toHaveLength(10);
     expect(r.body.scenarios.filter((x: { correct: boolean | null }) => x.correct === false)).toHaveLength(1);
     await call("session-end", body, player.token);
     const rows = await admin.from("level2_sessions").select("played, safe, reason, shift_id").eq("user_id", player.id);

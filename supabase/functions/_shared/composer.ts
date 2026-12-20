@@ -1,7 +1,9 @@
 // Task D3: the daily Level 2 shift composer (spec §9, §13.4). Pure: the Edge Function level2-shift feeds it the
 // role's bank index, the player's history and an rng, and stores what it returns. Ids are bank ids.
 //
-// A shift = 5 attacks + 3 legitimate:
+// A shift = 7 attacks + 3 legitimate. The 7 attacks arrive on a fixed channel mix (SHIFT_CHANNELS): 2 email,
+// 2 in person, 1 phone call, 1 SMS, 1 web; chat and USB attacks are not used in a shift. Every step below only
+// picks an attack whose channel still has room.
 //   1–2 callbacks   onWrong (wrong) / onRight (right) of the most recent shift's attacks (Level 1 before the first
 //                   shift). A seen or missing target uses bank.on<X>Fallback; if that is seen too, an unseen attack
 //                   one step harder than the source (capped at high), same family first, else same lever.
@@ -11,7 +13,7 @@
 // Level 1 ratings), else the Level 1 band.
 //   breadth         the rest, each at its family's staircase difficulty.
 //   3 legitimate    distinct families.
-// Everywhere: ≤ 2 email attacks; no repeats while the pool at that difficulty has an unseen record, then the
+// Everywhere: the channel mix; no repeats while the pool at that difficulty has an unseen record, then the
 // oldest-seen record first.
 import type { Band, Difficulty } from "./scoring.ts";
 
@@ -50,9 +52,10 @@ export interface History {
 
 export interface ShiftPlan { attacks: string[]; legit: string[]; callbacks: string[] }
 
-export const ATTACKS_PER_SHIFT = 5;
+/** Attacks per shift by channel (_shared/ratings.ts channelOf of the first beat). */
+export const SHIFT_CHANNELS: Readonly<Record<string, number>> = Object.freeze({ email: 2, in_person: 2, phone: 1, sms: 1, web: 1 });
+export const ATTACKS_PER_SHIFT = Object.values(SHIFT_CHANNELS).reduce((a, b) => a + b, 0);
 export const LEGIT_PER_SHIFT = 3;
-const MAX_EMAIL_ATTACKS = 2;
 const MAX_CALLBACKS = 2;
 const WEAK_SPOTS = 2;
 
@@ -92,14 +95,24 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
   const atOwnStair = (e: BankEntry) => e.difficulty === skillFor(e).difficulty;
   const chosen: BankEntry[] = [];
   const isChosen = (e: BankEntry) => chosen.some((c) => c.id === e.id);
-  const emailOk = (e: BankEntry) => !e.email || chosen.filter((c) => c.email).length < MAX_EMAIL_ATTACKS;
-  const usable = (e: BankEntry) => e.isAttack && !isChosen(e) && emailOk(e);
+  const channel = (e: BankEntry) => e.channel ?? (e.email ? "email" : null);
+  const channelOk = (e: BankEntry) => {
+    const c = channel(e);
+    return !!c && chosen.filter((x) => channel(x) === c).length < (SHIFT_CHANNELS[c] ?? 0);
+  };
+  const usable = (e: BankEntry) => e.isAttack && !isChosen(e) && channelOk(e);
   const unseen = (e: BankEntry) => !seen.has(e.id);
   const random = <T>(xs: T[]): T => xs[Math.floor(rng() * xs.length) % xs.length];
   const oldest = (xs: BankEntry[]): BankEntry | undefined => {
     if (xs.length === 0) return undefined;
     const min = xs.reduce((m, e) => ((lastSeen.get(e.id) ?? "") < m ? lastSeen.get(e.id) ?? "" : m), "￿");
     return random(xs.filter((e) => (lastSeen.get(e.id) ?? "") === min));
+  };
+  const distance = (e: BankEntry) => Math.abs(rank(e.difficulty) - rank(skillFor(e).difficulty));
+  const nearest = (xs: BankEntry[]): BankEntry | undefined => {
+    if (xs.length === 0) return undefined;
+    const min = Math.min(...xs.map(distance));
+    return random(xs.filter((e) => distance(e) === min));
   };
   /** Unseen first; a seen record only when the whole pool at that difficulty has nothing unseen left. */
   const pickAt = (cands: BankEntry[], d: Difficulty): BankEntry | undefined => {
@@ -162,8 +175,10 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
     const fresh = (xs: BankEntry[]) => xs.filter((e) => usable(e) && unseen(e));
     let pick: BankEntry | undefined =
       fresh(newFamily).length ? random(fresh(newFamily)) : fresh(atStair).length ? random(fresh(atStair)) : undefined;
-    // Pool at the staircase difficulty used up: oldest seen there, then anything unseen, then the oldest of all.
-    pick ??= oldest(atStair.filter(usable)) ?? (fresh(attacksPool).length ? random(fresh(attacksPool)) : oldest(attacksPool.filter(usable)));
+    // Nothing unseen at the staircase on a channel that still has room: an unseen attack on such a channel nearest
+    // its staircase (a 1-slot channel has few records per difficulty), then the oldest seen at the staircase, then
+    // the oldest of all.
+    pick ??= nearest(fresh(attacksPool)) ?? oldest(atStair.filter(usable)) ?? oldest(attacksPool.filter(usable));
     if (!pick) break;
     chosen.push(pick);
   }

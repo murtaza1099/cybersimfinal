@@ -1,5 +1,5 @@
 // Task D3: the daily Level 2 shift, composed, stored and graded on the server (docs/contracts/level2-shift.md, S3).
-// start: one shift per player and org-local date (5 attacks + 3 legit from _shared/composer.ts), tokens resolved,
+// start: one shift per player and org-local date (7 attacks + 3 legit from _shared/composer.ts), tokens resolved,
 //   choice keys re-mapped per beat, org roster added; the stored copy (pack + key map) is the only grading source.
 // result: re-grades the shown choice key through the key map against attack_answer_keys, moves the family's
 //   staircase (skill_state), idempotent on clientAttemptId. Client grades, "correct" and timestamps are ignored.

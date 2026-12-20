@@ -42,8 +42,8 @@ Request body: `{}`. Response:
 | `packVersion` | `bank-<role>-v1+shift-<dayIndex>` |
 | `player` | `roleKey`, `roleLabel`, `displayName`, `firstName`, `email` |
 | `org` | `name`, `domain`, `emailSuite`, `chatApp`, `externalTagging`, `currency`, `people` (below) |
-| `settings` | the role pack's settings **plus** `dayIndex`, `attackCount: 5`, `legitCount: 3` |
-| `scenarios` | exactly **8**: 5 attacks + 3 legitimate, in a random order, ids as in the B4 role packs (`<role>-…`) |
+| `settings` | the role pack's settings **plus** `dayIndex`, `attackCount: 7`, `legitCount: 3` (was 5 + 3 until 2026-12-18) |
+| `scenarios` | exactly **10**: 7 attacks (channel of the first beat: 2 email, 2 in person, 1 phone call, 1 SMS, 1 web; no chat or USB attack) + 3 legitimate, in a random order, ids as in the B4 role packs (`<role>-…`) |
 
 Scenarios are the B4 Level 2 records (`content/attack-bank/build/level2/<role>.json`, `PackScenario` v2) **that Unity
 ships** (Task D4: `content/attack-bank/unity-gate.json` lists what Unity's content gate left out at a given Unity commit;

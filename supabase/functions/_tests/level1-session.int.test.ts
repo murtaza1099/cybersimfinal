@@ -73,8 +73,9 @@ describe("level1-session (local stack)", () => {
     expect(await call("start", {}, env.ANON_KEY)).toEqual({ status: 401, body: { error: "unauthorized" } });
   });
 
-  it("plays a whole finance Level 1 session start → finish (B4 content, server grading)", async () => {
-    // Content as built by B4: used here only to pick actions by their (unmapped) label, as a player would by sight.
+  it("plays a whole finance Level 1 session start → finish (l1-reset content, server grading)", async () => {
+    // Content as built (l1-reset: main's six attacks): used here only to pick actions by their (unmapped) label, as a
+    // player would by sight.
     const content = JSON.parse(readFileSync("content/build/level1/finance.json", "utf8")) as {
       events: { eventId: string; slot: string | null; record: { beats: { actions: { id: string; label: string; choiceKey: string }[]; choices: { key: string }[] }[] } }[];
     };
@@ -93,8 +94,8 @@ describe("level1-session (local stack)", () => {
     expect(JSON.stringify(pack)).not.toMatch(/\{\{|"grade"|"outcome"|"condition"/);
     expect((await call("start", {})).body.sessionId).toBe(sessionId);
 
-    // Unsafe at A4 (finance: 'a', scan the QR code) so slot F plays its A4 consequence; otherwise the first action.
-    const a4Unsafe = content.events.find((e) => e.slot === "A4")!.record.beats[0].actions.find((a) => a.choiceKey === "a")!.label;
+    // Unsafe at B (the bank text: 'a', tap the link); otherwise the first action.
+    const bUnsafe = content.events.find((e) => e.slot === "B")!.record.beats[0].actions.find((a) => a.choiceKey === "a")!.label;
     let fNotification = "";
     for (const e of pack.events as { eventId: string; slot: string | null; beat: { actions: { id: string; label: string }[]; notification?: string } | null }[]) {
       const opened = await call("open", { sessionId, eventId: e.eventId });
@@ -103,7 +104,7 @@ describe("level1-session (local stack)", () => {
       expect(beat, e.eventId).toBeTruthy();
       if (e.slot === "F") fNotification = beat.notification;
       for (let guard = 0; beat && guard < 5; guard++) {
-        const pick = e.slot === "A4" ? beat.actions.find((a: { label: string }) => a.label === a4Unsafe) : beat.actions[0];
+        const pick = e.slot === "B" ? beat.actions.find((a: { label: string }) => a.label === bUnsafe) : beat.actions[0];
         const d = await call("decide", { sessionId, eventId: e.eventId, actionId: pick.id, tells: [] });
         expect(d.status, `${e.eventId}: ${JSON.stringify(d.body)}`).toBe(200);
         expect(JSON.stringify(d.body)).not.toContain('"grade"');
@@ -119,13 +120,13 @@ describe("level1-session (local stack)", () => {
     expect(done.body.score).toBeLessThanOrEqual(1000);
     expect(["Beginner", "Developing", "Proficient", "Advanced"]).toContain(done.body.band);
     expect(done.body.events).toHaveLength(content.events.length);
-    expect(done.body.events.find((x: { eventId: string }) => x.eventId === "finance-supplier-qr-remittance").correct).toBe(false);
+    expect(done.body.events.find((x: { eventId: string }) => x.eventId === "l1main-bank-text").correct).toBe(false);
 
     const row = await admin.from("level1_results").select("score, details").eq("user_id", fin.id).eq("details->>sessionId", sessionId).single();
     expect(row.error).toBeNull();
     expect(row.data!.score).toBe(done.body.score);
     expect(row.data!.details).toMatchObject({ version: 2, role: "finance", band: done.body.band });
-    expect(row.data!.details.events.find((x: { eventId: string }) => x.eventId === "finance-admin-pc-alert").attackId).toBe("finance-admin-pc-alert");
+    expect(row.data!.details.events.find((x: { eventId: string }) => x.eventId === "l1main-admin-process").attackId).toBe("l1main-admin-process");
     // L1-POLISH phase 1: the ratings seed skill_state (family rows + "channel:<c>" rows) for the Level 2 composer.
     const toDiff = { easy: "low", medium: "medium", hard: "high" } as const;
     const skills = await admin.from("skill_state").select("family, difficulty, version").eq("user_id", fin.id);
@@ -133,7 +134,7 @@ describe("level1-session (local stack)", () => {
     const got = Object.fromEntries(skills.data!.map((r) => [r.family, r.difficulty]));
     for (const c of done.body.ratings.channels as { channel: string; rating: keyof typeof toDiff }[]) expect(got[`channel:${c.channel}`]).toBe(toDiff[c.rating]);
     for (const f of done.body.ratings.families as { family: string; rating: keyof typeof toDiff }[]) expect(got[f.family]).toBe(toDiff[f.rating]);
-    expect(got["channel:email"]).toBe("low"); // the QR remittance email was answered unsafely
+    expect(got["channel:sms"]).toBe("low"); // the bank text (the only SMS) was answered unsafely
     console.log(`E2E finance: score ${done.body.score} (${done.body.band}), ${done.body.events.filter((x: { correct: boolean }) => x.correct).length}/${done.body.events.length} correct`);
   });
 

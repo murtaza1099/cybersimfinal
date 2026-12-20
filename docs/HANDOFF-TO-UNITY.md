@@ -164,3 +164,10 @@ list as your HANDOFF-TO-WEB.md. **Why:** server packs reach Unity past `sync_ban
    Newest build seen: `Builds/WebGL` 2026-12-01 (before D4). Without it, `VITE_LEVEL2_SERVER_SHIFTS` stays off.
 3. The 68 left-out records are bank content (Claude Project), not web code; W does not edit `attacks/*.json` by hand.
 
+## 2026-12-18: a shift is now 7 attacks + 3 legitimate (10 scenarios)
+
+The server planner (`supabase/functions/_shared/composer.ts`) now sends **`attackCount: 7`, `legitCount: 3`** and
+exactly 10 scenarios. The 7 attacks have a fixed channel mix by first-beat medium: 2 `PC_EMAIL`, 2 in person
+(`NPC_DIALOGUE`/`DOOR_VISITOR`), 1 call (`PHONE_CALL`/`MOBILE_CALL`), 1 `SMS`, 1 web (`PC_BROWSER`/`PC_POPUP`); no
+`PC_CHAT` or `USB` attack in a shift. Nothing else in the contract changed. Unity must schedule all 10 from
+`settings` (D3 ask 1 above); a build that still uses `attacksPerShift`/`legitimatePerShift` will drop some.
