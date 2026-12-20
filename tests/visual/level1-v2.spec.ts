@@ -284,6 +284,7 @@ const SPOILERS = /\bpts\b|SCORE|THREAT|INVESTIGATE|\{\{|TechCorp|Correct|Wrong|R
 async function playDay(p: Page, role: string, mode: 'safe' | 'unsafe', shots: { sizes: boolean; zoom: number }) {
   const shot = new Set<string>()
   const checks: string[] = []
+  const voiceMissing: string[] = []
   const tag = `${role}-${mode}`
   const log = (line: string) => { console.log(`[attack] ${tag} | ${line}`); appendFileSync(`${OUT}/attacks.log`, `${tag} | ${line}\n`) }
   const voice = (line: string) => { console.log(`[voice] ${tag} | ${line}`); appendFileSync(`${OUT}/voice.log`, `${tag} | ${line}\n`) }
@@ -329,14 +330,16 @@ async function playDay(p: Page, role: string, mode: 'safe' | 'unsafe', shots: { 
         const v = said.find((x) => x.text === node.text)
         if (!v) continue // a line on a path not taken
         const sub = shown.join('\n').includes(node.text ?? '') || !(await visible(p.locator('[data-testid="dialogue"]')))
-        voice(`${eventId} | ${node.speaker}: ${node.text} | ${v.voice} | ${v.voice !== 'none' && sub ? 'OK' : 'missing'}`)
+        const ok = v.voice !== 'none' && sub
+        voice(`${eventId} | ${node.speaker}: ${node.text} | ${v.voice} | ${ok ? 'OK' : 'missing'}`)
+        if (!ok) voiceMissing.push(`${eventId}: ${node.speaker}: ${node.text}`)
       }
     }
   }
   await toScene(p)
   await p.getByTestId('result-summary').waitFor({ timeout: 60_000 })
   await capture('end')
-  return { ...(await snap(p)), checks }
+  return { ...(await snap(p)), checks, voiceMissing }
 }
 
 const ROLES: [string, string][] = [['general', 'Office Administrator'], ['finance', 'Accounts Payable'], ['hr', 'HR Generalist'], ['it', 'IT Support'], ['software-engineer', 'Software Engineer'], ['exec', 'Director']]
@@ -360,6 +363,10 @@ test.describe('Level 1 v2: one full session per role', () => {
         expect(r.status).toBe('finished')
         console.log(`${role} all-${mode}: ${r.band} ${r.score} · ${r.checks.join(' · ') || 'no desk-phone checks'}`)
         expect(r.band).toBe(mode === 'safe' ? 'Advanced' : 'Beginner')
+        // Release gate G1: all-safe >= 800, all-unsafe < 400; every spoken line has a voice and its subtitle.
+        if (mode === 'safe') expect(r.score!).toBeGreaterThanOrEqual(800)
+        else expect(r.score!).toBeLessThan(400)
+        expect(r.voiceMissing, 'lines without a voice or subtitle').toEqual([])
         await expect(p.getByTestId('result-summary')).toContainText(mode === 'safe' ? 'Advanced' : 'Beginner', { ignoreCase: true })
         await ctx.close()
       })

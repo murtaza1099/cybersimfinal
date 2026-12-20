@@ -22,17 +22,25 @@ PROD_REF=kjcsopsddlbnuzdvewnb          # set in the terminal for the session
 PSQL="docker exec -i supabase_db_cybersimfinal-1 psql -X -v ON_ERROR_STOP=1"   # the local container's psql client
 ```
 
+**Script (2026-12-20).** `scripts/release/wait-and-release.ps1` waits for a new Unity build, runs G1 (Level 2), G4-G7,
+then R1-R4 and the W1 backup with a restore test into a throwaway local database, writes `docs/release/RELEASE-REPORT.md`
+and stops. It contains no production write; W2 onwards stays step by step below, on Adil's go. It continues only in
+migration case A. G1 runs: `bash scripts/release/run-g1.sh l1|l2`.
+
+G3 command: `DENO_NO_PACKAGE_JSON=1 deno check --no-config supabase/functions/*/index.ts` (without the variable Deno
+resolves from the repo's Node `package.json` and fails before checking anything).
+
 ## 0. Gate before any PROD step (all LOCAL)
 
-| # | Check | Status 2026-12-14 |
+| # | Check | Status |
 |---|---|---|
-| G1 | E1 Steps 1–2: role playthroughs, Level 2 two days, 9 viewport projects, fps | **not done** |
-| G2 | E1 Step 3: rollback rehearsal 0006–0010: `bash scripts/local/rollback-rehearsal.sh`, then `npm run test:db` and `npm run test:functions -- <file>` one file at a time | **PASS** on the local stack (down = 0005 schema, up = 0010 schema, pgTAP 139/139, functions 7 + 5 + 4) |
-| G3 | Deno type-check of every function: install Deno 2 (needs your OK: installs software), then `deno check supabase/functions/*/index.ts` | **not run** (no Deno CLI here; the local edge runtime only runs the code, it does not type-check) |
-| G4 | Unity D3 part done (`PackSettings.dayIndex/attackCount/legitCount`, `ScenarioResult.beat`) and a fresh Unity WebGL build from Unity `feat/level2-v2` (D3 + D4) copied into `public/level2/`; then G5 again and the D3/E1 tests | **missing**: newest build is 2026-12-01, before Unity D4 (`c670a32`); Unity's D3 part not done |
-| G5 | `npm run bank:unity-gate` (with `UNITY_PROJECT_PATH`) then `npm run bank:build`: no diff | PASS at Unity `c670a32` (68 left out) |
-| G6 | `npm test`, `npm run lint`, `npx tsc --noEmit -p tsconfig.app.json`, `npm run build` | PASS at the D4 commit |
-| G7 | Answer-key file: `npx tsx scripts/bank/answer-keys-sql.ts tmp/release/answer-keys.sql` → "581 rows" | PASS (applied locally: same 581 rows as `seed-answer-keys.ts`) |
+| G1 | E1 Steps 1–2: role playthroughs, Level 2 two days, 9 viewport projects, fps | **PASS 2026-12-20.** Level 1: 6 roles x all-safe (850) / all-unsafe (0), every voice line OK. Level 2: General and IT x 2 server days on Unity build 19 Dec: real login, Unity boot, pack accepted 10/10, results stored. The 3D day itself is not clicked through in the browser (Unity's harness is Editor-only) |
+| G2 | E1 Step 3: rollback rehearsal 0006–0010: `bash scripts/local/rollback-rehearsal.sh`, then `npm run test:db` and `npm run test:functions -- <file>` one file at a time | **PASS 2026-12-18**: down = 0005, up = 0010, pgTAP 139/139, functions 5 + 7 + 4 |
+| G3 | Deno type-check of every function: install Deno 2 (needs your OK: installs software), then `deno check supabase/functions/*/index.ts` | **PASS 2026-12-18**: Deno 2.9.9, 6 of 6 functions |
+| G4 | Unity D3 part done (`PackSettings.dayIndex/attackCount/legitCount`, `ScenarioResult.beat`) and a fresh Unity WebGL build from Unity `feat/level2-v2` (D3 + D4) copied into `public/level2/`; then G5 again and the D3/E1 tests | **PASS 2026-12-20**: Unity D3 settings present, build of 2026-12-19 in `public/level2/` |
+| G5 | `npm run bank:unity-gate` (with `UNITY_PROJECT_PATH`) then `npm run bank:build`: no diff | **PASS 2026-12-20** at Unity `8186da0` (68 left out; 18 proposed CAPTCHA records reported, never served) |
+| G6 | `npm test`, `npm run lint`, `npx tsc --noEmit -p tsconfig.app.json`, `npm run build` | **PASS 2026-12-20**: 567 tests, lint 0 errors, tsc 0, build with both release flags |
+| G7 | Answer-key file: `npx tsx scripts/bank/answer-keys-sql.ts tmp/release/answer-keys.sql` → "616 rows" | PASS (616 since l1-reset: 581 bank rows + 35 for Level 1's six attacks; without those Level 1 fails with `answer_key_missing`) |
 
 All of G1–G7 must be PASS before R1. There is no release with `VITE_LEVEL2_SERVER_SHIFTS=false` (that path stores no
 Level 2 results after 0006, D3 ruling): if G4 is not ready, the release waits.
@@ -76,8 +84,8 @@ Keep W4 → W6 → F2 back to back.
 | W4 | `npx supabase db push --remote=$PROD_REF --skip-vault` | Applies 0006–0010. Then `migration list` shows 0001–0010 remote. |
 | W5 | `npx supabase secrets set KEY_LOGIN_HASH_SECRET=<32+ random chars, typed here> --remote=$PROD_REF` (skip if R4 shows it; optional: it defaults to the service-role key) | `secrets list` shows the name. |
 | W6 | `npx supabase functions deploy key-login create-org create-employee provision-employee level1-session level2-shift --remote=$PROD_REF` | Each prints "Deployed". `level2-shift` bundles the 3.4 MB `_shared/level2-packs.json` (hosted bundling unverified: if it fails, stop and roll back W6 only, Level 2 stays off). `functions list` shows new versions. |
-| W7 | Answer keys: `$PSQL "$PROD_DB_URL" -f - < tmp/release/answer-keys.sql` | Ends with `COMMIT`; the file aborts itself unless 581 rows. |
-| W8 | Checks: `$PSQL "$PROD_DB_URL" -At -c "select count(*) from public.attack_answer_keys"` → 581; `… -c "select tgname from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal order by 1"` → `on_auth_user_app_metadata`, `on_auth_user_created`; `… -c "select has_table_privilege('authenticated','public.level1_results','insert')"` → `f` | All as stated. |
+| W7 | Answer keys: `$PSQL "$PROD_DB_URL" -f - < tmp/release/answer-keys.sql` | Ends with `COMMIT`; the file aborts itself unless 616 rows. |
+| W8 | Checks: `$PSQL "$PROD_DB_URL" -At -c "select count(*) from public.attack_answer_keys"` → 616; `… -c "select tgname from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal order by 1"` → `on_auth_user_app_metadata`, `on_auth_user_created`; `… -c "select has_table_privilege('authenticated','public.level1_results','insert')"` → `f` | All as stated. |
 
 ## F. Front end (Vercel; PROD for players)
 

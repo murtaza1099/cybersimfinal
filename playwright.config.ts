@@ -16,8 +16,10 @@ const v1Server = {
 };
 // Task C4: Level 1 v2 (VITE_LEVEL1_V2=true) on its own port, so the v1 suites on 5173 stay v1.
 const v2Server = { ...v1Server, command: "npx vite --port 5174 --strictPort", url: "http://localhost:5174", env: { ...env, VITE_LEVEL1_V2: "true" } };
+// Release G1 (Level 2): server shifts on, as in the release (tests/visual/level2-shift.spec.ts, PW_SERVER=l2).
+const l2Server = { ...v1Server, command: "npx vite --port 5175 --strictPort", url: "http://localhost:5175", env: { ...env, VITE_LEVEL1_V2: "true", VITE_LEVEL2_SERVER_SHIFTS: "true" } };
 // PW_SERVER=v2 starts only the v2 server (tests/visual/level1-v2.spec.ts needs nothing else; saves memory).
-const servers = process.env.PW_SERVER === "v2" ? [v2Server] : process.env.PW_SERVER === "v1" ? [v1Server] : [v1Server, v2Server];
+const servers = process.env.PW_SERVER === "v2" ? [v2Server] : process.env.PW_SERVER === "v1" ? [v1Server] : process.env.PW_SERVER === "l2" ? [l2Server] : [v1Server, v2Server];
 
 export default defineConfig({
   testDir: "./tests",
