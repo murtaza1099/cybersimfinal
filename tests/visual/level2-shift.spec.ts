@@ -147,7 +147,7 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
     test(`${role}: day 1 and day 2 stored and graded by the server`, async ({ browser }) => {
       const me = await prepare(jobRole)
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-      const p = await ctx.newPage()
+      let p = await ctx.newPage()
       await recordMessages(p)
       await login(p)
 
@@ -167,6 +167,10 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
       // Day 2: move day 1 back a calendar day (local only), then open Level 2 again.
       const prev = new Date(`${shifts1[0].shift_date}T00:00:00Z`); prev.setUTCDate(prev.getUTCDate() - 1)
       await rest(`level2_shifts?id=eq.${shifts1[0].id}`, { method: 'PATCH', body: JSON.stringify({ shift_date: prev.toISOString().slice(0, 10) }) })
+      // The player comes back the next day: a new tab, still signed in, with day 1's Unity instance gone.
+      await p.close()
+      p = await ctx.newPage()
+      await recordMessages(p)
       const d2 = await openDay(p, `${role}-day2`)
       checkPack(d2.pack, 2, role)
       const seen = new Set(d1.pack.scenarios.filter((s) => s.isAttack).map((s) => s.id))
