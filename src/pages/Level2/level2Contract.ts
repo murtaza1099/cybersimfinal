@@ -38,21 +38,33 @@ const SHIFT_ERRORS: Record<string, string> = {
   content_unavailable: "Today's shift is not available yet. Try again later.",
 };
 
-/** Today's shift pack from level2-shift/start (docs/contracts/level2-shift.md). Throws a message for the player. */
-export async function loadShiftPack(invoke: InvokeFn): Promise<SessionPackLike> {
-  let res: { data: unknown; error: unknown };
-  try {
-    res = await invoke('level2-shift/start', { method: 'POST', body: {} });
-  } catch {
-    throw new Error("Today's shift could not be prepared. Check your connection and try again.");
+const START_RETRY_MS = [1000, 2000, 4000];
+const sleep = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
+
+/**
+ * Today's shift pack from level2-shift/start (docs/contracts/level2-shift.md). Throws a message for the player.
+ * A network failure or 5xx is asked again: a cold start can exceed the function's CPU limit, and start is idempotent
+ * (same player, same day, same shift). A refusal (4xx, or an error the player is told about) is final.
+ */
+export async function loadShiftPack(invoke: InvokeFn, wait: (ms: number) => Promise<void> = sleep): Promise<SessionPackLike> {
+  for (let attempt = 0; ; attempt++) {
+    let message: string;
+    let final = false;
+    try {
+      const res = await invoke('level2-shift/start', { method: 'POST', body: {} });
+      const pack = (res.data as { pack?: SessionPackLike } | null)?.pack;
+      if (!res.error && pack && typeof pack === 'object') return pack;
+      const ctx = (res.error as { context?: { status?: number; json?: () => Promise<unknown> } } | null)?.context;
+      const code = ctx?.json ? await ctx.json().then((b) => (b as { error?: string } | null)?.error).catch(() => undefined) : undefined;
+      const known = code ? SHIFT_ERRORS[code] : undefined;
+      message = known ?? "Today's shift could not be prepared. Try again.";
+      final = !!known || (ctx?.status !== undefined && ctx.status < 500);
+    } catch {
+      message = "Today's shift could not be prepared. Check your connection and try again.";
+    }
+    if (final || attempt >= START_RETRY_MS.length) throw new Error(message);
+    await wait(START_RETRY_MS[attempt]);
   }
-  const pack = (res.data as { pack?: SessionPackLike } | null)?.pack;
-  if (res.error || !pack || typeof pack !== 'object') {
-    const ctx = (res.error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
-    const code = ctx?.json ? await ctx.json().then((b) => (b as { error?: string } | null)?.error).catch(() => undefined) : undefined;
-    throw new Error((code && SHIFT_ERRORS[code]) || "Today's shift could not be prepared. Try again.");
-  }
-  return pack;
 }
 
 /**

@@ -93,8 +93,30 @@ describe('server shifts (Task D3)', () => {
   it('loadShiftPack turns server errors into a message for the player', async () => {
     const err = (code: string) => ({ data: null, error: { context: { json: async () => ({ error: code }) } } });
     await expect(loadShiftPack(vi.fn().mockResolvedValue(err('level2_locked')))).rejects.toThrow(/Finish Level 1 first/);
-    await expect(loadShiftPack(vi.fn().mockResolvedValue(err('server_error')))).rejects.toThrow(/could not be prepared/);
-    await expect(loadShiftPack(vi.fn().mockRejectedValue(new Error('offline')))).rejects.toThrow(/connection/);
+    const noWait = async () => {};
+    await expect(loadShiftPack(vi.fn().mockResolvedValue(err('server_error')), noWait)).rejects.toThrow(/could not be prepared/);
+    await expect(loadShiftPack(vi.fn().mockRejectedValue(new Error('offline')), noWait)).rejects.toThrow(/connection/);
+  });
+
+  it('loadShiftPack asks again after a 5xx or a network failure (cold start over its CPU limit), not after a refusal', async () => {
+    const http = (status: number, error: string) => ({ data: null, error: { context: { status, json: async () => ({ error }) } } });
+    const ok = { data: { pack: shift() }, error: null };
+    const waits: number[] = [];
+    const wait = async (ms: number) => { waits.push(ms); };
+    const flaky = vi.fn().mockResolvedValueOnce(http(500, 'Internal')).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(ok);
+    expect(await loadShiftPack(flaky, wait)).toEqual(shift());
+    expect(flaky).toHaveBeenCalledTimes(3);
+    expect(waits).toEqual([1000, 2000]);
+
+    const down = vi.fn().mockResolvedValue(http(500, 'Internal'));
+    await expect(loadShiftPack(down, wait)).rejects.toThrow(/could not be prepared/);
+    expect(down).toHaveBeenCalledTimes(4);
+
+    for (const refusal of [http(403, 'level2_locked'), http(401, 'unauthorized'), http(503, 'content_unavailable')]) {
+      const fn = vi.fn().mockResolvedValue(refusal);
+      await expect(loadShiftPack(fn, wait)).rejects.toThrow();
+      expect(fn).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('results and shift ends go to the Edge Function, never to the tables', async () => {
@@ -142,6 +164,18 @@ describe('server shifts (Task D3)', () => {
 
     loadPack.mockResolvedValueOnce(shift({ player: { roleKey: 'hr' } }));
     await send('cybersim:ready', {});
+    expect(phases.at(-1)).toBe('error');
+
+    // Unity stops waiting after 8 s; while the server is still composing, that is not an error for the player.
+    let arrive!: (p: SessionPackLike) => void;
+    loadPack.mockReturnValueOnce(new Promise<SessionPackLike>((r) => { arrive = r; }));
+    const ready = send('cybersim:ready', {});
+    await send('cybersim:error', { code: 'no-pack-timeout', detail: 'No workplace shift arrived from the host within 8 s.' });
+    expect(phases.at(-1)).toBe('handshake');
+    arrive(shift());
+    await ready;
+    expect(posted.at(-1)).toEqual({ type: 'cybersim:pack', payload: shift() });
+    await send('cybersim:error', { code: 'no-pack-timeout', detail: 'late' }); // nothing is loading now: a real failure
     expect(phases.at(-1)).toBe('error');
   });
 });

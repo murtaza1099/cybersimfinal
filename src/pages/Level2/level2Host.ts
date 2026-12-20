@@ -44,6 +44,8 @@ export class Level2Host {
   private timer: unknown = null;
   private disposed = false;
   private handshakeOk = false;
+  /** Packs being fetched (a Retry inside Unity can start a second one). */
+  private loading = 0;
   private readonly listener = (e: MessageEvent) => void this.onMessage(e);
 
   constructor(private readonly deps: Level2HostDeps, private readonly target: Window = window) {
@@ -87,6 +89,8 @@ export class Level2Host {
       case 'cybersim:session-end': return this.onSessionEnd(data.payload as SessionEndPayload);
       case 'cybersim:error': {
         const p = data.payload as { code?: string; detail?: string } | null;
+        // Unity stops waiting after 8 s but still takes a late pack: no error while the shift is being fetched.
+        if (this.loading > 0 && p?.code === 'no-pack-timeout') return;
         // Unity reports its own pack wait timeout here and shows its own Retry; surface it too.
         if (!this.handshakeOk) this.fail(p?.detail || p?.code || 'Level 2 reported an error.');
         return;
@@ -100,7 +104,8 @@ export class Level2Host {
     this.clearAckTimer();
     this.deps.onPhase('handshake');
     try {
-      const pack = await this.preparePack();
+      this.loading++;
+      const pack = await this.preparePack().finally(() => { this.loading--; });
       if (this.disposed) return;
       this.pack = pack;
       this.post('cybersim:pack', pack);
