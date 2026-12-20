@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // Several UI tests take 3-4 s alone and passed the default 5 s on a loaded 2-core PC; a real hang still fails.
+    testTimeout: 20_000,
     setupFiles: ["./src/test/setup.ts"],
     include: [
       "src/**/*.{test,spec}.{ts,tsx}",

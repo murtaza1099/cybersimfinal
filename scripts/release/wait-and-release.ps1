@@ -108,20 +108,28 @@ if (-not $Rehearse) {
   if ($drift) { Stop-Release 'G5 no diff' ($drift -join ' ') }
   Add-Row 'G5 no diff' 'PASS'
   # G1 first: it fails fastest, and needs a quiet PC (a starved one kills function workers and stalls Unity's loading).
-  node scripts/release/pc-load.mjs wait 45 45
-  if ($LASTEXITCODE -ne 0) { Stop-Release 'G1 Level 2' 'the PC stayed busy for 45 minutes; close other heavy programs and start again' }
-  $sampler = Start-Process node -PassThru -WindowStyle Hidden -ArgumentList 'scripts/release/pc-load.mjs', 'log', """$Out\g1-load.csv"""
-  $code = Invoke-Logged 'g1-l2.log' """$Bash"" scripts/release/run-g1.sh l2"
-  Stop-Process -Id $sampler.Id -Confirm:$false
-  $load = @(Import-Csv "$Out\g1-load.csv" -Header t, cpu, free)
-  $loadText = "CPU avg $([math]::Round(($load | Measure-Object cpu -Average).Average))%, lowest free memory $(($load | Measure-Object free -Minimum).Minimum) MB"
-  if ($code -ne 0) { Stop-Release 'G1 Level 2 (General, IT, 2 days)' "exit $code, see g1-l2.log. $loadText" }
-  if (-not (Select-String -Path "$Out\g1-l2.log" -Pattern '2 passed' -Quiet)) { Stop-Release 'G1 Level 2' 'not both roles passed, or tests were skipped' }
-  Add-Row 'G1 Level 2 (General, IT, 2 days)' 'PASS' "2 passed. $loadText"
+  # A pass is reused only for exactly the same inputs (app, functions, Unity build, the spec itself), else it runs again.
+  $marker = Join-Path $Root 'tmp\release\g1-l2-pass.txt'
+  $print = & $Bash scripts/release/g1-fingerprint.sh
+  if ($LASTEXITCODE -ne 0 -or "$print" -notmatch '^[0-9a-f]{40}$') { Stop-Release 'G1 Level 2' 'commit the changes first: the run must test what is released' }
+  $past = if (Test-Path $marker) { (Get-Content $marker -TotalCount 1) -split ' ', 2 } else { @('', '') }
+  if ($past[0] -eq $print) { Add-Row 'G1 Level 2 (General, IT, 2 days)' 'PASS' "same inputs as the run that passed: $($past[1])" }
+  else {
+    node scripts/release/pc-load.mjs wait 45 45
+    if ($LASTEXITCODE -ne 0) { Stop-Release 'G1 Level 2' 'the PC stayed busy for 45 minutes; close other heavy programs and start again' }
+    $sampler = Start-Process node -PassThru -WindowStyle Hidden -ArgumentList 'scripts/release/pc-load.mjs', 'log', """$Out\g1-load.csv"""
+    $code = Invoke-Logged 'g1-l2.log' """$Bash"" scripts/release/run-g1.sh l2"
+    Stop-Process -Id $sampler.Id -Confirm:$false
+    $load = @(Import-Csv "$Out\g1-load.csv" -Header t, cpu, free)
+    $loadText = "CPU avg $([math]::Round(($load | Measure-Object cpu -Average).Average))%, lowest free memory $(($load | Measure-Object free -Minimum).Minimum) MB"
+    if ($code -ne 0) { Stop-Release 'G1 Level 2 (General, IT, 2 days)' "exit $code, see g1-l2.log. $loadText" }
+    if (-not (Select-String -Path "$Out\g1-l2.log" -Pattern '2 passed' -Quiet)) { Stop-Release 'G1 Level 2' 'not both roles passed, or tests were skipped' }
+    Add-Row 'G1 Level 2 (General, IT, 2 days)' 'PASS' "2 passed. $loadText"
+    Set-Content $marker "$print run $Stamp, $loadText"
+  }
   Invoke-Check 'G7 answer keys' 'g7.log' 'npx tsx scripts/bank/answer-keys-sql.ts tmp/release/answer-keys.sql' 'rows'
-  Invoke-Check 'G6 lint' 'g6-lint.log' 'npm run lint' 'problems'
-  Invoke-Check 'G6 tsc' 'g6-tsc.log' 'npx tsc --noEmit -p tsconfig.app.json'
-  Invoke-Check 'G6 npm test' 'g6-test.log' 'npm test' 'Tests '
+  Invoke-Check 'G6 lint + tsc' 'g6-static.log' """$Bash"" scripts/release/static-checks.sh" 'problems'
+  Invoke-Check 'G6 npm test' 'g6-test.log' 'npm test' 'Tests  '
   $env:VITE_LEVEL1_V2 = 'true'; $env:VITE_LEVEL2_SERVER_SHIFTS = 'true'
   Invoke-Check 'G6 build (release flags)' 'g6-build.log' 'npm run build' 'built in'
   Remove-Item Env:VITE_LEVEL1_V2, Env:VITE_LEVEL2_SERVER_SHIFTS
