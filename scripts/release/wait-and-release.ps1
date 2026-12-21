@@ -8,7 +8,8 @@
     -Rehearse            no waiting, no local checks, no CLI calls to production: runs the DB checks and the backup
                          against the LOCAL database, to test this script
 
-  The production DB URI is typed in this window, kept in memory, and never written or printed.
+  The production DB address is pasted with its [YOUR-PASSWORD] placeholder; the password goes into a Windows password
+  box. Both stay in memory and are never written or printed.
 #>
 param(
   [datetime]$Since = (Get-Date),
@@ -90,12 +91,21 @@ if (-not $Rehearse) {
   # Asked first so nobody has to wait for it. It stays a SecureString, out of the environment that the tests and the
   # build inherit, until the production checks start.
   [console]::beep(900, 400)
+  # The address is pasted with Supabase's [YOUR-PASSWORD] placeholder (not secret); the password goes into a Windows
+  # password box and is percent-encoded here, so special characters need no care. A read-only select 1 proves it now.
   do {
-    $sec = Read-Host 'Production session-pooler URI (hidden, memory only)' -AsSecureString
-    $uri = ConvertFrom-Secret $sec
-    $ok = $uri -match '^postgres(ql)?://' -and $uri -match $ProdRef
-    $uri = $null; $Matches = $null
-    if (-not $ok) { Write-Host "That is not a postgres:// URI of project $ProdRef." -ForegroundColor Yellow }
+    $template = (Read-Host 'Session-pooler URI as Supabase shows it, with [YOUR-PASSWORD] left in').Trim()
+    $ok = $template -match '^postgres(ql)?://[^:/@]+:\[YOUR-PASSWORD\]@[^@\s]+$' -and $template.Contains($ProdRef)
+    if (-not $ok) { Write-Host "Not that. Copy it from Connect > Session pooler without filling in the password; it must contain [YOUR-PASSWORD] and $ProdRef." -ForegroundColor Yellow; continue }
+    $cred = $Host.UI.PromptForCredential('CyberSim release', 'Production database password (stays in memory only)', $ProdRef, '')
+    if (-not $cred) { $ok = $false; Write-Host 'No password given.' -ForegroundColor Yellow; continue }
+    $sec = ConvertTo-SecureString -AsPlainText -Force ($template.Replace('[YOUR-PASSWORD]', [uri]::EscapeDataString($cred.GetNetworkCredential().Password)))
+    $cred = $null
+    $env:PROD_DB_URL = ConvertFrom-Secret $sec
+    $probe = "set default_transaction_read_only=on; select 1;" | docker exec -i -e PROD_DB_URL $Db sh -c 'set -f; exec psql -X -q -At -v ON_ERROR_STOP=1 $PROD_DB_URL' 2>&1
+    Remove-Item Env:PROD_DB_URL
+    $ok = "$probe".Trim() -eq '1'
+    if (-not $ok) { Write-Host "Could not connect (read-only test): $($probe -join ' ')" -ForegroundColor Yellow }
   } until ($ok)
   Write-Host 'Accepted. Keep this window open; the local checks take about 7 minutes.' -ForegroundColor Green
   Write-Host "Waiting for a Unity build newer than $Since in $BuildDir (every $PollSeconds s)." -ForegroundColor Cyan
