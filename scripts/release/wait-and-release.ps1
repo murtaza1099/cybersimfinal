@@ -122,11 +122,24 @@ if (-not $Rehearse) {
   }
   Add-Row 'Unity build' 'PASS' $now
 
-  # ---- 2. copy it and run the local gates; one heavy step at a time (the UI runs are load-sensitive) ----
+  # The build must be newer than the Unity commit the gates check (a build made before it lacks its fixes).
   $unityRoot = (Resolve-Path (Join-Path $BuildDir '..\..')).Path
+  $unityHead = (git -C $unityRoot log -1 --format='%h %cI').Trim() -split ' '
+  $built = (Get-ChildItem (Join-Path $BuildDir 'Build') -File | Sort-Object LastWriteTime | Select-Object -First 1).LastWriteTime
+  if ($built -le [datetime]$unityHead[1]) { Stop-Release 'Unity build time' "oldest build file $($built.ToString('s')) is not after Unity $($unityHead[0]) ($($unityHead[1]))" }
+  $dirty = @(git -C $unityRoot status --porcelain)
+  Add-Row 'Unity build time' 'PASS' "built from $($built.ToString('s')), after Unity $($unityHead[0]) ($($unityHead[1])); Unity working tree: $(if ($dirty.Count) { "$($dirty.Count) uncommitted change(s)" } else { 'clean' })"
+
+  # ---- 2. copy it and run the local gates; one heavy step at a time (the UI runs are load-sensitive) ----
   robocopy $BuildDir (Join-Path $Root 'public\level2') /E /XF *.meta harness.html sample-pack.json /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { Stop-Release 'Copy build' "robocopy exit $LASTEXITCODE" }
-  Add-Row 'Copy build to public/level2' 'PASS'
+  # Committed (local only) so the gates test, and the fingerprint names, exactly what is released.
+  if (git status --porcelain -- public/level2) {
+    git add -A -- public/level2
+    git commit -q -m "chore(level2): Unity WebGL build of $($built.ToString('yyyy-MM-dd HH:mm')) from Unity $($unityHead[0])" -m 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
+    if ($LASTEXITCODE -ne 0) { Stop-Release 'Commit build' 'git commit of public/level2 failed' }
+  }
+  Add-Row 'Copy build to public/level2' 'PASS' "commit $((git log -1 --format=%h -- public/level2).Trim())"
   $src = (Get-ChildItem (Join-Path $unityRoot 'Assets') -Recurse -Filter CyberSimPack.cs | Select-Object -First 1 | Get-Content -Raw)
   foreach ($field in 'dayIndex', 'attackCount', 'legitCount') { if ($src -notmatch "\b$field\b") { Stop-Release 'G4 Unity D3' "PackSettings.$field missing" } }
   Add-Row 'G4 Unity D3 settings' 'PASS'
