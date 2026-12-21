@@ -55,7 +55,7 @@ export default function PhoneV2({ threads, current, api, clock, onClose }: Phone
       <div data-testid="personal-phone" className="v2-device-in" style={{ width: '100%', height: '100%', background: '#06080f', borderRadius: 36, padding: '12px 8px 20px', boxShadow: '0 0 0 1px #1a1f2a, 0 32px 80px #00000099', display: 'flex', flexDirection: 'column', fontFamily: body }}>
         <div style={{ width: 60, height: 6, background: '#0d1017', borderRadius: 3, margin: '0 auto 8px' }} />
         <div style={{ flex: 1, minHeight: 0, borderRadius: 24, overflow: 'hidden', background: '#070c14', display: 'flex', flexDirection: 'column', color: '#e5e7eb', position: 'relative' }}>
-          <div style={{ height: 26, display: 'flex', alignItems: 'center', padding: '0 14px', fontFamily: mono, fontSize: 12, color: '#9ca3af' }}>
+          <div style={{ height: 26, display: 'flex', alignItems: 'center', padding: '0 14px', fontFamily: mono, fontSize: 13, color: '#9ca3af' }}>
             <span>{clock}</span><span style={{ marginLeft: 'auto' }}>▮▮▮▮ 🔋</span>
           </div>
           {!thread ? (

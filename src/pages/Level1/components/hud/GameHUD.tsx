@@ -4,6 +4,7 @@ import { colors, fonts } from '../../styles/theme'
 import { useEffect } from 'react'
 import { useSimClock, useWorldStore } from '@/world/useWorld'
 import { formatElapsed, useElapsed } from '../../session/elapsed'
+import { HUD_COMPACT } from './hudLayout'
 
 // One-time keyframes for the clock value fade
 if (typeof document !== 'undefined' && !document.getElementById('hud-kf')) {
@@ -42,6 +43,27 @@ export default function GameHUD({ running, anchor, startedAt, progress }: Props)
   // Done = answered, right or wrong: the HUD never hints at a verdict (C5).
   const done = (id: number) => completedPoints.includes(id) || failedPoints.includes(id)
   const doneCount = ATTACK_POINTS.filter(a => done(a.id)).length
+
+  // L1-UX (v2): a compact box (timer · office clock · "2 / 6", thin bar), so the objective cards fit below it.
+  if (progress) {
+    return (
+      <div data-testid="hud-compact" style={{
+        position: 'fixed', top: HUD_COMPACT.top, right: HUD_COMPACT.right, height: HUD_COMPACT.height, boxSizing: 'border-box',
+        width: HUD_COMPACT.width, padding: '7px 12px 0', display: 'grid', alignContent: 'start', gap: 6,
+        background: 'rgba(6,10,18,0.9)', border: '1px solid rgba(0,240,255,0.14)', borderRadius: 10,
+        backdropFilter: 'blur(10px)', zIndex: 80,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: fonts.mono, fontSize: 14, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
+          <span title="Time since you started" aria-label="Time elapsed" data-testid="elapsed-timer" style={{ color: colors.textPrimary, fontSize: 14 }}>{formatElapsed(elapsed)}</span>
+          <span key={sceneTime.slice(0, 2)} title="Office time" style={{ color: colors.cyan, fontSize: 14, animation: 'hudClockFade 200ms ease' }}>{sceneTime}</span>
+          <span title="Items handled today" style={{ marginLeft: 'auto', color: 'rgba(209,213,219,0.9)', fontSize: 14 }}>{progress.done} / {progress.total}</span>
+        </div>
+        <div style={{ height: 3, borderRadius: 2, background: '#1a2030', overflow: 'hidden' }}>
+          <div data-testid="objective-progress" style={{ width: `${progress.total ? (100 * progress.done) / progress.total : 0}%`, height: '100%', background: colors.cyan, opacity: 0.75, transition: 'width 0.3s' }} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{

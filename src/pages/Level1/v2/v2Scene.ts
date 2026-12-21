@@ -2,7 +2,8 @@
 // current, what a click does, and whether a device is open (camera controls off, like v1's focus modes).
 import { create } from 'zustand'
 
-export interface V2Pin { pointId: number; state: 'current' | 'available' }
+/** label: the place's name, shown on hover. arrival: changes when a new item arrives there (the marker pulses again). */
+export interface V2Pin { pointId: number; state: 'current' | 'available'; label?: string; arrival?: string }
 interface V2SceneState {
   pins: V2Pin[]
   deviceOpen: boolean

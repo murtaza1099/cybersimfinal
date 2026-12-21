@@ -218,3 +218,18 @@
 .cybersim-level1-root canvas {
   touch-action: manipulation;
 }
+/* L1-UX: every button shows hover and keyboard focus; the office view shows it can be dragged. */
+.cybersim-level1-root button:focus-visible {
+  outline: 2px solid #00f0ff;
+  outline-offset: 2px;
+}
+.cybersim-level1-root button:not(:disabled):hover {
+  filter: brightness(1.25);
+}
+.cybersim-level1-root .l1-chip:hover,
+.cybersim-level1-root .l1-chip:focus-visible {
+  color: #e5e7eb !important;
+  border-color: rgba(0, 240, 255, 0.55) !important;
+}
+.cybersim-level1-root canvas { cursor: grab; }
+.cybersim-level1-root canvas:active { cursor: grabbing; }

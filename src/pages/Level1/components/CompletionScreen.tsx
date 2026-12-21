@@ -58,7 +58,7 @@ function StartingDifficulty({ ratings }: { ratings: NonNullable<Level1Outcome['r
       </caption>
       {groups.map(g => (
         <tbody key={g.head}>
-          <tr><th colSpan={2} style={{ ...mono, fontSize: 12, color: MUTED, letterSpacing: '0.08em', textAlign: 'left', padding: '10px 20px 4px', fontWeight: 400 }}>{g.head.toUpperCase()}</th></tr>
+          <tr><th colSpan={2} style={{ ...mono, fontSize: 13, color: MUTED, letterSpacing: '0.08em', textAlign: 'left', padding: '10px 20px 4px', fontWeight: 400 }}>{g.head.toUpperCase()}</th></tr>
           {g.rows.map(r => (
             <tr key={r.key} style={{ borderBottom: '1px solid #1a1f2a' }}>
               <td style={{ ...body, fontSize: 15, color: '#d1d5db', padding: '8px 20px' }}>{r.label}</td>

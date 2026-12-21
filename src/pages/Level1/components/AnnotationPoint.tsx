@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGameStore } from '../stores/gameStore'
+import { wasDrag, type Pt } from '../utils/drag'
 
 // Inject keyframes once
 if (typeof document !== 'undefined' && !document.getElementById('ap-kf')) {
@@ -46,7 +47,15 @@ if (typeof document !== 'undefined' && !document.getElementById('ap-kf')) {
     .ap-unlocking { animation: unlockFlash 1.2s ease-in-out forwards; }
     /* displayName tooltip — hover only, never persistent (no attack spoilers) */
     .ap-tooltip { opacity: 0; transition: opacity 180ms ease; }
-    .ap-marker:hover .ap-tooltip { opacity: 1; }
+    .ap-marker:hover .ap-tooltip, .ap-marker:focus-visible .ap-tooltip { opacity: 1; }
+    /* L1-UX (v2): the current marker keeps breathing gently after its arrival pulse */
+    @keyframes apGentle {
+      0%,100% { box-shadow: 0 0 10px #00f0ff66, 0 0 20px #00f0ff33; transform: scale(1); }
+      50%      { box-shadow: 0 0 18px #00f0ffaa, 0 0 34px #00f0ff55; transform: scale(1.07); }
+    }
+    .ap-marker:hover > div:first-of-type, .ap-marker:focus-visible > div:first-of-type { filter: brightness(1.35); }
+    .ap-marker:focus-visible { outline: 2px solid #00f0ff; outline-offset: 3px; border-radius: 50%; }
+    @media (prefers-reduced-motion: reduce) { .ap-marker div { animation: none !important; } }
   `
   document.head.appendChild(s)
 }
@@ -63,7 +72,7 @@ interface Props {
   displayLabel: string   // sequential letter shown on the marker (A, B, C…). Display only — `id` stays numeric.
   position: THREE.Vector3
   /** Task C4 (v2): state and click come from the server session, not the v1 store. */
-  v2?: { state: 'current' | 'available'; onActivate: () => void; blocked: boolean }
+  v2?: { state: 'current' | 'available'; onActivate: () => void; blocked: boolean; label?: string; arrival?: string }
 }
 
 const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, position, v2 }: Props) {
@@ -111,8 +120,24 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
     }
   }, [lockedToastVisible, state])
 
-  const handleClick = useCallback(() => {
-    if (uiBlocked) return
+  // A drag is judged over the whole press (moving away and back over the marker is still a drag).
+  const downAt = useRef<Pt | null>(null)
+  const dragged = useRef(false)
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    const start = { x: e.clientX, y: e.clientY }
+    downAt.current = start
+    dragged.current = false
+    const onMove = (ev: PointerEvent) => { if (wasDrag(start, { x: ev.clientX, y: ev.clientY })) dragged.current = true }
+    const stop = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop) }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
+  }, [])
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    const drag = dragged.current || wasDrag(downAt.current, { x: e.clientX, y: e.clientY })
+    downAt.current = null
+    dragged.current = false
+    if (drag || uiBlocked) return
     if (v2) v2.onActivate()
     else startPoint(id)
   }, [id, startPoint, uiBlocked, v2])
@@ -120,13 +145,13 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
   const bubble: React.CSSProperties = {
     width: 36, height: 36, borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: 13,
+    fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: v2 ? 15 : 13,
     cursor: state === 'locked' || uiBlocked ? 'default' : 'pointer',
     userSelect: 'none',
     opacity: farFuture ? 0.25 : 1,
     transition: 'background 400ms ease, border-color 400ms ease, opacity 400ms ease',
     ...(state === 'current'
-      ? { background: '#0a0e14', border: '2px solid #00f0ff', color: '#00f0ff', boxShadow: '0 0 12px #00f0ff88, 0 0 24px #00f0ff44', animation: 'glowPulseStrong 0.55s ease-in-out 3' }
+      ? { background: '#0a0e14', border: '2px solid #00f0ff', color: '#00f0ff', boxShadow: '0 0 12px #00f0ff88, 0 0 24px #00f0ff44', animation: v2 ? 'glowPulseStrong 0.55s ease-in-out 3, apGentle 2.4s ease-in-out 1.7s infinite' : 'glowPulseStrong 0.55s ease-in-out 3' }
       : state === 'completed'
       ? { background: '#001a12', border: '1px solid #00ff88', color: '#00ff88' }
       : { background: '#0d1117', border: '1px solid #3a3f4a', color: '#3a3f4a', opacity: farFuture ? 0.2 : 0.5 }),
@@ -143,7 +168,7 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
     position: 'absolute', bottom: '110%', left: '50%', transform: 'translateX(-50%)',
     whiteSpace: 'nowrap', padding: '4px 10px', borderRadius: 4,
     background: 'rgba(5,8,16,0.92)', border: '1px solid #00f0ff33',
-    color: '#00f0ff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+    color: '#00f0ff', fontFamily: "'JetBrains Mono',monospace", fontSize: 13,
     pointerEvents: 'none',
   }
 
@@ -166,15 +191,18 @@ const AnnotationPoint = memo(function AnnotationPoint({ id, displayLabel, positi
           transition: 'opacity 400ms ease, transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)',
         }}
       >
-        <div className="ap-marker" data-hotspot={id} data-current={state === 'current' ? 'true' : undefined} style={{ position: 'relative', display: 'inline-block' }} onClick={handleClick}>
+        <div className="ap-marker" data-hotspot={id} data-current={state === 'current' ? 'true' : undefined} style={{ position: 'relative', display: 'inline-block' }}
+          onPointerDown={handlePointerDown} onClick={handleClick}
+          {...(v2 ? { role: 'button', tabIndex: 0, 'aria-label': v2.label ?? 'Open', onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); downAt.current = null; if (!uiBlocked) v2.onActivate() } } } : {})}>
           {locate && <span className="ap-locate-ring" />}
-          <div style={bubble} className={isUnlocking ? 'ap-unlocking' : locate ? 'ap-locating' : ''}>
+          {/* v2: keyed by the arrival, so a new item at the same place pulses again */}
+          <div key={v2?.arrival ?? 'm'} style={bubble} className={isUnlocking ? 'ap-unlocking' : locate ? 'ap-locating' : ''}>
             {displayLabel}
           </div>
           {locate && <div className="ap-here">▾ HERE</div>}
-          {/* Neutral prompt only — never the location or the attack type (no spoilers) */}
+          {/* v1: a neutral prompt only. v2 (L1-UX): the place's name ("Desk phone"); never the attack type */}
           {state !== 'locked' && (
-            <div className="ap-tooltip" style={tooltip}>{v2 ? '▸ OPEN' : state === 'completed' ? '✓ REVIEW' : '▸ INSPECT'}</div>
+            <div className="ap-tooltip" style={tooltip}>{v2 ? (v2.label ?? '▸ OPEN') : state === 'completed' ? '✓ REVIEW' : '▸ INSPECT'}</div>
           )}
         </div>
         <div style={line} />
