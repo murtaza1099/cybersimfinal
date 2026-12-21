@@ -10,7 +10,7 @@
   "leverLine": "It's their voice, their number and their way of saying thanks; questioning it feels rude.",
   "category": "PHONE CALL",
   "title": "Before six",
-  "setting": "{{now.weekday}}, 17:40. You're packing up.",
+  "setting": "{{now.weekday}}, 15:45. You're clearing the day's approvals.",
   "message": "Your manager calls from the airport and asks you to approve a payment as their delegate.",
   "explanation": "The voice is cloned and the number is spoofed. Nothing on the call shows it. Only a message to your manager on internal chat (status: flying) does.",
   "teachingPoint": "Confirm payment requests made by phone on a channel you start yourself.",
@@ -27,7 +27,7 @@
   },
   "beats": [
     {
-      "when": "17:40",
+      "when": "15:45",
       "host": "mobile.call",
       "medium": "MOBILE_CALL",
       "trigger": "Phone",
@@ -66,7 +66,7 @@
         {
           "key": "verify.1",
           "label": "Approvals queue",
-          "value": "PAY-3304 added today at 16:55."
+          "value": "PAY-3304 added today at 15:35."
         },
         {
           "key": "verify.2",
@@ -198,7 +198,7 @@
         {
           "key": "pay.vendor",
           "label": "Kerrow in the vendor master",
-          "value": "Bank details changed today at 16:50"
+          "value": "Bank details changed today at 15:30"
         },
         {
           "key": "verify.1",

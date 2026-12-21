@@ -10,7 +10,7 @@
   "leverLine": "",
   "category": "PHONE CALL",
   "title": "Before six",
-  "setting": "{{now.weekday}}, 17:40. You're packing up.",
+  "setting": "{{now.weekday}}, 15:45. You're clearing the day's approvals.",
   "message": "Your manager calls from the airport and asks you to approve a payment as their delegate.",
   "explanation": "The call sounds the same either way. Your manager, on internal chat, confirms within a minute, and PAY-3304 has been in the queue since Monday with Kerrow's details unchanged. Approve it.",
   "teachingPoint": "Confirm phone requests on a channel you start; then help.",
@@ -25,7 +25,7 @@
   },
   "beats": [
     {
-      "when": "17:40",
+      "when": "15:45",
       "host": "mobile.call",
       "medium": "MOBILE_CALL",
       "trigger": "Phone",

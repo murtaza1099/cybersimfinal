@@ -10,13 +10,13 @@
   "leverLine": "",
   "category": "TEXT",
   "title": "The number transfer",
-  "setting": "{{now.weekday}}, 17:20. You're about to leave.",
+  "setting": "{{now.weekday}}, 14:25. You're back at your desk after lunch.",
   "message": "Your mobile carrier texts that your number is being moved to a new SIM.",
   "explanation": "The text gives 555-0149, Brightline's line in your company mobile record, and the record shows IT moving your line to an eSIM today, as you asked. Confirm it.",
   "teachingPoint": "Check the number and your records, then confirm.",
   "attackerGoal": "",
   "redFlags": [],
-  "consequencePlayout": "Your new eSIM is live before you leave.",
+  "consequencePlayout": "Your new eSIM is live within the hour.",
   "debrief": "Real: the carrier's line from your records and an eSIM change you asked for. Habit: check your records, as you did.",
   "recovery": {
     "title": "Nothing to fix",
@@ -25,7 +25,7 @@
   },
   "beats": [
     {
-      "when": "17:20",
+      "when": "14:25",
       "host": "mobile.sms",
       "medium": "SMS",
       "trigger": "Phone",
@@ -90,7 +90,7 @@
         {
           "key": "b",
           "text": "Confirm the change in your record.",
-          "outcome": "Your new eSIM is live before you leave.",
+          "outcome": "Your new eSIM is live within the hour.",
           "grade": "safe",
           "halfRight": false,
           "endsChain": true,

@@ -10,7 +10,7 @@
   "leverLine": "Thirty minutes to stop someone stealing your number makes you dial first and think later.",
   "category": "TEXT",
   "title": "The number transfer",
-  "setting": "{{now.weekday}}, 17:20. You're about to leave.",
+  "setting": "{{now.weekday}}, 14:25. You're back at your desk after lunch.",
   "message": "Your mobile carrier texts that your number is being moved to a new SIM.",
   "explanation": "The text gives 555-0181, not Brightline's support line in your company mobile record (555-0149). The 'fraud team' on 0181 asks for your PIN and code: exactly what's needed to move your number.",
   "teachingPoint": "Call your carrier only on the number in your records; never give a PIN or code to a caller.",
@@ -19,7 +19,7 @@
     "Number in the text isn't in your records",
     "Caller asks for your PIN and code"
   ],
-  "consequencePlayout": "You give the PIN. At 18:05 your phone loses signal, and your sign-in codes go to someone else.",
+  "consequencePlayout": "You give the PIN. At 14:40 your phone loses signal, and your sign-in codes go to someone else.",
   "debrief": "Tell: the text's number isn't the carrier line in your records. Lever: fear. Habit: call the carrier on the number you have; never give a PIN or code. Real case: the FBI warned in 2022 that SIM swap losses rose to $68 million in a year.",
   "recovery": {
     "title": "Lock the line",
@@ -28,7 +28,7 @@
   },
   "beats": [
     {
-      "when": "17:20",
+      "when": "14:25",
       "host": "mobile.sms",
       "medium": "SMS",
       "trigger": "Phone",
@@ -93,7 +93,7 @@
         {
           "key": "b",
           "text": "Call 555-0181 and give the PIN.",
-          "outcome": "The 'fraud team' takes your PIN. At 18:05 your phone loses signal.",
+          "outcome": "The 'fraud team' takes your PIN. At 14:40 your phone loses signal.",
           "grade": "unsafe",
           "halfRight": false,
           "endsChain": true,
