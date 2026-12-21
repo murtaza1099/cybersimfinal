@@ -13,8 +13,9 @@
 // Level 1 ratings), else the Level 1 band.
 //   breadth         the rest, each at its family's staircase difficulty.
 //   3 legitimate    distinct families.
-// Everywhere: the channel mix; no repeats while the pool at that difficulty has an unseen record, then the
-// oldest-seen record first.
+// Everywhere: the channel mix; a seen attack only when its channel has no unseen attack left at any difficulty
+// (unseen at the staircase, then one step easier/harder, then any difficulty, then the oldest-seen record first);
+// never a record whose first timed beat falls outside the shift (inShiftWindow).
 import type { Band, Difficulty } from "./scoring.ts";
 
 export interface BankEntry {
@@ -28,6 +29,8 @@ export interface BankEntry {
   email: boolean;
   /** Channel of the first beat (_shared/ratings.ts channelOf). */
   channel?: string | null;
+  /** `when` of the first beat ("HH:MM", "+5m", …); a clock time outside the shift is never served. */
+  firstBeat?: string | null;
   twinOf: string | null;
   onWrong: string | null;
   onRight: string | null;
@@ -62,6 +65,16 @@ const WEAK_SPOTS = 2;
 const ORDER: Difficulty[] = ["low", "medium", "high"];
 const rank = (d: Difficulty) => ORDER.indexOf(d);
 
+/** Shift: 09:00 up to 17:00 (Unity never fires a beat at or after 17:00). Relative or missing times are inside. */
+export const SHIFT_START_MIN = 9 * 60;
+export const SHIFT_END_MIN = 17 * 60;
+export function inShiftWindow(when: string | null | undefined): boolean {
+  const m = /^(\d{1,2}):(\d{2})$/.exec((when ?? "").trim());
+  if (!m) return true;
+  const t = Number(m[1]) * 60 + Number(m[2]);
+  return t >= SHIFT_START_MIN && t < SHIFT_END_MIN;
+}
+
 export function startDifficulty(band: Band): Difficulty {
   return band === "Advanced" ? "high" : band === "Proficient" ? "medium" : "low";
 }
@@ -78,7 +91,7 @@ export function nextSkill(s: Skill, correct: boolean): Skill {
 }
 
 export function composeShift(bank: BankIndex, role: string, history: History, rng: () => number): ShiftPlan {
-  const pool = bank[role] ?? [];
+  const pool = (bank[role] ?? []).filter((e) => inShiftWindow(e.firstBeat));
   const byId = new Map(pool.map((e) => [e.id, e]));
   const attacksPool = pool.filter((e) => e.isAttack);
   const seen = new Set(history.seen);
@@ -114,13 +127,14 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
     const min = Math.min(...xs.map(distance));
     return random(xs.filter((e) => distance(e) === min));
   };
-  /** Unseen first; a seen record only when the whole pool at that difficulty has nothing unseen left. */
-  const pickAt = (cands: BankEntry[], d: Difficulty): BankEntry | undefined => {
+  /** True while the channel still has an unseen attack it can take, at any difficulty. */
+  const channelHasUnseen = (c: string | null) => attacksPool.some((e) => channel(e) === c && usable(e) && unseen(e));
+  /** Unseen first; a seen record only when its channel has nothing unseen left (else the breadth step finds one). */
+  const pickAt = (cands: BankEntry[]): BankEntry | undefined => {
     const ok = cands.filter(usable);
     const fresh = ok.filter(unseen);
     if (fresh.length) return random(fresh);
-    const poolHasUnseen = attacksPool.some((e) => e.difficulty === d && usable(e) && unseen(e));
-    return poolHasUnseen ? undefined : oldest(ok);
+    return oldest(ok.filter((e) => !channelHasUnseen(channel(e))));
   };
 
   // 1. Callbacks.
@@ -157,7 +171,7 @@ export function composeShift(bank: BankIndex, role: string, history: History, rn
       const stairs = [...new Map(inFamily.map((x) => [skillFor(x).difficulty, skillFor(x)])).values()]
         .sort((a, b) => rank(a.difficulty) - rank(b.difficulty) || a.streak - b.streak);
       for (const s of stairs) {
-        const e = pickAt(inFamily.filter((x) => atOwnStair(x) && x.difficulty === s.difficulty), s.difficulty);
+        const e = pickAt(inFamily.filter((x) => atOwnStair(x) && x.difficulty === s.difficulty));
         if (e) return [{ e, s, quality: unseen(e) ? "" : `~${lastSeen.get(e.id) ?? ""}`, tie: rng() }];
       }
       return [];

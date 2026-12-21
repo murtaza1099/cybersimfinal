@@ -141,7 +141,8 @@ export function bankIndexOf(role: string, content: Level2RolePack): BankIndex {
   const ref = (id: string | null) => (id ? bankIdOf.get(id) ?? id : null);
   const entries: BankEntry[] = content.scenarios.map((s) => ({
     id: s.bank.bankId, family: s.bank.family, lever: s.bank.lever, difficulty: s.bank.difficulty, isAttack: s.isAttack,
-    email: s.medium === "PC_EMAIL", channel: channelOf(s.medium), twinOf: ref(s.bank.twinOf), onWrong: ref(s.bank.onWrong), onRight: ref(s.bank.onRight),
+    email: s.medium === "PC_EMAIL", channel: channelOf(s.medium),
+    firstBeat: typeof s.beats[0]?.when === "string" ? s.beats[0].when as string : null, twinOf: ref(s.bank.twinOf), onWrong: ref(s.bank.onWrong), onRight: ref(s.bank.onRight),
     onWrongFallback: ref(s.bank.onWrongFallback), onRightFallback: ref(s.bank.onRightFallback),
   }));
   return { [role]: entries };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  ATTACKS_PER_SHIFT, composeShift, harder, nextSkill, SHIFT_CHANNELS, startDifficulty, type BankEntry, type BankIndex, type History,
+  ATTACKS_PER_SHIFT, composeShift, harder, inShiftWindow, nextSkill, SHIFT_CHANNELS, startDifficulty, type BankEntry, type BankIndex, type History,
 } from "./composer.ts";
 import type { Difficulty } from "./scoring.ts";
 
@@ -235,6 +235,47 @@ describe("composeShift", () => {
     }), seeded(10));
     // Email: a2, a3 older than a1. In person: a4, a6 older than a5.
     expect(s.attacks.sort()).toEqual(["a2", "a3", "a4", "a6", "a7", "a8", "a9"]);
+  });
+
+  it("release G1 (22 Dec): a seen attack never returns while its channel has an unseen one at any difficulty", () => {
+    // Advanced: every staircase is high. Each channel's high attacks are seen; low and medium ones are not.
+    const b = bank();
+    const seen = b.general.filter((e) => e.isAttack && e.difficulty === "high").map((e) => e.id);
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = composeShift(b, "general", history({
+        band: "Advanced", seen, level2: seen.map((attackId) => ({ attackId, correct: true, date: "2026-12-20" })),
+      }), seeded(seed));
+      for (const id of s.attacks) expect(seen, `seed ${seed}`).not.toContain(id);
+    }
+  });
+
+  it("an unseen attack one step from the staircase comes before one two steps away", () => {
+    const b = bank();
+    const seen = b.general.filter((e) => e.isAttack && e.difficulty === "high").map((e) => e.id);
+    const m = byId(b);
+    for (let seed = 1; seed <= 50; seed++) {
+      const s = composeShift(b, "general", history({ band: "Advanced", seen }), seeded(seed));
+      expect(s.attacks.every((id) => m.get(id)!.difficulty === "medium"), `seed ${seed}`).toBe(true);
+    }
+  });
+
+  it("never picks a record whose first beat is outside 09:00–17:00", () => {
+    const late = [
+      entry({ id: "late-phone", family: "f3", channel: "phone", difficulty: "low", firstBeat: "17:40" }),
+      entry({ id: "early-sms", family: "f4", channel: "sms", difficulty: "low", firstBeat: "08:30" }),
+      entry({ id: "late-legit", family: "f3", isAttack: false, firstBeat: "17:00" }),
+    ];
+    for (let seed = 1; seed <= 100; seed++) {
+      const s = composeShift(bank(late), "general", history(), seeded(seed));
+      expect([...s.attacks, ...s.legit]).not.toContain("late-phone");
+      expect([...s.attacks, ...s.legit]).not.toContain("early-sms");
+      expect(s.legit).not.toContain("late-legit");
+    }
+  });
+
+  it("inShiftWindow: 09:00 up to (not including) 17:00; relative and missing times count as inside", () => {
+    for (const w of ["09:00", "12:30", "16:59", "+5m", "+30s", "after:x+2m", "", null, undefined]) expect(inShiftWindow(w), String(w)).toBe(true);
+    for (const w of ["17:00", "17:40", "08:59", "23:10", "00:00"]) expect(inShiftWindow(w), w).toBe(false);
   });
 
   it("uses only the requested role's bank", () => {

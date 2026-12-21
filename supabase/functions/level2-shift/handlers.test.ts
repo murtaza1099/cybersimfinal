@@ -349,3 +349,61 @@ describe("history feeds the composer", () => {
     expect(km[s.id].attackId).toBeTruthy();
   });
 });
+
+// Release G1 follow-up (22 Dec 2026): 3 consecutive days for every role and band. A day never repeats an attack
+// from the days before while that channel still had an unseen attack (any difficulty); the channel mix and the
+// 3 legit stay; every timed beat sits inside the shift (09:00–17:00). A channel with fewer records than its slots
+// over 3 days (web: 2 records, 1 slot a day) must repeat on day 3; those forced repeats are counted, not failed.
+describe("3 days per role and band: no avoidable repeats, mix kept, beats inside the shift", () => {
+  const BANDS = ["Beginner", "Developing", "Proficient", "Advanced"] as const;
+  const SEEDS = 300;
+  const forced: Record<string, number> = {};
+  const clock = (w: unknown) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(w ?? "").trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+
+  for (const role of TRAINING_ROLES) for (const band of BANDS) {
+    it(`${role} / ${band}: ${SEEDS} seeds × 3 days`, async () => {
+      const chOf = new Map(roles[role].scenarios.filter((s) => s.isAttack).map((s) => [s.id, channelOf(s.medium)!]));
+      const perChannel: Record<string, string[]> = {};
+      for (const [id, c] of chOf) (perChannel[c] ??= []).push(id);
+      for (let seed = 1; seed <= SEEDS; seed++) {
+        // Let the worker's event loop breathe: a 10 s loop of microtasks starves vitest's RPC (onTaskUpdate timeout).
+        await new Promise((r) => setImmediate(r));
+        const st = new MemoryShiftStore();
+        st.rand = seeded(seed);
+        const answer = seeded(seed + 100_000);
+        st.addPlayer("u", role, { band });
+        const before = new Set<string>();
+        for (let day = 1; day <= 3; day++) {
+          st.t += 86_400_000;
+          const { pack, shiftId } = await start(st, "u", {});
+          const tag = `${role} ${band} seed ${seed} day ${day}`;
+          const mix: Record<string, number> = {};
+          for (const s of attacksOf(pack)) { const c = channelOf(s.medium)!; mix[c] = (mix[c] ?? 0) + 1; }
+          expect(mix, tag).toEqual(SHIFT_CHANNELS);
+          expect(pack.scenarios.length - attacksOf(pack).length, tag).toBe(3);
+          for (const s of pack.scenarios) for (const b of s.beats) {
+            const t = clock((b as { when?: unknown }).when);
+            if (t !== null) expect(t >= 9 * 60 && t < 17 * 60, `${tag}: ${s.id} at ${String((b as { when?: unknown }).when)}`).toBe(true);
+          }
+          const repeats: Record<string, number> = {};
+          for (const s of attacksOf(pack)) if (before.has(s.id)) { const c = channelOf(s.medium)!; repeats[c] = (repeats[c] ?? 0) + 1; }
+          for (const [c, n] of Object.entries(repeats)) {
+            const unseenBefore = perChannel[c].filter((id) => !before.has(id)).length;
+            // Allowed only for the slots the channel could not fill with unseen attacks.
+            expect(n, `${tag}: ${c} repeats with ${unseenBefore} unseen left`).toBeLessThanOrEqual(Math.max(0, SHIFT_CHANNELS[c] - unseenBefore));
+            forced[`${role} ${c}`] = (forced[`${role} ${c}`] ?? 0) + n;
+          }
+          for (const s of attacksOf(pack)) {
+            before.add(s.id);
+            const grade = answer() < 0.5 ? "safe" : "unsafe";
+            await result(st, "u", resultFor(shiftId, s, (shownChoice(s, 0, grade) ?? s.beats[0].choices[0]).key));
+          }
+        }
+      }
+    }, 600_000);
+  }
+
+  it("forced repeats (channel out of unseen records), for the report", () => {
+    console.log(`forced repeats over ${SEEDS} seeds × 4 bands × 3 days: ${JSON.stringify(forced)}`);
+  });
+});
