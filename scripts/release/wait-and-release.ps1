@@ -70,7 +70,10 @@ function Invoke-Sql([string]$Sql) {
   if ($LASTEXITCODE -ne 0) { Stop-Release 'DB query' 'psql failed (message above)' }
   return @($o)
 }
-$CountsSql = "select string_agg(format('select %L, count(*) from %I.%I', schemaname||'.'||tablename, schemaname, tablename), ' union all ' order by schemaname, tablename) from pg_tables where schemaname='public' or (schemaname='auth' and tablename in ('users','identities'))"
+$CountsSql = "select string_agg(format('select %L, count(*) from %I.%I', schemaname||'.'||tablename, schemaname, tablename), ' union all ' order by schemaname, tablename) from pg_tables where schemaname in ('public','supabase_migrations') or (schemaname='auth' and tablename in ('users','identities'))"
+# Case D accepted on 2026-12-21 by Adil: production's history holds exactly these 7 dashboard versions (R2a, run
+# 20261221-182406) and its schema equals 0005. Any other history, or any schema difference, still stops.
+$AcceptedHistory = '20260701062021,20260701062536,20260702094715,20260702181539,20260702182000,20260702182033,20261129124421'
 
 # ---- 1. wait for a complete, stable, new build ----
 function Get-BuildState {
@@ -201,10 +204,13 @@ $diff = @(Compare-Object $want $have -CaseSensitive)
 $diff | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" } | Set-Content "$Out\schema-diff.txt"
 
 # Case A: no history, and public/private schema + auth.users triggers (R3) exactly as after migration 0005.
+# Case D (accepted): exactly the 7 known versions, same schema. Both need the schema diff to be 0.
 $caseA = ($versions.Count -eq 0) -and ($diff.Count -eq 0)
+$caseD = ($versions -join ',') -ceq $AcceptedHistory -and ($diff.Count -eq 0)
 $state = "history: $history; schema/trigger statements that differ from 0005: $($diff.Count)"
-if (-not $caseA -and -not $Rehearse) { Stop-Release 'R2/R3 migration case' "not case A. $state (schema-diff.txt)" }
-Add-Row 'R2/R3 migration case' $(if ($caseA) { 'PASS' } else { 'NOTE' }) $(if ($caseA) { "case A. $state" } else { "not case A, a real run stops here. $state" })
+if (-not ($caseA -or $caseD) -and -not $Rehearse) { Stop-Release 'R2/R3 migration case' "neither case A nor the accepted case D. $state (schema-diff.txt)" }
+$case = if ($caseA) { 'case A' } elseif ($caseD) { 'case D (the 7 accepted versions)' } else { 'neither A nor accepted D, a real run stops here' }
+Add-Row 'R2/R3 migration case' $(if ($caseA -or $caseD) { 'PASS' } else { 'NOTE' }) "$case. $state"
 
 # ---- 4. W1 backup, proved by restoring it into a throwaway LOCAL database ----
 $countQuery = (Invoke-Sql $CountsSql) -join ''
@@ -226,7 +232,26 @@ $after = @(); if ($restored -eq 0) { $after = @("$countQuery;" | docker exec -i 
 $drop = Invoke-Logged 'restore-drop.log' "$admin -c ""drop database if exists $ScratchDb"""
 if ($restored -ne 0) { Stop-Release 'W1 restore test' 'the backup did not restore, see restore.log' }
 if (Compare-Object $before $after) { Stop-Release 'W1 restore test' 'row counts in the restored copy differ from the source' }
-Add-Row 'W1 backup + restore test' 'PASS' "tmp/release/$Stamp/$backup, $([math]::Round((Get-Item "$Out\$backup").Length / 1KB)) KB; $($before.Count) tables, counts equal after restore"
+$after | Set-Content "$Out\row-counts-restored.txt"
+foreach ($t in 'supabase_migrations.schema_migrations') { if (-not ($before -match "^$([regex]::Escape($t))\|")) { Stop-Release 'W1 row counts' "$t not counted" } }
+Add-Row 'W1 backup + restore test' 'PASS' "tmp/release/$Stamp/$backup, $((Get-Item "$Out\$backup").Length) bytes ($([math]::Round((Get-Item "$Out\$backup").Length / 1KB)) KB); $($before.Count) tables, counts equal after restore"
+$script:Rows.Add('') | Out-Null; $script:Rows.Add('| Table | Rows in production | Rows in the restored copy |') | Out-Null; $script:Rows.Add('|---|---|---|') | Out-Null
+for ($i = 0; $i -lt $before.Count; $i++) { $b = $before[$i] -split '\|'; $a = $after[$i] -split '\|'; [void]$script:Rows.Add("| $($b[0]) | $($b[1]) | $($a[1]) |") }
+$script:Rows.Add('') | Out-Null; $script:Rows.Add('| Check | Result | Detail |') | Out-Null; $script:Rows.Add('|---|---|---|') | Out-Null
+# Undo for the history repair (W2): the CLI cannot mark versions applied that have no local file, and a repair loses
+# their name and statements. So the exact rows are saved now, one line each (base64 of UTF-8 JSON: ASCII-safe on
+# Windows PowerShell), into a file that puts them back.
+$undo = Join-Path $Out 'undo-history-repair.sql'
+$histRows = @(Invoke-Sql "select format('insert into supabase_migrations.schema_migrations select * from json_populate_record(null::supabase_migrations.schema_migrations, convert_from(decode(%L, ''base64''), ''UTF8'')::json);', replace(encode(convert_to(row_to_json(m)::text, 'UTF8'), 'base64'), E'\n', '')) from supabase_migrations.schema_migrations m order by version" | Where-Object { $_ })
+if ($histRows.Count -ne $versions.Count) { Stop-Release 'W2 undo file' "saved $($histRows.Count) history rows, expected $($versions.Count)" }
+$ours = "'0001','0002','0003','0004','0005'"
+@('\set ON_ERROR_STOP on', '-- Undo of the W2 history repair: only valid while the history is exactly 0001-0005 (before W4, or after W4 was undone).',
+  'begin;',
+  "do `$`$ begin if (select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations) is distinct from '0001,0002,0003,0004,0005' then raise exception 'history is not exactly 0001-0005; nothing changed'; end if; end `$`$;",
+  "delete from supabase_migrations.schema_migrations where version in ($ours);") + $histRows +
+  @("do `$`$ begin if (select count(*) from supabase_migrations.schema_migrations) <> $($histRows.Count) then raise exception 'row count after undo is wrong; rolled back'; end if; end `$`$;", 'commit;') |
+  Set-Content -Encoding ascii $undo
+Add-Row 'W2 undo file' 'PASS' "tmp/release/$Stamp/undo-history-repair.sql puts back the $($histRows.Count) history rows exactly"
 Remove-Item Env:PROD_DB_URL
 
 # ---- 5. stop before any write ----
