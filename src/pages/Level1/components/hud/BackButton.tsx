@@ -45,13 +45,14 @@ export default function BackButton({ onExit }: BackButtonProps) {
 
   return (
     <button
+      className="l1-chip"
       onClick={handleBack}
       style={{
         position: 'fixed', top: 20, left: 20, zIndex: 300,
         background: 'rgba(8,12,20,0.88)', backdropFilter: 'blur(8px)',
         border: '1px solid #3a3f4a', borderRadius: 20,
         padding: '8px 18px', cursor: 'pointer',
-        fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: '#9ca3af',
+        fontFamily: "'JetBrains Mono',monospace", fontSize: 13, color: '#9ca3af',
       }}
     >
       {focusMode === 'free' ? 'EXIT' : '< BACK'}

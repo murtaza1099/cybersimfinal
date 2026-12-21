@@ -3,6 +3,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import GameHUD from './GameHUD'
+import { HUD_COMPACT } from './hudLayout'
 import { formatElapsed, useElapsedStore } from '../../session/elapsed'
 import { useGameStore } from '../../stores/gameStore'
 import { FIXTURE_WORLD, useWorldStore } from '@/world/useWorld'
@@ -99,6 +100,18 @@ describe('GameHUD', () => {
     expect(text).toMatch(/\d\d:\d\d/)
     expect(text).toContain('2 / 6')
     expect(text).not.toMatch(/score|pts|points|340/i)
+  })
+
+  it('L1-UX (v2): compact box: timer, office clock, "2 / 6" and a thin bar; text at least 13 px', () => {
+    render(<GameHUD running anchor="s1" progress={{ done: 2, total: 6, time: '09:40' }} />)
+    const box = screen.getByTestId('hud-compact')
+    expect(box.textContent).toContain('2 / 6')
+    expect(box.textContent).not.toContain('OBJ')
+    expect(box.textContent).toMatch(/\d\d:\d\d/)
+    expect(screen.getByTestId('objective-progress').style.width).toBe(`${(100 * 2) / 6}%`)
+    expect(box.style.top).toBe(`${HUD_COMPACT.top}px`)
+    expect(box.style.height).toBe(`${HUD_COMPACT.height}px`)
+    for (const el of box.querySelectorAll<HTMLElement>('*')) if (el.style.fontSize) expect(parseFloat(el.style.fontSize)).toBeGreaterThanOrEqual(13)
   })
 
   it('marks failed and completed objectives the same way (no hint)', () => {

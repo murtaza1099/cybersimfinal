@@ -57,7 +57,7 @@ export default function SceneLoader({ ready }: Props) {
       }}>
         CyberSim
       </div>
-      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: '#6c7280', letterSpacing: '0.22em' }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, color: '#6c7280', letterSpacing: '0.22em' }}>
         INITIALISING SIMULATION...
       </div>
 
@@ -71,7 +71,7 @@ export default function SceneLoader({ ready }: Props) {
         }} />
       </div>
 
-      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: '#3a4150', letterSpacing: '0.2em' }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, color: '#4b5563', letterSpacing: '0.2em' }}>
         LOADING OFFICE ENVIRONMENT
       </div>
     </div>

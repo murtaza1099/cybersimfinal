@@ -20,6 +20,7 @@ import CenteredOverlay from '../components/ui/CenteredOverlay'
 import DeskPhoneV2, { contactsFrom } from './DeskPhoneV2'
 import PhoneV2 from './PhoneV2'
 import WorldCardV2 from './WorldCardV2'
+import ObjectiveStack, { LEAVE_MS, type StackItem } from './ObjectiveStack'
 import { Button, Panel, body, cyan, display, mono, rowsOf, type DeviceApi, type DialResult, type EmitResult } from './kit'
 import { useV2Scene } from './v2Scene'
 
@@ -71,13 +72,40 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
   const firstArrival = useRef(true)
   useEffect(() => {
     if (!next || st.status !== 'playing' || arrivedId === next.eventId) return
-    const t = setTimeout(() => { firstArrival.current = false; setArrivedId(next.eventId) }, firstArrival.current ? 0 : ARRIVE_MS)
+    const t = setTimeout(() => {
+      firstArrival.current = false
+      setArrivedId(next.eventId)
+      useAudioStore.getState().play('ui_hover') // L1-UX: a soft chime as something new arrives (its own cue follows)
+    }, firstArrival.current ? 0 : ARRIVE_MS)
     return () => clearTimeout(t)
   }, [next, st.status, arrivedId])
   const cur = next && next.eventId === arrivedId ? next : null
   const curIdx = cur ? events.indexOf(cur) : next ? events.indexOf(next) - 1 : events.length - 1
   const curBeat = cur ? st.beatOf(cur.eventId) : null
   const curPlace = curBeat ? placeOf(curBeat.host) : null
+
+  // L1-UX: the objective stack. An item is the event's first beat (where, what) and its setting; done = answered.
+  const itemOf = useCallback((eventId: string): StackItem => {
+    const first = st.beatsOf(eventId)[0] ?? st.beatOf(eventId)
+    const place = first ? placeOf(first.host) : null
+    return { id: eventId, place: place ? PLACES[place].name : 'Today', title: first?.notification ?? undefined, detail: events.find((e) => e.eventId === eventId)?.setting ?? undefined }
+  }, [st, events])
+  // The item just answered shows struck through for LEAVE_MS. Only a new answer or unmounting cancels its timer (an
+  // effect cleanup would cancel it on any re-render and leave the card stuck).
+  const [leaving, setLeaving] = useState<StackItem | null>(null)
+  const decidedCount = useRef(st.decided.length)
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const nDecided = st.decided.length
+  useEffect(() => {
+    const prev = decidedCount.current
+    decidedCount.current = nDecided
+    if (nDecided !== prev + 1) return // a resumed session jumps from 0 to n: no animation
+    setLeaving(itemOf(useSessionStore.getState().decided[nDecided - 1]))
+    if (leaveTimer.current) clearTimeout(leaveTimer.current)
+    leaveTimer.current = setTimeout(() => setLeaving(null), LEAVE_MS)
+  }, [nDecided]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (leaveTimer.current) clearTimeout(leaveTimer.current) }, [])
+  const doneItems = st.decided.filter((id) => id !== leaving?.id).map(itemOf)
 
   // Each event is opened when it arrives (slot F's beat is chosen by the server here).
   useEffect(() => { if (cur && st.status === 'playing') void st.open(cur.eventId) }, [cur, st])
@@ -123,11 +151,11 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
     const always: V2Place[] = ['pc', 'phone', 'deskPhone']
     const places = [...new Set([...(curPlace ? [curPlace] : []), ...always])]
     useV2Scene.getState().set({
-      pins: st.status === 'playing' ? places.map((p) => ({ pointId: PLACES[p].pointId, state: p === curPlace ? 'current' as const : 'available' as const })) : [],
+      pins: st.status === 'playing' ? places.map((p) => ({ pointId: PLACES[p].pointId, state: p === curPlace ? 'current' as const : 'available' as const, label: PLACES[p].name, arrival: p === curPlace && cur ? `${cur.eventId}:${st.beatsOf(cur.eventId).length}` : undefined })) : [],
       deviceOpen: device !== null || zooming !== null,
       onPin: (pointId) => { const p = places.find((x) => PLACES[x].pointId === pointId); if (p) openDevice(p) },
     })
-  }, [curPlace, device, zooming, st.status, openDevice])
+  }, [curPlace, cur, device, zooming, st, st.status, openDevice])
   useEffect(() => () => useV2Scene.getState().set({ pins: [], deviceOpen: false }), [])
 
   // A new thing happening somewhere: its sound (v1 cues).
@@ -199,13 +227,17 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
 
   return (
     <>
-      {/* The objective: a small box saying where something is happening now (the beat's own notification and the event's
-          setting, from the server). No buttons: the glowing "?" in the office opens it. */}
-      {cur && curBeat && curPlace && device !== curPlace && zooming !== curPlace && (
-        <div data-testid="v2-notice" data-place={curPlace} role="status" style={{ position: 'fixed', ...(device ? { top: 12, left: '50%', transform: 'translateX(-50%)' } : { top: 72, right: 20 }), zIndex: device ? 180 : 150, width: 'min(340px, calc(100vw - 24px))', padding: '10px 14px', borderRadius: 10, background: 'rgba(6,10,18,.9)', border: '1px solid rgba(0,240,255,0.3)', color: '#e5e7eb', fontFamily: body, display: 'grid', gap: 4, boxShadow: '0 10px 30px rgba(0,0,0,.5)', pointerEvents: 'none' }}>
-          <div style={{ fontFamily: mono, fontSize: 12, color: cyan, letterSpacing: '.08em' }}>{PLACES[curPlace].name.toUpperCase()}</div>
-          {curBeat.notification && <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{curBeat.notification}</div>}
-          {st.beatsOf(cur.eventId).length === 1 && cur.setting && <div style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>{cur.setting}</div>}
+      {/* The objective (L1-UX): in the office, the stack on the right under the HUD (done items struck through, the
+          current item's card). With a device open, the current item, if it is somewhere else, shows at the top centre.
+          No buttons: the glowing "?" in the office opens it. */}
+      {!device && !zooming && st.status === 'playing' && (
+        <ObjectiveStack done={doneItems} leaving={leaving}
+          current={cur && curBeat && curPlace ? { id: `${cur.eventId}:${st.beatsOf(cur.eventId).length}`, place: PLACES[curPlace].name, title: curBeat.notification ?? undefined, detail: st.beatsOf(cur.eventId).length === 1 ? cur.setting ?? undefined : undefined } : null} />
+      )}
+      {device && cur && curBeat && curPlace && device !== curPlace && (
+        <div data-testid="v2-notice" data-place={curPlace} role="status" style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 180, width: 'min(360px, calc(100vw - 24px))', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 10, background: 'rgba(6,10,18,.92)', border: '1px solid rgba(0,240,255,0.3)', color: '#e5e7eb', fontFamily: body, display: 'grid', gap: 3, boxShadow: '0 10px 30px rgba(0,0,0,.5)', pointerEvents: 'none' }}>
+          <div style={{ fontFamily: mono, fontSize: 13, color: cyan, letterSpacing: '.08em' }}>{PLACES[curPlace].name.toUpperCase()}</div>
+          {curBeat.notification && <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}>{curBeat.notification}</div>}
         </div>
       )}
 
@@ -237,7 +269,7 @@ export default function Level1V2({ api, started, onDone }: Level1V2Props) {
       )}
 
       {saved && (
-        <div data-testid="progress-saved" role="status" style={{ position: 'fixed', left: '50%', bottom: 28, transform: 'translateX(-50%)', zIndex: 400, padding: '10px 18px', borderRadius: 10, background: 'rgba(6,10,18,.94)', border: `1px solid ${cyan}66`, color: '#e5e7eb', fontFamily: mono, fontSize: 14, letterSpacing: '.06em', pointerEvents: 'none' }}>Progress saved</div>
+        <div data-testid="progress-saved" role="status" style={{ position: 'fixed', left: '50%', bottom: 20, transform: 'translateX(-50%)', zIndex: 400, padding: '5px 12px', borderRadius: 8, background: 'rgba(6,10,18,.9)', border: `1px solid ${cyan}44`, color: '#cbd5e1', fontFamily: mono, fontSize: 13, letterSpacing: '.05em', pointerEvents: 'none', whiteSpace: 'nowrap' }}>Progress saved</div>
       )}
       {st.status === 'finishing' && (
         <CenteredOverlay zIndex={320}><div style={{ fontFamily: display, color: cyan, letterSpacing: '.14em', padding: 32 }}>END OF DAY</div></CenteredOverlay>

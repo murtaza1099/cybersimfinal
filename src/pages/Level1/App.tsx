@@ -32,6 +32,7 @@ import SceneLoader               from './components/ui/SceneLoader'
 import IntroSequence             from './components/IntroSequence'
 import Level1V2                  from './v2/Level1V2'
 import { useV2Scene }            from './v2/v2Scene'
+import { HelpButton, StartHint } from './v2/Help'
 import { useSessionStore }       from './session/sessionStore'
 import type { Level1Api }        from './session/level1Api'
 import { buzzAmplitude }         from './utils/buzzLimiter'
@@ -307,6 +308,12 @@ function OfficeScene({ onReady, sweepComplete, v2 }: { onReady: () => void; swee
 
   // All useGLTF calls have resolved by the time this runs (Suspense). Signal the
   // loader once the first frame has actually painted.
+  // L1-UX: the camera stays inside the office model (measured once it has loaded).
+  useEffect(() => {
+    roomScene.updateMatrixWorld(true)
+    useCameraStore.getState().setRoomBox(new THREE.Box3().setFromObject(roomScene))
+  }, [roomScene])
+
   useEffect(() => {
     const id = requestAnimationFrame(() => onReady())
     return () => cancelAnimationFrame(id)
@@ -328,7 +335,7 @@ function OfficeScene({ onReady, sweepComplete, v2 }: { onReady: () => void; swee
         const pos = ANCHORS[a.anchorKey as AnchorKey]
         if (!pin || !pos) return null
         return <AnnotationPoint key={a.id} id={a.id} displayLabel="?" position={pos}
-          v2={{ state: pin.state, blocked: v2Blocked, onActivate: () => v2OnPin(a.id) }} />
+          v2={{ state: pin.state, blocked: v2Blocked, onActivate: () => v2OnPin(a.id), label: pin.label, arrival: pin.arrival }} />
       })}
       {!v2 && sweepComplete && ATTACK_POINTS.map((a, index) => {
         if (index >= revealedCount) return null
@@ -487,7 +494,7 @@ export default function Level1Simulation({ onExit, onSceneReady, v2 }: Level1Sim
   useEffect(() => {
     if (!import.meta.env.DEV) return
     const w = window as unknown as { __level1?: unknown }
-    w.__level1 = { game: useGameStore, session: useSessionStore }
+    w.__level1 = { game: useGameStore, session: useSessionStore, camera: useCameraStore }
     return () => { delete w.__level1 }
   }, [])
 
@@ -517,6 +524,9 @@ export default function Level1Simulation({ onExit, onSceneReady, v2 }: Level1Sim
       useAudioStore.getState().stopAll()
     }
   }, [])
+
+  // L1-UX (v2): after the opening sweep (which circles the room), the camera may not leave the room.
+  useEffect(() => { if (v2 && sweepComplete) useCameraStore.getState().enclose() }, [v2, sweepComplete])
 
   // Audio stays silent until the cinematic sweep begins (right after BEGIN MISSION).
   // Then ambient_office_loop fades up over 3s. unlock() starts ambient at full
@@ -627,6 +637,9 @@ export default function Level1Simulation({ onExit, onSceneReady, v2 }: Level1Sim
           {/* C4: the same HUD (elapsed timer from the session start), exit and end screen; the day comes from the server. */}
           <GameHUD running={introComplete && v2Status === 'playing'} anchor={v2Session ?? 'v2'} startedAt={v2StartedAt} progress={{ done: v2Done, total: v2Total, time: v2Time }} />
           {v2Status !== 'finished' && !v2DeviceOpen && <BackButton onExit={() => { void v2.onDone('dashboard') }} />}
+          {/* L1-UX: help next to EXIT, and the one-time tips once the office is ready */}
+          {v2Status !== 'finished' && !v2DeviceOpen && <HelpButton />}
+          <StartHint show={introComplete && sweepComplete && v2Status === 'playing' && !v2DeviceOpen} />
           <Level1V2 api={v2.api} started={introComplete && sweepComplete} onDone={v2.onDone} />
         </>
       ) : (
