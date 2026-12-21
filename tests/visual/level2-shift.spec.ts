@@ -1,4 +1,4 @@
-// Release gate G1 (Level 2): two server-composed days per role (General, IT) through the real web UI and the real
+// Release gate G1 (Level 2): two server-composed days per run (General, General with Level 1 band Advanced, IT) through the real web UI and the real
 // Unity WebGL build in public/level2, against the LOCAL stack only (VITE_LEVEL2_SERVER_SHIFTS=true, dev server :5175).
 //
 // What is real: key login, the dashboard route to /simulation/level-2, the Unity build booting in its iframe, the
@@ -11,7 +11,7 @@
 // Day 2: the day-1 shift row is moved back one calendar day (service role, local only), so /start composes day 2.
 // Needs BASELINE_KEY, SUPABASE_TEST_ANON_KEY, SUPABASE_TEST_SERVICE_ROLE_KEY (local). Output: tmp/visual/L2-G1/.
 import { expect, test, type Frame, type Page } from '@playwright/test'
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const OUT = 'tmp/visual/L2-G1'
 mkdirSync(OUT, { recursive: true })
@@ -49,11 +49,21 @@ async function baseline(): Promise<{ id: string }> {
   if (!rows[0]) throw new Error('seed the local baseline employee first: npx tsx scripts/local/seed-baseline-user.ts')
   return rows[0]
 }
-/** Local only: job role, Level 2 unlocked, no Level 2 history (shifts, results, sessions, staircase). */
-async function prepare(jobRole: string) {
+/** The 6 Level 1 attacks the v2 office serves, all answered right (what a real Advanced player brings to day 1). */
+const L1_EVENTS = ['l1main-workstation', 'l1main-bank-text', 'l1main-helpdesk-call', 'l1main-usb-washroom', 'l1main-courier-door', 'l1main-admin-process']
+  .map((attackId) => ({ attackId, correct: true }))
+
+/**
+ * Local only: job role, Level 2 unlocked, no Level 2 history (shifts, results, sessions, staircase) and a known Level 1
+ * history. The composer starts from the latest Level 1 band, so other runs (Level 1 G1) must not change what this
+ * test composes: Level 1 sessions (decisions cascade) and results are cleared, and with `band` one server-style v2 result is written.
+ */
+async function prepare(jobRole: string, band: 'Advanced' | null) {
   const me = await baseline()
   await rest(`profiles?id=eq.${me.id}`, { method: 'PATCH', body: JSON.stringify({ job_role: jobRole, level: 2 }) })
-  for (const t of ['level2_results', 'level2_sessions', 'level2_shifts', 'skill_state']) await rest(`${t}?user_id=eq.${me.id}`, { method: 'DELETE' })
+  for (const t of ['level2_results', 'level2_sessions', 'level2_shifts', 'skill_state', 'level1_sessions', 'level1_results'])
+    await rest(`${t}?user_id=eq.${me.id}`, { method: 'DELETE' })
+  if (band) await rest('level1_results', { method: 'POST', body: JSON.stringify({ user_id: me.id, score: 1000, details: { version: '2', band, events: L1_EVENTS } }) })
   return me
 }
 
@@ -140,17 +150,22 @@ async function playDay(p: Page, frame: Frame, pack: Pack, mode: 'safe' | 'unsafe
   return results
 }
 
-const ROLES: [string, string][] = [['general', 'Office Administrator'], ['it', 'IT Support']]
+// [test name, training role, job role, Level 1 band (null = no Level 1 result, so the composer starts at Beginner)]
+const RUNS: [string, string, string, 'Advanced' | null][] = [
+  ['general', 'general', 'Office Administrator', null],
+  ['general-advanced', 'general', 'Office Administrator', 'Advanced'],
+  ['it', 'it', 'IT Support', null],
+]
 
 test.describe('Level 2 G1: two server days per role through the web UI and the Unity build', () => {
   test.skip(!KEY || !SERVICE, 'BASELINE_KEY and SUPABASE_TEST_SERVICE_ROLE_KEY (local) are needed')
   test.setTimeout(1_200_000)
   test.afterAll(async () => { if (KEY && SERVICE) { const me = await baseline(); await rest(`profiles?id=eq.${me.id}`, { method: 'PATCH', body: JSON.stringify({ job_role: 'general', level: 1 }) }) } })
 
-  for (const [role, jobRole] of ROLES) {
-    test(`${role}: day 1 and day 2 stored and graded by the server`, async ({ browser }) => {
-      const me = await prepare(jobRole)
-      const log = `${OUT}/${role}-console.log`
+  for (const [name, role, jobRole, band] of RUNS) {
+    test(`${name}: day 1 and day 2 stored and graded by the server`, async ({ browser }) => {
+      const me = await prepare(jobRole, band)
+      const log = `${OUT}/${name}-console.log`
       writeFileSync(log, '')
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
       let p = await ctx.newPage()
@@ -159,7 +174,7 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
 
       // Day 1: General all safe, IT all unsafe (exercises the onWrong callbacks on day 2).
       const day1Mode = role === 'general' ? 'safe' : 'unsafe'
-      const d1 = await openDay(p, `${role}-day1`)
+      const d1 = await openDay(p, `${name}-day1`)
       checkPack(d1.pack, 1, role)
       await playDay(p, d1.frame, d1.pack, day1Mode)
       const shifts1 = (await rest(`level2_shifts?user_id=eq.${me.id}&select=id,shift_date,day_index`)) as { id: string; shift_date: string; day_index: number }[]
@@ -177,7 +192,7 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
       await p.close()
       p = await ctx.newPage()
       await recordMessages(p, log)
-      const d2 = await openDay(p, `${role}-day2`)
+      const d2 = await openDay(p, `${name}-day2`)
       checkPack(d2.pack, 2, role)
       const seen = new Set(d1.pack.scenarios.filter((s) => s.isAttack).map((s) => s.id))
       for (const s of d2.pack.scenarios.filter((x) => x.isAttack)) expect(seen.has(s.id), `day 2 repeats ${s.id}`).toBe(false)
@@ -188,7 +203,9 @@ test.describe('Level 2 G1: two server days per role through the web UI and the U
       expect(res2).toHaveLength(10)
       expect(res2.every((r) => r.correct)).toBe(true)
       expect((await rest(`skill_state?user_id=eq.${me.id}&select=family`)) as unknown[]).not.toHaveLength(0)
-      console.log(`L2 G1 ${role}: day 1 ${day1Mode} ${res1.filter((r) => r.correct).length}/10 correct, day 2 safe 10/10; shifts ${shifts2.length}`)
+      // Every beat the server sent sits inside the shift: Unity reports a beat at or after 17:00 as unreachable.
+      expect(readFileSync(log, 'utf8'), 'Unity: unreachable beat').not.toContain('unreachable beat')
+      console.log(`L2 G1 ${name}: day 1 ${day1Mode} ${res1.filter((r) => r.correct).length}/10 correct, day 2 safe 10/10; shifts ${shifts2.length}`)
       await ctx.close()
     })
   }
