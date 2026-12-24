@@ -10,6 +10,27 @@
       ]
     },
     {
+      "source": "/level2/Build/(.*)\\.data\\.unityweb",
+      "headers": [
+        { "key": "Content-Encoding", "value": "br" },
+        { "key": "Content-Type", "value": "application/octet-stream" }
+      ]
+    },
+    {
+      "source": "/level2/Build/(.*)\\.framework\\.js\\.unityweb",
+      "headers": [
+        { "key": "Content-Encoding", "value": "br" },
+        { "key": "Content-Type", "value": "application/javascript" }
+      ]
+    },
+    {
+      "source": "/level2/Build/(.*)\\.wasm\\.unityweb",
+      "headers": [
+        { "key": "Content-Encoding", "value": "br" },
+        { "key": "Content-Type", "value": "application/wasm" }
+      ]
+    },
+    {
       "source": "/level2/StreamingAssets/Packs/(.*)",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
