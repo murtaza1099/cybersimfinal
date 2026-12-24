@@ -7,6 +7,8 @@
     -Since '2026-12-18'  accept a build newer than this (default: now)
     -Rehearse            no waiting, no local checks, no CLI calls to production: runs the DB checks and the backup
                          against the LOCAL database, to test this script
+    -ProdOnly            the local gates were run separately: asks for the address, then only R1-R4, W1 and the undo
+                         file; writes tmp/release/<run>/PROD-CHECKS.md instead of docs/release/RELEASE-REPORT.md
 
   The production DB address is pasted with its [YOUR-PASSWORD] placeholder; the password goes into a Windows password
   box. Both stay in memory and are never written or printed.
@@ -16,6 +18,7 @@ param(
   [string]$BuildDir = 'C:\Users\Adil\.gemini\antigravity\scratch\MRBLACKCYBERSIM\Builds\WebGL',
   [int]$PollSeconds = 120,
   [switch]$Rehearse,
+  [switch]$ProdOnly,                 # local gates already run by Claude: no build wait, no local checks; R1-R4 + W1 only
   [string]$RehearseDb = 'postgres'   # local database to rehearse against
 )
 $ErrorActionPreference = 'Continue'   # native stderr must not throw; every exit code is checked
@@ -27,7 +30,7 @@ Set-Location $Root
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Out = Join-Path $Root "tmp\release\$Stamp"
 New-Item -ItemType Directory -Force $Out | Out-Null
-$ReportPath = if ($Rehearse) { Join-Path $Out 'REHEARSAL-REPORT.md' } else { Join-Path $Root 'docs\release\RELEASE-REPORT.md' }
+$ReportPath = if ($Rehearse) { Join-Path $Out 'REHEARSAL-REPORT.md' } elseif ($ProdOnly) { Join-Path $Out 'PROD-CHECKS.md' } else { Join-Path $Root 'docs\release\RELEASE-REPORT.md' }
 New-Item -ItemType Directory -Force (Split-Path $ReportPath) | Out-Null
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { $env:PATH = "C:\Program Files\Docker\Docker\resources\bin;$env:PATH" }
 $Bash = 'C:\Program Files\Git\bin\bash.exe'
@@ -111,6 +114,8 @@ if (-not $Rehearse) {
     if (-not $ok) { Write-Host "Could not connect (read-only test): $($probe -join ' ')" -ForegroundColor Yellow }
   } until ($ok)
   Write-Host 'Accepted. Keep this window open; the local checks take about 7 minutes.' -ForegroundColor Green
+}
+if (-not $Rehearse -and -not $ProdOnly) {
   Write-Host "Waiting for a Unity build newer than $Since in $BuildDir (every $PollSeconds s)." -ForegroundColor Cyan
   $last = $null
   while ($true) {
