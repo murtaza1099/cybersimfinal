@@ -1,0 +1,9 @@
+# Files `vercel deploy` (CLI) must never upload: local data (tmp/ holds production backups), secrets, build and test output.
+tmp/
+.env*
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+supabase/.temp/
