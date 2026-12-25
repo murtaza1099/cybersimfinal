@@ -1,7 +1,7 @@
 # CyberSim release report: Levels 1–2 (RELEASE-FINAL)
 
-Written 2026-12-26 by Claude for Adil. **Status: Part 1 complete, every check PASS. STOPPED before W2.** Production has not
-been written to. Branch `feat/cybersim-v2`, local only (nothing pushed).
+Written 2026-12-26 by Claude for Adil. **Status: RELEASED 2026-12-26 02:33 (+05).** Live at https://cybersim.prropapanda.com
+on Vercel deployment `dpl_HhktLzX6Mknk7vw1A1bBCNxRcVpc` (`main` = `f4bcd9a`), both flags on. The Part 2 results are in §10.
 
 ## 1. Unity build
 
@@ -169,8 +169,38 @@ DB → the undo column; last resort, restore the W1 backup into a new project (d
 
 ## 9. Post-release cleanup
 
-- Revoke **Protection Bypass for Automation** on Vercel project cybersim (created 2026-12-26 00:47 by `vercel curl`; Settings → Deployment Protection).
-- Optional: delete preview `dpl_DUvQkP9MTLXZaM37daqU2ibqSLY5`.
-- Copy `tmp/release/20261226-010641/prod-backup-*.sql` off the laptop, then remove old backups from `tmp/release/`.
-- Remove `tmp/g1-dev-dist`, `tmp/g1-dev-dist2`, `tmp/g1-prod-dist`, `tmp/release/smoke-cleanup-*.sql` (local rehearsals, already run).
-- Update the Supabase CLI (3.5 → 3.8) after the release, not during it.
+- [x] Protection Bypass for Automation revoked by Adil (the project now has 0 bypass entries; preview protection unchanged).
+- [x] Vercel deployments deleted: preview `dpl_DUvQkP9MTLXZaM37daqU2ibqSLY5` and the stray `dpl_76VD3G4uGnLGScTJNuEWHHyUDsix` (`adcfbaf`). Before deleting, both production domains resolved to `dpl_HhktLzX6Mknk7vw1A1bBCNxRcVpc`.
+- [x] Backups copied by Adil to private storage (`tmp/release/20261226-010641/` and `tmp/release/20261221-185158/`).
+- [x] Removed `tmp/g1-dev-dist`, `tmp/g1-dev-dist2`, `tmp/g1-prod-dist`.
+- [ ] **Delete `tmp/release/` on or after 2027-01-09** (kept for 2 weeks: backups, logs, undo files).
+- [ ] Update the Supabase CLI (3.5 → 3.8): moved to quality-v3.
+
+## 10. Part 2 results (2026-12-26, on Adil's "go", Adil watching)
+
+| Step | Time (+05) | Result |
+|---|---|---|
+| Pre-check | 02:08 | History still exactly the 7 known versions |
+| W2a 7 versions → reverted | 02:09 | PASS (`Repaired migration history … => reverted`) |
+| W2b 0001–0005 → applied | 02:10 | PASS; `migration list`: 0001–0005 remote, 0006–0010 local only |
+| W2c dry run | 02:10 | PASS: exactly 0006, 0007, 0008, 0009, 0010; no seeds, no roles |
+| **W3 migrations** (window opens) | **02:11:04**–02:11:21 | PASS. History 0001–0010; the 14 data tables equal the backup; `auth.users` triggers `on_auth_user_app_metadata`, `on_auth_user_created`; `authenticated` cannot insert into `level1_results` |
+| W4 answer keys (Adil, `prod-sql.ps1`) | 02:11–02:15 | PASS: 616 rows |
+| W5a `KEY_LOGIN_HASH_SECRET` | 02:15 | PASS (generated inline, never shown) |
+| W5b functions | 02:16–02:17 | PASS. `key-login` deployed with `--no-verify-jwt` (live had `verify_jwt=false`, and the repo config sets none, so a plain deploy would have switched it on and broken login); the other five `verify_jwt=true` as before. Hosted bundling OK (`level2-shift` 908 kB). With the live publishable key: CORS preflight 200 on all; user-less POSTs reach the functions' own code (`invalid_key` / `unauthorized`, identical to the already-working `create-org`) |
+| Smoke org (Adil, old admin panel + new functions) | 02:25 | The employee has role `employee` and org "ZZ Smoke Test" in `app_metadata` (the old panel sends the same request bodies; the org comes from the server) |
+| **Smoke test, production** | 02:26–02:29 | **PASS 8/8.** Level 1 role `it`: score 841, Advanced, 6/6; Level 2 day 1: 10/10, 14 results; `level1_results`, `points_ledger` (+841), 6 modules, Level 2 unlock, shift, results and session rows stored. Run before F, so the new functions were proven while the old site was still live |
+| F1 Vercel Production flags | 02:29 | PASS: `VITE_LEVEL1_V2=true`, `VITE_LEVEL2_SERVER_SHIFTS=true` |
+| F2 merge + push | 02:30–02:31 | `main` fast-forwarded to `f4bcd9a` and pushed (see the incident below) |
+| **F2 production deploy** (window closes) | **02:33:00** | `dpl_HhktLzX6Mknk7vw1A1bBCNxRcVpc` READY, assigned to cybersim.prropapanda.com |
+| F3 live check | 02:33 | PASS: both flags `"true"` in the live bundle; the three `.unityweb` files 200 with `br` + octet-stream / javascript / wasm, voice `.mp3` 200 `audio/mpeg`, all byte-identical to the repo |
+| S3 smoke cleanup (Adil, after "yes") | after 02:35 | PASS: the org, its 2 users and all their rows are gone; the 14 data tables equal the 01:06 backup again (9 users, 9 profiles, 4 orgs, 11 L1 results, 2 L2 results, 68 points, …) |
+
+**Downtime:** 02:11:04 → 02:33:00, about 22 minutes (planned 15–25).
+
+**F2 incident (nothing lost, no rollback needed).**
+- **Cause:** the local `main` was at `adcfbaf` ("docs: CyberSim plan pack"), one commit *ahead* of `origin/main` (`0dc91e6`); this wasn't checked beforehand. `git merge --ff-only origin/main` did nothing, and `git merge --ff-only feat/cybersim-v2` stopped while checking out files. The chained `git push origin main feat/cybersim-v2` then pushed `adcfbaf` as `main`.
+- **Effect:** Vercel deployed `adcfbaf` to production at 02:30:42. It holds only docs, `CLAUDE.md` and the attack-bank schema on top of the old app (no app code), so players saw the old site.
+- **Fix:** at 02:31:23, `git push origin f4bcd9a:refs/heads/main`, a plain fast-forward (`adcfbaf` is an ancestor of `f4bcd9a`; no force-push). The right build was live at 02:33:00.
+- **Local repo:** the working tree held `feat/cybersim-v2`'s files except `WebGL.data.unityweb`; this was checked with a temporary index. It was restored with `git reset --mixed f4bcd9a` on `main`, then `git checkout f4bcd9a -- public/level2/Build/WebGL.data.unityweb`, then a switch back to `feat/cybersim-v2`. Result: everything at `f4bcd9a`, the 3 untracked quality-v3 docs untouched, and the data file byte-identical to the accepted Unity build.
+- **Lesson:** before a release merge, compare the local `main` with `origin/main` (`git rev-list --left-right --count main...origin/main`) and push an explicit commit (`<sha>:refs/heads/main`).
